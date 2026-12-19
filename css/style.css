@@ -131,3 +131,5 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.16);color:#fff !important}
 /* goat / sheep / ram switch */
 .yang-row{display:flex;justify-content:center;margin-top:14px}
 .yang-pick{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:22px}
+.sp{background:linear-gradient(90deg,#5fb0e0 calc(var(--p)*100%),#d9c9b0 0);color:#0d2a40;box-shadow:0 4px 0 #2f7aa8}
+.sp.on{background:#ffffff;color:#1d5f8a}

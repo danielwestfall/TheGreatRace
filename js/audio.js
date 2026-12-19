@@ -89,6 +89,7 @@ const AUDIO = (() => {
     if (kind === 'splash') noise(t, .35, 'lowpass', 1400, .35, sfx);
     if (kind === 'bump') { I.drum(t, .5, sfx); }
     if (kind === 'power') { I.gong(t, .16, sfx); noise(t, .5, 'bandpass', 900, .15, sfx); }
+    if (kind === 'sprint') { noise(t, .45, 'bandpass', 1800, .22, sfx); [7, 9, 12].forEach((n, i) => I.zheng(f(n), t + i * .05, .15, .1, sfx)); }
     if (kind === 'go') { I.gong(t, .35, sfx); }
     if (kind === 'beep') { I.block(t, .3, sfx); }
     if (kind === 'finish') { I.gong(t, .4, sfx); for (let i = 0; i < 18; i++) noise(t + .3 + i * .06 + Math.random() * .04, .05, 'highpass', 2500, .25, sfx); }

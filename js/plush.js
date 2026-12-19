@@ -21,6 +21,10 @@ const PLUSH = (() => {
     rooster:{ c:'#f4efe4', c2:'#e8542b', s:.95 }
   };
   const SEAM = 'rgba(60,30,20,.35)';
+  const OUTLINE = '#2a1712';
+  const mk = () => { const e = document.createElement('canvas'); e.width = 300; e.height = 260; return e; };
+  const OC = mk(), SC = mk(), oc = OC.getContext('2d'), sc = SC.getContext('2d');
+  const PSEL = id => id; // which drawing routine an id uses
 
   function ell(c, x, y, rx, ry, fill, rot = 0) { c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, 7); c.fillStyle = fill; c.fill(); }
   function soft(c, x, y, r, col) { // radial fill lit from the upper left
@@ -171,12 +175,24 @@ const PLUSH = (() => {
 
   function draw(c, id, x, y, t, st = {}) {
     const p = P[id === 'goat' && typeof YANG !== 'undefined' ? YANG.form : id]; if (!p) return;
-    c.save(); c.translate(x, y);
     let sx = p.s, sy = p.s;
     if (st.air) { const k = Math.max(-.12, Math.min(.12, -(st.vy || 0) / 2500)); sx *= 1 - k * .6; sy *= 1 + k; }
     if (st.flip) sx = -sx;
-    c.scale(sx, sy);
-    if (id === 'snake') snake(c, p, t, st); else if (id === 'dragon') dragon(c, p, t, st); else if (id === 'rooster') rooster(c, p, t, st); else quad(c, p, id, t, st);
+    // Draw the toy into a scratch canvas, then stamp a dark silhouette around it as a cartoon outline,
+    // so every animal reads clearly against any background.
+    const m = c.getTransform(), ps = Math.max(.5, Math.hypot(m.a, m.b));
+    const BX = 100, BT = 130, BB = 40, Wd = Math.ceil(BX * 2 * ps), Ht = Math.ceil((BT + BB) * ps);
+    if (OC.width < Wd || OC.height < Ht) { OC.width = SC.width = Math.max(OC.width, Wd); OC.height = SC.height = Math.max(OC.height, Ht); }
+    oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, Wd + 2, Ht + 2);
+    oc.setTransform(ps * sx, 0, 0, ps * sy, BX * ps, BT * ps);
+    const v = PSEL(id);
+    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'rooster') rooster(oc, p, t, st); else quad(oc, p, id, t, st);
+    sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalCompositeOperation = 'copy'; sc.drawImage(OC, 0, 0);
+    sc.globalCompositeOperation = 'source-in'; sc.fillStyle = OUTLINE; sc.fillRect(0, 0, Wd, Ht); sc.globalCompositeOperation = 'source-over';
+    c.save(); c.translate(x, y);
+    const ow = st.thin ? 1.4 : 2.3, sw = Wd / ps, sh = Ht / ps;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.drawImage(SC, 0, 0, Wd, Ht, -BX + Math.cos(a) * ow, -BT + Math.sin(a) * ow, sw, sh); }
+    c.drawImage(OC, 0, 0, Wd, Ht, -BX, -BT, sw, sh);
     c.restore();
   }
   // Height of the animal's back above its feet, for riders.

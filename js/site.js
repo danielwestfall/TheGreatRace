@@ -145,7 +145,7 @@
     const a = byId(id); pick = id;
     $('#ov').innerHTML = '<div class="book">' + pc(id, 'mid') + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
       '<p class="move"><b>Your special move: ' + esc(a.abN) + '.</b> ' + esc(a.abD) + '</p>' +
-      '<p class="small">Jump: Space, Up arrow or tap the game. Power: E or Shift. Pause: P.</p><p class="row"><button class="btn" id="go">Start the race</button> ' + narBtn() + '</p></div>';
+      '<p class="small">Jump: Space, Up arrow or tap the game. Sprint: F or Right arrow. Power: E or Shift. Pause: P.</p><p class="row"><button class="btn" id="go">Start the race</button> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; paintPortraits($('#ov')); $('#go').focus(); const rp = () => NARRATE.say(id + '-intro', a.intro); bindNar(rp); rp();
     $('#go').onclick = () => { NARRATE.stop(); const ch = CHOICES[id]; if (ch && ch.r === 0 && ch.f === 0) choice(ch, a2 => begin(id, { [a2.flag]: true })); else begin(id, {}); };
   }
@@ -158,9 +158,11 @@
   function begin(id, flags) {
     $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
-    GAME.start({ id, mode, flags, canvas: $('#cv') }, { choice, end, power: meter });
+    GAME.start({ id, mode, flags, canvas: $('#cv') }, { choice, end, power: meter, sprint: spMeter });
     $('#pw-name').textContent = byId(id).abN;
   }
+  let lastS = -1;
+  function spMeter(f, on) { const v = Math.round(f * 20) / 20 + (on ? 2 : 0); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on); b.classList.toggle('on', on); $('#sp-name').textContent = on ? 'Sprinting!' : 'Sprint'; }
   let lastP = -1;
   function meter(f, riding) { const v = Math.round(f * 20) / 20 + (riding ? 2 : 0); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(pick).abN; }
   function end(r) {
@@ -205,6 +207,7 @@
   $('#bday').addEventListener('change', find);
   $('#jump').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
   $('#pw').addEventListener('pointerdown', e => { e.preventDefault(); GAME.power(); });
+  $('#sp').addEventListener('pointerdown', e => { e.preventDefault(); GAME.sprint(); });
   $('#cv').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
   $('#quit').addEventListener('click', () => { GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); });
   const mute = $('#mute'); const setM = () => { mute.textContent = AUDIO.muted ? 'Sound off' : 'Sound on'; mute.setAttribute('aria-pressed', !AUDIO.muted); };
@@ -214,6 +217,7 @@
     if (!GAME.state || $('#stage').hidden || !$('#ov').hidden) return;
     if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(); }
     if (['KeyE', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(e.code)) { e.preventDefault(); GAME.power(); }
+    if (['KeyF', 'ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); GAME.sprint(); }
     if (e.code === 'KeyP' || e.code === 'Escape') { paused = !paused; GAME.pause(paused); }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && GAME.state) { paused = true; GAME.pause(true); } });

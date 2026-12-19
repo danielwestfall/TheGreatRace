@@ -178,3 +178,53 @@ const ENDINGS = {
   feast:'Full and happy, you got a big burst of energy.',
   noFeast:'You skipped the snack. In the legend the Pig never could.'
 };
+
+// Storybook lines shown (and read aloud) as you enter each stage. `all` is used unless the animal has its own line.
+// Use {N} for the Goat / Sheep / Ram name, which follows the switch in yang.js.
+const STORY = {
+  terraces: {
+    all:'At dawn the Jade Emperor\u2019s messengers called out: the first twelve animals to reach his palace will each give their name to a year. The race begins in the rice terraces of Yunnan!',
+    rat:'You are the smallest animal in the race, but you are also the cleverest. The Ox is big and strong. Stay close to it.',
+    ox:'You are slow, but you never give up. You set off before sunrise and keep on plodding, step after step.',
+    dragon:'You could fly straight to the palace. But down below, the farmers\u2019 rice fields are cracked and dry...',
+    snake:'You are not the fastest, but you are the sneakiest. You can hear the Horse galloping up behind you...',
+    cat:'Zzz... The Cat is still fast asleep. The Rat promised to wake it. Did the Rat forget?'
+  },
+  bamboo: {
+    all:'The path climbs into the misty bamboo forests of Sichuan. Pandas munch on bamboo and watch the racers hurry by.',
+    pig:'Mmm, what is that smell? Somewhere in this forest, someone is steaming dumplings. Your tummy rumbles.',
+    horse:'You are the fastest runner on land, and you know it. Nobody will catch you here!'
+  },
+  river: {
+    all:'Now comes the hardest part: the great river. It is wide, fast and cold, and every animal must find its own way across.',
+    rat:'You cannot swim this river alone. The kind Ox is wading in. Maybe it will let you ride on its back?',
+    ox:'You are a strong swimmer. A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
+    tiger:'You are strong, but the current is stronger. It keeps pushing you back downstream. Fight it with all your might!',
+    rabbit:'Rabbits cannot swim! You will have to hop from stone to stone and log to log.',
+    dragon:'From the sky you see the little Rabbit clinging to a log. A puff of your breath could blow it safely to shore.',
+    goat:'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft. Climb aboard!',
+    monkey:'Your friends have a raft, but the river is choked with weeds and branches. You have quick hands. Clear the way!',
+    rooster:'You spotted a raft by the bank. With the {N} and the Monkey, you push off into the current.',
+    dog:'The water is cool and sparkling. You love water more than anything. Just a quick splash would not hurt...',
+    pig:'The river looks very wet. And very far. You start to paddle, slowly.',
+    cat:'Cats hate getting wet! The stones in the river are your only way across.'
+  },
+  peaks: {
+    all:'On the far bank, the trail climbs the granite peaks of Huangshan, high above a sea of clouds. Mind the gaps between the cliffs!',
+    tiger:'That river cost you precious time. Now you are on land again, and land is where a tiger is fastest. Sprint and catch up!',
+    horse:'You are galloping well ahead. But something is tickling your hoof...',
+    snake:'You are coiled tight around the Horse\u2019s hoof. It has no idea you are there. Shh!'
+  },
+  wall: {
+    all:'Snow is falling on the Great Wall. The palace is close now. Can you hear the drums?',
+    dog:'You are soaking wet from all that splashing, and the snow is cold. Better run to warm up!',
+    pig:'You are so full, and the snow is so soft. Maybe just a little nap? No! Keep going!'
+  },
+  palace: {
+    all:'The Jade Emperor\u2019s palace floats in the clouds ahead. One last dash! Who will reach the gate first?',
+    rat:'The Ox is almost at the gate. This is your moment. Leap off and dash for the finish!',
+    snake:'The gate is right ahead. Uncoil and surprise the Horse!',
+    horse:'So close! Nobody is faster than you... are they?',
+    cat:'The palace gate! But have the twelve places already been taken?'
+  }
+};

@@ -1,47 +1,93 @@
-// Painted backdrops for the six regions. Canvas is 400 units tall; the path is at y = 300.
+// Backdrops for the six regions, drawn as flat layered illustration: each layer is a flat shape,
+// layers further away fade toward the sky colour, with lanterns, glows and a fine grain on top.
+// The canvas is 400 units tall and the path is at y = 300. Everything behind the path is kept soft and
+// light so the animals and obstacles (which have dark outlines) stand out in front of it.
 const SCENE = (() => {
   const GY = 300;
   const mix = PLUSH.mix;
   const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  const INK = '#2a1712';
+  // sky: top, horizon
   const SKY = {
-    terraces: ['#fbe2b4', '#f2a27e'], bamboo: ['#eef3d8', '#b8d49c'], river: ['#d7e8ee', '#97c0d2'],
-    peaks: ['#f3e8f4', '#f9cdb8'], wall: ['#e4ecf4', '#b7c8db'], palace: ['#ffd779', '#ee8448']
+    terraces: ['#f4ad86', '#fff0d2'], bamboo: ['#cfe4bd', '#f8f4dc'], river: ['#a9d3e0', '#ffe9cc'],
+    peaks: ['#dcc6e6', '#ffe5d2'], wall: ['#bcd2ec', '#fbe9e6'], palace: ['#f39550', '#ffe6a6']
   };
+  // ground: lip on top of the path, soil, soil stripe
   const GROUND = {
-    terraces: ['#7fae4a', '#a5703f'], bamboo: ['#4f8a3a', '#6b4a2e'], river: ['#8c9a6a', '#7b6a55'],
-    peaks: ['#8e8b84', '#6f6c66'], wall: ['#f4f7fb', '#9a8f84'], palace: ['#c8102e', '#8a0f22']
+    terraces: ['#86bd4a', '#b98250', '#a26f43'], bamboo: ['#62a345', '#80593a', '#6c4a30'], river: ['#93ad5c', '#8f7257', '#7a604a'],
+    peaks: ['#bdb6aa', '#948d83', '#7f786f'], wall: ['#fbfcff', '#b9a48e', '#a08b76'], palace: ['#f6e7bd', '#b8202e', '#951826']
   };
+
   function sky(c, W, rid, nid, k) {
     const a = SKY[rid], b = SKY[nid] || a;
-    const g = c.createLinearGradient(0, 0, 0, 330);
+    const g = c.createLinearGradient(0, 0, 0, 300);
     g.addColorStop(0, mix(a[0], b[0], k)); g.addColorStop(1, mix(a[1], b[1], k));
     c.fillStyle = g; c.fillRect(0, 0, W, 400);
   }
-  // A ridge line built from a few sines, in world space scaled by the parallax factor.
-  function ridge(c, camX, W, pf, base, amp, col, seed, sharp) {
-    c.fillStyle = col; c.beginPath(); c.moveTo(0, 400);
-    for (let x = 0; x <= W + 10; x += 8) {
-      const wx = camX * pf + x;
-      let y = Math.sin(wx * .004 + seed) * .5 + Math.sin(wx * .011 + seed * 2) * .3 + Math.sin(wx * .023 + seed * 3) * .2;
-      if (sharp) y = Math.pow(Math.abs(y), .6) * Math.sign(y) * 1.2;
-      c.lineTo(x, base - amp * (y * .5 + .5));
-    }
-    c.lineTo(W, 400); c.closePath(); c.fill();
+  const haze = (rid, col, d) => mix(col, SKY[rid][1], d); // fade a colour toward the horizon by depth 0..1
+
+  // ---- shape helpers
+  function ridgeY(wx, seed, sharp) {
+    let y = Math.sin(wx * .004 + seed) * .5 + Math.sin(wx * .011 + seed * 2) * .3 + Math.sin(wx * .023 + seed * 3) * .2;
+    if (sharp) y = Math.pow(Math.abs(y), .6) * Math.sign(y) * 1.2;
+    return y * .5 + .5;
   }
-  function mist(c, W, y, h, col) { const g = c.createLinearGradient(0, y - h, 0, y + h); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, col); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, y - h, W, h * 2); }
+  // A flat ridge with a light rim along its top edge.
+  function ridge(c, camX, W, pf, base, amp, col, seed, sharp, rim) {
+    const pts = [];
+    for (let x = -8; x <= W + 16; x += 8) pts.push([x, base - amp * ridgeY(camX * pf + x, seed, sharp)]);
+    c.fillStyle = col; c.beginPath(); c.moveTo(-8, 400); for (const [x, y] of pts) c.lineTo(x, y); c.lineTo(W + 16, 400); c.closePath(); c.fill();
+    if (rim) { c.strokeStyle = rim; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y + 1.2) : c.moveTo(x, y + 1.2)); c.stroke(); }
+    return x => base - amp * ridgeY(camX * pf + x, seed, sharp);
+  }
   function each(camX, W, pf, gap, fn) { // repeat an item every `gap` units of parallax space
-    const s = camX * pf, i0 = Math.floor((s - 200) / gap), i1 = Math.ceil((s + W + 200) / gap);
+    const s = camX * pf, i0 = Math.floor((s - 260) / gap), i1 = Math.ceil((s + W + 260) / gap);
     for (let i = i0; i <= i1; i++) fn(i * gap + hash(i) * gap * .6 - s, i);
   }
-  function sun(c, W, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  // A tall rounded limestone or granite peak with a shaded left face, like the Li River karst.
+  function peak(c, x, base, w, h, col, shade, rim) {
+    c.fillStyle = col; c.beginPath(); c.moveTo(x - w / 2, base + 120);
+    c.bezierCurveTo(x - w * .52, base - h * .45, x - w * .32, base - h, x, base - h);
+    c.bezierCurveTo(x + w * .3, base - h, x + w * .52, base - h * .5, x + w / 2, base + 120); c.closePath(); c.fill();
+    c.fillStyle = shade; c.beginPath(); c.moveTo(x - w / 2, base + 120);
+    c.bezierCurveTo(x - w * .52, base - h * .45, x - w * .32, base - h, x, base - h);
+    c.bezierCurveTo(x - w * .16, base - h * .6, x - w * .12, base - h * .2, x - w * .05, base + 120); c.closePath(); c.fill();
+    if (rim) { c.strokeStyle = rim; c.lineWidth = 2; c.beginPath(); c.moveTo(x - w * .02, base - h + 1); c.bezierCurveTo(x + w * .28, base - h + 1, x + w * .45, base - h * .55, x + w * .49, base - h * .2); c.stroke(); }
+  }
+  function sun(c, x, y, r, col, glow) {
+    const g = c.createRadialGradient(x, y, r * .8, x, y, r * 4); g.addColorStop(0, glow); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 4, 0, 7); c.fill();
+    c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  }
   function cloud(c, x, y, s, col) { c.fillStyle = col; for (const [dx, dy, r] of [[0, 0, 20], [22, -8, 24], [46, 0, 18], [24, 6, 20]]) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, 7); c.fill(); } }
+  // Flat, stylised cloud: a scalloped top and a flat base, with a lighter top layer.
+  function flatCloud(c, x, y, w, col, top) {
+    const bumps = Math.max(3, Math.round(w / 26)), r = w / bumps / 1.6;
+    c.fillStyle = col; c.beginPath(); c.moveTo(x, y);
+    for (let i = 0; i < bumps; i++) { const cx = x + r * .8 + i * (w - r * 1.6) / (bumps - 1); c.arc(cx, y - r * .3 - (i % 2 ? r * .35 : 0), r, Math.PI, 0); }
+    c.lineTo(x + w, y); c.closePath(); c.fill();
+    if (top) { c.fillStyle = top; c.beginPath(); c.ellipse(x + w * .45, y - r * 1.1, w * .28, r * .45, 0, 0, 7); c.fill(); }
+  }
+  // A sea of cloud: a long scalloped bank across the whole width.
+  function cloudBank(c, camX, W, pf, y, col, r) {
+    const s = camX * pf; c.fillStyle = col; c.beginPath(); c.moveTo(-10, 400); c.lineTo(-10, y);
+    for (let x = -10 - ((s % (r * 2)) + r * 2) % (r * 2); x < W + r * 2; x += r * 1.6) { const k = Math.floor((x + s) / (r * 1.6)); c.arc(x + r, y - hash(k) * r * .5, r * (.8 + hash(k + 7) * .4), Math.PI, 0); }
+    c.lineTo(W + 10, 400); c.closePath(); c.fill();
+  }
   function pine(c, x, y, s, col) {
-    c.strokeStyle = '#3d2c22'; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 6 * s, y - 20 * s, x + 4 * s, y - 34 * s); c.stroke();
-    c.fillStyle = col; for (const [dx, dy, w] of [[-14, -22, 18], [10, -30, 16], [-2, -40, 14]]) { c.beginPath(); c.ellipse(x + dx * s, y + dy * s, w * s, 5 * s, -.1, 0, 7); c.fill(); }
+    c.strokeStyle = mix(col, '#2a1a12', .4); c.lineWidth = 2.6 * s; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 6 * s, y - 18 * s, x + 4 * s, y - 32 * s); c.stroke();
+    c.fillStyle = col; for (const [dx, dy, w] of [[-16, -20, 18], [12, -28, 16], [-3, -38, 13]]) { c.beginPath(); c.ellipse(x + dx * s, y + dy * s, w * s, 4.5 * s, -.08, 0, 7); c.fill(); }
   }
   function roof(c, x, y, w, h, col, wall) { // Chinese hall roof with upturned eaves
     if (wall) { c.fillStyle = wall; c.fillRect(x + w * .12, y, w * .76, h * 1.4); }
     c.fillStyle = col; c.beginPath(); c.moveTo(x - w * .08, y - h * .1); c.quadraticCurveTo(x + w * .1, y, x + w * .2, y - h * .55); c.lineTo(x + w * .8, y - h * .55); c.quadraticCurveTo(x + w * .9, y, x + w * 1.08, y - h * .1); c.lineTo(x + w, y + h * .12); c.lineTo(x, y + h * .12); c.closePath(); c.fill();
+  }
+  // A hall: walls with warm lit windows under a curved roof.
+  function hall(c, x, y, w, h, roofCol, wallCol, lit) {
+    c.fillStyle = wallCol; c.fillRect(x + w * .1, y - h, w * .8, h + 40);
+    const n = Math.max(2, Math.round(w / 34));
+    for (let i = 0; i < n; i++) { const wx = x + w * .16 + i * (w * .68) / n; c.fillStyle = lit; c.fillRect(wx + 3, y - h * .72, w * .68 / n - 8, h * .45); }
+    roof(c, x, y - h - 2, w, Math.max(10, h * .45), roofCol);
   }
   function lantern(c, x, y, s, t) {
     const sw = Math.sin(t * 2 + x * .01) * .08; c.save(); c.translate(x, y); c.rotate(sw);
@@ -51,114 +97,196 @@ const SCENE = (() => {
     c.fillStyle = '#f4b630'; c.fillRect(-4 * s, 0, 8 * s, 2 * s); c.fillRect(-4 * s, 16 * s, 8 * s, 2 * s);
     c.strokeStyle = '#f4b630'; c.beginPath(); c.moveTo(0, 18 * s); c.lineTo(0, 26 * s); c.stroke(); c.restore();
   }
+  // Strings of red lanterns hanging across the top of the sky, with a warm glow around each.
+  function lanternString(c, camX, W, pf, y, t, s, sag) {
+    const gap = 300, off = camX * pf;
+    for (let i = Math.floor((off - gap) / gap); i <= Math.ceil((off + W + gap) / gap); i++) {
+      const x0 = i * gap - off, x1 = x0 + gap, cy = y + sag;
+      c.strokeStyle = 'rgba(90,50,30,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x0, y); c.quadraticCurveTo(x0 + gap / 2, cy + sag, x1, y); c.stroke();
+      for (const f of [.2, .5, .8]) {
+        const lx = x0 + gap * f, ly = (1 - f) * (1 - f) * y + 2 * (1 - f) * f * (cy + sag) + f * f * y;
+        const g = c.createRadialGradient(lx, ly + 10 * s, 2, lx, ly + 10 * s, 30 * s); g.addColorStop(0, 'rgba(255,180,90,.45)'); g.addColorStop(1, 'rgba(255,180,90,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(lx, ly + 10 * s, 30 * s, 0, 7); c.fill();
+        lantern(c, lx, ly + 8 * s, s * (f === .5 ? 1.15 : .9), t);
+      }
+    }
+  }
+  // Floating confetti and petals far behind the race.
+  function confetti(c, camX, W, t, cols, n, alpha) {
+    c.save(); c.globalAlpha = alpha;
+    for (let i = 0; i < n; i++) {
+      const sx = ((hash(i) * (W + 200) - camX * .12 + t * 8 * (1 + hash(i + 3))) % (W + 200) + W + 200) % (W + 200) - 100;
+      const sy = (hash(i + 40) * 260 + t * 14 * (.5 + hash(i + 9))) % 260;
+      c.save(); c.translate(sx, sy); c.rotate(t * (1 + hash(i + 5) * 2) + i); c.fillStyle = cols[i % cols.length]; c.fillRect(-2.5, -1.5, 5, 3); c.restore();
+    }
+    c.restore();
+  }
+  // Daytime fireworks: thin bright rays that bloom and fade.
+  function fireworks(c, W, t) {
+    for (let i = 0; i < 3; i++) {
+      const T = (t * .35 + i / 3) % 1, x = W * (.2 + .3 * i) + Math.sin(i * 5.1 + Math.floor(t * .35 + i / 3) * 2.3) * 60, y = 70 + i * 22, R = 14 + T * 34;
+      c.save(); c.globalAlpha = Math.max(0, 1 - T) * .75; c.strokeStyle = ['#ffffff', '#ffe08a', '#ff8a6a'][i]; c.lineWidth = 1.6; c.lineCap = 'round';
+      for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; c.beginPath(); c.moveTo(x + Math.cos(a) * R * .55, y + Math.sin(a) * R * .55); c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); c.stroke(); }
+      c.restore();
+    }
+  }
+  function beams(c, W, col) { // soft diagonal light shafts
+    c.fillStyle = col;
+    for (const [x, w] of [[W * .12, 46], [W * .38, 30], [W * .62, 56], [W * .86, 26]]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + w, 0); c.lineTo(x + w - 150, 300); c.lineTo(x - 150, 300); c.closePath(); c.fill(); }
+  }
+  function mistBand(c, W, y, h, col) { const g = c.createLinearGradient(0, y - h, 0, y + h); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, col); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, y - h, W, h * 2); }
+  // Fine grain, as in printed or vector-illustration art.
+  let grainTile = null; const grainPats = new WeakMap();
+  function grain(c, W) {
+    if (!grainTile) { grainTile = document.createElement('canvas'); grainTile.width = grainTile.height = 96; const x = grainTile.getContext('2d'), d = x.createImageData(96, 96);
+      for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() < .5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() * 16; }
+      x.putImageData(d, 0, 0); }
+    let pat = grainPats.get(c); if (!pat) { pat = c.createPattern(grainTile, 'repeat'); grainPats.set(c, pat); }
+    c.fillStyle = pat; c.fillRect(0, 0, W, GY);
+  }
+  function panda(c, x, y, t, k = '#4a5048', w = '#f3f3ea') {
+    const e = (X, Y, rx, ry, f) => { c.beginPath(); c.ellipse(X, Y, rx, ry, 0, 0, 7); c.fillStyle = f; c.fill(); };
+    e(x, y - 14, 16, 14, w); e(x - 10, y - 4, 7, 6, k); e(x + 10, y - 4, 7, 6, k);
+    e(x, y - 34, 13, 12, w); e(x - 9, y - 44, 5, 5, k); e(x + 9, y - 44, 5, 5, k);
+    e(x - 5, y - 35, 3.5, 4.5, k); e(x + 5, y - 35, 3.5, 4.5, k); e(x, y - 29, 2.5, 2, k);
+    const wave = Math.sin(t * 6) * .5; c.save(); c.translate(x + 14, y - 22); c.rotate(-1 + wave); e(0, -8, 5, 10, k); c.restore();
+  }
+  function mushroomHouse(c, x, y, s, wall, thatch, lit) { // Hani house with a thatched mushroom roof
+    c.fillStyle = wall; c.fillRect(x - 15 * s, y - 22 * s, 30 * s, 22 * s);
+    c.fillStyle = lit; c.fillRect(x - 4 * s, y - 15 * s, 8 * s, 9 * s);
+    c.fillStyle = thatch; c.beginPath(); c.moveTo(x - 27 * s, y - 20 * s); c.quadraticCurveTo(x - 24 * s, y - 46 * s, x, y - 48 * s); c.quadraticCurveTo(x + 24 * s, y - 46 * s, x + 27 * s, y - 20 * s); c.closePath(); c.fill();
+  }
+
+  // ---- the six backdrops
   const FAR = {
     terraces(c, camX, W, t) {
-      sun(c, W, W * .72, 92, 34, 'rgba(255,240,200,.9)');
-      ridge(c, camX, W, .06, 210, 90, 'rgba(150,140,170,.45)', 1);
-      ridge(c, camX, W, .14, 240, 80, 'rgba(120,130,140,.55)', 4);
-      mist(c, W, 230, 30, 'rgba(255,235,220,.7)');
+      const H = (col, d) => haze('terraces', col, d);
+      sun(c, W * .7, 150, 30, '#fff6dc', 'rgba(255,232,180,.75)');
+      ridge(c, camX, W, .04, 205, 85, H('#c98aa0', .55), 1, false, H('#ffd9c8', .3));
+      ridge(c, camX, W, .09, 232, 80, H('#a87a9c', .4), 4, false, H('#f8c8c0', .3));
+      mistBand(c, W, 236, 24, 'rgba(255,240,225,.8)');
       // terraced hillside: stacked curved paddies holding sky-coloured water
-      const s = camX * .3;
-      for (let row = 0; row < 7; row++) {
-        const y = 250 + row * 9, amp = 14 - row;
-        c.fillStyle = row % 2 ? '#8fb85a' : '#a9c97a'; c.beginPath(); c.moveTo(0, 400);
+      const s = camX * .22;
+      for (let row = 0; row < 6; row++) {
+        const y = 246 + row * 9, amp = 13 - row;
+        c.fillStyle = H(row % 2 ? '#8fbe5a' : '#a9cf78', .42 - row * .04); c.beginPath(); c.moveTo(0, 400);
         for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, y - amp * Math.sin((x + s) * .006 + row * .7));
         c.lineTo(W, 400); c.fill();
-        c.strokeStyle = 'rgba(255,230,200,.7)'; c.lineWidth = 2.5; c.beginPath();
+        c.strokeStyle = 'rgba(255,240,215,.85)'; c.lineWidth = 2; c.beginPath();
         for (let x = 0; x <= W + 8; x += 8) { const yy = y + 3 - amp * Math.sin((x + s) * .006 + row * .7); x ? c.lineTo(x, yy) : c.moveTo(x, yy); }
         c.stroke();
       }
+      each(camX, W, .3, 210, (x, i) => { if (hash(i + 4) < .55) mushroomHouse(c, x, 278 - hash(i) * 12, .8, H('#c49a74', .35), H('#9b7346', .3), '#ffd27a'); });
+      lanternString(c, camX, W, .18, 34, t, .9, 12);
+      confetti(c, camX, W, t, ['#e8414a', '#f2b822', '#ff9fb0'], 14, .55);
     },
     bamboo(c, camX, W, t) {
-      ridge(c, camX, W, .06, 200, 100, 'rgba(120,150,120,.4)', 2);
-      mist(c, W, 210, 40, 'rgba(240,248,230,.8)');
-      each(camX, W, .35, 26, (x, i) => { c.strokeStyle = mix('#7aa860', '#a8c890', hash(i + 3)); c.lineWidth = 4; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + 3, 60); c.stroke(); });
-      each(camX, W, .6, 40, (x, i) => {
-        c.strokeStyle = '#5f9a44'; c.lineWidth = 7; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + 6, 0); c.stroke();
-        c.strokeStyle = '#3f7030'; c.lineWidth = 2; for (let y = 40; y < 300; y += 46) { c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x + 10, y); c.stroke(); }
-        c.fillStyle = '#6fae4e'; for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(x + 14, 60 + k * 70 + hash(i) * 30, 14, 3.5, -.4, 0, 7); c.fill(); }
+      const H = (col, d) => haze('bamboo', col, d);
+      ridge(c, camX, W, .04, 190, 100, H('#8fae90', .55), 2, false);
+      ridge(c, camX, W, .08, 220, 70, H('#7fa486', .45), 6, false);
+      // far grove of thin stalks
+      each(camX, W, .16, 22, (x, i) => { c.strokeStyle = H('#8fbf78', .45 + hash(i + 3) * .1); c.lineWidth = 3; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + 2, -10); c.stroke(); });
+      each(camX, W, .1, 420, (x, i) => { if (hash(i + 2) < .6) { c.save(); c.translate(x + 20, 214 - hash(i) * 10); c.scale(.5, .5); panda(c, 0, 0, t, H('#4a5048', .55), H('#f3f3ea', .3)); c.restore(); } });
+      beams(c, W, 'rgba(255,252,225,.28)');
+      mistBand(c, W, 236, 40, 'rgba(245,250,230,.85)');
+      // nearer stalks with nodes and leaf sprays, still well behind the path
+      each(camX, W, .4, 46, (x, i) => {
+        const col = H('#6fa356', .28), node = H('#4f8a3c', .28);
+        c.strokeStyle = col; c.lineWidth = 6; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + 5, -10); c.stroke();
+        c.strokeStyle = node; c.lineWidth = 2; for (let y = 30 + hash(i) * 20; y < 290; y += 48) { c.beginPath(); c.moveTo(x - 3, y); c.lineTo(x + 8, y); c.stroke(); }
+        c.fillStyle = H('#7fb862', .25); for (let k = 0; k < 3; k++) { const ly = 40 + k * 72 + hash(i) * 30; for (let j = 0; j < 3; j++) { c.beginPath(); c.ellipse(x + 14 + j * 5, ly + j * 6, 13, 3.2, -.35 + j * .25, 0, 7); c.fill(); } }
       });
     },
     river(c, camX, W, t) {
-      ridge(c, camX, W, .05, 160, 110, 'rgba(110,130,140,.45)', 3, 1);
-      ridge(c, camX, W, .12, 200, 150, 'rgba(80,105,100,.6)', 7, 1);
-      mist(c, W, 220, 30, 'rgba(235,245,250,.75)');
-      ridge(c, camX, W, .22, 250, 90, '#4f6e5a', 11, 1);
-      each(camX, W, .22, 900, (x) => { // a junk boat with a red sail far away
-        c.fillStyle = '#3b2a1e'; c.beginPath(); c.moveTo(x, 262); c.lineTo(x + 50, 262); c.lineTo(x + 42, 270); c.lineTo(x + 8, 270); c.fill();
-        c.fillStyle = '#b8322a'; c.beginPath(); c.moveTo(x + 22, 260); c.lineTo(x + 24, 222); c.lineTo(x + 44, 232); c.lineTo(x + 40, 258); c.fill();
+      const H = (col, d) => haze('river', col, d);
+      sun(c, W * .25, 120, 24, '#fff7e4', 'rgba(255,236,200,.6)');
+      each(camX, W, .03, 110, (x, i) => peak(c, x, 225, 70 + hash(i) * 40, 110 + hash(i + 1) * 70, H('#9fb9cc', .55), H('#8aa6bd', .55)));
+      mistBand(c, W, 228, 26, 'rgba(255,246,236,.85)');
+      each(camX, W, .08, 140, (x, i) => peak(c, x, 250, 80 + hash(i + 5) * 50, 120 + hash(i + 6) * 70, H('#7e9fb4', .38), H('#6a8ca2', .38), H('#cfe6ef', .2)));
+      mistBand(c, W, 258, 18, 'rgba(255,246,236,.7)');
+      c.fillStyle = H('#8fc1d3', .25); c.fillRect(0, 262, W, 40); // the river behind the crossing
+      c.fillStyle = 'rgba(255,255,255,.45)'; each(camX, W, .2, 90, x => c.fillRect(x, 272 + (x % 3) * 6, 26, 2));
+      each(camX, W, .2, 900, (x) => { // a junk boat with a red sail
+        c.fillStyle = H('#4a3426', .3); c.beginPath(); c.moveTo(x, 270); c.lineTo(x + 50, 270); c.lineTo(x + 42, 278); c.lineTo(x + 8, 278); c.fill();
+        c.fillStyle = H('#c8322a', .2); c.beginPath(); c.moveTo(x + 22, 268); c.lineTo(x + 24, 230); c.lineTo(x + 44, 240); c.lineTo(x + 40, 266); c.fill();
       });
-      c.fillStyle = '#6f9fb5'; c.fillRect(0, 262, W, 40);
+      each(camX, W, .26, 240, (x, i) => { if (hash(i + 8) < .5) peak(c, x, 268, 70 + hash(i) * 30, 70 + hash(i + 2) * 40, H('#5f8a86', .25), H('#4e7774', .25), H('#bfe0d8', .2)); });
     },
     peaks(c, camX, W, t) {
-      sun(c, W, W * .3, 80, 26, 'rgba(255,250,240,.9)');
-      each(camX, W, .1, 120, (x, i) => { const h = 120 + hash(i) * 90; c.fillStyle = 'rgba(150,140,160,.45)'; c.beginPath(); c.roundRect(x, 300 - h, 34 + hash(i + 1) * 20, h + 100, 16); c.fill(); });
-      mist(c, W, 230, 40, 'rgba(255,255,255,.8)');
-      each(camX, W, .25, 150, (x, i) => { const h = 150 + hash(i + 9) * 80, w = 46 + hash(i + 2) * 24; c.fillStyle = '#7d7a86'; c.beginPath(); c.roundRect(x, 320 - h, w, h + 100, 20); c.fill(); c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(x + 6, 330 - h, 8, h); pine(c, x + w * .5, 322 - h, .9, '#2f5a3a'); });
-      for (let i = 0; i < 6; i++) cloud(c, ((i * 170 - camX * .4) % (W + 300) + W + 300) % (W + 300) - 150, 300 + (i % 2) * 14, 1.4, 'rgba(255,255,255,.95)');
+      const H = (col, d) => haze('peaks', col, d);
+      sun(c, W * .3, 90, 22, '#fffaf0', 'rgba(255,240,230,.6)');
+      each(camX, W, .05, 90, (x, i) => peak(c, x, 220, 34 + hash(i) * 20, 120 + hash(i + 1) * 80, H('#b6a6c4', .55), H('#a595b5', .55)));
+      cloudBank(c, camX, W, .08, 236, 'rgba(255,255,255,.92)', 22);
+      each(camX, W, .14, 120, (x, i) => { const w = 40 + hash(i + 2) * 22, h = 130 + hash(i + 9) * 70; peak(c, x, 258, w, h, H('#8e82a2', .35), H('#7a6f90', .35), H('#e2d8ee', .2)); pine(c, x + 2, 258 - h + 4, .7, H('#3f6a52', .3)); });
+      cloudBank(c, camX, W, .2, 276, 'rgba(255,255,255,.95)', 26);
+      for (let i = 0; i < 4; i++) flatCloud(c, ((i * 260 - camX * .1) % (W + 300) + W + 300) % (W + 300) - 150, 80 + (i % 2) * 40, 110, 'rgba(255,255,255,.8)', 'rgba(255,255,255,.6)');
     },
     wall(c, camX, W, t) {
-      ridge(c, camX, W, .06, 190, 100, '#a9b6c8', 5);
-      ridge(c, camX, W, .06, 186, 100, 'rgba(255,255,255,.0)', 5);
-      ridge(c, camX, W, .16, 240, 110, '#7e8ea2', 8);
+      const H = (col, d) => haze('wall', col, d);
+      ridge(c, camX, W, .04, 190, 100, H('#93a8c9', .35), 5, true, '#ffffff');
+      const ry = ridge(c, camX, W, .12, 240, 105, H('#6f87ad', .2), 8, false, '#ffffff');
       // the wall snaking over the ridge, with watchtowers
-      const s = camX * .16; c.strokeStyle = '#c9b9a2'; c.lineWidth = 5; c.beginPath();
-      const ry = x => { const wx = s + x; const y = Math.sin(wx * .004 + 8) * .5 + Math.sin(wx * .011 + 16) * .3 + Math.sin(wx * .023 + 24) * .2; return 240 - 110 * (y * .5 + .5) + 2; };
-      for (let x = 0; x <= W; x += 6) x ? c.lineTo(x, ry(x)) : c.moveTo(x, ry(x)); c.stroke();
-      each(camX, W, .16, 220, (x) => { if (x < -20 || x > W + 20) return; const y = ry(x); c.fillStyle = '#b9a88f'; c.fillRect(x - 7, y - 16, 14, 16); c.fillStyle = '#f4f7fb'; c.fillRect(x - 8, y - 18, 16, 3); });
-      ridge(c, camX, W, .3, 280, 60, '#e9eef5', 12);
+      c.strokeStyle = '#b89c80'; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath();
+      for (let x = 0; x <= W; x += 6) x ? c.lineTo(x, ry(x) - 2) : c.moveTo(x, ry(x) - 2); c.stroke();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); for (let x = 0; x <= W; x += 6) x ? c.lineTo(x, ry(x) - 5) : c.moveTo(x, ry(x) - 5); c.stroke();
+      each(camX, W, .12, 200, (x) => { if (x < -20 || x > W + 20) return; const y = ry(x); c.fillStyle = '#a88c72'; c.fillRect(x - 8, y - 20, 16, 18); roof(c, x - 11, y - 22, 22, 7, '#7a4a3a'); c.fillStyle = '#fff'; c.fillRect(x - 11, y - 27, 22, 2.5); });
+      ridge(c, camX, W, .3, 292, 46, '#eef3fa', 12, false, '#ffffff');
+      lanternString(c, camX, W, .16, 34, t, .85, 12);
     },
     palace(c, camX, W, t) {
-      sun(c, W, W * .6, 110, 46, 'rgba(255,240,190,.85)');
-      for (let i = 0; i < 5; i++) cloud(c, ((i * 230 - camX * .08) % (W + 300) + W + 300) % (W + 300) - 150, 70 + (i % 3) * 30, 1.1, 'rgba(255,240,220,.6)');
-      each(camX, W, .2, 160, (x, i) => roof(c, x, 240 - hash(i) * 20, 120, 26, '#d99a1e', '#a8202a'));
-      mist(c, W, 262, 20, 'rgba(255,220,170,.6)');
-      each(camX, W, .45, 230, (x, i) => roof(c, x, 250, 180, 34, '#e7a923', '#b3172a'));
+      const H = (col, d) => haze('palace', col, d);
+      sun(c, W * .62, 150, 40, '#fff4d0', 'rgba(255,230,160,.7)');
+      fireworks(c, W, t);
+      for (let i = 0; i < 4; i++) flatCloud(c, ((i * 280 - camX * .06) % (W + 340) + W + 340) % (W + 340) - 170, 110 + (i % 2) * 40, 140, H('#ffd9a8', .2), 'rgba(255,248,230,.7)');
+      each(camX, W, .14, 170, (x, i) => hall(c, x, 246 - hash(i) * 22, 130, 30, H('#e2a24a', .4), H('#c5604a', .45), H('#ffe2a0', .3)));
+      mistBand(c, W, 252, 20, 'rgba(255,236,190,.75)');
+      each(camX, W, .32, 260, (x, i) => hall(c, x, 288, 200, 40, H('#eaa62a', .18), H('#b8323a', .25), '#ffd27a'));
+      cloudBank(c, camX, W, .36, 296, 'rgba(255,250,240,.95)', 18);
+      lanternString(c, camX, W, .22, 34, t, 1, 14);
+      confetti(c, camX, W, t, ['#e8414a', '#f2b822', '#ffffff'], 22, .7);
     }
   };
-  function far(c, camX, W, rid, t) { FAR[rid](c, camX, W, t); }
-  // Decorations standing just behind the path, in world coordinates.
+  function far(c, camX, W, rid, t) {
+    FAR[rid](c, camX, W, t);
+    // soften everything just above the path so the race reads on top of it
+    const g = c.createLinearGradient(0, 230, 0, GY); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, mix(SKY[rid][1], '#ffffff', .3) + '99');
+    c.fillStyle = g; c.fillRect(0, 230, W, GY - 230);
+    grain(c, W);
+  }
+  // Nothing stands on the path any more except things you play with; this only adds pebbles and roots in the soil.
   function near(c, rid, x0, x1, t, seed, skip) {
-    const gap = 260;
-    for (let i = Math.floor(x0 / gap); i <= Math.ceil(x1 / gap); i++) {
-      const x = i * gap + hash(i + seed) * 120, h = hash(i * 3 + seed);
-      if (x < x0 || x > x1 || (skip && (skip(x - 30) || skip(x + 30)))) continue;
-      if (rid === 'terraces' && h < .35) { // Hani mushroom house
-        c.fillStyle = '#c9a77a'; c.fillRect(x - 16, GY - 24, 32, 24); c.fillStyle = '#6b4a2a'; c.fillRect(x - 4, GY - 14, 8, 14);
-        c.fillStyle = '#b08a4a'; c.beginPath(); c.ellipse(x, GY - 28, 28, 18, 0, Math.PI, 0); c.fill(); c.fillStyle = '#d8b878'; c.beginPath(); c.ellipse(x, GY - 30, 22, 12, 0, Math.PI, 0); c.fill();
-      } else if (rid === 'terraces' && h < .6) { c.fillStyle = '#e45a6a'; for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(x + k * 6 - 15, GY - 4 - (k % 2) * 4, 3, 0, 7); c.fill(); } }
-      if (rid === 'bamboo') {
-        c.strokeStyle = '#4c8a36'; c.lineWidth = 9; c.beginPath(); c.moveTo(x, GY); c.lineTo(x + 4, GY - 220); c.stroke();
-        c.strokeStyle = '#2f6024'; c.lineWidth = 2; for (let y = GY - 40; y > GY - 220; y -= 44) { c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 9, y); c.stroke(); }
-        if (h < .22) panda(c, x + 30, GY, t);
-      }
-      if (rid === 'river' && h < .3) { c.fillStyle = '#6a7a5a'; c.beginPath(); c.ellipse(x, GY, 22, 10, 0, Math.PI, 0); c.fill(); }
-      if (rid === 'peaks' && h < .5) pine(c, x, GY, 1.2, '#2f5a3a');
-      if (rid === 'wall') { // parapet with crenellations at the back of the walkway
-        c.fillStyle = '#a99886'; c.fillRect(x - 130, GY - 30, 260, 30);
-        for (let k = -130; k < 130; k += 26) { c.fillRect(x + k, GY - 42, 16, 12); c.fillStyle = '#f4f7fb'; c.fillRect(x + k - 1, GY - 44, 18, 3); c.fillStyle = '#a99886'; }
-        if (h < .25) { c.fillStyle = '#9a8a78'; c.fillRect(x - 40, GY - 120, 80, 120); c.fillStyle = '#3b2a22'; c.beginPath(); c.roundRect(x - 14, GY - 46, 28, 46, [14, 14, 0, 0]); c.fill(); roof(c, x - 50, GY - 124, 100, 22, '#5a4a40'); c.fillStyle = '#f4f7fb'; c.fillRect(x - 52, GY - 140, 104, 5); }
-      }
-      if (rid === 'palace') { c.fillStyle = '#a8172a'; c.fillRect(x - 130, GY - 70, 260, 70); roof(c, x - 140, GY - 70, 280, 16, '#e7a923'); if (h < .6) lantern(c, x, GY - 52, 1.1, t); }
+    const col = mix(GROUND[rid][1], '#000000', .14);
+    for (let i = Math.floor(x0 / 90); i <= Math.ceil(x1 / 90); i++) {
+      const x = i * 90 + hash(i + seed) * 60; if (x < x0 || x > x1 || (skip && skip(x))) continue;
+      c.fillStyle = col; c.beginPath(); c.ellipse(x, GY + 34 + hash(i * 7) * 40, 4 + hash(i) * 4, 2.5, 0, 0, 7); c.fill();
     }
   }
-  function panda(c, x, y, t) {
-    const e = (X, Y, rx, ry, f) => { c.beginPath(); c.ellipse(X, Y, rx, ry, 0, 0, 7); c.fillStyle = f; c.fill(); };
-    e(x, y - 14, 16, 14, '#f7f5f0'); e(x - 10, y - 4, 7, 6, '#222'); e(x + 10, y - 4, 7, 6, '#222');
-    e(x, y - 34, 13, 12, '#f7f5f0'); e(x - 9, y - 44, 5, 5, '#222'); e(x + 9, y - 44, 5, 5, '#222');
-    e(x - 5, y - 35, 3.5, 4.5, '#222'); e(x + 5, y - 35, 3.5, 4.5, '#222'); e(x, y - 29, 2.5, 2, '#222');
-    const wave = Math.sin(t * 6) * .5; c.save(); c.translate(x + 14, y - 22); c.rotate(-1 + wave); e(0, -8, 5, 10, '#222'); c.restore();
-  }
+  // The path. A bright lip sits on top with a dark edge line, so it is always clear where you can stand.
   function ground(c, rid, x0, x1, floating) {
-    const [top, soil] = GROUND[rid];
+    const [lip, soil, stripe] = GROUND[rid];
     if (floating) { // granite peak top over the clouds
-      c.fillStyle = '#8a8680'; c.beginPath(); c.roundRect(x0, GY, x1 - x0, 140, [10, 10, 30, 30]); c.fill();
-      c.fillStyle = '#a7a39c'; c.fillRect(x0, GY, x1 - x0, 8); return;
+      c.fillStyle = soil; c.beginPath(); c.roundRect(x0, GY, x1 - x0, 140, [10, 10, 30, 30]); c.fill();
+      c.fillStyle = stripe; c.fillRect(x0 + 6, GY + 30, x1 - x0 - 12, 6); c.fillRect(x0 + 10, GY + 60, x1 - x0 - 20, 5);
+      c.fillStyle = lip; c.beginPath(); c.roundRect(x0, GY - 2, x1 - x0, 12, [8, 8, 2, 2]); c.fill();
+      c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x0, GY - 2, x1 - x0, 142, [10, 10, 30, 30]); c.stroke();
+      return;
     }
     c.fillStyle = soil; c.fillRect(x0, GY, x1 - x0, 110);
-    if (rid === 'wall') { c.fillStyle = '#b4a593'; c.fillRect(x0, GY + 6, x1 - x0, 104); c.strokeStyle = 'rgba(80,60,50,.35)'; c.lineWidth = 1; for (let y = GY + 20; y < 400; y += 16) { c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); } }
-    if (rid === 'palace') { c.fillStyle = '#e8d7b5'; c.fillRect(x0, GY + 4, x1 - x0, 14); }
-    c.fillStyle = top; c.fillRect(x0, GY - 2, x1 - x0, 8);
+    if (rid === 'wall') { // stone walkway: mortar lines in brick courses
+      c.strokeStyle = 'rgba(80,60,50,.35)'; c.lineWidth = 1;
+      for (let y = GY + 22, r = 0; y < 400; y += 16, r++) { c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); for (let x = Math.ceil(x0 / 40) * 40 + (r % 2) * 20; x < x1; x += 40) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 16); c.stroke(); } }
+    } else {
+      c.fillStyle = stripe; c.fillRect(x0, GY + 40, x1 - x0, 8); c.fillRect(x0, GY + 74, x1 - x0, 5);
+    }
+    // shadow under the lip, the lip, and its bumpy top edge
+    c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(x0, GY + 10, x1 - x0, 5);
+    c.fillStyle = lip; c.fillRect(x0, GY - 2, x1 - x0, 12);
+    c.fillStyle = mix(lip, '#ffffff', .35); c.fillRect(x0, GY - 2, x1 - x0, 3);
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, GY - 2); c.lineTo(x1, GY - 2); c.stroke();
+    c.strokeStyle = 'rgba(42,23,18,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x0, GY + 10); c.lineTo(x1, GY + 10); c.stroke();
+    if (rid === 'palace') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
   }
-  return { sky, far, near, ground, lantern, roof, cloud, GY, hash };
+  // The dark edge where the path stops at a river bank or a cliff.
+  function edge(c, x, dir) { c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, GY - 2); c.lineTo(x, GY + 14); c.stroke(); }
+  return { sky, far, near, ground, edge, lantern, roof, cloud, GY, hash, INK };
 })();
