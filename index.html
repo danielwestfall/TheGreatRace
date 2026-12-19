@@ -17,7 +17,7 @@
 <body>
 <header class="top">
   <a class="logo" href="#"><span class="han">十二生肖</span> The Great Race</a>
-  <nav class="scroll"><a href="#">Home</a><a href="#play">Play</a><a href="#animals">Animals</a><a href="#places">Places</a><a href="#finder">Birthday</a></nav>
+  <nav class="scroll"><a href="#">Home</a><a href="#play">Play</a><a href="#animals">Animals</a><a href="#watch">Story</a><a href="#places">Places</a><a href="#finder">Birthday</a></nav>
 </header>
 <main>
   <section id="v-home">
@@ -26,7 +26,7 @@
         <div>
           <h1>The Great Race</h1>
           <p class="lead">Long ago the Jade Emperor called every animal to a race. The first twelve to reach his palace would each give their name to a year. Play as any of them, race through real places in China, and find out how the zodiac came to be.</p>
-          <p class="row"><a class="btn big" href="#play">Play the race</a> <a class="btn ghost" href="#finder">Find your animal</a></p>
+          <p class="row"><a class="btn big" href="#play">Play the race</a> <a class="btn ghost" href="#watch">Watch the story</a> <a class="btn ghost" href="#finder">Find your animal</a></p>
           <p class="small" id="nextyear"></p>
         </div>
         <div class="wheel" id="wheel"></div>
@@ -59,10 +59,23 @@
     <div class="band play">
       <div class="wrap" id="pick">
         <h1>Choose your animal</h1>
-        <p>Each animal has its own story, its own special move and its own ending.</p>
-        <div class="seg" id="mode" role="group" aria-label="Race pace"><button data-m="gentle" aria-pressed="true">Gentle race</button><button data-m="legend" aria-pressed="false">Legendary race</button></div>
+        <p>Each animal has its own story, its own special move and its own ending. Or sit back and <button class="btn ghost sm-btn" id="watch-btn" type="button">Watch the whole story</button></p>
+        <div class="seg" id="mode" role="group" aria-label="Difficulty"><button data-m="easy" aria-pressed="false">Easy</button><button data-m="normal" aria-pressed="true">Normal</button><button data-m="legend" aria-pressed="false">Legendary</button></div>
+        <p class="small mode-note" id="mode-note"></p>
         <div class="grid" id="grid"></div>
         <div class="yang-pick" id="yang-pick"></div>
+      </div>
+      <div class="wrap" id="watch" hidden>
+        <div class="frame"><canvas id="scv" aria-label="The story of the Great Race, told in pictures."></canvas></div>
+        <p class="sr" id="watch-text" aria-live="polite"></p>
+        <div class="pad">
+          <button class="ctl sm" id="w-prev">◀ Back</button>
+          <button class="ctl" id="w-pause">Pause</button>
+          <button class="ctl sm" id="w-next">Next ▶</button>
+          <span class="spacer"></span>
+          <button class="ctl sm" id="w-nar" aria-pressed="true">Narrator on</button>
+          <button class="ctl sm" id="w-quit">Leave the story</button>
+        </div>
       </div>
       <div class="wrap" id="stage" hidden>
         <div class="frame"><canvas id="cv" aria-label="The race. Press Space to jump, F to sprint and E for your special move."></canvas></div>
@@ -114,14 +127,7 @@
     <div class="band">
       <div class="wrap">
         <h2>The five elements</h2>
-        <div class="els">
-          <div><b>Metal 金</b><span>Years ending in 0 or 1</span></div>
-          <div><b>Water 水</b><span>Years ending in 2 or 3</span></div>
-          <div><b>Wood 木</b><span>Years ending in 4 or 5</span></div>
-          <div><b>Fire 火</b><span>Years ending in 6 or 7</span></div>
-          <div><b>Earth 土</b><span>Years ending in 8 or 9</span></div>
-        </div>
-        <p>Twelve animals times five elements make a 60-year cycle, so each pairing, like the Fire Horse, comes around once every 60 years.</p>
+        <div id="els-more"></div>
       </div>
     </div>
   </section>
@@ -141,6 +147,7 @@
 <script src="js/scenes.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/game.js"></script>
+<script src="js/story.js"></script>
 <script src="js/narrate.js"></script>
 <script src="js/site.js"></script>
 </body>

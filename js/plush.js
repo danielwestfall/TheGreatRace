@@ -25,6 +25,29 @@ const PLUSH = (() => {
   const mk = () => { const e = document.createElement('canvas'); e.width = 300; e.height = 260; return e; };
   const OC = mk(), SC = mk(), oc = OC.getContext('2d'), sc = SC.getContext('2d');
   const PSEL = id => id; // which drawing routine an id uses
+  // Element looks: a soft glow behind the toy, a little badge, and something drifting around it.
+  const EL_LOOK = { Wood: { c: '#4fae4a', han: '木' }, Fire: { c: '#ff5a2a', han: '火' }, Earth: { c: '#c8923a', han: '土' }, Metal: { c: '#e8c45a', han: '金' }, Water: { c: '#3a8ad8', han: '水' } };
+  const hgt = p => (p.hr ? p.leg + p.bh * 2 + p.hr : 40) * p.s;
+  function aura(c, el, p, t, flip) {
+    const L = EL_LOOK[el], h = hgt(p), cy = -h * .55, R = h * .85 + 10;
+    const g = c.createRadialGradient(0, cy, R * .2, 0, cy, R); g.addColorStop(0, L.c + '55'); g.addColorStop(1, L.c + '00');
+    c.fillStyle = g; c.beginPath(); c.arc(0, cy, R, 0, 7); c.fill();
+    for (let i = 0; i < 4; i++) { // drifting motif
+      const k = (t * .6 + i / 4) % 1, ax = Math.cos(i * 1.7 + t) * (R * .8), ay = cy + R * .5 - k * R * 1.3;
+      c.save(); c.globalAlpha = Math.sin(k * Math.PI) * .9; c.translate(ax, ay);
+      if (el === 'Fire') { c.fillStyle = i % 2 ? '#ffcc3a' : '#ff6a2a'; c.beginPath(); c.moveTo(0, -6); c.quadraticCurveTo(4, 0, 0, 4); c.quadraticCurveTo(-4, 0, 0, -6); c.fill(); }
+      if (el === 'Water') { c.strokeStyle = '#bfe6ff'; c.lineWidth = 1.4; c.beginPath(); c.arc(0, 0, 2.5 + i % 2, 0, 7); c.stroke(); }
+      if (el === 'Wood') { c.rotate(t * 2 + i); c.fillStyle = '#7fcf5a'; c.beginPath(); c.ellipse(0, 0, 4.5, 2, 0, 0, 7); c.fill(); }
+      if (el === 'Metal') { c.fillStyle = '#fff6c8'; c.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, r = j % 2 ? 1.2 : 4; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.fill(); }
+      if (el === 'Earth') { c.fillStyle = '#a8835a'; c.beginPath(); c.ellipse(0, 0, 3, 2.3, i, 0, 7); c.fill(); }
+      c.restore();
+    }
+  }
+  function badge(c, el, p, t, flip) {
+    const L = EL_LOOK[el], h = hgt(p), bx = (flip ? 1 : -1) * Math.max(14, (p.bw || 16) * p.s * .7), by = -h - 4 + Math.sin(t * 3) * 1.5;
+    c.fillStyle = L.c; c.strokeStyle = OUTLINE; c.lineWidth = 1.8; c.beginPath(); c.arc(bx, by, 8, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#ffffff'; c.font = '700 10px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(L.han, bx, by + 3.5); c.textAlign = 'start';
+  }
 
   function ell(c, x, y, rx, ry, fill, rot = 0) { c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, 7); c.fillStyle = fill; c.fill(); }
   function soft(c, x, y, r, col) { // radial fill lit from the upper left
@@ -190,19 +213,21 @@ const PLUSH = (() => {
     sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalCompositeOperation = 'copy'; sc.drawImage(OC, 0, 0);
     sc.globalCompositeOperation = 'source-in'; sc.fillStyle = OUTLINE; sc.fillRect(0, 0, Wd, Ht); sc.globalCompositeOperation = 'source-over';
     c.save(); c.translate(x, y);
+    if (st.el && EL_LOOK[st.el]) aura(c, st.el, p, t, sx < 0);
     const ow = st.thin ? 1.4 : 2.3, sw = Wd / ps, sh = Ht / ps;
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.drawImage(SC, 0, 0, Wd, Ht, -BX + Math.cos(a) * ow, -BT + Math.sin(a) * ow, sw, sh); }
     c.drawImage(OC, 0, 0, Wd, Ht, -BX, -BT, sw, sh);
+    if (st.el && EL_LOOK[st.el]) badge(c, st.el, p, t, sx < 0);
     c.restore();
   }
   // Height of the animal's back above its feet, for riders.
   const back = id => ({ ox: 40, horse: 4, dragon: 30 }[id] || 26) * (P[id] ? P[id].s : 1);
-  function portrait(cv, id) {
+  function portrait(cv, id, el) {
     const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     cv.width = (r.width || 96) * d; cv.height = (r.height || 96) * d;
     const c = cv.getContext('2d'); c.scale(d * (r.width || 96) / 96, d * (r.height || 96) / 96);
     ell(c, 48, 82, 26, 5, 'rgba(0,0,0,.12)');
-    draw(c, id, id === 'dragon' ? 58 : 40, 82, 1.3, { run: false });
+    draw(c, id, id === 'dragon' ? 58 : 40, 82, 1.3, { run: false, el });
   }
   return { draw, back, portrait, mix };
 })();

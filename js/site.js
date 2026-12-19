@@ -4,7 +4,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const ALL = [...ANIMALS, CAT], byId = id => ALL.find(a => a.id === id), regById = id => REGIONS.find(r => r.id === id);
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  let prog = { done: {}, cards: [] }, pick = null, mode = 'gentle';
+  let prog = { done: {}, cards: [] }, pick = null, mode = 'normal';
   try { prog = Object.assign(prog, JSON.parse(localStorage.getItem('gr-progress') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('gr-progress', JSON.stringify(prog)); } catch (e) {} };
   const catOpen = () => !!prog.done.rat;
@@ -18,9 +18,14 @@
   const nextNY = thisZ + 1, nl = lny(nextNY);
 
   // ---- portraits
-  function paintPortraits(root = document) { root.querySelectorAll('canvas[data-p]').forEach(cv => PLUSH.portrait(cv, cv.dataset.p)); }
+  function paintPortraits(root = document) { root.querySelectorAll('canvas[data-p]').forEach(cv => PLUSH.portrait(cv, cv.dataset.p, cv.dataset.el || undefined)); }
+  const pc = (id, cls = '', el = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '"' + (el ? ' data-el="' + el + '"' : '') + ' aria-hidden="true"></canvas>';
+  // ---- elements
+  let elFor = {}; try { elFor = JSON.parse(localStorage.getItem('gr-el') || '{}'); } catch (e) {}
+  const elOf = id => elFor[id] || byId(id).el || 'Fire';
+  const setElFor = (id, el) => { elFor[id] = el; try { localStorage.setItem('gr-el', JSON.stringify(elFor)); } catch (e) {} };
+  const pairLine = (id, el) => ((ELEMENT_PAIRS[id] || {})[el] || '').replace(/\{N\}/g, YANG.name);
   const yangSeg = () => '<div class="seg" role="group" aria-label="Show 羊 as">' + YANG.FORMS.map(f => '<button data-yang="' + f + '" aria-pressed="' + (YANG.form === f) + '">' + YANG.NAMES[f] + '</button>').join('') + '</div>';
-  const pc = (id, cls = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '" aria-hidden="true"></canvas>';
 
   // ---- views
   function show(v) {
@@ -29,12 +34,14 @@
     const el = $('#v-' + v); if (el) el.hidden = false;
     $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v || (v === 'home' && a.getAttribute('href') === '#')));
     if (v !== 'play') { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; }
+    if (STORYMODE.state) { STORYMODE.stop(); $('#watch').hidden = true; $('#pick').hidden = false; }
     paintPortraits(el || document);
     window.scrollTo(0, 0);
   }
   function route() {
     const h = location.hash.slice(1);
     if (!h) return show('home');
+    if (h === 'watch') { show('play'); return watch(); }
     if (['play', 'animals', 'places', 'finder'].includes(h)) { if (h === 'play') renderPick(); return show(h); }
     if (byId(h)) { renderAnimal(byId(h)); return show('animal'); }
     if (regById(h)) { renderRegion(regById(h)); return show('region'); }
@@ -42,7 +49,28 @@
   }
 
   // ---- home
+  function renderElements() {
+    const box = $('#els-more'); if (!box) return;
+    const P = (i, r) => [210 + Math.sin(i * 2 * Math.PI / 5) * r, 175 - Math.cos(i * 2 * Math.PI / 5) * r];
+    const sh = (a, b, k) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); return [a[0] + dx * k / L, a[1] + dy * k / L, b[0] - dx * k / L, b[1] - dy * k / L]; };
+    const ln = (a, b, col, w, dash, m) => { const [x1, y1, x2, y2] = sh(a, b, 44); return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + col + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="5 5"' : '') + ' marker-end="url(#' + m + ')"/>'; };
+    let svg = '<svg viewBox="0 0 420 350" class="cycle" role="img" aria-label="The five elements cycle. Solid arrows: Wood feeds Fire, Fire feeds Earth, Earth feeds Metal, Metal feeds Water, Water feeds Wood. Dashed arrows: Wood checks Earth, Earth checks Water, Water checks Fire, Fire checks Metal, Metal checks Wood.">' +
+      '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3001b"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a7a6a"/></marker></defs>';
+    for (let i = 0; i < 5; i++) svg += ln(P(i, 130), P((i + 2) % 5, 130), '#8a7a6a', 2, 1, 'ah2');
+    for (let i = 0; i < 5; i++) svg += ln(P(i, 130), P((i + 1) % 5, 130), '#b3001b', 3, 0, 'ah');
+    EL_LIST.forEach((e, i) => { const [x, y] = P(i, 130); svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="38" fill="' + ELEMENTS[e].c + '"/><text x="' + x.toFixed(1) + '" y="' + (y + 2).toFixed(1) + '" text-anchor="middle" class="ch">' + ELEMENTS[e].han + '</text><text x="' + x.toFixed(1) + '" y="' + (y + 22).toFixed(1) + '" text-anchor="middle" class="nm">' + e + '</text>'; });
+    svg += '</svg>';
+    const ends = { Metal: '0 or 1', Water: '2 or 3', Wood: '4 or 5', Fire: '6 or 7', Earth: '8 or 9' };
+    box.innerHTML = '<div class="two-t cyc">' + svg + '<div><h3>How the elements work together</h3><p>The five elements, 五行 (wǔxíng), are five kinds of energy that the ancient Chinese saw in everything: the seasons, the directions, colours, and people\u2019s characters.</p>' +
+      '<p><b class="red">Each element feeds the next</b> (solid arrows, 相生 xiāngshēng): Wood feeds Fire, Fire makes Earth, Earth grows Metal, Metal gathers Water, and Water nourishes Wood.</p>' +
+      '<p><b>Each element also keeps another in check</b> (dashed arrows, 相克 xiāngkè): Wood breaks up Earth, Earth holds back Water, Water puts out Fire, Fire melts Metal, and Metal cuts Wood.</p>' +
+      '<p>Every year has an animal and an element, set by the last digit of the year. Twelve animals and five elements make a 60-year cycle, so each pairing, like the Fire Horse, comes around once every 60 years.</p></div></div>' +
+      '<div class="elcards">' + EL_LIST.map(e => { const E = ELEMENTS[e]; return '<div class="elcard" style="--ec:' + E.c + '"><p class="big"><span class="han">' + E.han + '</span> ' + e + ' <span class="py">' + E.py + '</span></p><p class="small">Years ending in ' + ends[e] + '</p><p>' + E.more + '</p>' +
+        '<ul class="elfacts"><li><b>Season</b> ' + E.season + '</li><li><b>Direction</b> ' + E.direction + '</li><li><b>Colour</b> ' + E.colour + '</li><li><b>Virtue</b> ' + E.virtue + '</li><li><b>Said to be</b> ' + E.traits.join(', ') + '</li></ul>' +
+        '<p class="small">' + E.why + '</p><p class="small"><b>In the race: ' + E.power.n + '.</b> ' + esc(E.power.d) + '</p></div>'; }).join('') + '</div>';
+  }
   function renderHome() {
+    renderElements();
     const wheel = $('#wheel');
     wheel.innerHTML = ANIMALS.map((a, i) => {
       const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
@@ -63,7 +91,7 @@
       SCENE.sky(c, W, id, id, 0); SCENE.far(c, 900, W, id, 1);
       if (id === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (id === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, id, W * .1, W * .6, true); } else SCENE.ground(c, id, 0, W, false);
       if (id !== 'river' && id !== 'peaks') SCENE.near(c, id, 0, W, 1, 3);
-      PLUSH.draw(c, ANIMALS[REGIONS.findIndex(x => x.id === id) * 2].id, W * .45, id === 'river' ? 310 : 300, 1, {});
+      PLUSH.draw(c, cv.dataset.a || ANIMALS[REGIONS.findIndex(x => x.id === id) * 2].id, W * .45, id === 'river' ? 310 : 300, 1, {});
     });
   }
 
@@ -91,6 +119,9 @@
       (cat ? '' : '<div class="band alt"><div class="wrap"><h2>Years of the ' + a.name + '</h2><ul class="years">' +
         ys.map(y => { const l = lny(y); return '<li><b>' + y + '</b> ' + elementOf(y) + ' ' + a.name + '<span>from ' + MON[l.m - 1].slice(0, 3) + ' ' + l.d + '</span></li>'; }).join('') +
         '</ul><p class="small">Each zodiac year starts on Lunar New Year, so a birthday in January or early February may belong to the year before. <a href="#finder">Check a birthday</a>.</p></div></div>') +
+      (cat ? '' : '<div class="band"><div class="wrap"><h2>The ' + a.name + ' in each element</h2><p>Every year has an animal and one of the five elements, so each animal comes in five kinds. Its fixed element, ' + a.el + ', is its natural home.</p><div class="elrows">' +
+        EL_LIST.map(el => { const yrs = yearsOf(i).filter(y => elementOf(y) === el); return '<div class="elrow" style="--ec:' + ELEMENTS[el].c + '">' + pc(a.id, 'sm', el) + '<div><h3>' + el + ' ' + a.name + ' <span class="han">' + ELEMENTS[el].han + a.han + '</span>' + (el === a.el ? ' <span class="tag">fixed element</span>' : '') + '</h3><p>' + esc(pairLine(a.id, el)) + '</p><p class="small">Years: ' + yrs.join(', ') + '</p></div></div>'; }).join('') +
+        '</div></div></div>') +
       '<div class="band"><div class="wrap two-t"><div><h2>Did you know?</h2><p>' + esc(a.fact) + '</p></div><div><h2>Other tellings</h2><p>' + esc(a.other) + '</p></div></div></div>' +
       '<div class="band alt"><div class="wrap pager">' + pager(ALL, ALL.indexOf(a), x => 'The ' + x.name) + '</div></div>';
   }
@@ -121,15 +152,23 @@
     const l = lny(y), before = m * 100 + d < l.m * 100 + l.d, zy = before ? y - 1 : y;
     const a = animalOf(zy), el = elementOf(zy), E = ELEMENTS[el], yy = zy % 2 ? 'Yin' : 'Yang';
     const zl = lny(zy);
-    out.innerHTML = '<div class="result">' + pc(a.id, 'mid') + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + '</p>' +
+    out.innerHTML = '<div class="result">' + pc(a.id, 'mid', el) + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + '</p>' +
       '<h2>You are ' + (/^[AEIOU]/.test(el) ? 'an ' : 'a ') + el + ' ' + a.name + ' <span class="han">' + E.han + a.han + '</span></h2>' +
       '<p>Your zodiac year began on ' + MON[zl.m - 1] + ' ' + zl.d + ', ' + zy + '. ' + (before ? 'Your birthday comes before Lunar New Year ' + y + ' (' + MON[l.m - 1] + ' ' + l.d + '), so you belong to the year before.' : '') + '</p>' +
-      '<p><b>' + el + ' ' + E.han + ' (' + E.py + '):</b> ' + E.d + ' <b>' + yy + '</b> year. The ' + a.name + ' is said to be ' + a.traits.join(', ').toLowerCase() + '.</p>' +
-      '<p class="row"><a class="btn" href="#' + a.id + '">About the ' + a.name + '</a> <a class="btn ghost" href="#play" data-go="' + a.id + '">Race as the ' + a.name + '</a></p></div></div>';
+      '<p class="lead">' + esc(pairLine(a.id, el)) + '</p>' +
+      '<p><b>' + el + ' ' + E.han + ' (' + E.py + '):</b> ' + E.more + ' It is a <b>' + yy + '</b> year. The ' + a.name + ' is said to be ' + a.traits.join(', ').toLowerCase() + '.</p>' +
+      '<ul class="elfacts"><li><b>Season</b> ' + E.season + '</li><li><b>Direction</b> ' + E.direction + '</li><li><b>Colour</b> ' + E.colour + '</li><li><b>Virtue</b> ' + E.virtue + '</li><li><b>Feeds</b> ' + E.feeds + '</li><li><b>Keeps in check</b> ' + E.checks + '</li></ul>' +
+      '<p class="small">In the race, ' + el + ' gives you <b>' + E.power.n + '</b>: ' + esc(E.power.d) + '</p>' +
+      '<p class="row"><a class="btn" href="#play" data-go="' + a.id + '" data-el="' + el + '">Race as your ' + el + ' ' + a.name + '</a> <a class="btn ghost" href="#' + a.id + '">About the ' + a.name + '</a></p></div></div>';
     paintPortraits(out);
   }
 
   // ---- play
+  const MODE_NOTE = {
+    easy: 'A gentle race. The others are slower, and everyone lines up together again at the start of each stage.',
+    normal: 'A fair race. Everyone keeps their place between stages.',
+    legend: 'Fate holds every animal to its place in the legend. To finish higher, defy fate: collect every red envelope and treasure card, and use your power at just the right moment. Stumble, and the animals behind you will slip past.'
+  };
   function renderPick() {
     $('#grid').innerHTML = ALL.map((a, i) => {
       const lock = a.id === 'cat' && !catOpen(), dn = prog.done[a.id];
@@ -138,15 +177,29 @@
         (dn ? '<i>Best: ' + GAME.ord(dn) + '</i>' : '') + '</button>';
     }).join('');
     $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+    $('#mode-note').textContent = MODE_NOTE[mode];
     $('#yang-pick').innerHTML = '<span>羊 can be a goat, a sheep or a ram. Race as the</span> ' + yangSeg();
     paintPortraits($('#grid'));
   }
   function intro(id) {
     const a = byId(id); pick = id;
-    $('#ov').innerHTML = '<div class="book">' + pc(id, 'mid') + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
-      '<p class="move"><b>Your special move: ' + esc(a.abN) + '.</b> ' + esc(a.abD) + '</p>' +
-      '<p class="small">Jump: Space, Up arrow or tap the game. Sprint: F or Right arrow. Power: E or Shift. Pause: P.</p><p class="row"><button class="btn" id="go">Start the race</button> ' + narBtn() + '</p></div>';
-    $('#ov').hidden = false; paintPortraits($('#ov')); $('#go').focus(); const rp = () => NARRATE.say(id + '-intro', a.intro); bindNar(rp); rp();
+    const el = elOf(id);
+    $('#ov').innerHTML = '<div class="book intro"><button class="x" id="x" aria-label="Back to the animals">\u00d7</button>' + pc(id, 'mid', el) + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
+      '<div class="powers"><div class="move"><span class="key">Animal power · E</span><p><b>' + esc(a.abN) + '.</b> ' + esc(a.abD) + '</p></div><div class="move elp" id="elp"></div></div>' +
+      '<h3 class="elh">Choose your element</h3><div class="seg elpick" role="group" aria-label="Element">' + EL_LIST.map(e => '<button data-el="' + e + '" style="--ec:' + ELEMENTS[e].c + '"><span class="han">' + ELEMENTS[e].han + '</span> ' + e + '</button>').join('') + '</div>' +
+      '<p class="pair" id="pair"></p>' +
+      '<p class="small">Jump: Space, Up arrow or tap the game. Element power: F or Right arrow. Animal power: E or Shift. Pause: P.</p><p class="row"><button class="btn" id="go">Start the race</button> <button class="btn ghost" id="back">Choose another animal</button> ' + narBtn() + '</p></div>';
+    const setEl = e => {
+      setElFor(id, e); const E = ELEMENTS[e];
+      $('#elp').innerHTML = '<span class="key">Element power · F</span><p><b>' + E.power.n + '.</b> ' + esc(E.power.d) + ' It charges only when you are behind.</p>';
+      $('#pair').innerHTML = '<b>' + e + ' ' + a.name + ' ' + E.han + a.han + ':</b> ' + esc(pairLine(id, e)) + (a.el && e === a.el ? ' <span class="tag">fixed element</span>' : '');
+      $$('#ov [data-el]').forEach(b => b.setAttribute('aria-pressed', b.dataset.el === e));
+      const cv = $('#ov canvas.pt'); cv.dataset.el = e; PLUSH.portrait(cv, id, e);
+    };
+    $$('#ov [data-el]').forEach(b => b.onclick = () => setEl(b.dataset.el));
+    const close = () => { NARRATE.stop(); $('#ov').hidden = true; renderPick(); };
+    $('#x').onclick = close; $('#back').onclick = close;
+    $('#ov').hidden = false; paintPortraits($('#ov')); setEl(el); $('#go').focus(); const rp = () => NARRATE.say(id + '-intro', a.intro); bindNar(rp); rp();
     $('#go').onclick = () => { NARRATE.stop(); const ch = CHOICES[id]; if (ch && ch.r === 0 && ch.f === 0) choice(ch, a2 => begin(id, { [a2.flag]: true })); else begin(id, {}); };
   }
   function choice(ch, cb) {
@@ -155,14 +208,40 @@
     $$('#ov [data-i]').forEach(b => b.onclick = () => { NARRATE.stop(); $('#ov').hidden = true; GAME.pause(false); cb(ch.a[+b.dataset.i]); });
     $('#ov [data-i]').focus();
   }
+  // ---- story mode
+  function watch() {
+    GAME.stop(); $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = true; $('#watch').hidden = false;
+    $('#watch').scrollIntoView({ block: 'start' });
+    const nb = $('#w-nar'); nb.textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; nb.setAttribute('aria-pressed', NARRATE.on); nb.hidden = !NARRATE.available;
+    $('#w-pause').textContent = 'Pause';
+    STORYMODE.start($('#scv'), { scene: (i, n) => { $('#watch-text').textContent = 'Page ' + (i + 1) + ' of ' + n; }, end: storyEnd });
+  }
+  function leaveWatch() { STORYMODE.stop(); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (location.hash === '#watch') history.replaceState(null, '', '#play'); renderPick(); }
+  function storyEnd() {
+    $('#ov').innerHTML = '<div class="book"><h2>The end</h2><p>That is the legend of the Great Race and the twelve animals of the Chinese zodiac.</p><p class="row"><button class="btn" id="s-play">Play the race</button> <button class="btn ghost" id="s-again">Watch again</button> <a class="btn ghost" href="#finder">Find your animal</a></p></div>';
+    $('#ov').hidden = false; $('#s-play').focus();
+    $('#s-play').onclick = () => leaveWatch();
+    $('#s-again').onclick = () => { $('#ov').hidden = true; STORYMODE.replay(); };
+  }
   function begin(id, flags) {
     $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
-    GAME.start({ id, mode, flags, canvas: $('#cv') }, { choice, end, power: meter, sprint: spMeter });
-    $('#pw-name').textContent = byId(id).abN;
+    GAME.start({ id, mode, flags, el: elOf(id), canvas: $('#cv') }, { choice, end, power: meter, sprint: spMeter, stage });
+    $('#pw-name').textContent = byId(id).abN; lastS = -1;
   }
   let lastS = -1;
-  function spMeter(f, on) { const v = Math.round(f * 20) / 20 + (on ? 2 : 0); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on); b.classList.toggle('on', on); $('#sp-name').textContent = on ? 'Sprinting!' : 'Sprint'; }
+  function spMeter(f, on, lead) { const v = Math.round(f * 20) / 20 + (on ? 2 : 0) + (lead ? 4 : 0); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', lead ? 0 : Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on && !lead); b.classList.toggle('on', on); b.classList.toggle('lead', !!lead && !on); const n = ELEMENTS[elOf(pick)].power.n; $('#sp-name').textContent = on ? n + '!' : lead ? 'Leading' : n; }
+  // The storybook screen between stages. The race is frozen behind it.
+  function stage(s) {
+    const a = byId(pick);
+    const where = s.n === 1 ? '' : '<p class="small">You are <b>' + GAME.ord(s.rank) + '</b> of ' + s.of + '.' + (s.mode === 'legend' ? ' The legend says you finish <b>' + GAME.ord(s.fate) + '</b>.' : '') + (s.regroup ? ' Easy race: everyone lines up together again for this stage.' : '') + '</p>';
+    $('#ov').innerHTML = '<div class="book wide stagebook"><canvas class="scene" data-scene="' + s.id + '" data-a="' + pick + '" aria-hidden="true"></canvas>' +
+      '<p class="kicker">Stage ' + s.n + ' of ' + s.total + ' · ' + esc(s.place) + '</p><h2>' + esc(s.name) + '</h2><p class="lead">' + esc(s.text) + '</p><p class="tip">' + esc(s.hint) + '</p>' + where +
+      '<p class="row"><button class="btn" id="cont">' + (s.n === 1 ? 'Start the race' : 'Continue the race') + '</button> ' + narBtn() + '</p></div>';
+    $('#ov').hidden = false; paintScenes($('#ov')); $('#cont').focus();
+    const rp = () => NARRATE.say(s.key, s.text); bindNar(rp); rp();
+    $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; GAME.resume(); $('#cv').focus?.(); };
+  }
   let lastP = -1;
   function meter(f, riding) { const v = Math.round(f * 20) / 20 + (riding ? 2 : 0); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(pick).abN; }
   function end(r) {
@@ -171,7 +250,8 @@
     r.cards.forEach(c => { if (!prog.cards.includes(c)) prog.cards.push(c); }); save();
     const lines = Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => '<p>' + esc(ENDINGS[f]) + '</p>').join('');
     const legendPlace = ANIMALS.indexOf(a) + 1;
-    const cmp = r.id === 'cat' ? '' : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
+    const fateLine = r.mode !== 'legend' ? '' : r.place < r.fate ? 'You defied fate! The legend says ' + GAME.ord(r.fate) + ', but you came ' + GAME.ord(r.place) + '.' : r.place === r.fate ? 'Fate held. You came ' + GAME.ord(r.place) + ', just as the legend says.' : 'Fate slipped away from you. The legend says ' + GAME.ord(r.fate) + '.';
+    const cmp = fateLine || r.id === 'cat' ? fateLine : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
     $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>You came ' + GAME.ord(r.place) + '!</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' red envelopes · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
       '<p><b>' + cmp + '</b></p><p>' + esc(a.end) + '</p>' + lines +
       (r.id === 'rat' && !wasCat ? '<p class="unlock">You unlocked a bonus chapter: the Cat\u2019s story!</p>' : '') +
@@ -188,7 +268,7 @@
   function bindNar(rp) { const b = $('#nar'); if (!b) return; b.onclick = () => { NARRATE.set(!NARRATE.on); b.textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; b.setAttribute('aria-pressed', NARRATE.on); if (NARRATE.on) rp(); }; }
   // ---- events
   document.addEventListener('click', e => {
-    const go = e.target.closest('[data-go]'); if (go) { pick = go.dataset.go; setTimeout(() => intro(pick), 30); }
+    const go = e.target.closest('[data-go]'); if (go) { pick = go.dataset.go; if (go.dataset.el) setElFor(pick, go.dataset.el); setTimeout(() => intro(pick), 30); }
     const ch = e.target.closest('.ch'); if (ch && !ch.disabled) { pick = ch.dataset.id; renderPick(); intro(pick); }
     const m = e.target.closest('#mode button'); if (m) { mode = m.dataset.m; renderPick(); }
     const yb = e.target.closest('[data-yang]'); if (yb) YANG.set(yb.dataset.yang);
@@ -204,6 +284,12 @@
     const b = $$('[data-yang="' + f + '"]').find(x => x.offsetParent); if (b) b.focus();
   });
   $('#finder-form').addEventListener('submit', find);
+  $('#watch-btn').addEventListener('click', () => { location.hash = 'watch'; });
+  $('#w-prev').addEventListener('click', () => STORYMODE.prev());
+  $('#w-next').addEventListener('click', () => STORYMODE.next());
+  $('#w-pause').addEventListener('click', () => { const s = STORYMODE.state; if (!s) return; STORYMODE.pause(!s.paused); $('#w-pause').textContent = s.paused ? 'Play' : 'Pause'; });
+  $('#w-nar').addEventListener('click', () => { NARRATE.set(!NARRATE.on); $('#w-nar').textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; $('#w-nar').setAttribute('aria-pressed', NARRATE.on); });
+  $('#w-quit').addEventListener('click', leaveWatch);
   $('#bday').addEventListener('change', find);
   $('#jump').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
   $('#pw').addEventListener('pointerdown', e => { e.preventDefault(); GAME.power(); });
@@ -214,6 +300,8 @@
   mute.addEventListener('click', () => { AUDIO.setMuted(!AUDIO.muted); setM(); }); setM();
   let paused = false;
   addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('#ov').hidden && $('#ov .intro')) { NARRATE.stop(); $('#ov').hidden = true; renderPick(); return; }
+    if (STORYMODE.state && !$('#watch').hidden && $('#ov').hidden) { if (e.code === 'ArrowRight') STORYMODE.next(); if (e.code === 'ArrowLeft') STORYMODE.prev(); if (e.code === 'Space' || e.code === 'KeyP') { e.preventDefault(); $('#w-pause').click(); } if (e.code === 'Escape') leaveWatch(); return; }
     if (!GAME.state || $('#stage').hidden || !$('#ov').hidden) return;
     if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(); }
     if (['KeyE', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(e.code)) { e.preventDefault(); GAME.power(); }
@@ -225,7 +313,7 @@
   addEventListener('hashchange', route);
   let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);
 
-  const boot = d => { if (d && d.mode) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };
+  const boot = d => { if (d && ['easy', 'normal', 'legend'].includes(d.mode)) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };
   window.claude?.hot?.snapshot(() => ({ mode, pick }));
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }

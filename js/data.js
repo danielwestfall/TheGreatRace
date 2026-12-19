@@ -228,3 +228,44 @@ const STORY = {
     cat:'The palace gate! But have the twelve places already been taken?'
   }
 };
+
+// ---- The five elements (五行 wǔxíng) in more depth, and their powers in the race.
+// feeds / checks follow the two classic cycles: 相生 xiāngshēng (generating) and 相克 xiāngkè (overcoming).
+Object.assign(ELEMENTS.Wood,  { season:'Spring', direction:'East', colour:'Green', virtue:'Kindness', traits:['Generous','Growing','Idealistic'],
+  more:'Wood is the energy of spring and new growth. Wood people tend to be warm, cooperative and always planning something new. They can take on too much at once.',
+  feeds:'Fire', checks:'Earth', why:'Wood burns to feed Fire, and roots break up Earth.',
+  power:{ n:'Spring leap', d:'Bounce into a long, high leap forward, like a sapling springing up. Great for clearing gaps and obstacles.' } });
+Object.assign(ELEMENTS.Fire,  { season:'Summer', direction:'South', colour:'Red', virtue:'Courtesy', traits:['Passionate','Bold','Lively'],
+  more:'Fire is the energy of summer, warmth and light. Fire people tend to be enthusiastic leaders who light up a room. They can burn out if they never rest.',
+  feeds:'Earth', checks:'Metal', why:'Fire leaves ash that becomes Earth, and Fire melts Metal.',
+  power:{ n:'Blaze', d:'Burst forward in a trail of flames. The fastest dash of all the elements, but it is short.' } });
+Object.assign(ELEMENTS.Earth, { season:'Late summer, between the seasons', direction:'Centre', colour:'Yellow', virtue:'Trust', traits:['Steady','Patient','Reliable'],
+  more:'Earth is the steady centre that holds the other elements together. Earth people tend to be dependable, practical and caring. They can be slow to change their minds.',
+  feeds:'Metal', checks:'Water', why:'Metal ores form inside the Earth, and Earth banks hold back Water.',
+  power:{ n:'Steady earth', d:'Stones rise under your feet. Nothing slows you down, and you can run straight over gaps.' } });
+Object.assign(ELEMENTS.Metal, { season:'Autumn', direction:'West', colour:'White', virtue:'Righteousness', traits:['Determined','Disciplined','Sharp'],
+  more:'Metal is the energy of autumn, harvest and clear edges. Metal people tend to be focused, organised and true to their word. They can be stubborn.',
+  feeds:'Water', checks:'Wood', why:'Cool Metal gathers drops of Water, and a Metal axe cuts Wood.',
+  power:{ n:'Iron charge', d:'Turn tough as iron and smash straight through rocks, stumps, bricks and drums without stumbling.' } });
+Object.assign(ELEMENTS.Water, { season:'Winter', direction:'North', colour:'Black and dark blue', virtue:'Wisdom', traits:['Wise','Flexible','Calm'],
+  more:'Water is the energy of winter, rest and deep thought. Water people tend to be thoughtful, adaptable and good listeners. They can worry and keep feelings hidden.',
+  feeds:'Wood', checks:'Fire', why:'Water nourishes Wood, and Water puts out Fire.',
+  power:{ n:'Flowing water', d:'Glide like a river. Very fast while swimming, and puddles, whirlpools and snow drifts cannot slow you.' } });
+const EL_LIST = ['Wood', 'Fire', 'Earth', 'Metal', 'Water']; // in generating order
+
+// What each element brings out in each animal.
+const ELEMENT_PAIRS = {
+  rat:{ Wood:'A Wood Rat is a friendly planner who grows big ideas from small beginnings.', Fire:'A Fire Rat is quick, daring and full of energy, always first to try something new.', Earth:'An Earth Rat is a careful saver: sensible, steady and good with money.', Metal:'A Metal Rat is clever and determined, with a sharp eye for opportunity.', Water:'A Water Rat is wise and persuasive, and can talk its way out of anything.' },
+  ox:{ Wood:'A Wood Ox is a hard worker with a big heart who builds things that last.', Fire:'A Fire Ox is a strong, confident leader who is not afraid of hard jobs.', Earth:'An Earth Ox is the steadiest of all: patient, honest and completely reliable.', Metal:'A Metal Ox is tough and tireless, and never gives up once it has decided.', Water:'A Water Ox is calm and thoughtful, and works quietly towards its goals.' },
+  tiger:{ Wood:'A Wood Tiger is a brave team player who loves helping others grow.', Fire:'A Fire Tiger is bold and unstoppable, a born adventurer.', Earth:'An Earth Tiger is brave but sensible, and thinks before it pounces.', Metal:'A Metal Tiger is fiercely determined and full of confidence.', Water:'A Water Tiger is a wise, calm leader who reads people well.' },
+  rabbit:{ Wood:'A Wood Rabbit is gentle, kind and generous to everyone.', Fire:'A Fire Rabbit is warm and lively, with a playful spark.', Earth:'An Earth Rabbit is quietly dependable and loves a cosy home.', Metal:'A Metal Rabbit is graceful but strong-willed, with high standards.', Water:'A Water Rabbit is dreamy and sensitive, with a rich imagination.' },
+  dragon:{ Wood:'A Wood Dragon is creative and inventive, always dreaming up something new.', Fire:'A Fire Dragon is powerful and passionate, a fearless star.', Earth:'An Earth Dragon is a fair, steady leader that others trust.', Metal:'A Metal Dragon is mighty and strong-willed, the toughest dragon of all.', Water:'A Water Dragon is wise and calm, and knows when to wait.' },
+  snake:{ Wood:'A Wood Snake is wise and artistic, with a love of beautiful things.', Fire:'A Fire Snake is charming and sharp-minded, a natural performer.', Earth:'An Earth Snake is calm and practical, and never rushes a decision.', Metal:'A Metal Snake is clever and independent, and sets its own path.', Water:'A Water Snake is deep-thinking and intuitive, and notices everything.' },
+  horse:{ Wood:'A Wood Horse is friendly and hard-working, and loves good company.', Fire:'A Fire Horse is the most spirited of all: free, bold and dazzling.', Earth:'An Earth Horse is a fast runner with a sensible head on its shoulders.', Metal:'A Metal Horse is strong and independent, and loves a challenge.', Water:'A Water Horse is adaptable and cheerful, and goes with the flow.' },
+  goat:{ Wood:'A Wood {N} is kind and generous, and always ready to help a friend.', Fire:'A Fire {N} is creative and brave, and follows its heart.', Earth:'An Earth {N} is gentle and dependable, and cares for its family.', Metal:'A Metal {N} is artistic and determined, with a strong sense of right.', Water:'A Water {N} is peaceful and understanding, and gets along with everyone.' },
+  monkey:{ Wood:'A Wood Monkey is curious and inventive, always learning something new.', Fire:'A Fire Monkey is playful and full of energy, the life of the party.', Earth:'An Earth Monkey is clever but calm, and gives good advice.', Metal:'A Metal Monkey is smart and confident, and loves to win.', Water:'A Water Monkey is witty and wise, and solves puzzles others cannot.' },
+  rooster:{ Wood:'A Wood Rooster is honest and fair, and works well in a team.', Fire:'A Fire Rooster is proud and dynamic, and loves to be seen.', Earth:'An Earth Rooster is organised and hard-working, and gets things done.', Metal:'A Metal Rooster is sharp, precise and very determined.', Water:'A Water Rooster is clever and calm, and explains things clearly.' },
+  dog:{ Wood:'A Wood Dog is warm and loyal, and loves helping others.', Fire:'A Fire Dog is brave and adventurous, a true hero.', Earth:'An Earth Dog is fair, patient and a rock for its friends.', Metal:'A Metal Dog is fiercely loyal and stands up for what is right.', Water:'A Water Dog is kind and easy-going, and always listens.' },
+  pig:{ Wood:'A Wood Pig is generous and cheerful, and brings people together.', Fire:'A Fire Pig is warm-hearted and brave, and loves life to the full.', Earth:'An Earth Pig is patient and kind, and enjoys the simple things.', Metal:'A Metal Pig is honest and strong, and keeps its promises.', Water:'A Water Pig is gentle and understanding, and sees the best in everyone.' },
+  cat:{ Wood:'A Wood Cat is gentle and curious, and loves a sunny nap spot.', Fire:'A Fire Cat is bold and playful, and pounces on every chance.', Earth:'An Earth Cat is calm and cosy, and knows exactly what it wants.', Metal:'A Metal Cat is sharp-eyed and independent, a true hunter.', Water:'A Water Cat is quiet and clever, and watches everything.' }
+};

@@ -1,0 +1,224 @@
+// Story mode: watch the whole legend as an animated storybook, one scene at a time,
+// with the narrator reading each page. Edit the words and staging in SCENES below.
+//
+// Each scene: bg = which backdrop, ch = chapter title, text = what is read (use {N} for Goat/Sheep/Ram),
+// cam = [start, end] pan of the backdrop, gate = where the Jade Emperor's gate stands (0 to 1 across the screen),
+// cast = animals. Each cast member has keyframes k: [[time 0..1, x 0..1 across the screen], ...]
+// and optional: y ('swim', 'raft', 'air', 'hop', 'leap'), ride (host id, until a time), hoof (host id, until), sleep, say [time, words], flip, n (a number to show).
+const STORYMODE = (() => {
+  const GY = SCENE.GY, WS = GY + 22, SWIM = WS + 12;
+  const LINE = (ids, x0, dx) => ids.map((id, i) => ({ id, k: [[0, x0 + i * dx]] }));
+  const SCENES = [
+    { bg: 'palace', ch: 'The Jade Emperor\u2019s race', gate: .6, cam: [0, 40],
+      text: 'Long, long ago, the Jade Emperor, ruler of heaven, wanted a way to measure the years. So he announced a great race.' },
+    { bg: 'palace', ch: 'The Jade Emperor\u2019s race', gate: .78, cam: [40, 90],
+      text: 'Every animal was invited. The first twelve to cross the great river and reach his palace would each have a year named after them.',
+      cast: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'].map((id, i) => ({ id, y: id === 'dragon' ? 'air' : '', k: [[0, -.2 - i * .06], [.75, .04 + i * .052]] })) },
+    { bg: 'terraces', ch: 'The Cat and the Rat', cam: [0, 20],
+      text: 'The Cat and the Rat were good friends. Neither of them could swim very well. The night before the race, the Cat asked the Rat to wake it up in the morning.',
+      cast: [{ id: 'cat', sleep: 1, k: [[0, .56]], say: [.15, 'Wake me up?'] }, { id: 'rat', k: [[0, .38]], say: [.55, 'Of course!'] }] },
+    { bg: 'terraces', ch: 'The Cat and the Rat', cam: [20, 60],
+      text: 'But on the morning of the race, the Rat was so excited that it crept away on tiptoe, and let the Cat sleep.',
+      cast: [{ id: 'cat', sleep: 1, k: [[0, .3]] }, { id: 'rat', k: [[0, .4], [.25, .4], [1, 1.1]], say: [.1, 'Shh...'] }] },
+    { bg: 'terraces', ch: 'The race begins', cam: [0, 520],
+      text: 'The race began! Off went the animals, through the rice terraces of Yunnan, as fast as their legs could carry them.',
+      cast: ['horse', 'tiger', 'ox', 'dog', 'rabbit', 'goat', 'monkey', 'rooster', 'pig', 'snake', 'dragon'].map((id, i) => ({ id, y: id === 'dragon' ? 'air' : '', k: [[0, -.15 - i * .05], [1, .95 - i * .075 + (id === 'horse' ? .02 : 0)]] }))
+        .concat([{ id: 'rat', ride: 'ox', k: [] }]) },
+    { bg: 'terraces', ch: 'The kind Dragon', cam: [500, 560],
+      text: 'The Dragon could have flown straight to the palace. But far below, it saw that the farmers\u2019 rice fields were dry and cracked. So it stopped to make rain.',
+      fx: [{ rain: .55, t: [.25, 1] }],
+      cast: [{ id: 'dragon', y: 'air', k: [[0, .2], [.25, .55]], say: [.3, 'Rain for the farmers!'] }, { id: 'pig', k: [[.4, -.1], [1, .4]] }] },
+    { bg: 'bamboo', ch: 'The hungry Pig', cam: [0, 40],
+      text: 'In the misty bamboo forests of Sichuan, the Pig smelled something delicious. Dumplings! It stopped for a snack, and then another, and then another.',
+      fx: [{ basket: .6 }],
+      cast: [{ id: 'pig', k: [[0, .05], [.35, .52]], say: [.4, 'Yum, dumplings!'] }] },
+    { bg: 'river', ch: 'The great river', cam: [0, 120],
+      text: 'At the great river, the clever little Rat asked the kind Ox for a ride. The Ox was a strong swimmer, so it let the Rat hop onto its back.',
+      cast: [{ id: 'ox', y: 'swim', k: [[0, .05], [1, .85]], say: [.08, 'Hop on!'] }, { id: 'rat', ride: 'ox', k: [], say: [.4, 'Thank you, Ox!'] }] },
+    { bg: 'river', ch: 'The great river', cam: [120, 200],
+      text: 'The Tiger was strong too. But the current was stronger, and it kept pushing the Tiger back downstream. The Tiger swam on with all its might.',
+      fx: [{ swirl: .55 }],
+      cast: [{ id: 'tiger', y: 'swim', wob: .06, k: [[0, .15], [1, .62]], say: [.35, 'This current is strong!'] }] },
+    { bg: 'river', ch: 'The great river', cam: [200, 260], stones: [.12, .26, .4],
+      text: 'The Rabbit could not swim at all. It hopped from stone to stone, then clung to a floating log. A kind puff of breath from the Dragon blew the log safely to the shore.',
+      fx: [{ gust: .52, t: [.55, 1] }],
+      cast: [{ id: 'rabbit', y: 'hop', till: .5, k: [[0, .02], [.5, .42]] }, { id: 'rabbit', y: 'log', k: [[.5, .5], [1, .92]], from: .5 }, { id: 'dragon', y: 'air', k: [[.3, -.15], [.55, .3]], say: [.6, 'Whoosh!'] }] },
+    { bg: 'river', ch: 'Friends on a raft', cam: [260, 360],
+      text: 'The {N}, the Monkey and the Rooster found a raft. The Rooster steered, the Monkey cleared away the weeds, and together they floated across.',
+      cast: [{ id: 'rooster', y: 'raft', k: [[0, .0], [1, .72]] }, { id: 'goat', y: 'raft', k: [[0, .07], [1, .79]] }, { id: 'monkey', y: 'raft', k: [[0, .14], [1, .86]], say: [.4, 'Clearing the weeds!'] }] },
+    { bg: 'river', ch: 'The playful Dog', cam: [360, 380],
+      text: 'The Dog was the best swimmer of all. But the water was so cool and sparkling that it stopped to splash and play.',
+      fx: [{ splash: .5 }],
+      cast: [{ id: 'dog', y: 'swim', wob: .04, k: [[0, .45], [1, .52]], say: [.3, 'Splash! So fun!'] }] },
+    { bg: 'peaks', ch: 'The sneaky Snake', cam: [0, 420],
+      text: 'Over the misty peaks of Huangshan galloped the Horse, far ahead of the others. It had no idea that the sneaky Snake was coiled around its hoof.',
+      cast: [{ id: 'horse', k: [[0, .05], [1, .8]], say: [.25, 'Nobody is faster!'] }, { id: 'snake', hoof: 'horse', k: [], say: [.6, 'Shh...'] }] },
+    { bg: 'wall', ch: 'Over the Great Wall', cam: [0, 480],
+      text: 'Across the snowy Great Wall raced the animals, closer and closer to the Jade Emperor\u2019s palace.',
+      fx: [{ snow: 1 }],
+      cast: [{ id: 'tiger', k: [[0, -.05], [1, .85]] }, { id: 'rabbit', y: 'hop', k: [[0, -.15], [1, .72]] }, { id: 'dragon', y: 'air', k: [[0, -.3], [1, .6]] }, { id: 'goat', k: [[0, -.45], [1, .45]] }, { id: 'dog', k: [[0, -.6], [1, .3]] }] },
+    { bg: 'palace', ch: 'The finish', gate: .8, cam: [0, 60],
+      text: 'The Ox was about to win. But just before the gate, the Rat leapt off the Ox\u2019s head and landed first! The Ox came second, and the brave Tiger came third.',
+      cast: [{ id: 'ox', k: [[0, .05], [.6, .6], [1, .7]] }, { id: 'rat', ride: 'ox', until: .55, y: 'leap', k: [[.55, .56], [.78, .86]], say: [.6, 'Wheee! First!'], n: [.8, 1] },
+        { id: 'tiger', k: [[.5, -.15], [1, .5]] }] },
+    { bg: 'palace', ch: 'The finish', gate: .8, cam: [60, 120],
+      text: 'The Rabbit hopped in fourth and the Dragon flew in fifth. Then, just before the gate, the Snake shot out from the Horse\u2019s hoof. Eek! The Snake came sixth, and the startled Horse came seventh.',
+      cast: [{ id: 'rabbit', y: 'hop', k: [[0, .3], [.3, .72]] }, { id: 'dragon', y: 'air', k: [[0, -.1], [.4, .62]] }, { id: 'horse', k: [[.3, -.1], [.75, .5], [1, .52]], say: [.78, 'Eek! A snake!'] },
+        { id: 'snake', hoof: 'horse', until: .72, k: [[.72, .52], [1, .7]], say: [.8, 'Surprise!'] }] },
+    { bg: 'palace', ch: 'The finish', gate: .8, cam: [120, 180],
+      text: 'Next came the {N}, the Monkey and the Rooster from their raft, then the Dog, still dripping wet. Last of all, full of dumplings and very sleepy, came the Pig.',
+      cast: [{ id: 'goat', k: [[0, .1], [.35, .7]] }, { id: 'monkey', k: [[0, .02], [.35, .62]] }, { id: 'rooster', k: [[0, -.06], [.35, .54]] }, { id: 'dog', k: [[.3, -.1], [.6, .42]] }, { id: 'pig', k: [[.55, -.15], [1, .28]], say: [.8, 'Zzz... made it!'] }] },
+    { bg: 'palace', ch: 'The twelve animals', gate: .5, cam: [180, 180], recap: 1,
+      text: 'And so the Jade Emperor named the years after them, in the order they arrived: Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, {N}, Monkey, Rooster, Dog and Pig. Every twelve years, the cycle begins again.',
+      cast: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'].map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]], y: id === 'dragon' ? 'air' : '' })) },
+    { bg: 'palace', ch: 'And the Cat?', gate: .82, cam: [180, 240],
+      text: 'And the Cat? It woke up far too late. By the time it reached the palace, the race was over and all twelve places were taken. And that, the story says, is why cats have chased rats ever since.',
+      cast: [{ id: 'rat', k: [[0, .62], [.55, .62], [1, 1.2]], say: [.5, 'Eek!'] }, { id: 'cat', k: [[0, -.15], [.5, .42], [1, 1.02]], say: [.4, 'You didn\u2019t wake me!'] }] }
+  ];
+
+  let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
+  const N = s => s.replace(/\{N\}/g, YANG.name);
+  const ease = k => k * k * (3 - 2 * k);
+  const est = txt => 2.4 + txt.split(' ').length * .37;
+
+  function at(m, t) { // x (0..1) at scene time t from keyframes
+    const k = m.k; if (!k.length) return null; if (t <= k[0][0]) return k[0][1];
+    for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const a = k[i - 1], b = k[i], f = ease((t - a[0]) / Math.max(.001, b[0] - a[0])); return a[1] + (b[1] - a[1]) * f; }
+    return k[k.length - 1][1];
+  }
+  const moving = (m, t) => m.k.some((p, i) => i && t > m.k[i - 1][0] && t < p[0] && p[1] !== m.k[i - 1][1]);
+
+  function go(i) {
+    S.i = Math.max(0, Math.min(SCENES.length - 1, i)); S.t = 0; S.spoken = false;
+    const sc = SCENES[S.i]; S.T = Math.max(sc.dur || 0, est(N(sc.text)));
+    AUDIO.play(sc.bg);
+    const me = S.i;
+    NARRATE.say('story-' + S.i, N(sc.text), () => { if (S && S.i === me) S.spoken = true; });
+    ui.scene && ui.scene(S.i, SCENES.length);
+  }
+  function update(dt) {
+    if (S.paused) return;
+    S.t += dt;
+    const done = S.t >= S.T && (S.spoken || !NARRATE.on || !NARRATE.available || S.t > S.T * 2 + 4);
+    if (done && S.t > S.T + .8) { if (S.i < SCENES.length - 1) go(S.i + 1); else if (!S.ended) { S.ended = true; ui.end && ui.end(); } }
+  }
+
+  // ---- drawing
+  function draw() {
+    const sc = SCENES[S.i], k = Math.min(1, S.t / S.T), now = performance.now() / 1000;
+    c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    const camX = sc.cam[0] + (sc.cam[1] - sc.cam[0]) * k;
+    SCENE.sky(c, W, sc.bg, sc.bg, 0); SCENE.far(c, camX, W, sc.bg, now);
+    const river = sc.bg === 'river';
+    c.save(); c.translate(-camX, 0);
+    if (river) { const g = c.createLinearGradient(0, WS, 0, 400); g.addColorStop(0, '#4f9bc2'); g.addColorStop(1, '#1f5f86'); c.fillStyle = g; c.fillRect(camX, WS - 4, W, 120); }
+    else if (sc.bg === 'peaks') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, 'peaks', camX - 20, camX + W + 20, true); }
+    else SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, false);
+    if (sc.gate != null) SCENE.heavenGate(c, camX + sc.gate * W - 105, now);
+    for (const sx of sc.stones || []) { const x = camX + sx * W; c.fillStyle = '#a49e94'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 30, GY + 6, 60, 40, 12); c.fill(); c.stroke(); }
+    for (const f of sc.fx || []) if (f.basket) basket(camX + f.basket * W, GY);
+    c.restore();
+    // cast
+    const pos = {}, list = [];
+    for (const m of sc.cast || []) {
+      if (m.from != null && k < m.from) continue;
+      if (m.till != null && k >= m.till) continue;
+      if (m.ride && !m.until) continue; // drawn with its host
+      if ((m.ride || m.hoof) && k < m.until) continue;
+      let fx = at(m, k); if (fx == null) continue;
+      if (m.wob) fx += Math.sin(now * 2.2 + fx * 9) * m.wob;
+      const x = fx * W; let y = GY, run = moving(m, k) && !m.sleep, swim = false;
+      if (m.y === 'swim') { y = SWIM; swim = true; }
+      if (m.y === 'raft' || m.y === 'log') y = WS - 2;
+      if (m.y === 'air') y = GY - 46 + Math.sin(now * 2 + x * .01) * 6;
+      if (m.y === 'hop' && run) y = GY - Math.abs(Math.sin(now * 7 + x * .02)) * 38;
+      if (m.y === 'hop' && river) y = GY + 6 - (run ? Math.abs(Math.sin(now * 7)) * 40 : 0);
+      if (m.y === 'leap') { const a = m.k[0][0], b = m.k[m.k.length - 1][0], q = Math.max(0, Math.min(1, (k - a) / (b - a))); y = GY - Math.sin(Math.PI * q) * 70; run = q < 1; }
+      pos[m.id] = { x, y }; list.push({ m, x, y, run, swim });
+    }
+    for (const m of sc.cast || []) { // riders and the Snake on the Horse's hoof
+      const h = pos[m.ride || m.hoof]; if (!h || (m.until && k >= m.until)) continue;
+      if (m.ride) list.push({ m, x: h.x - 4, y: h.y - PLUSH.back(m.ride), run: false });
+      if (m.hoof) list.push({ m, x: h.x + 10, y: h.y, run: true });
+    }
+    for (const e of list) {
+      if (e.m.y === 'raft' && !list.some(o => o !== e && o.m.y === 'raft' && o.x < e.x)) { const xs = list.filter(o => o.m.y === 'raft').map(o => o.x); raft(Math.min(...xs) - 30, Math.max(...xs) + 30); }
+      if (e.m.y === 'log') log(e.x);
+    }
+    for (const e of list) {
+      if (!e.swim && e.y >= GY - 1 && !river) { c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath(); c.ellipse(e.x, GY + 2, 22, 4, 0, 0, 7); c.fill(); }
+      PLUSH.draw(c, e.m.id, e.x, e.y, now + e.x * .01, { run: e.run, swim: e.swim, blink: e.m.sleep || (now + e.x) % 3.3 < .12, flip: e.m.flip });
+      if (e.m.sleep) { c.fillStyle = '#3a2a4a'; c.font = '600 16px Fredoka, sans-serif'; c.fillText('z', e.x + 18, e.y - 50 - (now * 20 % 20)); c.fillText('Z', e.x + 28, e.y - 64 - (now * 14 % 20)); }
+    }
+    if (river) { c.fillStyle = 'rgba(40,110,150,.72)'; c.fillRect(0, WS + 4, W, 100); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; for (let x = -((camX) % 60); x < W; x += 60) { const y = WS + 2 + Math.sin(now * 2 + x) * 1.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 12, y - 3, x + 24, y); c.stroke(); } }
+    // effects
+    for (const f of sc.fx || []) {
+      const on = !f.t || (k >= f.t[0] && k <= f.t[1]);
+      if (f.rain && on) { c.strokeStyle = 'rgba(120,170,230,.8)'; c.lineWidth = 1.6; for (let i = 0; i < 40; i++) { const rx = f.rain * W - 120 + SCENE.hash(i) * 240, ry = (SCENE.hash(i + 9) * 300 + now * 420) % 260 + 40; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 3, ry + 10); c.stroke(); } }
+      if (f.gust && on) { c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2.5; c.lineCap = 'round'; for (let i = 0; i < 4; i++) { const gx = f.gust * W + ((now * 160 + i * 60) % 240) - 120; c.beginPath(); c.arc(gx, GY - 10 - i * 8, 14, Math.PI, Math.PI * 1.8); c.stroke(); } }
+      if (f.swirl) { c.strokeStyle = 'rgba(230,246,255,.9)'; c.lineWidth = 2.2; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(f.swirl * W + 60, WS + 3, 40 - i * 10, 6 - i * 1.5, 0, now * 4 + i, now * 4 + i + 4); c.stroke(); } }
+      if (f.splash) { c.fillStyle = 'rgba(220,240,255,.9)'; for (let i = 0; i < 10; i++) { const q = (now * 1.6 + i / 10) % 1, sx = f.splash * W + Math.cos(i * 2.4) * 30 * q, sy = WS - Math.sin(Math.PI * q) * 40; c.beginPath(); c.arc(sx, sy, 2.4, 0, 7); c.fill(); } }
+      if (f.snow) { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { const sx = (SCENE.hash(i) * W + now * 20 * (1 + i % 3)) % W, sy = (SCENE.hash(i + 50) * 400 + now * 40 * (1 + i % 2)) % 400; c.beginPath(); c.arc(sx, sy, 1.5 + i % 2, 0, 7); c.fill(); } }
+    }
+    // names, place numbers, speech
+    c.textAlign = 'center';
+    for (const e of list) {
+      const id = e.m.id, ty = e.y - (id === 'dragon' ? 64 : id === 'ox' || id === 'horse' ? 70 : 54);
+      if (sc.recap || (e.m.n && !sc.recap && k >= e.m.n[0])) {
+        const num = sc.recap ? e.m.n[1] : e.m.n[1];
+        c.fillStyle = '#d2141e'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; c.beginPath(); c.arc(e.x, ty - 22, 12, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = '#ffe08a'; c.font = '700 14px Fredoka, sans-serif'; c.fillText(String(num), e.x, ty - 17);
+      }
+      c.font = '600 13px Fredoka, sans-serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.85)'; const nm = byName(id); c.strokeText(nm, e.x, ty); c.fillStyle = '#3a2a22'; c.fillText(nm, e.x, ty);
+    }
+    c.textAlign = 'start';
+    for (const e of list) if (e.m.say && k >= e.m.say[0] && k < e.m.say[0] + .3) bubble(e.x, e.y - (e.m.id === 'ox' || e.m.id === 'horse' ? 74 : 60), e.m.say[1]);
+    caption(sc, k);
+  }
+  const byName = id => (id === 'cat' ? CAT : ANIMALS.find(a => a.id === id)).name;
+  function basket(x, y) { // a bamboo steamer full of dumplings
+    c.fillStyle = '#d8b068'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; c.beginPath(); c.roundRect(x - 22, y - 18, 44, 18, 4); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(120,80,30,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 22, y - 9); c.lineTo(x + 22, y - 9); c.stroke();
+    c.fillStyle = '#fff8ec'; for (const dx of [-12, 0, 12]) { c.beginPath(); c.arc(x + dx, y - 20, 6, Math.PI, 0); c.fill(); }
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; for (const dx of [-8, 6]) { c.beginPath(); c.moveTo(x + dx, y - 30); c.quadraticCurveTo(x + dx + 6, y - 40, x + dx, y - 50); c.stroke(); }
+  }
+  function raft(x0, x1) { c.fillStyle = '#9a6a3a'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; c.beginPath(); c.roundRect(x0, WS - 2, x1 - x0, 10, 4); c.fill(); c.stroke(); c.fillStyle = '#c08a4a'; for (let x = x0 + 4; x < x1 - 8; x += 12) c.fillRect(x, WS - 2, 8, 3); }
+  function log(x) { c.fillStyle = '#8a5a30'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.2; c.beginPath(); c.roundRect(x - 50, WS - 2, 100, 14, 7); c.fill(); c.stroke(); }
+  function bubble(x, y, txt) {
+    c.font = '600 14px Fredoka, sans-serif'; const w = c.measureText(txt).width + 18;
+    c.fillStyle = '#fffaf0'; c.strokeStyle = '#3a2a22'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(x - w / 2, y - 36, w, 26, 12); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(x - 5, y - 10); c.lineTo(x, y - 2); c.lineTo(x + 5, y - 10); c.fill();
+    c.fillStyle = '#3a2a22'; c.textAlign = 'center'; c.fillText(txt, x, y - 18); c.textAlign = 'start';
+  }
+  function wrap(txt, w) { const out = []; let line = ''; for (const word of txt.split(' ')) { const tr = line ? line + ' ' + word : word; if (c.measureText(tr).width > w && line) { out.push(line); line = word; } else line = tr; } if (line) out.push(line); return out; }
+  // The words of the page, at the bottom of the picture, below the path.
+  function caption(sc, k) {
+    const sm = W < 640, fs = sm ? 13 : 15, lh = sm ? 16 : 19, pad = 16, cw = Math.min(W - 24, 760), cx = (W - cw) / 2;
+    c.font = '600 ' + fs + 'px Nunito, sans-serif'; const lines = wrap(N(sc.text), cw - pad * 2);
+    const h = 16 + lines.length * lh, cy = 396 - h;
+    c.globalAlpha = Math.min(1, S.t * 3);
+    c.fillStyle = 'rgba(255,248,232,.95)'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; c.beginPath(); c.roundRect(cx, cy, cw, h, 12); c.fill(); c.stroke();
+    c.fillStyle = '#3a2a22'; lines.forEach((l, i) => c.fillText(l, cx + pad, cy + 12 + fs * .8 + i * lh));
+    // chapter chip and page dots at the top
+    c.font = '700 15px Fredoka, sans-serif'; const tw = c.measureText(sc.ch).width + 24;
+    c.fillStyle = '#b3001b'; c.beginPath(); c.roundRect(14, 14, tw, 28, 14); c.fill(); c.fillStyle = '#ffe08a'; c.fillText(sc.ch, 26, 33);
+    for (let i = 0; i < SCENES.length; i++) { c.fillStyle = i === S.i ? '#b3001b' : i < S.i ? 'rgba(179,0,27,.45)' : 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(W - 16 - (SCENES.length - 1 - i) * 13, 28, 4.5, 0, 7); c.fill(); }
+    // progress through this page
+    c.fillStyle = 'rgba(179,0,27,.6)'; c.fillRect(cx + 10, cy + h - 3, (cw - 20) * Math.min(1, k), 2);
+    c.globalAlpha = 1;
+  }
+
+  function resize() { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); scale = r.height / 400; W = r.width / scale; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (S) { update(dt); draw(); } raf = requestAnimationFrame(loop); }
+  function start(canvas, hooks) {
+    ui = hooks || {}; cv = canvas; c = cv.getContext('2d'); S = { i: 0, t: 0, T: 1, paused: false, spoken: false, ended: false };
+    resize(); if (!start.bound) { start.bound = 1; new ResizeObserver(() => cv && S && resize()).observe(cv); }
+    cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); go(0);
+  }
+  function stop() { cancelAnimationFrame(raf); S = null; NARRATE.stop(); AUDIO.play('menu'); }
+  function pause(v) { if (!S) return; S.paused = v; if (v) NARRATE.stop(); else { S.spoken = true; } }
+  function next() { if (S) { S.ended = false; go(S.i + 1); } }
+  function prev() { if (S) { S.ended = false; go(S.i - 1); } }
+  function replay() { if (S) { S.ended = false; go(0); } }
+  return { start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return SCENES.length; }, _update: dt => update(dt) };
+})();

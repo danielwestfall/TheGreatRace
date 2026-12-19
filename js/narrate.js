@@ -14,16 +14,18 @@ const NARRATE = (() => {
   }
   if (ss) { pickVoice(); ss.addEventListener?.('voiceschanged', pickVoice); }
   function stop() { if (cur) { cur.pause(); cur = null; } if (ss) ss.cancel(); }
-  function tts(text) {
-    if (!ss) return; const u = new SpeechSynthesisUtterance(text);
+  function tts(text, done) {
+    if (!ss) { done && done(); return; } const u = new SpeechSynthesisUtterance(text);
+    if (done) { u.onend = done; u.onerror = done; }
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-SG';
     u.rate = .92; u.pitch = 1.05; ss.speak(u);
   }
-  function say(key, text) {
-    stop(); if (!on) return;
-    if (!RECORDED.includes(key)) { tts(text); return; }
-    const a = new Audio('audio/narration/' + key + '.mp3'); cur = a;
-    a.play().catch(() => { if (cur === a) { cur = null; tts(text); } });
+  // done (optional) is called when the line has finished being read, or straight away if nothing will be read.
+  function say(key, text, done) {
+    stop(); if (!on) { done && done(); return; }
+    if (!RECORDED.includes(key)) { tts(text, done); return; }
+    const a = new Audio('audio/narration/' + key + '.mp3'); cur = a; if (done) a.onended = done;
+    a.play().catch(() => { if (cur === a) { cur = null; tts(text, done); } });
   }
   function set(v) { on = v; try { localStorage.setItem('gr-narrate', v ? '1' : '0'); } catch (e) {} if (!v) stop(); }
   return { say, stop, set, get on() { return on; }, get voiceName() { return voice ? voice.name + ' (' + voice.lang + ')' : ''; }, get available() { return !!ss; } };
