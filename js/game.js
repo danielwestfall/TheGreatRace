@@ -1,7 +1,7 @@
 // The Great Race: a side-scrolling race through six regions of China.
 const GAME = (() => {
   const GY = SCENE.GY, WS = GY + 22, SWIM = WS + 12, G = 1500;
-  const TF = { buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04 };
+  const TF = { sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04 };
   const R = (a, b) => a + Math.random() * (b - a);
   const legend = () => ANIMALS.map(a => a.id); // the legend's finishing order for the current telling
   const mech = r => r.mech || r.id, bgOf = r => r.bg || r.id;
@@ -71,7 +71,8 @@ const GAME = (() => {
     const landLen = L.fin - L.water.reduce((s, w) => s + w.x1 - w.x0, 0), waterLen = L.fin - landLen;
     const Tref = landLen / 170 + waterLen / (110 * .85);
     const field = ANIMALS.map(a => a.id).filter(id => id !== o.id);
-    if (o.id === 'rat' && o.flags.wokeCat) field.push('cat');
+    const catCame = o.id === 'rat' && (o.flags.wokeCat || o.flags.toldTruth);
+    if (catCame) field.push('cat');
     const rivals = field.map((id, i) => {
       const a = byId(id), ms = (MOMENTS[id] || []).map(m => ({ ...m, x: L.regs[m.r].x0 + L.regs[m.r].len * m.f, done: false }));
       const T0 = landLen / (170 * a.land) + waterLen / (id === 'dragon' ? 170 * a.land : 110 * a.water), pz = ms.reduce((s, m) => s + m.dur, 0);
@@ -79,7 +80,7 @@ const GAME = (() => {
       return { id, a, x: 50 - i * 16, y: GY, k: T0 / Math.max(10, target - pz), pause: 0, say: '', sayT: 0, ms, fin: 0, seed: Math.random() * 6, host: null, mode: 'free' };
     });
     const cat = rivals.find(r => r.id === 'cat');
-    if (cat) { // naps at two or three random spots; the last one lasts forever
+    if (cat && TELL.T.id === 'cn') { // Chinese telling: naps at two or three random spots; the last one lasts forever
       const n = 2 + (Math.random() * 2 | 0), spots = Array.from({ length: n }, () => R(.12, .9) * L.fin).sort((a, b) => a - b);
       cat.ms = spots.map((x, i) => ({ x, done: false, dur: i === n - 1 ? 0 : R(4, 7), say: i === n - 1 ? 'Zzz... just a little nap...' : 'Zzz...', forever: i === n - 1 }));
     }
@@ -90,7 +91,7 @@ const GAME = (() => {
       if (r.id === 'snake') { const h = find('horse'); if (h) { r.host = h; r.mode = 'hoof'; } }
     }
     // Legendary: everyone's place in the legend. You start at your own and must defy fate to move up.
-    const order = legend().map(id => id === o.id ? 'you' : id); if (o.id === 'cat') order.push('you'); if (o.id === 'rat' && o.flags.wokeCat) order.push('cat');
+    const order = legend().map(id => id === o.id ? 'you' : id); if (o.id === 'cat') order.push('you'); if (catCame) order.push('cat');
     const nItems = L.items.length;
     S = { o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' ? 10 : 0, spr: 1, sprT: 0 },
       reg: 0, story: null, toast: '', toastT: 0, parts: [], env: 0, cards: [], labels: [], events: {}, flags: o.flags, choiceDone: {}, done: false };
@@ -205,7 +206,7 @@ const GAME = (() => {
       return 'Tip: swim around the whirlpools.';
     }
     if (rid === 'peaks') return 'Tip: jump at the very edge of each cliff.';
-    if (rid === 'wall') return 'Tip: snow drifts and fallen bricks slow you down. Jump them.';
+    if (rid === 'wall') return TELL.T.id === 'jp' ? 'Tip: snow drifts and piles of firewood slow you down. Jump them.' : 'Tip: snow drifts and fallen bricks slow you down. Jump them.';
     if (rid === 'town') return 'Tip: jump the baskets and puddles in the lantern-lit streets.';
     return 'Tip: save a sprint for the last stretch!';
   }
@@ -456,7 +457,10 @@ const GAME = (() => {
       c.fillStyle = '#7b6e8a'; c.beginPath(); c.moveTo(x - 3, GY); c.lineTo(x, GY - h * .7); c.lineTo(x + w * .32, GY - h - 3); c.lineTo(x + w * .78, GY - h); c.lineTo(x + w + 3, GY - h * .45); c.lineTo(x + w + 3, GY); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#a99cb8'; c.beginPath(); c.moveTo(x + 3, GY - h * .68); c.lineTo(x + w * .33, GY - h); c.lineTo(x + w * .55, GY - h * .6); c.lineTo(x + w * .22, GY - h * .4); c.closePath(); c.fill();
     }
-    if (o.kind === 'brick') {
+    if (o.kind === 'brick' && TELL.T.id === 'jp') { // a stack of firewood beside a farmhouse
+      for (const [dy, dx] of [[0, 0], [-9, 4], [-18, 8]]) { c.fillStyle = '#9a6a3a'; c.beginPath(); c.roundRect(x - 2 + dx, GY - 9 + dy, w + 4 - dx * 2, 9, 4); c.fill(); c.stroke(); c.fillStyle = '#e2b77a'; c.beginPath(); c.arc(x + 3 + dx, GY - 4.5 + dy, 3, 0, 7); c.fill(); }
+      c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(x + w / 2, GY - h - 1, w / 2 - 4, 3.5, 0, Math.PI, 0); c.fill();
+    } else if (o.kind === 'brick') {
       for (const [bx, by, bw] of [[x - 2, GY - h * .5, w + 4], [x + 3, GY - h, w - 6]]) { c.fillStyle = '#c0674a'; c.beginPath(); c.roundRect(bx, by, bw, h * .5, 2); c.fill(); c.stroke(); c.strokeStyle = 'rgba(42,23,18,.5)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(bx + bw / 2, by + 2); c.lineTo(bx + bw / 2, by + h * .5 - 2); c.stroke(); c.strokeStyle = I; c.lineWidth = 2.6; }
       c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(x + w / 2, GY - h, w / 2 - 1, 4, 0, Math.PI, 0); c.fill(); c.stroke();
     }
@@ -501,7 +505,10 @@ const GAME = (() => {
     if (it.kind === 'cheer') { const g = c.createRadialGradient(it.x, y, 4, it.x, y, 40); g.addColorStop(0, 'rgba(255,220,100,.85)'); g.addColorStop(1, 'rgba(255,220,100,0)'); c.fillStyle = g; c.beginPath(); c.arc(it.x, y, 40, 0, 7); c.fill();
       c.fillStyle = '#d2141e'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.arc(it.x, y, 17, 0, 7); c.fill(); c.stroke(); c.strokeStyle = '#ffcc3a'; c.lineWidth = 2; c.beginPath(); c.arc(it.x, y, 13, 0, 7); c.stroke();
       c.fillStyle = '#ffe08a'; c.font = '700 13px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText('加油', it.x, y + 5); c.textAlign = 'start'; return; }
-    if (it.kind === 'env') { c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#d2141e'; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.fillStyle = '#ffcc3a'; c.beginPath(); c.arc(0, -2, 4, 0, 7); c.fill(); c.fillStyle = '#a80d18'; c.beginPath(); c.moveTo(-8, -11); c.lineTo(0, -4); c.lineTo(8, -11); c.fill(); c.restore(); }
+    if (it.kind === 'env' && TELL.T.id === 'jp') { // otoshidama: a small decorated paper envelope tied with a red and white cord
+      c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#fff6ee'; c.strokeStyle = '#2a1712'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.stroke();
+      c.fillStyle = '#f4a0b8'; c.beginPath(); c.arc(-2, 5, 3, 0, 7); c.arc(3, 2, 2.5, 0, 7); c.fill(); c.fillStyle = '#d2141e'; c.fillRect(-8, -4, 16, 3); c.restore(); }
+    else if (it.kind === 'env') { c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#d2141e'; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.fillStyle = '#ffcc3a'; c.beginPath(); c.arc(0, -2, 4, 0, 7); c.fill(); c.fillStyle = '#a80d18'; c.beginPath(); c.moveTo(-8, -11); c.lineTo(0, -4); c.lineTo(8, -11); c.fill(); c.restore(); }
     else { const g = c.createRadialGradient(it.x, y, 2, it.x, y, 30); g.addColorStop(0, 'rgba(255,230,120,.9)'); g.addColorStop(1, 'rgba(255,230,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(it.x, y, 30, 0, 7); c.fill();
       c.fillStyle = '#fffaf0'; c.strokeStyle = '#c8102e'; c.lineWidth = 2; c.beginPath(); c.roundRect(it.x - 12, y - 16, 24, 32, 3); c.fill(); c.stroke(); c.fillStyle = '#c8102e'; c.font = '700 14px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText('宝', it.x, y + 5); c.textAlign = 'start'; }
   }
@@ -513,6 +520,7 @@ const GAME = (() => {
     }
     const f = L.fin;
     if (f > x0 - 300 && f < x1 + 300) { // the Jade Emperor's heavenly gate
+      if (TELL.T.gate === 'shrine') { SCENE.shrineGate(c, f, t); return; }
       for (let i = 0; i < 9; i++) SCENE.cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
       c.fillStyle = '#b3001b'; for (const dx of [-10, 50, 150, 210]) c.fillRect(f + dx, GY - 190, 16, 190);
       SCENE.roof(c, f - 40, GY - 200, 290, 34, '#f2b822'); SCENE.roof(c, f - 10, GY - 236, 230, 26, '#f2b822');
@@ -541,7 +549,7 @@ const GAME = (() => {
     const ahead = S.rivals.filter(r => !r.asleep && (r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x)).length + 1;
     c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 4;
     const pl = ord(ahead) + ' of ' + (S.rivals.length + 1); c.strokeText(pl, 16, 62); c.fillText(pl, 16, 62);
-    c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   红包 ' + S.env + '   宝 ' + S.cards.length + '/6';
+    c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   ' + (TELL.T.envName || '红包') + ' ' + S.env + '   宝 ' + S.cards.length + '/6';
     c.strokeText(tm, 16, 84); c.fillText(tm, 16, 84);
     if (S.mode === 'legend') { // fate and how far you've gone in defying it
       const f = S.fate; c.font = '600 14px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; const tx = 'Legend: ' + ord(f) + '   Defy fate';

@@ -90,6 +90,85 @@ const VN_CHOICES = {
   dragon: CN.choices.dragon, dog: CN.choices.dog, pig: { r: 1, f: .45, q: 'Someone in the village is cooking, and it smells wonderful. Stop for a snack?', a: [{ t: 'Yes, please!', flag: 'feast', pause: 2, boost: 6 }, { t: 'Keep running', flag: 'noFeast' }] }
 };
 
+// ---------- Japanese telling (Shōgatsu) ----------
+const JP_NAMES = { rat: ['子', 'ne'], ox: ['丑', 'ushi'], tiger: ['寅', 'tora'], rabbit: ['卯', 'u'], dragon: ['辰', 'tatsu'], snake: ['巳', 'mi'],
+  horse: ['午', 'uma'], goat: ['未', 'hitsuji'], monkey: ['申', 'saru'], rooster: ['酉', 'tori'], dog: ['戌', 'inu'], pig: ['亥', 'i'] };
+const JP_SWAP = { goat: 'sheep', pig: 'boar' };
+const JP_ANIMALS = CN.animals.map(a => {
+  const [kj, rd] = JP_NAMES[a.id], base = { han: kj, py: rd, friends: a.friends.map(f => JP_SWAP[f] || f) };
+  if (a.id === 'rat') return clone(a, Object.assign(base, {
+    legend: 'The Rat tricked the Cat into thinking the greeting was on January 2. Then it quietly climbed onto the Ox\u2019s back, rode all night, and jumped down at the gate to greet the god first.',
+    intro: 'A god has written to all the animals: the first twelve to greet him on New Year\u2019s morning will each be king for a year. Your friend the Cat did not read the letter, and it is asking you which day it is...',
+    end: 'In the Japanese legend, the Rat rode on the Ox\u2019s back and jumped down to greet the god first.' }));
+  if (a.id === 'ox') return clone(a, Object.assign(base, {
+    legend: 'The Ox knew it was slow, so it set out at midnight. It walked all night and reached the gate first, but the Rat, riding secretly on its back, jumped down ahead of it. The Ox came second.',
+    other: 'In the Chinese telling, the Ox knowingly carries the Rat across a river. In the Japanese telling, the Ox never notices the Rat riding on its back.',
+    intro: 'You are slow, so you set out at midnight, while the others are still asleep. Something light has just landed on your back... probably a leaf.',
+    end: 'In the Japanese legend, the Ox set out at midnight and came second, never knowing the Rat was on its back.' }));
+  if (a.id === 'goat') return clone(a, Object.assign(base, { id: 'sheep', name: 'Sheep', get legend() { return 'The gentle Sheep walked steadily all night and came eighth.'; },
+    other: 'In Japan the eighth animal is the Sheep (hitsuji). In China the same character can mean a goat, sheep or ram.', get fact() { return 'Sheep were rare in old Japan, but the Sheep has always been the eighth animal of the Japanese zodiac.'; },
+    get end() { return 'In the Japanese legend, the Sheep came eighth.'; } }));
+  if (a.id === 'pig') return clone(a, Object.assign(base, { id: 'boar', name: 'Wild boar', short: 'Boar', traits: ['Brave', 'Determined', 'Honest'],
+    legend: 'The Wild Boar charged straight ahead, as wild boars do, and came twelfth.',
+    other: 'In Japan the twelfth animal is the Wild Boar (inoshishi) rather than the Pig.',
+    fact: 'The Japanese saying ino-shishi moshin, "rushing ahead like a wild boar", describes charging straight at a goal without stopping.',
+    intro: 'You do not like to turn or stop. Once you start running, you charge straight ahead!',
+    end: 'In the Japanese legend, the Wild Boar charged in twelfth.' }));
+  if (a.id === 'monkey') return clone(a, Object.assign(base, { legend: 'The Monkey and the Dog quarrelled all the way to the god\u2019s hall, so the Rooster walked between them to keep the peace. That is why the Monkey, the Rooster and the Dog come ninth, tenth and eleventh.' }));
+  if (a.id === 'rooster') return clone(a, Object.assign(base, { legend: 'The Rooster walked between the quarrelling Monkey and Dog to keep them apart, and came tenth.' }));
+  if (a.id === 'dog') return clone(a, Object.assign(base, { legend: 'The Dog quarrelled with the Monkey all the way, with the Rooster walking between them, and came eleventh.',
+    fact: 'In Japanese, people who never get along are said to be "like the dog and the monkey" (ken\u2019en no naka).' }));
+  return clone(a, base);
+});
+const JP_REGIONS = [
+  { id: 'jp-fuji', mech: 'terraces', bg: 'jpFuji', name: 'Tea fields below Mount Fuji', place: 'Shizuoka', len: 2600,
+    fact: 'Mount Fuji, at 3,776 metres, is Japan\u2019s highest mountain. The tea fields of Shizuoka at its foot grow much of Japan\u2019s green tea.',
+    about: 'Neat rows of rounded tea bushes cover the hills of Shizuoka, with the snowy cone of Mount Fuji rising behind them. Fuji is a sacred mountain and a UNESCO World Heritage Site.' },
+  { id: 'jp-bamboo', mech: 'bamboo', bg: 'jpBamboo', name: 'Arashiyama bamboo grove', place: 'Kyoto', len: 2600,
+    fact: 'The path through the Sagano bamboo grove in Arashiyama, on the western edge of Kyoto, is lined with towering stalks that creak and rustle in the wind.',
+    about: 'Bamboo grows fast and tall in Kyoto\u2019s hills. Low fences woven from brushwood line the paths through the grove.' },
+  { id: 'jp-river', mech: 'river', bg: 'jpRiver', name: 'The Katsura River', place: 'Arashiyama, Kyoto', len: 3600,
+    fact: 'Togetsukyō, the "Moon Crossing Bridge", spans the Katsura River at Arashiyama. In autumn the hills around it turn red and gold with maple leaves.',
+    about: 'Wooden boats drift on the Katsura River below forested hills. The long, low Togetsukyō bridge has been rebuilt many times over the centuries.' },
+  { id: 'jp-alps', mech: 'peaks', bg: 'jpAlps', name: 'The Japanese Alps', place: 'Nagano', len: 2800,
+    fact: 'The Northern Alps (the Hida Mountains) rise above 3,000 metres. Nearby, at Jigokudani, wild snow monkeys warm themselves in hot springs.',
+    about: 'Jagged snowy peaks, larch forests and deep valleys make the Japanese Alps one of Japan\u2019s great hiking regions.' },
+  { id: 'jp-shirakawa', mech: 'wall', bg: 'jpShirakawa', name: 'Shirakawa-gō in the snow', place: 'Gifu', len: 2600,
+    fact: 'Shirakawa-gō\u2019s gasshō-zukuri farmhouses have steep thatched roofs, shaped like hands joined in prayer, to shed heavy snow. The village is a UNESCO World Heritage Site.',
+    about: 'In a mountain valley that gets some of Japan\u2019s heaviest snow, families have lived for centuries in big thatched farmhouses, with rooms in the roof once used for raising silkworms.' },
+  { id: 'jp-hall', mech: 'palace', bg: 'jpHall', name: 'The god\u2019s hall in the clouds', place: 'Through gates like those of Fushimi Inari, Kyoto', len: 2200,
+    fact: 'Fushimi Inari Taisha in Kyoto is famous for its thousands of vermilion torii gates, each one given by a person or business.',
+    about: 'Torii gates mark the entrance to Shinto shrines. In this telling, a path of vermilion torii leads up to the god\u2019s hall in the clouds.' }
+];
+const JP_STORY = {
+  'jp-fuji': { all: 'On the last day of the year, a god wrote to all the animals: the first twelve to greet him on New Year\u2019s morning would each be king for a year. Before dawn, the animals set off, past the tea fields below Mount Fuji!',
+    ox: 'You set out at midnight, while everyone else was asleep. Step by step, you pass the tea fields below Mount Fuji.',
+    rat: 'You are riding quietly on the Ox\u2019s back. The Ox has no idea you are there. Shh!',
+    boar: 'You charge straight ahead. Turning is for other animals!' },
+  'jp-bamboo': { all: 'The path winds through the bamboo grove of Arashiyama. The tall stalks creak and rustle in the wind.' },
+  'jp-river': { all: 'The Katsura River flows under the long wooden Togetsukyō bridge. The fastest way is straight across the water!',
+    tiger: 'You are strong, but the current pushes hard. Swim with all your might!' },
+  'jp-alps': { all: 'The path climbs into the snowy Japanese Alps. Somewhere below, snow monkeys are warming up in the hot springs. Mind the gaps!',
+    monkey: 'The Dog keeps arguing with you! Luckily the Rooster walks between you.', dog: 'The Monkey keeps arguing with you! Luckily the Rooster walks between you.', rooster: 'The Monkey and the Dog will not stop quarrelling, so you walk between them to keep the peace.' },
+  'jp-shirakawa': { all: 'Snow lies deep around the thatched farmhouses of Shirakawa-gō. The god\u2019s hall is close now!' },
+  'jp-hall': { all: 'The sun is rising, and a path of vermilion torii gates leads up to the god\u2019s hall in the clouds. Who will greet the god first?',
+    rat: 'The Ox is almost at the gate. Now! Jump down and dash ahead!' }
+};
+const JP_MOMENTS = {
+  dragon: [{ r: 0, f: .45, dur: 3, say: 'Rain for the rice fields!' }], dog: [{ r: 3, f: .4, dur: 0, say: 'Grr, Monkey!' }], monkey: [{ r: 3, f: .42, dur: 0, say: 'Hmph, Dog!' }],
+  rooster: [{ r: 3, f: .44, dur: 0, say: 'Now, now, you two!' }], boar: [{ r: 1, f: .5, dur: 0, say: 'Straight ahead!' }], tiger: [{ r: 2, f: .3, dur: 0, say: 'This current is strong!' }],
+  rabbit: [{ r: 2, f: .2, dur: 0, say: 'Hop, hop, hop!' }], horse: [{ r: 3, f: .5, dur: 0, say: 'Nobody is faster!' }]
+};
+const JP_CHOICES = {
+  rat: { r: 0, f: 0, q: 'Your friend the Cat did not read the god\u2019s letter. It asks you which day the New Year greeting is. What will you tell it?',
+    a: [{ t: 'The truth: January 1', flag: 'toldTruth' }, { t: 'A fib: January 2', flag: 'toldFib' }] },
+  dragon: { r: 0, f: .42, q: 'The rice fields below are dry. Will you stop to bring rain?', a: [{ t: 'Bring the rain', flag: 'rain', pause: 3 }, { t: 'Keep going', flag: 'noRain' }] }
+};
+Object.assign(ENDINGS, {
+  toldTruth: 'You told the Cat the right day, and it came to the greeting too. In the legend the Rat fibbed, and that is why cats chase rats.',
+  toldFib: 'You told the Cat the wrong day, just like the Rat in the legend. The Cat arrived on January 2, a day too late.'
+});
+
 // ---------- the tellings ----------
 const TELLINGS = [
   { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
@@ -99,7 +178,9 @@ const TELLINGS = [
     elements: 'five', lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'],
     start: y => lnyMD(y), fest: y => { const s = lnyMD(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 14)]; }, // to the Lantern Festival
-    data: CN, ratHost: 'ox', catBonus: true, deco: 'cn' },
+    data: CN, ratHost: 'ox', catBonus: true, deco: 'cn', country: 'China',
+    lead: 'Long ago the Jade Emperor called every animal to a race. The first twelve to reach his palace would each give their name to a year. Play as any of them, race through real places in China, and find out how the zodiac came to be.',
+    stagesP: 'The race runs from the rice terraces of Yunnan to the Jade Emperor\u2019s palace in the clouds above Beijing.' },
   { id: 'vn', ready: true, name: 'Vietnamese telling', native: 'Việt Nam', festival: 'Tết Nguyên Đán', greet: ['Chúc mừng năm mới', 'Happy New Year'],
     frame: 'Ngọc Hoàng, the Jade Emperor, holds the race. The Water Buffalo carries the Rat, and the Cat swims the river and takes fourth place. There is no Rabbit.',
     where: 'Vietnam, and Vietnamese communities around the world.',
@@ -108,7 +189,9 @@ const TELLINGS = [
     names: ['Chuột', 'Trâu', 'Hổ', 'Mèo', 'Rồng', 'Rắn', 'Ngựa', 'Dê', 'Khỉ', 'Gà', 'Chó', 'Lợn'],
     sprites: ['rat', 'buffalo', 'tiger', 'vcat', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'],
     start: y => ({ 1985: md(1, 21), 2007: md(2, 17) })[y] || lnyMD(y), fest: y => { const s = TELLINGS[1].start(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 3)]; },
-    data: { animals: VN_ANIMALS, regions: VN_REGIONS, story: VN_STORY, moments: VN_MOMENTS, choices: VN_CHOICES, cat: null }, ratHost: 'buffalo', catBonus: false, deco: 'vn', latin: true },
+    data: { animals: VN_ANIMALS, regions: VN_REGIONS, story: VN_STORY, moments: VN_MOMENTS, choices: VN_CHOICES, cat: null }, ratHost: 'buffalo', catBonus: false, deco: 'vn', latin: true, envName: 'Lì xì', country: 'Vietnam', gateLabel: 'Thi\u00ean Cung', hub: '12 con gi\u00e1p',
+    lead: 'Long ago Ng\u1ecdc Ho\u00e0ng, the Jade Emperor, called every animal to a race. The first twelve to cross the river and reach his palace would each give their name to a year. Play as any of them, race through real places in Vietnam, and find out how the zodiac came to be.',
+    stagesP: 'The race runs from the rice terraces of Sa Pa, across the river at Tam C\u1ed1c and through H\u1ed9i An, to the Jade Emperor\u2019s palace in the clouds above Hu\u1ebf.' },
   { id: 'ko', name: 'Korean telling', native: '한국', festival: 'Seollal', greet: ['새해 복 많이 받으세요', 'Saehae bok mani badeuseyo: Receive many blessings in the New Year'],
     frame: 'A race of twelve animal guardians (the Sibijisin) decides their order. The animals and the story are very close to the Chinese telling, with the Sheep as the eighth animal.',
     where: 'South Korea and North Korea, and Korean communities around the world.',
@@ -117,12 +200,15 @@ const TELLINGS = [
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig'],
     start: y => lnyMD(y), fest: y => { const s = lnyMD(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 1)]; }, deco: 'ko',
     places: 'Planned stages: Jeju Island\u2019s stone walls, a bamboo grove in Damyang, the Han River, Seoraksan\u2019s granite peaks, a hanok village, and a palace above Gyeongbokgung.' },
-  { id: 'jp', name: 'Japanese telling', native: '日本', festival: 'Shōgatsu', greet: ['あけましておめでとうございます', 'Akemashite omedetō gozaimasu: Happy New Year'],
+  { id: 'jp', ready: true, name: 'Japanese telling', native: '日本', festival: 'Shōgatsu', greet: ['あけましておめでとうございます', 'Akemashite omedetō gozaimasu: Happy New Year'],
     frame: 'A god invites the animals to greet him on New Year\u2019s morning. The Ox sets out at midnight with the Rat secretly riding on its back, and the Rat tells the Cat the wrong day, so the Cat arrives a day late.',
     where: 'Japan.', starts: 'January 1. Japan has celebrated New Year on January 1 since it adopted the Gregorian calendar in 1873.', elements: 'five',
     lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Rooster', 'Dog', 'Wild boar'], names: ['子 ne', '丑 ushi', '寅 tora', '卯 u', '辰 tatsu', '巳 mi', '午 uma', '未 hitsuji', '申 saru', '酉 tori', '戌 inu', '亥 i'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'boar'],
-    start: () => md(1, 1), fest: y => [new Date(y, 0, 1), new Date(y, 0, 3)], deco: 'jp',
+    start: () => md(1, 1), fest: y => [new Date(y, 0, 1), new Date(y, 0, 3)], deco: 'jp', country: 'Japan', envName: 'お年玉', hub: '十二支', gate: 'shrine', ratHost: 'ox', catBonus: false,
+    data: { animals: JP_ANIMALS, regions: JP_REGIONS, story: JP_STORY, moments: JP_MOMENTS, choices: JP_CHOICES, cat: null },
+    lead: 'Long ago, a god wrote to all the animals: the first twelve to greet him on New Year\u2019s morning would each be king of the animals for a year. Play as any of them, race through real places in Japan, and find out how the zodiac came to be.',
+    stagesP: 'The race runs from the tea fields below Mount Fuji, through Kyoto and the snowy Alps, to the god\u2019s hall at the top of a path of torii gates.',
     places: 'Planned stages: tea fields below Mount Fuji, the Arashiyama bamboo grove, a river crossing, the torii gates of Fushimi Inari, snowy Shirakawa-gō, and the god\u2019s hall in the clouds.' },
   { id: 'th', name: 'Thai telling', native: 'ไทย', festival: 'Songkran', greet: ['สุขสันต์วันสงกรานต์', 'Suk san wan Songkran: Happy Songkran'],
     frame: 'The animals are those of the Chinese zodiac, but the fifth is the Naga, a great serpent of the waters, in place of the Dragon.',

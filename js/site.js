@@ -107,16 +107,15 @@
   function renderHome() {
     renderElements(); renderFest(); renderChip();
     const T = TELL.T;
-    $('#hero-lead').textContent = TELL.chosen ? (T.id === 'vn' ? 'Long ago Ngọc Hoàng, the Jade Emperor, called every animal to a race. The first twelve to cross the river and reach his palace would each give their name to a year. Play as any of them, race through real places in Vietnam, and find out how the zodiac came to be.' : 'Long ago the Jade Emperor called every animal to a race. The first twelve to reach his palace would each give their name to a year. Play as any of them, race through real places in China, and find out how the zodiac came to be.') + ' You are playing the ' + T.name + '.' : 'Long ago, the twelve animals of the zodiac raced for their places in the calendar. The story is told in many ways across Asia. Choose a telling to play the race, watch the story, and find your animal.';
+    $('#hero-lead').textContent = TELL.chosen ? T.lead + ' You are playing the ' + T.name + '.' : 'Long ago, the twelve animals of the zodiac raced for their places in the calendar. The story is told in many ways across Asia. Choose a telling to play the race, watch the story, and find your animal.';
     $('#hero-cta').innerHTML = TELL.chosen ? '<a class="btn big" href="#play">Play the race</a> <a class="btn ghost" href="#watch">Watch the story</a> <a class="btn ghost" href="#finder">Find your animal</a> <a class="btn ghost" href="#tellings">Change telling</a>' : '<a class="btn big" href="#tellings">Choose a telling</a> <a class="btn ghost" href="#finder">Find your animal</a>';
     const wheel = $('#wheel');
     wheel.innerHTML = ANIMALS.map((a, i) => {
       const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
       return '<a class="spoke" href="#' + a.id + '" style="--x:' + (50 + 41 * Math.cos(ang)).toFixed(2) + '%;--y:' + (50 + 41 * Math.sin(ang)).toFixed(2) + '%">' + pc(a.id) + '<span>' + (i + 1) + '. ' + (a.short || a.name) + ' <b>' + a.han + '</b></span></a>';
-    }).join('') + (TELL.T.latin ? '<div class="hub"><b class="lat">12 con giáp</b><span>The twelve animals</span></div>' : '<div class="hub"><b>十二生肖</b><span>The twelve animals</span></div>');
-    const vn = TELL.T.id === 'vn';
-    $('#stages-h').textContent = vn ? 'Six stages through Vietnam' : 'Six stages through China';
-    $('#stages-p').textContent = vn ? 'The race runs from the rice terraces of Sa Pa, across the river at Tam Cốc and through Hội An, to the Jade Emperor\u2019s palace in the clouds above Huế.' : 'The race runs from the rice terraces of Yunnan to the Jade Emperor\u2019s palace in the clouds above Beijing.';
+    }).join('') + '<div class="hub"><b' + (TELL.T.latin ? ' class="lat"' : '') + '>' + (TELL.T.hub || '十二生肖') + '</b><span>The twelve animals</span></div>';
+    $('#stages-h').textContent = 'Six stages through ' + (TELL.T.country || 'China');
+    $('#stages-p').textContent = TELL.T.stagesP || '';
     const na = animalOf(nextNY);
     $('#nextyear').innerHTML = 'Lunar New Year ' + nextNY + ' falls on <b>' + MON[nl.m - 1] + ' ' + nl.d + '</b>, starting the Year of the <a href="#' + na.id + '">' + elementOf(nextNY) + ' ' + na.name + '</a>.';
     $('#home-places').innerHTML = REGIONS.map((r, i) => '<a class="place" href="#' + r.id + '"><canvas class="scene" data-scene="' + r.id + '" aria-hidden="true"></canvas><b>Stage ' + (i + 1) + ': ' + esc(r.name) + '</b><span>' + esc(r.place) + '</span></a>').join('');
@@ -234,7 +233,7 @@
     }).join('');
     $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
     $('#mode-note').textContent = MODE_NOTE[mode];
-    $('#yang-pick').innerHTML = '<span>羊 can be a goat, a sheep or a ram. Race as the</span> ' + yangSeg();
+    $('#yang-pick').innerHTML = ANIMALS.some(a => a.id === 'goat') ? '<span>羊 can be a goat, a sheep or a ram. Race as the</span> ' + yangSeg() : '';
     paintPortraits($('#grid'));
   }
   function intro(id) {

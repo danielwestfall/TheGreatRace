@@ -11,13 +11,15 @@ const SCENE = (() => {
   const SKY = {
     terraces: ['#f4ad86', '#fff0d2'], bamboo: ['#cfe4bd', '#f8f4dc'], river: ['#a9d3e0', '#ffe9cc'],
     peaks: ['#dcc6e6', '#ffe5d2'], wall: ['#bcd2ec', '#fbe9e6'], palace: ['#f39550', '#ffe6a6'],
-    vnTerraces: ['#f2b98a', '#fff3d6'], vnVillage: ['#c6e2d4', '#fbf6dc'], vnRiver: ['#addad8', '#fff0d0'], vnHaGiang: ['#cfdcec', '#ffe6e0'], vnHoiAn: ['#f0956e', '#ffe2b0'], vnHue: ['#f0aa62', '#ffe9b8']
+    vnTerraces: ['#f2b98a', '#fff3d6'], vnVillage: ['#c6e2d4', '#fbf6dc'], vnRiver: ['#addad8', '#fff0d0'], vnHaGiang: ['#cfdcec', '#ffe6e0'], vnHoiAn: ['#f0956e', '#ffe2b0'], vnHue: ['#f0aa62', '#ffe9b8'],
+    jpFuji: ['#f2c39a', '#fff4dc'], jpBamboo: ['#c9e4bc', '#f6f6e0'], jpRiver: ['#b8dae6', '#fff0dc'], jpAlps: ['#c9d8ee', '#fdeee6'], jpShirakawa: ['#c4d4ea', '#f8ece8'], jpHall: ['#f4ae66', '#ffeec0']
   };
   // ground: lip on top of the path, soil, soil stripe
   const GROUND = {
     terraces: ['#86bd4a', '#b98250', '#a26f43'], bamboo: ['#62a345', '#80593a', '#6c4a30'], river: ['#93ad5c', '#8f7257', '#7a604a'],
     peaks: ['#bdb6aa', '#948d83', '#7f786f'], wall: ['#fbfcff', '#b9a48e', '#a08b76'], palace: ['#f6e7bd', '#b8202e', '#951826'],
-    vnTerraces: ['#a6c84a', '#a86f45', '#8f5c38'], vnVillage: ['#7cbc4c', '#8a6040', '#734f34'], vnRiver: ['#8fb65a', '#8a7058', '#76604b'], vnHaGiang: ['#b8b4ac', '#8e8a84', '#7a766f'], vnHoiAn: ['#ead9ac', '#b38b5c', '#9c774c'], vnHue: ['#f4e3b8', '#a8202c', '#8c1824']
+    vnTerraces: ['#a6c84a', '#a86f45', '#8f5c38'], vnVillage: ['#7cbc4c', '#8a6040', '#734f34'], vnRiver: ['#8fb65a', '#8a7058', '#76604b'], vnHaGiang: ['#b8b4ac', '#8e8a84', '#7a766f'], vnHoiAn: ['#ead9ac', '#b38b5c', '#9c774c'], vnHue: ['#f4e3b8', '#a8202c', '#8c1824'],
+    jpFuji: ['#8cbf4a', '#8a6a48', '#765a3c'], jpBamboo: ['#7ab04c', '#7a5a3c', '#664a30'], jpRiver: ['#9cb85a', '#8a7058', '#76604b'], jpAlps: ['#c4beb4', '#958f86', '#807a72'], jpShirakawa: ['#fbfcff', '#9a8a7a', '#857565'], jpHall: ['#ece6d8', '#b8321e', '#962616']
   };
 
   function sky(c, W, rid, nid, k) {
@@ -347,6 +349,113 @@ const SCENE = (() => {
       confetti(c, camX, W, t, ['#e8414a', '#f2b822', '#ffffff'], 22, .7);
     }
   };
+  // ---- Japan helpers
+  function teaRows(c, camX, W, pf, y0, col, top) { // rounded rows of tea bushes over gentle hills
+    const s = camX * pf;
+    for (let row = 0; row < 6; row++) {
+      const y = y0 + row * 9; c.fillStyle = row % 2 ? col : top; c.beginPath(); c.moveTo(0, 400);
+      for (let x = -10; x <= W + 10; x += 12) { const b = y - 6 * Math.abs(Math.sin((x + s + row * 30) * .05)) - 8 * Math.sin((x + s) * .004 + row); c.lineTo(x, b); }
+      c.lineTo(W + 10, 400); c.fill();
+    }
+  }
+  function fuji(c, x, base, s, rock, snow) {
+    c.fillStyle = rock; c.beginPath(); c.moveTo(x - 190 * s, base); c.quadraticCurveTo(x - 60 * s, base - 120 * s, x - 22 * s, base - 160 * s); c.lineTo(x + 22 * s, base - 160 * s); c.quadraticCurveTo(x + 60 * s, base - 120 * s, x + 190 * s, base); c.closePath(); c.fill();
+    c.fillStyle = snow; c.beginPath(); c.moveTo(x - 60 * s, base - 112 * s); c.quadraticCurveTo(x - 36 * s, base - 140 * s, x - 22 * s, base - 160 * s); c.lineTo(x + 22 * s, base - 160 * s); c.quadraticCurveTo(x + 36 * s, base - 140 * s, x + 60 * s, base - 112 * s);
+    for (let i = 0; i < 6; i++) c.lineTo(x + 60 * s - i * 24 * s, base - (112 - (i % 2 ? -10 : 4)) * s); c.closePath(); c.fill();
+  }
+  function farmhouse(c, x, base, s, wall, roof) { c.fillStyle = wall; c.fillRect(x - 20 * s, base - 16 * s, 40 * s, 16 * s); c.fillStyle = roof; c.beginPath(); c.moveTo(x - 28 * s, base - 14 * s); c.lineTo(x - 12 * s, base - 30 * s); c.lineTo(x + 12 * s, base - 30 * s); c.lineTo(x + 28 * s, base - 14 * s); c.closePath(); c.fill(); }
+  function maple(c, x, base, s, trunk, leaf) { c.strokeStyle = trunk; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(x, base); c.lineTo(x, base - 20 * s); c.stroke(); c.fillStyle = leaf; for (const [dx, dy, r] of [[0, -32, 15], [-12, -24, 11], [12, -24, 11]]) { c.beginPath(); c.arc(x + dx * s, base + dy * s, r * s, 0, 7); c.fill(); } }
+  function longBridge(c, camX, W, pf, y, wood, rail) { // Togetsukyō: a long, low wooden bridge on many piers
+    const s = camX * pf, x0 = 1300 - (s % 2600), w = 900;
+    for (const bx of [x0, x0 + 2600]) { if (bx > W || bx + w < 0) continue;
+      c.fillStyle = wood; c.fillRect(bx, y, w, 6); for (let x = bx; x < bx + w; x += 36) c.fillRect(x, y + 6, 4, 18);
+      c.strokeStyle = rail; c.lineWidth = 2; c.beginPath(); c.moveTo(bx, y - 6); c.lineTo(bx + w, y - 6); c.stroke(); for (let x = bx; x < bx + w; x += 18) { c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x, y); c.stroke(); } }
+  }
+  function larch(c, x, base, s, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x, base - 46 * s); c.lineTo(x + 10 * s, base); c.lineTo(x - 10 * s, base); c.closePath(); c.fill(); }
+  function gassho(c, x, base, s, roof, snow, wall, lit) { // Shirakawa-gō farmhouse with a steep thatched roof
+    c.fillStyle = wall; c.fillRect(x - 22 * s, base - 14 * s, 44 * s, 14 * s); c.fillStyle = lit; c.fillRect(x - 14 * s, base - 10 * s, 8 * s, 6 * s); c.fillRect(x + 6 * s, base - 10 * s, 8 * s, 6 * s);
+    c.fillStyle = roof; c.beginPath(); c.moveTo(x - 30 * s, base - 12 * s); c.lineTo(x, base - 62 * s); c.lineTo(x + 30 * s, base - 12 * s); c.closePath(); c.fill();
+    c.fillStyle = snow; c.beginPath(); c.moveTo(x - 24 * s, base - 22 * s); c.lineTo(x, base - 62 * s); c.lineTo(x + 24 * s, base - 22 * s); c.lineTo(x + 14 * s, base - 30 * s); c.lineTo(x, base - 50 * s); c.lineTo(x - 14 * s, base - 30 * s); c.closePath(); c.fill();
+  }
+  function torii(c, x, base, s, col, top) {
+    c.fillStyle = col; c.fillRect(x - 22 * s, base - 50 * s, 5 * s, 50 * s); c.fillRect(x + 17 * s, base - 50 * s, 5 * s, 50 * s); c.fillRect(x - 26 * s, base - 42 * s, 52 * s, 4 * s);
+    c.fillStyle = top; c.beginPath(); c.moveTo(x - 34 * s, base - 54 * s); c.quadraticCurveTo(x, base - 50 * s, x + 34 * s, base - 54 * s); c.lineTo(x + 30 * s, base - 49 * s); c.lineTo(x - 30 * s, base - 49 * s); c.closePath(); c.fill();
+  }
+  function shrineHall(c, x, base, s, roof, post, wall) { // a Shinto hall with crossed chigi on the roof ridge
+    c.fillStyle = wall; c.fillRect(x - 50 * s, base - 30 * s, 100 * s, 30 * s); c.fillStyle = post; for (let i = -2; i <= 2; i++) c.fillRect(x + i * 22 * s - 2.5 * s, base - 30 * s, 5 * s, 30 * s);
+    c.fillStyle = roof; c.beginPath(); c.moveTo(x - 66 * s, base - 28 * s); c.quadraticCurveTo(x - 40 * s, base - 34 * s, x - 30 * s, base - 56 * s); c.lineTo(x + 30 * s, base - 56 * s); c.quadraticCurveTo(x + 40 * s, base - 34 * s, x + 66 * s, base - 28 * s); c.closePath(); c.fill();
+    c.strokeStyle = roof; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(x - 36 * s, base - 70 * s); c.lineTo(x - 24 * s, base - 54 * s); c.moveTo(x - 24 * s, base - 70 * s); c.lineTo(x - 36 * s, base - 54 * s); c.moveTo(x + 36 * s, base - 70 * s); c.lineTo(x + 24 * s, base - 54 * s); c.moveTo(x + 24 * s, base - 70 * s); c.lineTo(x + 36 * s, base - 54 * s); c.stroke();
+  }
+  // The finish for the Japanese telling: a great torii and the god's hall on the clouds. The god is never drawn.
+  function shrineGate(c, f, t) {
+    for (let i = 0; i < 9; i++) cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
+    shrineHall(c, f + 105, GY - 40, 1.25, '#5a3a2a', '#d2421e', '#fff6e6');
+    const k = '#d2421e'; c.fillStyle = k; c.fillRect(f + 4, GY - 200, 16, 200); c.fillRect(f + 190, GY - 200, 16, 200); c.fillRect(f - 10, GY - 168, 230, 12);
+    c.fillStyle = '#2a1712'; c.beginPath(); c.moveTo(f - 36, GY - 214); c.quadraticCurveTo(f + 105, GY - 196, f + 246, GY - 214); c.lineTo(f + 236, GY - 196); c.lineTo(f - 26, GY - 196); c.closePath(); c.fill();
+    c.fillStyle = k; c.fillRect(f - 20, GY - 196, 250, 10);
+    c.strokeStyle = '#d8c08a'; c.lineWidth = 5; c.beginPath(); c.moveTo(f + 20, GY - 150); c.quadraticCurveTo(f + 105, GY - 128, f + 190, GY - 150); c.stroke(); // shimenawa rope
+    c.fillStyle = '#ffffff'; for (const dx of [50, 105, 160]) { c.beginPath(); c.moveTo(f + dx, GY - 140); c.lineTo(f + dx + 5, GY - 130); c.lineTo(f + dx - 2, GY - 124); c.lineTo(f + dx + 4, GY - 114); c.lineTo(f + dx - 2, GY - 114); c.lineTo(f + dx - 6, GY - 124); c.lineTo(f + dx, GY - 130); c.closePath(); c.fill(); }
+  }
+
+  // ---- Japan
+  Object.assign(FAR, {
+    jpFuji(c, camX, W, t) {
+      const H = (col, d) => haze('jpFuji', col, d);
+      sun(c, W * .78, 120, 26, '#fff6dc', 'rgba(255,232,180,.7)');
+      fuji(c, W * .62 - camX * .008, 252, 1.15, H('#6f7fa8', .45), '#ffffff'); // Mount Fuji, always in view and drifting slowly
+      ridge(c, camX, W, .08, 248, 50, H('#7f9a7a', .45), 4, false);
+      mistBand(c, W, 246, 18, 'rgba(255,245,230,.8)');
+      teaRows(c, camX, W, .24, 252, H('#5f9a3c', .25), H('#79b04c', .25));
+      each(camX, W, .24, 420, (x, i) => { if (hash(i + 2) < .6) farmhouse(c, x, 262, .9, H('#e8dcc4', .2), H('#4a4a52', .2)); });
+    },
+    jpBamboo(c, camX, W, t) {
+      const H = (col, d) => haze('jpBamboo', col, d);
+      each(camX, W, .12, 16, (x, i) => { c.strokeStyle = H('#8fbf6c', .4 + hash(i) * .1); c.lineWidth = 3; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + 1, -10); c.stroke(); });
+      beams(c, W, 'rgba(255,252,225,.3)');
+      mistBand(c, W, 230, 40, 'rgba(245,250,230,.8)');
+      each(camX, W, .35, 30, (x, i) => { c.strokeStyle = H('#5f9a44', .2); c.lineWidth = 7; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + 3, -10); c.stroke(); c.strokeStyle = H('#4a7a34', .2); c.lineWidth = 2; for (let y = 20 + hash(i) * 30; y < 290; y += 52) { c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x + 7, y); c.stroke(); } });
+      c.fillStyle = H('#b8955c', .1); c.fillRect(0, 270, W, 22); // a low fence woven from brushwood (shibagaki)
+      c.strokeStyle = H('#8a6a3a', .1); c.lineWidth = 1; for (let x = -((camX * .45) % 6); x < W; x += 6) { c.beginPath(); c.moveTo(x, 270); c.lineTo(x + 2, 292); c.stroke(); }
+      c.fillStyle = H('#6a4a2a', .1); c.fillRect(0, 268, W, 3);
+    },
+    jpRiver(c, camX, W, t) {
+      const H = (col, d) => haze('jpRiver', col, d);
+      ridge(c, camX, W, .04, 220, 90, H('#7f9ab0', .5), 3, false);
+      ridge(c, camX, W, .1, 246, 80, H('#5f8a64', .35), 7, false);
+      each(camX, W, .1, 34, (x, i) => maple(c, x, 250 - hash(i) * 30, .8, H('#5a3a2a', .35), H(['#e0563a', '#f2a03a', '#c8382a', '#7fa848'][i & 3], .3)));
+      mistBand(c, W, 252, 14, 'rgba(255,246,236,.7)');
+      c.fillStyle = H('#8fc1d3', .25); c.fillRect(0, 262, W, 40);
+      longBridge(c, camX, W, .2, 258, H('#7a5a3a', .2), H('#5a3a22', .2));
+      c.fillStyle = 'rgba(255,255,255,.45)'; each(camX, W, .2, 90, x => c.fillRect(x, 276 + (x % 3) * 6, 26, 2));
+      each(camX, W, .22, 520, (x, i) => { if (hash(i + 4) < .7) { c.fillStyle = H('#6a4a30', .2); c.beginPath(); c.moveTo(x - 30, 280); c.lineTo(x + 30, 280); c.lineTo(x + 24, 286); c.lineTo(x - 24, 286); c.fill(); c.fillStyle = H('#c8382a', .2); c.fillRect(x - 12, 272, 24, 8); } });
+    },
+    jpAlps(c, camX, W, t) {
+      const H = (col, d) => haze('jpAlps', col, d);
+      sun(c, W * .3, 90, 22, '#fffaf0', 'rgba(255,240,230,.6)');
+      ridge(c, camX, W, .04, 200, 140, H('#8a98b8', .45), 5, true, '#ffffff');
+      ridge(c, camX, W, .1, 236, 120, H('#6a7a94', .3), 11, true, '#ffffff');
+      cloudBank(c, camX, W, .14, 262, 'rgba(255,255,255,.9)', 20);
+      each(camX, W, .24, 26, (x, i) => { if (hash(i) < .7) larch(c, x, 290 - hash(i + 3) * 8, .8 + hash(i + 1) * .4, H(hash(i + 5) < .5 ? '#c8a03a' : '#5f8a5a', .2)); });
+    },
+    jpShirakawa(c, camX, W, t) {
+      const H = (col, d) => haze('jpShirakawa', col, d);
+      ridge(c, camX, W, .04, 200, 110, H('#a3b4cc', .4), 6, false, '#ffffff');
+      ridge(c, camX, W, .1, 240, 90, H('#7f92ae', .25), 9, false, '#ffffff');
+      ridge(c, camX, W, .2, 270, 40, '#eef3fa', 14, false, '#ffffff');
+      each(camX, W, .26, 160, (x, i) => { if (hash(i + 1) < .75) gassho(c, x, 284, .9 + hash(i) * .3, H('#8a6a3a', .15), '#ffffff', H('#4a3a2a', .15), '#ffd27a'); });
+      ridge(c, camX, W, .3, 292, 18, '#f4f7fc', 16, false, '#ffffff');
+    },
+    jpHall(c, camX, W, t) {
+      const H = (col, d) => haze('jpHall', col, d);
+      sun(c, W * .62, 150, 40, '#fff4d0', 'rgba(255,230,160,.7)');
+      for (let i = 0; i < 4; i++) flatCloud(c, ((i * 280 - camX * .06) % (W + 340) + W + 340) % (W + 340) - 170, 110 + (i % 2) * 40, 140, H('#ffd9a8', .2), 'rgba(255,248,230,.7)');
+      each(camX, W, .14, 600, (x) => shrineHall(c, x + 100, 246, 1, H('#5a3a2a', .35), H('#d2421e', .35), H('#fff0e0', .3)));
+      mistBand(c, W, 254, 18, 'rgba(255,236,190,.75)');
+      each(camX, W, .32, 40, (x) => torii(c, x, 292, .9, H('#d2421e', .12), H('#2a1712', .12))); // a path of torii gates
+      cloudBank(c, camX, W, .36, 298, 'rgba(255,250,240,.95)', 18);
+    }
+  });
+
   // ---- Vietnam
   Object.assign(FAR, {
     vnTerraces(c, camX, W, t) {
@@ -469,7 +578,7 @@ const SCENE = (() => {
     c.fillStyle = mix(lip, '#ffffff', .35); c.fillRect(x0, GY - 2, x1 - x0, 3);
     c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, GY - 2); c.lineTo(x1, GY - 2); c.stroke();
     c.strokeStyle = 'rgba(42,23,18,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x0, GY + 10); c.lineTo(x1, GY + 10); c.stroke();
-    if (rid === 'palace' || rid === 'vnHue') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
+    if (rid === 'palace' || rid === 'vnHue' || rid === 'jpHall') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
   }
   // The dark edge where the path stops at a river bank or a cliff.
   function edge(c, x, dir) { c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, GY - 2); c.lineTo(x, GY + 14); c.stroke(); }
@@ -490,5 +599,5 @@ const SCENE = (() => {
     emperor(c, f + 105, GY - 20);
     for (const dx of [0, 216]) lantern(c, f + dx + 8, GY - 160, 1.2, t);
   }
-  return { sky, far, near, ground, edge, lantern, roof, cloud, GY, hash, INK, emperor, heavenGate, pagoda, panda };
+  return { sky, far, near, ground, edge, lantern, roof, cloud, GY, hash, INK, emperor, heavenGate, shrineGate, pagoda, panda };
 })();

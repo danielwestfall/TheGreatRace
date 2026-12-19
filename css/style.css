@@ -202,3 +202,4 @@ html[data-fest=vn] header.top::after{background-image:url("data:image/svg+xml,%3
 .tell .small,.other .small{color:#5a4a42}
 .tell .small b,.tell b{color:#2a1712}
 .tell .nat{color:#7a3a2a}
+html[data-fest=jp] header.top::after{content:"";display:block;height:34px;background-repeat:repeat-x;background-size:90px 34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 34'%3E%3Cpath d='M0 4Q45 16 90 4' stroke='%23d8c08a' fill='none' stroke-width='4'/%3E%3Cpath d='M30 10l3 6-3 4 3 6h-2l-3-6 3-4-3-6z' fill='%23fff'/%3E%3Cpath d='M60 10l3 6-3 4 3 6h-2l-3-6 3-4-3-6z' fill='%23fff'/%3E%3C/svg%3E")}

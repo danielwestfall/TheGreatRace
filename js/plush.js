@@ -11,6 +11,8 @@ const PLUSH = (() => {
     goat:   { c:'#f2ead8', c2:'#fffaf0', bw:18, bh:12, hr:14, leg:9, ear:'side', tail:'puff', horn:'goat', beard:1, s:.95 },
     // Vietnamese telling: the Water Buffalo (in place of the Ox). Its Cat uses the Cat drawing.
     buffalo:{ c:'#5d636b', c2:'#a9aeb4', bw:25, bh:15, hr:16, leg:9, ear:'side', tail:'tuft', horn:'buffalo', muz:'wide', s:1.15 },
+    // Japanese and Kazakh tellings: the Wild Boar, with a bristly ridge and small tusks.
+    boar:   { c:'#6b4b34', c2:'#b08a64', bw:21, bh:14, hr:15, leg:7, ear:'point', tail:'tuft', snout:1, tusk:1, bristle:1, s:1 },
     // 羊 can also be shown as a sheep or a ram (see yang.js): woolly body, tan face and legs.
     sheep:  { c:'#fbf6ea', c2:'#fffaf0', hc:'#ecd3b2', legc:'#d9bb94', bw:19, bh:13, hr:13.5, leg:8, ear:'side', tail:'puff', wool:1, s:.95 },
     ram:    { c:'#efe5cf', c2:'#fff6e6', hc:'#dcc29c', legc:'#c9aa80', bw:20, bh:14, hr:14.5, leg:9, ear:'side', tail:'puff', wool:1, horn:'ram', s:1 },
@@ -102,6 +104,7 @@ const PLUSH = (() => {
     ell(c, p.bw * .2, by + p.bh * .35, p.bw * .55, p.bh * .5, mix(p.c2, p.c, .25));
     if (p.stripes) { c.strokeStyle = '#3a2416'; c.lineWidth = 2.6; c.lineCap = 'round'; for (let i = -2; i <= 1; i++) { c.beginPath(); c.moveTo(i * 7, by - p.bh * .95); c.quadraticCurveTo(i * 7 - 3, by - p.bh * .4, i * 7 + 1, by - p.bh * .1); c.stroke(); } }
     if (p.spot) ell(c, -p.bw * .35, by - p.bh * .3, 6, 5, '#8a5a2e');
+    if (p.bristle) { c.fillStyle = mix(p.c, '#000', .3); c.beginPath(); c.moveTo(-p.bw * .8, by - p.bh * .6); for (let i = 0; i <= 8; i++) { const xx = -p.bw * .8 + i * p.bw * .19; c.lineTo(xx, by - p.bh * (.95 + (i % 2) * .22)); } c.lineTo(p.bw * .7, by - p.bh * .6); c.closePath(); c.fill(); }
     seam(c, [-p.bw * .9, by + 2, 0, by - p.bh * .35, p.bw * .7, by + 3]);
     // near legs
     if (!st.swim) {
@@ -142,6 +145,7 @@ const PLUSH = (() => {
     else if (p.muz === 'long') { ell(c, mx + r * .1, my + r * .05, r * .6, r * .4, p.c2, .15); ell(c, mx + r * .5, my, 1.6, 1.3, '#5a3a2a'); }
     else if (p.snout) { ell(c, mx + r * .1, my - r * .05, r * .36, r * .3, mix(p.c, '#c0506a', .3)); ell(c, mx + r * .02, my - r * .05, 1.6, 2.2, '#8a3a4a'); ell(c, mx + r * .22, my - r * .05, 1.6, 2.2, '#8a3a4a'); }
     else { ell(c, mx, my, r * .38, r * .3, p.c2); ell(c, mx + r * .3, my - r * .12, 2.4, 1.9, p.nose || '#3a2416'); }
+    if (p.tusk) { c.strokeStyle = '#fff6e6'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(mx + r * .2, my + r * .12); c.quadraticCurveTo(mx + r * .38, my - r * .05, mx + r * .32, my - r * .28); c.stroke(); }
     if (p.beard) { c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(mx - 2, my + r * .3); c.lineTo(mx + 3, my + r * .95); c.lineTo(mx + 6, my + r * .3); c.fill(); }
     if (p.nose || p.ear === 'cat') { c.strokeStyle = 'rgba(40,20,20,.55)'; c.lineWidth = .8; c.beginPath(); c.moveTo(mx + r * .2, my); c.lineTo(mx + r * .9, my - 3); c.moveTo(mx + r * .2, my + 2); c.lineTo(mx + r * .9, my + 4); c.stroke(); }
     eye(c, hx + r * .35, hy - r * .12, Math.max(2.2, r * .16), st.blink);

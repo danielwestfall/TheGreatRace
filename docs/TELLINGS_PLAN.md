@@ -9,7 +9,7 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 | Chinese | ready | The Jade Emperor's race; the Rat tricks the Cat | Lunar New Year (some use Lìchūn, around Feb 4) | Spring Festival, to the Lantern Festival |
 | Vietnamese | ready | Water Buffalo for Ox, Cat for Rabbit; the Cat swims and comes 4th | Tết (usually the same day; 1985 and 2007 differ) | Tết Nguyên Đán |
 | Korean | planned | Sheep; race of the twelve guardians (Sibijisin) | Seollal | Seollal |
-| Japanese | planned | Sheep, Wild Boar; a god's New Year greeting; the Rat gives the Cat the wrong day | January 1 | Shōgatsu |
+| Japanese | ready | Sheep, Wild Boar; a god's New Year greeting; the Rat gives the Cat the wrong day | January 1 | Shōgatsu |
 | Thai | planned | Naga for Dragon | Songkran, April 13 (traditionally the 1st day of the 5th lunar month) | Songkran |
 | Lanna and Dai | planned | Elephant for Pig | April new year | Pi Mai Mueang / Water-Splashing Festival |
 | Tibetan | planned | Hare, Bird; Iron for Metal; male and female years; the Cat must wash its face | Losar (needs a date table) | Losar |
@@ -29,7 +29,7 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 
 ## Telling by telling
 
-### Japanese (next)
+### Japanese (ready)
 - Animals: Rat 子 ne, Ox 丑 ushi, Tiger 寅 tora, Rabbit 卯 u, Dragon 辰 tatsu, Snake 巳 mi, Horse 午 uma, Sheep 未 hitsuji, Monkey 申 saru, Rooster 酉 tori, Dog 戌 inu, Wild boar 亥 i. New sprite: `boar`.
 - Story: a god sends a letter: the first twelve to greet him on New Year's morning will each be king for a year. The Rat tells the Cat it is January 2. The Ox sets out at midnight with the Rat riding secretly, and the Rat jumps off at the gate. The Cat arrives a day late.
 - Accuracy note: the god is shown as a shrine hall in the clouds, not as a figure.
@@ -69,8 +69,8 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 
 ## Build order
 
-1. Japanese (one new sprite, clear story, fixed Jan 1 year start).
-2. Korean (no new sprites).
+1. ~~Japanese~~ done.
+2. Korean (no new sprites) — next.
 3. Kazakh, with the sunrise race (five new sprites).
 4. Thai, then Lanna and Dai.
 5. Tamu, after cultural review.

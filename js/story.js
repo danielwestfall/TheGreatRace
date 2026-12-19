@@ -130,7 +130,49 @@ const STORYMODE = (() => {
       text: 'That is why, in Vietnam, there is a Year of the Cat instead of a Year of the Rabbit. Cats are seen as lucky, and every twelve years, at Tết, Vietnam welcomes the Cat.',
       cast: [{ id: 'vcat', k: [[0, .3], [1, .55]], say: [.4, 'Chúc mừng năm mới!'] }] }
   ];
-  const BY = () => (typeof TELL !== 'undefined' && TELL.id === 'vn' ? SCENES_VN : SCENES);
+  // The Japanese telling: a god's New Year greeting. The god is never drawn; his hall stands in the clouds.
+  const JP12 = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'boar'];
+  const SCENES_JP = [
+    { bg: 'jpHall', ch: 'The god\u2019s letter', gate: .6, shrine: 1, cam: [0, 40],
+      text: 'Long ago, on the last day of the year, a god wrote a letter to all the animals. "The first twelve to greet me on the morning of New Year\u2019s Day will each be king of the animals for one year, in turn."' },
+    { bg: 'jpFuji', ch: 'The god\u2019s letter', cam: [0, 60],
+      text: 'All the animals read the letter, and they were very excited. Each one wanted to be first.',
+      cast: JP12.map((id, i) => ({ id, y: id === 'dragon' ? 'air' : '', k: [[0, .05 + i * .08]], say: i === 2 ? [.3, 'I will be first!'] : i === 4 ? [.55, 'No, I will!'] : undefined })) },
+    { bg: 'jpFuji', ch: 'The Cat and the Rat', cam: [60, 80],
+      text: 'Only the Cat had not read the letter, so it asked its friend the Rat which day the greeting was. The Rat told a fib: "It\u2019s January 2."',
+      cast: [{ id: 'cat', k: [[0, .58]], say: [.1, 'Which day is it?'] }, { id: 'rat', k: [[0, .4]], say: [.45, 'January 2!'] }] },
+    { bg: 'jpFuji', ch: 'Setting out at midnight', cam: [80, 380],
+      text: 'The Ox knew it was slow, so it set out at midnight. The clever Rat quietly climbed onto its back, and the Ox never noticed.',
+      cast: [{ id: 'ox', k: [[0, .05], [1, .75]] }, { id: 'rat', ride: 'ox', k: [], say: [.4, 'Shh...'] }] },
+    { bg: 'jpBamboo', ch: 'Setting out at midnight', cam: [0, 300],
+      text: 'All night long the Ox walked on, through the creaking bamboo groves of Arashiyama, with the Rat riding secretly on its back.',
+      cast: [{ id: 'ox', k: [[0, .1], [1, .8]] }, { id: 'rat', ride: 'ox', k: [], say: [.6, 'Zzz...'] }] },
+    { bg: 'jpRiver', ch: 'The others set off', cam: [0, 420],
+      text: 'At dawn the other animals hurried after them: the Tiger, the Rabbit, the Dragon, the Snake and the Horse, past the Katsura River and the long Togetsukyō bridge.',
+      cast: [{ id: 'tiger', k: [[0, -.1], [1, .85]] }, { id: 'rabbit', y: 'hop', k: [[0, -.25], [1, .72]] }, { id: 'dragon', y: 'air', k: [[0, -.4], [1, .6]] }, { id: 'horse', k: [[0, -.55], [1, .48]] }, { id: 'snake', k: [[0, -.7], [1, .34]] }] },
+    { bg: 'jpAlps', ch: 'The Monkey and the Dog', cam: [0, 360],
+      text: 'The Monkey and the Dog quarrelled the whole way, so the Rooster walked between them to keep the peace. In Japan, people who never get along are still said to be "like the dog and the monkey."',
+      cast: [{ id: 'monkey', k: [[0, .05], [1, .7]], say: [.15, 'Hmph!'] }, { id: 'rooster', k: [[0, .13], [1, .78]], say: [.5, 'Now, now, you two!'] }, { id: 'dog', k: [[0, .21], [1, .86]], say: [.3, 'Grr!'] }] },
+    { bg: 'jpShirakawa', ch: 'The Wild Boar', cam: [0, 520],
+      text: 'Through the snowy village of Shirakawa-gō charged the Wild Boar, straight ahead without stopping, as wild boars do. Behind it walked the gentle Sheep.',
+      cast: [{ id: 'boar', k: [[0, -.1], [1, 1.0]], say: [.3, 'Straight ahead!'] }, { id: 'sheep', k: [[0, -.3], [1, .55]] }] },
+    { bg: 'jpHall', ch: 'New Year\u2019s morning', gate: .8, shrine: 1, cam: [0, 60],
+      text: 'As the sun rose on New Year\u2019s Day, the Ox reached the god\u2019s gate first. But the Rat jumped down from its back and greeted the god before it! The Rat was first, and the Ox second.',
+      cast: [{ id: 'ox', k: [[0, .05], [.6, .6], [1, .7]] }, { id: 'rat', ride: 'ox', until: .55, y: 'leap', k: [[.55, .56], [.78, .86]], say: [.6, 'Happy New Year!'], n: [.8, 1] }] },
+    { bg: 'jpHall', ch: 'New Year\u2019s morning', gate: .8, shrine: 1, cam: [60, 120],
+      text: 'Then came the Tiger, the Rabbit, the Dragon, the Snake, the Horse and the Sheep.',
+      cast: [{ id: 'tiger', k: [[0, .2], [.3, .72]] }, { id: 'rabbit', y: 'hop', k: [[0, .05], [.4, .64]] }, { id: 'dragon', y: 'air', k: [[.1, -.1], [.5, .56]] }, { id: 'snake', k: [[.2, -.1], [.6, .47]] }, { id: 'horse', k: [[.3, -.1], [.7, .38]] }, { id: 'sheep', k: [[.4, -.1], [.85, .28]] }] },
+    { bg: 'jpHall', ch: 'New Year\u2019s morning', gate: .8, shrine: 1, cam: [120, 180],
+      text: 'After them came the Monkey, the Rooster and the Dog, still quarrelling, and last of all the Wild Boar, charging in at full speed.',
+      cast: [{ id: 'monkey', k: [[0, .05], [.4, .68]] }, { id: 'rooster', k: [[0, -.03], [.4, .6]] }, { id: 'dog', k: [[0, -.11], [.4, .52]], say: [.3, 'Grr!'] }, { id: 'boar', k: [[.4, -.15], [1, .4]], say: [.7, 'Made it!'] }] },
+    { bg: 'jpHall', ch: 'The twelve animals', gate: .5, shrine: 1, cam: [180, 180], recap: 1,
+      text: 'So the god made them kings of the animals in turn, in the order they arrived: Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Sheep, Monkey, Rooster, Dog and Wild Boar.',
+      cast: JP12.map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]], y: id === 'dragon' ? 'air' : '' })) },
+    { bg: 'jpHall', ch: 'And the Cat?', gate: .82, shrine: 1, cam: [180, 240],
+      text: 'The next morning, January 2, the Cat arrived, ready to greet the god. But it was a day too late. The Cat was furious with the Rat for fibbing, and that is why, the story says, cats have chased rats ever since.',
+      cast: [{ id: 'rat', k: [[0, .62], [.55, .62], [1, 1.2]], say: [.5, 'Eek!'] }, { id: 'cat', k: [[0, -.15], [.5, .42], [1, 1.02]], say: [.35, 'You fibbed!'] }] }
+  ];
+  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : SCENES);
 
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
@@ -165,12 +207,12 @@ const STORYMODE = (() => {
     c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
     const camX = sc.cam[0] + (sc.cam[1] - sc.cam[0]) * k;
     SCENE.sky(c, W, sc.bg, sc.bg, 0); SCENE.far(c, camX, W, sc.bg, now);
-    const river = sc.bg === 'river' || sc.bg === 'vnRiver';
+    const river = sc.bg === 'river' || sc.bg === 'vnRiver' || sc.bg === 'jpRiver' && sc.water;
     c.save(); c.translate(-camX, 0);
     if (river) { const g = c.createLinearGradient(0, WS, 0, 400); g.addColorStop(0, '#4f9bc2'); g.addColorStop(1, '#1f5f86'); c.fillStyle = g; c.fillRect(camX, WS - 4, W, 120); }
-    else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
+    else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang' || sc.bg === 'jpAlps') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
     else SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, false);
-    if (sc.gate != null) SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel);
+    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel); }
     for (const sx of sc.stones || []) { const x = camX + sx * W; c.fillStyle = '#a49e94'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 30, GY + 6, 60, 40, 12); c.fill(); c.stroke(); }
     for (const f of sc.fx || []) if (f.basket) basket(camX + f.basket * W, GY);
     c.restore();
@@ -276,5 +318,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();
