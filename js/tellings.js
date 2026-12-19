@@ -5,7 +5,8 @@
 // Sources for these facts are listed in docs/TELLINGS_PLAN.md. Anything marked check: is still to be confirmed.
 
 const clone = (o, over = {}) => Object.defineProperties(Object.defineProperties({}, Object.getOwnPropertyDescriptors(o)), Object.getOwnPropertyDescriptors(over));
-const CN = { animals: ANIMALS, regions: REGIONS, story: STORY, moments: MOMENTS, choices: CHOICES, cat: CAT };
+// Keep our own copies of the Chinese telling, because switching tellings refills the shared lists in place.
+const CN = { animals: ANIMALS.slice(), regions: REGIONS.slice(), story: Object.assign({}, STORY), moments: Object.assign({}, MOMENTS), choices: Object.assign({}, CHOICES), cat: CAT };
 const md = (m, d) => ({ m, d });
 const lnyMD = y => { const v = LNY[y - LNY_START]; return v ? md(Math.floor(v / 100), v % 100) : md(2, 1); };
 
@@ -187,7 +188,10 @@ const TELL = (() => {
   const subs = [];
   function apply(id) {
     const T = TELLINGS.find(t => t.id === id) || TELLINGS[0], d = T.data;
-    ANIMALS = d.animals; REGIONS = d.regions; STORY = d.story; MOMENTS = d.moments; CHOICES = d.choices; CAT = d.cat || CN.cat;
+    // Refill the shared lists in place (rather than replacing them), so every file keeps seeing the same objects.
+    const fill = (arr, src) => arr.splice(0, arr.length, ...src);
+    const refill = (obj, src) => { for (const k of Object.keys(obj)) delete obj[k]; Object.assign(obj, src); };
+    fill(ANIMALS, d.animals); fill(REGIONS, d.regions); refill(STORY, d.story); refill(MOMENTS, d.moments); refill(CHOICES, d.choices);
     if (typeof document !== 'undefined') { document.documentElement.dataset.telling = T.id; }
   }
   apply(cur || 'cn');
