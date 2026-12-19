@@ -76,6 +76,62 @@ const STORYMODE = (() => {
       cast: [{ id: 'rat', k: [[0, .62], [.55, .62], [1, 1.2]], say: [.5, 'Eek!'] }, { id: 'cat', k: [[0, -.15], [.5, .42], [1, 1.02]], say: [.4, 'You didn\u2019t wake me!'] }] }
   ];
 
+  // The Vietnamese telling: Ngọc Hoàng's race, with the Water Buffalo and the swimming Cat.
+  const VN12 = ['rat', 'buffalo', 'tiger', 'vcat', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
+  const SCENES_VN = [
+    { bg: 'vnHue', ch: 'Ngọc Hoàng\u2019s race', gate: .6, cam: [0, 40], gateLabel: 'Thiên Cung',
+      text: 'Long, long ago, Ngọc Hoàng, the Jade Emperor, ruler of heaven, wanted a way to count the years. So he announced a great race.' },
+    { bg: 'vnHue', ch: 'Ngọc Hoàng\u2019s race', gate: .78, cam: [40, 90], gateLabel: 'Thiên Cung',
+      text: 'Every animal was invited. The first twelve to cross the great river and reach his palace would each have a year named after them.',
+      cast: VN12.map((id, i) => ({ id, y: id === 'dragon' ? 'air' : '', k: [[0, -.2 - i * .06], [.75, .04 + i * .052]] })) },
+    { bg: 'vnTerraces', ch: 'The race begins', cam: [0, 520],
+      text: 'The race began! Off went the animals, down through the rice terraces of Sa Pa, as fast as their legs could carry them.',
+      cast: ['horse', 'tiger', 'buffalo', 'vcat', 'dog', 'goat', 'monkey', 'rooster', 'pig', 'snake', 'dragon'].map((id, i) => ({ id, y: id === 'dragon' ? 'air' : '', k: [[0, -.15 - i * .05], [1, .95 - i * .075]] })).concat([{ id: 'rat', ride: 'buffalo', k: [] }]) },
+    { bg: 'vnTerraces', ch: 'The kind Dragon', cam: [500, 560],
+      text: 'The Dragon could have flown straight to the palace. But below, it saw that the people\u2019s fields were dry. So it stopped to bring them rain.',
+      fx: [{ rain: .55, t: [.25, 1] }], cast: [{ id: 'dragon', y: 'air', k: [[0, .2], [.25, .55]], say: [.3, 'Rain for the fields!'] }, { id: 'pig', k: [[.4, -.1], [1, .4]] }] },
+    { bg: 'vnVillage', ch: 'The hungry Pig', cam: [0, 40],
+      text: 'In a village of the Red River Delta, past the bamboo hedges and lotus ponds, the Pig smelled something delicious. It stopped for a snack.',
+      fx: [{ basket: .6 }], cast: [{ id: 'pig', k: [[0, .05], [.35, .52]], say: [.4, 'Something smells good!'] }] },
+    { bg: 'vnRiver', ch: 'The great river', cam: [0, 120],
+      text: 'At the great river, the clever little Rat asked the kind Water Buffalo for a ride. The Buffalo was a fine swimmer, so it let the Rat climb onto its back.',
+      cast: [{ id: 'buffalo', y: 'swim', k: [[0, .05], [1, .85]], say: [.08, 'Hop on!'] }, { id: 'rat', ride: 'buffalo', k: [], say: [.4, 'Thank you, Buffalo!'] }] },
+    { bg: 'vnRiver', ch: 'The great river', cam: [120, 200],
+      text: 'The Tiger was strong, but the current kept pushing it back downstream. It swam on with all its might.',
+      fx: [{ swirl: .55 }], cast: [{ id: 'tiger', y: 'swim', wob: .06, k: [[0, .15], [1, .62]], say: [.35, 'This current is strong!'] }] },
+    { bg: 'vnRiver', ch: 'The brave Cat', cam: [200, 300],
+      text: 'Most cats hate the water, but not this one! The Cat dived in and swam bravely across the great river.',
+      fx: [{ splash: .3 }], cast: [{ id: 'vcat', y: 'swim', k: [[0, .1], [1, .82]], say: [.3, 'I can swim!'] }] },
+    { bg: 'vnRiver', ch: 'Friends on a raft', cam: [300, 400],
+      text: 'The {N}, the Monkey and the Rooster found a raft. The Rooster steered, the Monkey cleared away the weeds, and together they floated across.',
+      cast: [{ id: 'rooster', y: 'raft', k: [[0, .0], [1, .72]] }, { id: 'goat', y: 'raft', k: [[0, .07], [1, .79]] }, { id: 'monkey', y: 'raft', k: [[0, .14], [1, .86]], say: [.4, 'Clearing the weeds!'] }] },
+    { bg: 'vnRiver', ch: 'The playful Dog', cam: [400, 420],
+      text: 'The Dog loved the water so much that it stopped to splash and play.',
+      fx: [{ splash: .5 }], cast: [{ id: 'dog', y: 'swim', wob: .04, k: [[0, .45], [1, .52]], say: [.3, 'Splash! So fun!'] }] },
+    { bg: 'vnHaGiang', ch: 'The sneaky Snake', cam: [0, 420],
+      text: 'Along the twisting mountain roads of Hà Giang galloped the Horse. It had no idea that the sneaky Snake was coiled around its hoof.',
+      cast: [{ id: 'horse', k: [[0, .05], [1, .8]], say: [.25, 'Nobody is faster!'] }, { id: 'snake', hoof: 'horse', k: [], say: [.6, 'Shh...'] }] },
+    { bg: 'vnHoiAn', ch: 'Through the lantern town', cam: [0, 480],
+      text: 'Through Hội An raced the animals, past yellow walls and glowing silk lanterns, closer and closer to the palace.',
+      cast: [{ id: 'tiger', k: [[0, -.05], [1, .85]] }, { id: 'vcat', k: [[0, -.15], [1, .72]] }, { id: 'dragon', y: 'air', k: [[0, -.3], [1, .6]] }, { id: 'goat', k: [[0, -.45], [1, .45]] }, { id: 'dog', k: [[0, -.6], [1, .3]] }] },
+    { bg: 'vnHue', ch: 'The finish', gate: .8, cam: [0, 60], gateLabel: 'Thiên Cung',
+      text: 'The Water Buffalo was about to win. But just before the gate, the Rat leapt off its head and landed first! The Buffalo came second, and the Tiger third.',
+      cast: [{ id: 'buffalo', k: [[0, .05], [.6, .6], [1, .7]] }, { id: 'rat', ride: 'buffalo', until: .55, y: 'leap', k: [[.55, .56], [.78, .86]], say: [.6, 'Wheee! First!'], n: [.8, 1] }, { id: 'tiger', k: [[.5, -.15], [1, .5]] }] },
+    { bg: 'vnHue', ch: 'The finish', gate: .8, cam: [60, 120], gateLabel: 'Thiên Cung',
+      text: 'Then the Cat padded in fourth, still dripping from its swim, and the Dragon flew in fifth. Just before the gate, the Snake shot out from the Horse\u2019s hoof! The Snake came sixth, and the startled Horse seventh.',
+      cast: [{ id: 'vcat', k: [[0, .3], [.3, .72]], say: [.1, 'I made it!'] }, { id: 'dragon', y: 'air', k: [[0, -.1], [.4, .62]] }, { id: 'horse', k: [[.3, -.1], [.75, .5], [1, .52]], say: [.78, 'Eek! A snake!'] }, { id: 'snake', hoof: 'horse', until: .72, k: [[.72, .52], [1, .7]], say: [.8, 'Surprise!'] }] },
+    { bg: 'vnHue', ch: 'The finish', gate: .8, cam: [120, 180], gateLabel: 'Thiên Cung',
+      text: 'Next came the {N}, the Monkey and the Rooster from their raft, then the soaking wet Dog. Last of all, full and sleepy, came the Pig.',
+      cast: [{ id: 'goat', k: [[0, .1], [.35, .7]] }, { id: 'monkey', k: [[0, .02], [.35, .62]] }, { id: 'rooster', k: [[0, -.06], [.35, .54]] }, { id: 'dog', k: [[.3, -.1], [.6, .42]] }, { id: 'pig', k: [[.55, -.15], [1, .28]], say: [.8, 'Made it!'] }] },
+    { bg: 'vnHue', ch: 'The twelve animals', gate: .5, cam: [180, 180], recap: 1, gateLabel: 'Thiên Cung',
+      text: 'And so Ngọc Hoàng named the years after them, in the order they arrived: Rat, Water Buffalo, Tiger, Cat, Dragon, Snake, Horse, {N}, Monkey, Rooster, Dog and Pig.',
+      cast: VN12.map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]], y: id === 'dragon' ? 'air' : '' })) },
+    { bg: 'vnTerraces', ch: 'The Year of the Cat', cam: [0, 60],
+      text: 'That is why, in Vietnam, there is a Year of the Cat instead of a Year of the Rabbit. Cats are seen as lucky, and every twelve years, at Tết, Vietnam welcomes the Cat.',
+      cast: [{ id: 'vcat', k: [[0, .3], [1, .55]], say: [.4, 'Chúc mừng năm mới!'] }] }
+  ];
+  const BY = () => (typeof TELL !== 'undefined' && TELL.id === 'vn' ? SCENES_VN : SCENES);
+
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
   const ease = k => k * k * (3 - 2 * k);
@@ -89,32 +145,32 @@ const STORYMODE = (() => {
   const moving = (m, t) => m.k.some((p, i) => i && t > m.k[i - 1][0] && t < p[0] && p[1] !== m.k[i - 1][1]);
 
   function go(i) {
-    S.i = Math.max(0, Math.min(SCENES.length - 1, i)); S.t = 0; S.spoken = false;
-    const sc = SCENES[S.i]; S.T = Math.max(sc.dur || 0, est(N(sc.text)));
+    S.i = Math.max(0, Math.min(BY().length - 1, i)); S.t = 0; S.spoken = false;
+    const sc = BY()[S.i]; S.T = Math.max(sc.dur || 0, est(N(sc.text)));
     AUDIO.play(sc.bg);
     const me = S.i;
-    NARRATE.say('story-' + S.i, N(sc.text), () => { if (S && S.i === me) S.spoken = true; });
-    ui.scene && ui.scene(S.i, SCENES.length);
+    NARRATE.say('story-' + (TELL.id || 'cn') + '-' + S.i, N(sc.text), () => { if (S && S.i === me) S.spoken = true; });
+    ui.scene && ui.scene(S.i, BY().length);
   }
   function update(dt) {
     if (S.paused) return;
     S.t += dt;
     const done = S.t >= S.T && (S.spoken || !NARRATE.on || !NARRATE.available || S.t > S.T * 2 + 4);
-    if (done && S.t > S.T + .8) { if (S.i < SCENES.length - 1) go(S.i + 1); else if (!S.ended) { S.ended = true; ui.end && ui.end(); } }
+    if (done && S.t > S.T + .8) { if (S.i < BY().length - 1) go(S.i + 1); else if (!S.ended) { S.ended = true; ui.end && ui.end(); } }
   }
 
   // ---- drawing
   function draw() {
-    const sc = SCENES[S.i], k = Math.min(1, S.t / S.T), now = performance.now() / 1000;
+    const sc = BY()[S.i], k = Math.min(1, S.t / S.T), now = performance.now() / 1000;
     c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
     const camX = sc.cam[0] + (sc.cam[1] - sc.cam[0]) * k;
     SCENE.sky(c, W, sc.bg, sc.bg, 0); SCENE.far(c, camX, W, sc.bg, now);
-    const river = sc.bg === 'river';
+    const river = sc.bg === 'river' || sc.bg === 'vnRiver';
     c.save(); c.translate(-camX, 0);
     if (river) { const g = c.createLinearGradient(0, WS, 0, 400); g.addColorStop(0, '#4f9bc2'); g.addColorStop(1, '#1f5f86'); c.fillStyle = g; c.fillRect(camX, WS - 4, W, 120); }
-    else if (sc.bg === 'peaks') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, 'peaks', camX - 20, camX + W + 20, true); }
+    else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
     else SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, false);
-    if (sc.gate != null) SCENE.heavenGate(c, camX + sc.gate * W - 105, now);
+    if (sc.gate != null) SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel);
     for (const sx of sc.stones || []) { const x = camX + sx * W; c.fillStyle = '#a49e94'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 30, GY + 6, 60, 40, 12); c.fill(); c.stroke(); }
     for (const f of sc.fx || []) if (f.basket) basket(camX + f.basket * W, GY);
     c.restore();
@@ -175,7 +231,7 @@ const STORYMODE = (() => {
     for (const e of list) if (e.m.say && k >= e.m.say[0] && k < e.m.say[0] + .3) bubble(e.x, e.y - (e.m.id === 'ox' || e.m.id === 'horse' ? 74 : 60), e.m.say[1]);
     caption(sc, k);
   }
-  const byName = id => (id === 'cat' ? CAT : ANIMALS.find(a => a.id === id)).name;
+  const byName = id => { const a = id === 'cat' ? CN.cat : ANIMALS.find(a => a.id === id); return a ? (a.short || a.name) : id; };
   function basket(x, y) { // a bamboo steamer full of dumplings
     c.fillStyle = '#d8b068'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; c.beginPath(); c.roundRect(x - 22, y - 18, 44, 18, 4); c.fill(); c.stroke();
     c.strokeStyle = 'rgba(120,80,30,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 22, y - 9); c.lineTo(x + 22, y - 9); c.stroke();
@@ -202,7 +258,7 @@ const STORYMODE = (() => {
     // chapter chip and page dots at the top
     c.font = '700 15px Fredoka, sans-serif'; const tw = c.measureText(sc.ch).width + 24;
     c.fillStyle = '#b3001b'; c.beginPath(); c.roundRect(14, 14, tw, 28, 14); c.fill(); c.fillStyle = '#ffe08a'; c.fillText(sc.ch, 26, 33);
-    for (let i = 0; i < SCENES.length; i++) { c.fillStyle = i === S.i ? '#b3001b' : i < S.i ? 'rgba(179,0,27,.45)' : 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(W - 16 - (SCENES.length - 1 - i) * 13, 28, 4.5, 0, 7); c.fill(); }
+    const NS = BY().length; for (let i = 0; i < NS; i++) { c.fillStyle = i === S.i ? '#b3001b' : i < S.i ? 'rgba(179,0,27,.45)' : 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(W - 16 - (NS - 1 - i) * 13, 28, 4.5, 0, 7); c.fill(); }
     // progress through this page
     c.fillStyle = 'rgba(179,0,27,.6)'; c.fillRect(cx + 10, cy + h - 3, (cw - 20) * Math.min(1, k), 2);
     c.globalAlpha = 1;
@@ -220,5 +276,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return SCENES.length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

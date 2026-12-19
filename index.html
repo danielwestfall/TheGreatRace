@@ -17,16 +17,18 @@
 <body>
 <header class="top">
   <a class="logo" href="#"><span class="han">十二生肖</span> The Great Race</a>
-  <nav class="scroll"><a href="#">Home</a><a href="#play">Play</a><a href="#animals">Animals</a><a href="#watch">Story</a><a href="#places">Places</a><a href="#finder">Birthday</a></nav>
+  <a class="tchip" id="tchip" href="#tellings"></a>
+  <nav class="scroll"><a href="#">Home</a><a href="#tellings">Tellings</a><a href="#play">Play</a><a href="#animals">Animals</a><a href="#watch">Story</a><a href="#places">Places</a><a href="#finder">Birthday</a></nav>
 </header>
 <main>
+  <div id="fest" hidden></div>
   <section id="v-home">
     <div class="band hero">
       <div class="wrap two">
         <div>
           <h1>The Great Race</h1>
-          <p class="lead">Long ago the Jade Emperor called every animal to a race. The first twelve to reach his palace would each give their name to a year. Play as any of them, race through real places in China, and find out how the zodiac came to be.</p>
-          <p class="row"><a class="btn big" href="#play">Play the race</a> <a class="btn ghost" href="#watch">Watch the story</a> <a class="btn ghost" href="#finder">Find your animal</a></p>
+          <p class="lead" id="hero-lead"></p>
+          <p class="row" id="hero-cta"></p>
           <p class="small" id="nextyear"></p>
         </div>
         <div class="wheel" id="wheel"></div>
@@ -34,8 +36,8 @@
     </div>
     <div class="band">
       <div class="wrap">
-        <h2>Six stages through China</h2>
-        <p>The race runs from the rice terraces of Yunnan to the Jade Emperor&rsquo;s palace in the clouds above Beijing.</p>
+        <h2 id="stages-h">Six stages through China</h2>
+        <p id="stages-p">The race runs from the rice terraces of Yunnan to the Jade Emperor&rsquo;s palace in the clouds above Beijing.</p>
         <div class="places" id="home-places"></div>
       </div>
     </div>
@@ -51,6 +53,18 @@
           <p>Enter a birthday to find its zodiac animal and element.</p>
           <a class="btn" href="#finder">Open the birthday finder</a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-tellings" hidden>
+    <div class="band hero">
+      <div class="wrap">
+        <h1>Choose a telling</h1>
+        <p class="lead">The legend of the twelve animals is told in many places, and each people tells it a little differently: who calls the animals, how the Cat loses out, and even which twelve animals there are. Choose the telling you want to play and watch.</p>
+        <p class="note" id="tell-need" hidden>Please choose a telling first.</p>
+        <div class="tells" id="tells"></div>
+        <p class="small">These tellings are grouped by the peoples and places that follow them. Many families celebrate more than one New Year, and the same story is told in many ways. If you know a telling well and spot something we could tell better, we would love to hear from you.</p>
       </div>
     </div>
   </section>
@@ -143,6 +157,8 @@
 <script src="js/lny.js"></script>
 <script src="js/yang.js"></script>
 <script src="js/data.js"></script>
+<script src="js/tellings.js"></script>
+<script src="js/assets.js"></script>
 <script src="js/plush.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/audio.js"></script>

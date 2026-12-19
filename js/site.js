@@ -2,7 +2,8 @@
 {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  const ALL = [...ANIMALS, CAT], byId = id => ALL.find(a => a.id === id), regById = id => REGIONS.find(r => r.id === id);
+  let ALL = []; const refreshAll = () => { ALL = TELL.T.catBonus ? [...ANIMALS, CAT] : [...ANIMALS]; }; refreshAll();
+  const byId = id => ALL.find(a => a.id === id) || (id === 'cat' ? CN.cat : undefined), regById = id => REGIONS.find(r => r.id === id);
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   let prog = { done: {}, cards: [] }, pick = null, mode = 'normal';
   try { prog = Object.assign(prog, JSON.parse(localStorage.getItem('gr-progress') || '{}')); } catch (e) {}
@@ -24,7 +25,10 @@
   let elFor = {}; try { elFor = JSON.parse(localStorage.getItem('gr-el') || '{}'); } catch (e) {}
   const elOf = id => elFor[id] || byId(id).el || 'Fire';
   const setElFor = (id, el) => { elFor[id] = el; try { localStorage.setItem('gr-el', JSON.stringify(elFor)); } catch (e) {} };
-  const pairLine = (id, el) => ((ELEMENT_PAIRS[id] || {})[el] || '').replace(/\{N\}/g, YANG.name);
+  const PAIR_AS = { buffalo: ['ox', /\bOx\b/g, 'Water Buffalo'], vcat: ['cat', null, ''] };
+  const nk = k => (TELL.id && TELL.id !== 'cn' ? TELL.id + '-' : '') + k; // narration keys are per telling
+  const an = w => (/^[AEIOU]/.test(w) ? 'an ' : 'a ') + w;
+  const pairLine = (id, el) => { const m = PAIR_AS[id]; let t = ((ELEMENT_PAIRS[m ? m[0] : id] || {})[el] || ''); if (m && m[1]) t = t.replace(m[1], m[2]); return t.replace(/\{N\}/g, YANG.name); };
   const yangSeg = () => '<div class="seg" role="group" aria-label="Show 羊 as">' + YANG.FORMS.map(f => '<button data-yang="' + f + '" aria-pressed="' + (YANG.form === f) + '">' + YANG.NAMES[f] + '</button>').join('') + '</div>';
 
   // ---- views
@@ -41,6 +45,8 @@
   function route() {
     const h = location.hash.slice(1);
     if (!h) return show('home');
+    if (h === 'tellings') { renderTellings(); return show('tellings'); }
+    if ((h === 'watch' || h === 'play') && !TELL.chosen) { needTell = h; renderTellings(true); return show('tellings'); }
     if (h === 'watch') { show('play'); return watch(); }
     if (['play', 'animals', 'places', 'finder'].includes(h)) { if (h === 'play') renderPick(); return show(h); }
     if (byId(h)) { renderAnimal(byId(h)); return show('animal'); }
@@ -69,13 +75,48 @@
         '<ul class="elfacts"><li><b>Season</b> ' + E.season + '</li><li><b>Direction</b> ' + E.direction + '</li><li><b>Colour</b> ' + E.colour + '</li><li><b>Virtue</b> ' + E.virtue + '</li><li><b>Said to be</b> ' + E.traits.join(', ') + '</li></ul>' +
         '<p class="small">' + E.why + '</p><p class="small"><b>In the race: ' + E.power.n + '.</b> ' + esc(E.power.d) + '</p></div>'; }).join('') + '</div>';
   }
+  // ---- tellings
+  let needTell = '';
+  const FEST_TEST = new URLSearchParams(location.search).get('fest'); // e.g. ?fest=vn previews a festival
+  const festToday = () => FEST_TEST ? TELLINGS.filter(t => t.id === FEST_TEST) : TELL.festNow();
+  function renderTellings(need) {
+    $('#tell-need').hidden = !need;
+    const fest = festToday().map(t => t.id);
+    $('#tells').innerHTML = TELLINGS.map(t => {
+      const sp = t.sprites.map((id, i) => PLUSH.has(id) ? pc(id, 'xs') : '<span class="xs-miss" title="' + esc(t.lineup[i]) + '">' + esc(t.lineup[i][0]) + '</span>').join('');
+      return '<div class="tell' + (t.ready ? '' : ' soon') + (TELL.id === t.id ? ' on' : '') + '">' +
+        '<div class="tell-h"><h2>' + esc(t.name) + (t.native ? ' <span class="nat">' + esc(t.native) + '</span>' : '') + '</h2>' + (fest.includes(t.id) ? '<span class="tag fest-tag">' + esc(t.festival) + ' today!</span>' : '') + (t.ready ? '' : '<span class="tag">Coming soon</span>') + '</div>' +
+        '<div class="tell-sp">' + sp + '</div>' +
+        '<p>' + esc(t.frame) + '</p>' +
+        '<p class="small"><b>The twelve:</b> ' + t.lineup.map((n, i) => esc(n) + (t.names ? ' <span class="nat">' + esc(t.names[i]) + '</span>' : '')).join(', ') + '</p>' +
+        '<p class="small"><b>Followed in:</b> ' + esc(t.where) + '</p><p class="small"><b>The year starts:</b> ' + esc(t.starts) + '</p>' +
+        (t.places && !t.ready ? '<p class="small">' + esc(t.places) + '</p>' : '') +
+        (t.ready ? '<p class="row"><button class="btn" data-tell="' + t.id + '">' + (TELL.id === t.id ? 'Chosen' : 'Choose this telling') + '</button></p>' : '') + '</div>';
+    }).join('');
+    paintPortraits($('#tells'));
+  }
+  function renderFest() {
+    const f = festToday(), box = $('#fest'); document.documentElement.dataset.fest = f.length ? f[0].deco : '';
+    if (!f.length) { box.hidden = true; return; }
+    const t = f[0];
+    box.innerHTML = '<div class="wrap fest-in"><div><p class="fest-greet">' + (t.greet[0] ? '<span class="nat">' + esc(t.greet[0]) + '</span> ' : '') + '<span>' + esc(t.greet[1]) + '</span></p><h2>It is ' + esc(t.festival) + '!</h2></div>' +
+      (t.ready ? '<button class="btn big" data-tell-go="' + t.id + '">Play the ' + esc(t.name) + '</button>' : '<a class="btn ghost" href="#tellings">The ' + esc(t.name) + ' is coming soon</a>') + '</div>';
+    box.hidden = false;
+  }
+  function renderChip() { const t = TELL.T; $('#tchip').textContent = TELL.chosen ? t.name : 'Choose a telling'; $('#tchip').classList.toggle('pick', !TELL.chosen); }
   function renderHome() {
-    renderElements();
+    renderElements(); renderFest(); renderChip();
+    const T = TELL.T;
+    $('#hero-lead').textContent = TELL.chosen ? (T.id === 'vn' ? 'Long ago Ngọc Hoàng, the Jade Emperor, called every animal to a race. The first twelve to cross the river and reach his palace would each give their name to a year. Play as any of them, race through real places in Vietnam, and find out how the zodiac came to be.' : 'Long ago the Jade Emperor called every animal to a race. The first twelve to reach his palace would each give their name to a year. Play as any of them, race through real places in China, and find out how the zodiac came to be.') + ' You are playing the ' + T.name + '.' : 'Long ago, the twelve animals of the zodiac raced for their places in the calendar. The story is told in many ways across Asia. Choose a telling to play the race, watch the story, and find your animal.';
+    $('#hero-cta').innerHTML = TELL.chosen ? '<a class="btn big" href="#play">Play the race</a> <a class="btn ghost" href="#watch">Watch the story</a> <a class="btn ghost" href="#finder">Find your animal</a> <a class="btn ghost" href="#tellings">Change telling</a>' : '<a class="btn big" href="#tellings">Choose a telling</a> <a class="btn ghost" href="#finder">Find your animal</a>';
     const wheel = $('#wheel');
     wheel.innerHTML = ANIMALS.map((a, i) => {
       const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
-      return '<a class="spoke" href="#' + a.id + '" style="--x:' + (50 + 41 * Math.cos(ang)).toFixed(2) + '%;--y:' + (50 + 41 * Math.sin(ang)).toFixed(2) + '%">' + pc(a.id) + '<span>' + (i + 1) + '. ' + a.name + ' <b>' + a.han + '</b></span></a>';
-    }).join('') + '<div class="hub"><b>十二生肖</b><span>The twelve animals</span></div>';
+      return '<a class="spoke" href="#' + a.id + '" style="--x:' + (50 + 41 * Math.cos(ang)).toFixed(2) + '%;--y:' + (50 + 41 * Math.sin(ang)).toFixed(2) + '%">' + pc(a.id) + '<span>' + (i + 1) + '. ' + (a.short || a.name) + ' <b>' + a.han + '</b></span></a>';
+    }).join('') + (TELL.T.latin ? '<div class="hub"><b class="lat">12 con giáp</b><span>The twelve animals</span></div>' : '<div class="hub"><b>十二生肖</b><span>The twelve animals</span></div>');
+    const vn = TELL.T.id === 'vn';
+    $('#stages-h').textContent = vn ? 'Six stages through Vietnam' : 'Six stages through China';
+    $('#stages-p').textContent = vn ? 'The race runs from the rice terraces of Sa Pa, across the river at Tam Cốc and through Hội An, to the Jade Emperor\u2019s palace in the clouds above Huế.' : 'The race runs from the rice terraces of Yunnan to the Jade Emperor\u2019s palace in the clouds above Beijing.';
     const na = animalOf(nextNY);
     $('#nextyear').innerHTML = 'Lunar New Year ' + nextNY + ' falls on <b>' + MON[nl.m - 1] + ' ' + nl.d + '</b>, starting the Year of the <a href="#' + na.id + '">' + elementOf(nextNY) + ' ' + na.name + '</a>.';
     $('#home-places').innerHTML = REGIONS.map((r, i) => '<a class="place" href="#' + r.id + '"><canvas class="scene" data-scene="' + r.id + '" aria-hidden="true"></canvas><b>Stage ' + (i + 1) + ': ' + esc(r.name) + '</b><span>' + esc(r.place) + '</span></a>').join('');
@@ -87,11 +128,11 @@
     root.querySelectorAll('canvas[data-scene]').forEach(cv => {
       const r = cv.getBoundingClientRect(); if (!r.width) return; const d = Math.min(2, devicePixelRatio || 1);
       cv.width = r.width * d; cv.height = r.height * d; const c = cv.getContext('2d'); const s = r.height / 400 * d; c.scale(s, s);
-      const W = r.width / (r.height / 400), id = cv.dataset.scene;
-      SCENE.sky(c, W, id, id, 0); SCENE.far(c, 900, W, id, 1);
-      if (id === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (id === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, id, W * .1, W * .6, true); } else SCENE.ground(c, id, 0, W, false);
-      if (id !== 'river' && id !== 'peaks') SCENE.near(c, id, 0, W, 1, 3);
-      PLUSH.draw(c, cv.dataset.a || ANIMALS[REGIONS.findIndex(x => x.id === id) * 2].id, W * .45, id === 'river' ? 310 : 300, 1, {});
+      const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = regById(id), bg = rg ? (rg.bg || rg.id) : id, mech = rg ? (rg.mech || rg.id) : id;
+      SCENE.sky(c, W, bg, bg, 0); SCENE.far(c, 900, W, bg, 1);
+      if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else SCENE.ground(c, bg, 0, W, false);
+      if (mech !== 'river' && mech !== 'peaks') SCENE.near(c, bg, 0, W, 1, 3);
+      PLUSH.draw(c, cv.dataset.a || ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id, W * .45, mech === 'river' ? 310 : 300, 1, {});
     });
   }
 
@@ -144,22 +185,37 @@
   }
 
   // ---- birthday finder
+  // The animal (and element) a birthday falls under in every telling, since each starts its year on a different day.
+  function underTelling(T, date) {
+    const zy = TELL.yearOf(T, date), slot = TELL.slotOf(zy), five = T.elements === 'five' || T.elements === 'tibetan';
+    let el = five ? elementOf(zy) : '';
+    if (T.elements === 'tibetan') el = (el === 'Metal' ? 'Iron' : el) + (zy % 2 ? ' female' : ' male');
+    return { T, zy, slot, name: T.lineup[slot], nat: T.names ? T.names[slot] : '', sprite: T.sprites[slot], el, fiveEl: five && T.elements === 'five' ? elementOf(zy) : '' };
+  }
   function find(e) {
     e && e.preventDefault();
     const v = $('#bday').value, out = $('#bday-out'); if (!v) { out.innerHTML = ''; return; }
     const [y, m, d] = v.split('-').map(Number);
     if (y < 1901 || y > 2099) { out.innerHTML = '<p>Please pick a date between 1901 and 2099.</p>'; return; }
-    const l = lny(y), before = m * 100 + d < l.m * 100 + l.d, zy = before ? y - 1 : y;
-    const a = animalOf(zy), el = elementOf(zy), E = ELEMENTS[el], yy = zy % 2 ? 'Yin' : 'Yang';
-    const zl = lny(zy);
-    out.innerHTML = '<div class="result">' + pc(a.id, 'mid', el) + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + '</p>' +
-      '<h2>You are ' + (/^[AEIOU]/.test(el) ? 'an ' : 'a ') + el + ' ' + a.name + ' <span class="han">' + E.han + a.han + '</span></h2>' +
-      '<p>Your zodiac year began on ' + MON[zl.m - 1] + ' ' + zl.d + ', ' + zy + '. ' + (before ? 'Your birthday comes before Lunar New Year ' + y + ' (' + MON[l.m - 1] + ' ' + l.d + '), so you belong to the year before.' : '') + '</p>' +
+    const date = new Date(y, m - 1, d), T = TELL.T, me = underTelling(T, date);
+    const a = ANIMALS[me.slot], el = me.fiveEl || elementOf(me.zy), E = ELEMENTS[el], yy = me.zy % 2 ? 'Yin' : 'Yang', zl = T.start(me.zy);
+    const before = (m * 100 + d) < (T.start(y).m * 100 + T.start(y).d);
+    out.innerHTML = '<div class="result">' + pc(a.id, 'mid', el) + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + ' · in the ' + esc(T.name) + '</p>' +
+      '<h2>You are ' + an(el) + ' ' + (a.short || a.name) + ' <span class="han">' + (T.latin ? '' : E.han) + a.han + '</span></h2>' +
+      '<p>Your zodiac year began on ' + MON[zl.m - 1] + ' ' + zl.d + ', ' + me.zy + '. ' + (before ? 'Your birthday comes before the ' + esc(T.festival) + ' new year of ' + y + ', so you belong to the year before.' : '') + '</p>' +
       '<p class="lead">' + esc(pairLine(a.id, el)) + '</p>' +
       '<p><b>' + el + ' ' + E.han + ' (' + E.py + '):</b> ' + E.more + ' It is a <b>' + yy + '</b> year. The ' + a.name + ' is said to be ' + a.traits.join(', ').toLowerCase() + '.</p>' +
       '<ul class="elfacts"><li><b>Season</b> ' + E.season + '</li><li><b>Direction</b> ' + E.direction + '</li><li><b>Colour</b> ' + E.colour + '</li><li><b>Virtue</b> ' + E.virtue + '</li><li><b>Feeds</b> ' + E.feeds + '</li><li><b>Keeps in check</b> ' + E.checks + '</li></ul>' +
       '<p class="small">In the race, ' + el + ' gives you <b>' + E.power.n + '</b>: ' + esc(E.power.d) + '</p>' +
-      '<p class="row"><a class="btn" href="#play" data-go="' + a.id + '" data-el="' + el + '">Race as your ' + el + ' ' + a.name + '</a> <a class="btn ghost" href="#' + a.id + '">About the ' + a.name + '</a></p></div></div>';
+      '<p class="row"><a class="btn" href="#play" data-go="' + a.id + '" data-el="' + el + '">Race as your ' + el + ' ' + a.name + '</a> <a class="btn ghost" href="#' + a.id + '">About the ' + a.name + '</a></p></div></div>' +
+      '<h3 class="others-h">Your animal in every telling</h3><p class="small">Each telling starts its year on its own day, so a birthday near a new year can belong to different years. Tellings that do not use the five elements show only the animal.</p>' +
+      '<div class="others">' + TELLINGS.filter(t => t.calendar !== false).map(t => {
+        const u = underTelling(t, date), caution = t.approx && m <= 3 ? '<p class="small warn">Born January to March? ' + esc(t.festival) + ' can fall later than Chinese New Year, so check an almanac.</p>' : '';
+        return '<div class="other' + (t.ready ? '' : ' soon') + '">' + (PLUSH.has(u.sprite) ? pc(u.sprite, 'sm', u.fiveEl || undefined) : '<span class="pt sm xs-miss big-miss">' + esc(u.name[0]) + '</span>') +
+          '<div><p class="small">' + esc(t.name) + '</p><b>' + (u.el ? esc(u.el) + ' ' : '') + esc(u.name) + '</b>' + (u.nat ? ' <span class="nat">' + esc(u.nat) + '</span>' : '') +
+          '<p class="small">Year from ' + MON[t.start(t.prevYear ? u.zy - 1 : u.zy).m - 1] + ' ' + t.start(t.prevYear ? u.zy - 1 : u.zy).d + ', ' + (t.prevYear ? u.zy - 1 : u.zy) + '</p>' + caution +
+          (t.ready ? '<button class="btn sm-btn" data-tell-pick="' + t.id + '|' + u.sprite + '|' + (u.fiveEl || 'Fire') + '">Race this telling</button>' : '<span class="tag">Coming soon</span>') + '</div></div>';
+      }).join('') + '</div>';
     paintPortraits(out);
   }
 
@@ -199,12 +255,12 @@
     $$('#ov [data-el]').forEach(b => b.onclick = () => setEl(b.dataset.el));
     const close = () => { NARRATE.stop(); $('#ov').hidden = true; renderPick(); };
     $('#x').onclick = close; $('#back').onclick = close;
-    $('#ov').hidden = false; paintPortraits($('#ov')); setEl(el); $('#go').focus(); const rp = () => NARRATE.say(id + '-intro', a.intro); bindNar(rp); rp();
+    $('#ov').hidden = false; paintPortraits($('#ov')); setEl(el); $('#go').focus(); const rp = () => NARRATE.say(nk(id + '-intro'), a.intro); bindNar(rp); rp();
     $('#go').onclick = () => { NARRATE.stop(); const ch = CHOICES[id]; if (ch && ch.r === 0 && ch.f === 0) choice(ch, a2 => begin(id, { [a2.flag]: true })); else begin(id, {}); };
   }
   function choice(ch, cb) {
     $('#ov').innerHTML = '<div class="book"><h2>' + esc(ch.q) + '</h2><p class="row">' + ch.a.map((a, i) => '<button class="btn' + (i ? ' ghost' : '') + '" data-i="' + i + '">' + esc(a.t) + '</button>').join(' ') + '</p></div>';
-    $('#ov').hidden = false; GAME.pause(true); NARRATE.say((pick || '') + '-choice', ch.q);
+    $('#ov').hidden = false; GAME.pause(true); NARRATE.say(nk((pick || '') + '-choice'), ch.q);
     $$('#ov [data-i]').forEach(b => b.onclick = () => { NARRATE.stop(); $('#ov').hidden = true; GAME.pause(false); cb(ch.a[+b.dataset.i]); });
     $('#ov [data-i]').focus();
   }
@@ -256,10 +312,10 @@
       '<p><b>' + cmp + '</b></p><p>' + esc(a.end) + '</p>' + lines +
       (r.id === 'rat' && !wasCat ? '<p class="unlock">You unlocked a bonus chapter: the Cat\u2019s story!</p>' : '') +
       (r.cards.length ? '<p class="small">Treasure cards: ' + r.cards.map(id => '<a href="#' + id + '">' + esc(regById(id).name) + '</a>').join(', ') + '</p>' : '') +
-      '</div><ol class="rank">' + r.all.map(e => '<li' + (e.you ? ' class="you"' : '') + '><b>' + byId(e.id).name + '</b> ' + byId(e.id).han + (e.you ? ' (you)' : '') + '<span>' + GAME.fmt(e.t) + '</span></li>').join('') + '</ol></div>' +
+      '</div><ol class="rank">' + r.all.map(e => '<li' + (e.you ? ' class="you"' : e.asleep ? ' class="zz"' : '') + '><b>' + byId(e.id).name + '</b> ' + byId(e.id).han + (e.you ? ' (you)' : '') + '<span>' + (e.asleep ? 'Fell asleep' : GAME.fmt(e.t)) + '</span></li>').join('') + '</ol></div>' +
       '<p class="row"><button class="btn" id="again">Race again</button> <button class="btn ghost" id="other">Choose another animal</button> <a class="btn ghost" href="#' + r.id + '">About the ' + a.name + '</a> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; paintPortraits($('#ov'));
-    const rp = () => NARRATE.say(r.id + '-end', 'You came ' + GAME.ord(r.place) + '! ' + a.end + ' ' + Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => ENDINGS[f]).join(' ')); bindNar(rp); rp();
+    const rp = () => NARRATE.say(nk(r.id + '-end'), 'You came ' + GAME.ord(r.place) + '! ' + a.end + ' ' + Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => ENDINGS[f]).join(' ')); bindNar(rp); rp();
     $('#again').onclick = () => intro(r.id);
     $('#other').onclick = () => { NARRATE.stop(); GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); };
   }
@@ -272,8 +328,12 @@
     const ch = e.target.closest('.ch'); if (ch && !ch.disabled) { pick = ch.dataset.id; renderPick(); intro(pick); }
     const m = e.target.closest('#mode button'); if (m) { mode = m.dataset.m; renderPick(); }
     const yb = e.target.closest('[data-yang]'); if (yb) YANG.set(yb.dataset.yang);
+    const tb = e.target.closest('[data-tell]'); if (tb) { TELL.set(tb.dataset.tell); const go = needTell || 'play'; needTell = ''; location.hash = go; if (location.hash === '#' + go) route(); }
+    const tg = e.target.closest('[data-tell-go]'); if (tg) { TELL.set(tg.dataset.tellGo); location.hash = 'play'; }
+    const fb = e.target.closest('[data-tell-pick]'); if (fb) { const [tid, aid, el] = fb.dataset.tellPick.split('|'); TELL.set(tid); pick = aid; setElFor(aid, el); location.hash = 'play'; setTimeout(() => intro(aid), 60); }
   });
   // Switching goat / sheep / ram redraws every page that shows its name or picture, in place.
+  TELL.on(() => { refreshAll(); prog.picked = TELL.id; renderHome(); });
   YANG.on(f => {
     const h = location.hash.slice(1);
     renderHome();

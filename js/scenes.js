@@ -10,16 +10,18 @@ const SCENE = (() => {
   // sky: top, horizon
   const SKY = {
     terraces: ['#f4ad86', '#fff0d2'], bamboo: ['#cfe4bd', '#f8f4dc'], river: ['#a9d3e0', '#ffe9cc'],
-    peaks: ['#dcc6e6', '#ffe5d2'], wall: ['#bcd2ec', '#fbe9e6'], palace: ['#f39550', '#ffe6a6']
+    peaks: ['#dcc6e6', '#ffe5d2'], wall: ['#bcd2ec', '#fbe9e6'], palace: ['#f39550', '#ffe6a6'],
+    vnTerraces: ['#f2b98a', '#fff3d6'], vnVillage: ['#c6e2d4', '#fbf6dc'], vnRiver: ['#addad8', '#fff0d0'], vnHaGiang: ['#cfdcec', '#ffe6e0'], vnHoiAn: ['#f0956e', '#ffe2b0'], vnHue: ['#f0aa62', '#ffe9b8']
   };
   // ground: lip on top of the path, soil, soil stripe
   const GROUND = {
     terraces: ['#86bd4a', '#b98250', '#a26f43'], bamboo: ['#62a345', '#80593a', '#6c4a30'], river: ['#93ad5c', '#8f7257', '#7a604a'],
-    peaks: ['#bdb6aa', '#948d83', '#7f786f'], wall: ['#fbfcff', '#b9a48e', '#a08b76'], palace: ['#f6e7bd', '#b8202e', '#951826']
+    peaks: ['#bdb6aa', '#948d83', '#7f786f'], wall: ['#fbfcff', '#b9a48e', '#a08b76'], palace: ['#f6e7bd', '#b8202e', '#951826'],
+    vnTerraces: ['#a6c84a', '#a86f45', '#8f5c38'], vnVillage: ['#7cbc4c', '#8a6040', '#734f34'], vnRiver: ['#8fb65a', '#8a7058', '#76604b'], vnHaGiang: ['#b8b4ac', '#8e8a84', '#7a766f'], vnHoiAn: ['#ead9ac', '#b38b5c', '#9c774c'], vnHue: ['#f4e3b8', '#a8202c', '#8c1824']
   };
 
   function sky(c, W, rid, nid, k) {
-    const a = SKY[rid], b = SKY[nid] || a;
+    const a = SKY[rid] || SKY.terraces, b = SKY[nid] || a;
     const g = c.createLinearGradient(0, 0, 0, 300);
     g.addColorStop(0, mix(a[0], b[0], k)); g.addColorStop(1, mix(a[1], b[1], k));
     c.fillStyle = g; c.fillRect(0, 0, W, 400);
@@ -193,6 +195,59 @@ const SCENE = (() => {
     c.lineTo(x + 26 * s, base + 4 * s); c.arc(x, base + 4 * s, 26 * s, 0, Math.PI, true); c.lineTo(x - 60 * s, base + 4 * s); c.closePath(); c.fill();
   }
 
+  // ---- Vietnam helpers
+  function blossomTree(c, x, base, s, trunk, bloom) { // peach (đào) or apricot (mai) blossom tree, the flowers of Tết
+    c.strokeStyle = trunk; c.lineCap = 'round'; c.lineWidth = 4 * s; c.beginPath(); c.moveTo(x, base); c.quadraticCurveTo(x - 6 * s, base - 20 * s, x + 2 * s, base - 34 * s); c.stroke();
+    c.lineWidth = 2 * s; for (const [a, b] of [[-16, -40], [14, -44], [-4, -52]]) { c.beginPath(); c.moveTo(x + 2 * s, base - 30 * s); c.lineTo(x + a * s, base + b * s); c.stroke(); }
+    c.fillStyle = bloom; for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 6 + (i % 5) * 3.2; c.beginPath(); c.arc(x + Math.cos(a) * r * s, base - 42 * s + Math.sin(a) * r * .7 * s, 3.4 * s, 0, 7); c.fill(); }
+  }
+  function woodHouse(c, x, base, s, wall, roof) { // highland house with plank walls and a shingle roof
+    c.fillStyle = wall; c.fillRect(x - 18 * s, base - 18 * s, 36 * s, 18 * s);
+    c.fillStyle = roof; c.beginPath(); c.moveTo(x - 24 * s, base - 16 * s); c.lineTo(x, base - 34 * s); c.lineTo(x + 24 * s, base - 16 * s); c.closePath(); c.fill();
+  }
+  function bambooClump(c, x, base, s, col) { // the arching bamboo hedges around a northern village
+    c.strokeStyle = col; c.lineCap = 'round';
+    for (let i = -4; i <= 4; i++) { c.lineWidth = 2.6 * s; c.beginPath(); c.moveTo(x + i * 3 * s, base); c.quadraticCurveTo(x + i * 6 * s, base - 50 * s, x + i * 14 * s, base - (88 - Math.abs(i) * 7) * s); c.stroke(); }
+    c.fillStyle = col; for (let i = -4; i <= 4; i++) { c.beginPath(); c.ellipse(x + i * 14 * s, base - (86 - Math.abs(i) * 7) * s, 12 * s, 5 * s, i * .12, 0, 7); c.fill(); }
+  }
+  function banana(c, x, base, s, col) { c.strokeStyle = col; c.lineWidth = 4 * s; c.beginPath(); c.moveTo(x, base); c.lineTo(x + 2 * s, base - 40 * s); c.stroke(); c.fillStyle = col; for (const a of [-1, -.4, .3, 1]) { c.beginPath(); c.ellipse(x + 2 * s + Math.cos(a - 1.57) * 0 + a * 14 * s, base - 46 * s + Math.abs(a) * 6 * s, 16 * s, 5 * s, a * .5, 0, 7); c.fill(); } }
+  function dinh(c, x, base, s, roof, wall) { // đình: a village communal house with a long, curved roof
+    c.fillStyle = wall; c.fillRect(x - 40 * s, base - 16 * s, 80 * s, 16 * s);
+    c.fillStyle = roof; c.beginPath(); c.moveTo(x - 58 * s, base - 22 * s); c.quadraticCurveTo(x - 50 * s, base - 14 * s, x - 42 * s, base - 30 * s); c.lineTo(x + 42 * s, base - 30 * s); c.quadraticCurveTo(x + 50 * s, base - 14 * s, x + 58 * s, base - 22 * s); c.lineTo(x + 46 * s, base - 14 * s); c.lineTo(x - 46 * s, base - 14 * s); c.closePath(); c.fill();
+    c.fillRect(x - 42 * s, base - 34 * s, 84 * s, 5 * s);
+  }
+  function lotus(c, x, y, s) { c.fillStyle = '#5f9e4a'; c.beginPath(); c.ellipse(x, y, 12 * s, 3.5 * s, 0, 0, 7); c.fill(); c.fillStyle = '#f4a0b8'; for (const a of [-.5, 0, .5]) { c.beginPath(); c.ellipse(x + a * 6 * s, y - 6 * s, 3 * s, 6 * s, a, 0, 7); c.fill(); } }
+  function rowBoat(c, x, y, s, wood, hat) { // a small sampan with a rower in a conical hat (nón lá)
+    c.fillStyle = wood; c.beginPath(); c.moveTo(x - 26 * s, y); c.quadraticCurveTo(x, y + 8 * s, x + 26 * s, y); c.lineTo(x + 20 * s, y + 4 * s); c.lineTo(x - 20 * s, y + 4 * s); c.closePath(); c.fill();
+    c.fillStyle = '#4a5a8a'; c.fillRect(x - 2 * s, y - 12 * s, 4 * s, 12 * s);
+    c.fillStyle = hat; c.beginPath(); c.moveTo(x - 9 * s, y - 12 * s); c.lineTo(x, y - 19 * s); c.lineTo(x + 9 * s, y - 12 * s); c.closePath(); c.fill();
+  }
+  function shophouse(c, x, base, s, wall, roof, wood) { // Hội An: yellow walls, dark tiled roof, wooden shutters
+    c.fillStyle = wall; c.fillRect(x - 30 * s, base - 46 * s, 60 * s, 46 * s);
+    c.fillStyle = wood; c.fillRect(x - 22 * s, base - 22 * s, 16 * s, 22 * s); c.fillRect(x + 4 * s, base - 22 * s, 16 * s, 22 * s); c.fillRect(x - 28 * s, base - 30 * s, 56 * s, 3 * s);
+    c.fillStyle = roof; c.beginPath(); c.moveTo(x - 36 * s, base - 44 * s); c.lineTo(x, base - 60 * s); c.lineTo(x + 36 * s, base - 44 * s); c.closePath(); c.fill();
+  }
+  function silkLanterns(c, camX, W, pf, y, t) { // strings of many-coloured Hội An silk lanterns
+    const cols = ['#e8413a', '#f2b822', '#8a4ad8', '#2a9ad8', '#e86aa8', '#3ab86a'], gap = 46, off = camX * pf;
+    c.strokeStyle = 'rgba(80,40,20,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, y); for (let x = 0; x <= W; x += 10) c.lineTo(x, y + Math.sin((x + off) * .012) * 8); c.stroke();
+    for (let i = Math.floor(off / gap) - 1; i < (off + W) / gap + 1; i++) {
+      const x = i * gap - off, yy = y + Math.sin((x + off) * .012) * 8 + 4, col = cols[((i % 6) + 6) % 6];
+      const g = c.createRadialGradient(x, yy + 9, 2, x, yy + 9, 22); g.addColorStop(0, col + '66'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.beginPath(); c.arc(x, yy + 9, 22, 0, 7); c.fill();
+      c.fillStyle = col; c.beginPath(); c.ellipse(x, yy + 9, 7, 9, Math.sin(t * 2 + i) * .06, 0, 7); c.fill(); c.fillStyle = '#5a3a1a'; c.fillRect(x - 3, yy, 6, 2); c.fillRect(x - 3, yy + 17, 6, 2);
+    }
+  }
+  function coveredBridge(c, x, base, s, wall, roofCol) { // Hội An's Japanese Covered Bridge
+    c.fillStyle = wall; c.beginPath(); c.moveTo(x - 50 * s, base); c.quadraticCurveTo(x, base - 22 * s, x + 50 * s, base); c.lineTo(x + 50 * s, base - 16 * s); c.lineTo(x - 50 * s, base - 16 * s); c.closePath(); c.fill();
+    roof(c, x - 56 * s, base - 34 * s, 112 * s, 14 * s, roofCol);
+  }
+  function meridianGate(c, x, base, s, stone, roofCol, post, lit) { // Huế's Ngọ Môn: a stone base with gates and a two-roofed pavilion on top
+    c.fillStyle = stone; c.fillRect(x - 90 * s, base - 46 * s, 180 * s, 46 * s);
+    c.fillStyle = '#4a2a1a'; for (const dx of [-54, -20, 20, 54]) { c.beginPath(); c.roundRect(x + dx * s - 8 * s, base - 26 * s, 16 * s, 26 * s, [8 * s, 8 * s, 0, 0]); c.fill(); }
+    c.fillStyle = post; for (let i = -6; i <= 6; i++) c.fillRect(x + i * 11 * s - 1.5 * s, base - 66 * s, 3 * s, 20 * s);
+    roof(c, x - 80 * s, base - 70 * s, 160 * s, 14 * s, roofCol); roof(c, x - 56 * s, base - 88 * s, 112 * s, 12 * s, roofCol);
+    c.fillStyle = lit; c.fillRect(x - 70 * s, base - 62 * s, 140 * s, 6 * s);
+  }
+
   // ---- the six backdrops
   const FAR = {
     terraces(c, camX, W, t) {
@@ -292,16 +347,100 @@ const SCENE = (() => {
       confetti(c, camX, W, t, ['#e8414a', '#f2b822', '#ffffff'], 22, .7);
     }
   };
+  // ---- Vietnam
+  Object.assign(FAR, {
+    vnTerraces(c, camX, W, t) {
+      const H = (col, d) => haze('vnTerraces', col, d);
+      sun(c, W * .72, 140, 28, '#fff6dc', 'rgba(255,232,180,.7)');
+      ridge(c, camX, W, .04, 200, 110, H('#8aa0bc', .5), 3, true, H('#dfe8f4', .3));
+      ridge(c, camX, W, .09, 232, 90, H('#6f8f86', .4), 6, false, H('#cfe0d0', .3));
+      mistBand(c, W, 236, 26, 'rgba(255,245,230,.85)');
+      const s = camX * .22;
+      for (let row = 0; row < 7; row++) {
+        const y = 244 + row * 8, amp = 14 - row;
+        c.fillStyle = H(row % 2 ? '#c8bf4a' : '#a8c25a', .35 - row * .03); c.beginPath(); c.moveTo(0, 400);
+        for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, y - amp * Math.sin((x + s) * .007 + row * .9));
+        c.lineTo(W, 400); c.fill();
+        c.strokeStyle = 'rgba(255,245,215,.8)'; c.lineWidth = 1.6; c.beginPath();
+        for (let x = 0; x <= W + 8; x += 8) { const yy = y + 2.5 - amp * Math.sin((x + s) * .007 + row * .9); x ? c.lineTo(x, yy) : c.moveTo(x, yy); } c.stroke();
+      }
+      each(camX, W, .3, 170, (x, i) => { if (hash(i + 4) < .6) woodHouse(c, x, 278 - hash(i) * 14, .8, H('#6a4a32', .3), H('#4a4a52', .3)); else if (hash(i + 7) < .5) blossomTree(c, x, 282, .8, H('#5a3a2a', .3), H('#f2a0b8', .15)); });
+      confetti(c, camX, W, t, ['#f4a0b8', '#ffd0dc', '#ffffff'], 12, .5);
+    },
+    vnVillage(c, camX, W, t) {
+      const H = (col, d) => haze('vnVillage', col, d);
+      ridge(c, camX, W, .03, 226, 40, H('#a8c0b0', .5), 2, false);
+      c.fillStyle = H('#9cc86a', .35); c.fillRect(0, 238, W, 70); // the flat green paddies of the delta
+      c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1; for (let y = 246; y < 300; y += 10) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      each(camX, W, .14, 520, (x, i) => { if (hash(i + 2) < .8) dinh(c, x, 244, .9, H('#5a3a32', .35), H('#b8584a', .35)); });
+      each(camX, W, .3, 90, (x, i) => { const k = hash(i + 3); if (k < .55) bambooClump(c, x, 268, .8 + hash(i) * .3, H('#5f9e44', .25)); else if (k < .8) banana(c, x, 270, .9, H('#6fae4e', .25)); });
+      mistBand(c, W, 262, 14, 'rgba(255,252,236,.6)');
+      ridge(c, camX, W, .45, 290, 18, H('#7fb45e', .1), 21, false, H('#b8dc94', .05));
+      each(camX, W, .45, 60, (x, i) => { if (hash(i + 5) < .6) lotus(c, x, 286 + hash(i) * 6, .9); });
+    },
+    vnRiver(c, camX, W, t) {
+      const H = (col, d) => haze('vnRiver', col, d);
+      sun(c, W * .25, 120, 24, '#fff7e4', 'rgba(255,236,200,.6)');
+      each(camX, W, .03, 100, (x, i) => peak(c, x, 228, 70 + hash(i) * 40, 100 + hash(i + 1) * 60, H('#9fb9c0', .55), H('#8aa6ae', .55)));
+      mistBand(c, W, 230, 24, 'rgba(255,246,236,.85)');
+      each(camX, W, .08, 130, (x, i) => peak(c, x, 252, 80 + hash(i + 5) * 50, 110 + hash(i + 6) * 70, H('#5f8f7a', .35), H('#4f7a68', .35), H('#bfe0d0', .2)));
+      c.fillStyle = H('#d8c45a', .3); c.fillRect(0, 252, W, 12); // golden rice at the foot of the peaks
+      c.fillStyle = H('#8fc1c8', .25); c.fillRect(0, 262, W, 40);
+      c.fillStyle = 'rgba(255,255,255,.45)'; each(camX, W, .2, 90, x => c.fillRect(x, 272 + (x % 3) * 6, 26, 2));
+      each(camX, W, .2, 260, (x, i) => { if (hash(i + 9) < .7) rowBoat(c, x, 272, .9, H('#6a4a30', .2), H('#f2e2b0', .1)); });
+      each(camX, W, .26, 240, (x, i) => { if (hash(i + 8) < .5) peak(c, x, 268, 70 + hash(i) * 30, 70 + hash(i + 2) * 40, H('#4f8a6a', .25), H('#3f7458', .25), H('#bfe0c8', .2)); });
+    },
+    vnHaGiang(c, camX, W, t) {
+      const H = (col, d) => haze('vnHaGiang', col, d);
+      sun(c, W * .3, 90, 22, '#fffaf0', 'rgba(255,240,230,.6)');
+      ridge(c, camX, W, .04, 200, 120, H('#a8b0c4', .5), 4, true, '#ffffff');
+      const ry = ridge(c, camX, W, .1, 236, 120, H('#7f8796', .35), 9, true, H('#dfe4ee', .3));
+      c.strokeStyle = H('#d8cfc0', .2); c.lineWidth = 3; c.setLineDash([10, 6]); c.beginPath(); // the winding pass road
+      for (let x = 0; x <= W; x += 6) { const y = ry(x) + 18 + Math.sin(x * .03) * 6; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.setLineDash([]);
+      cloudBank(c, camX, W, .14, 262, 'rgba(255,255,255,.9)', 20);
+      ridge(c, camX, W, .24, 280, 40, H('#9c9488', .2), 13, true);
+      each(camX, W, .24, 30, (x, i) => { c.fillStyle = hash(i) < .5 ? H('#f2a0c0', .1) : H('#ffffff', .1); c.beginPath(); c.arc(x, 282 + hash(i + 2) * 10, 2.4, 0, 7); c.fill(); }); // buckwheat flowers
+    },
+    vnHoiAn(c, camX, W, t) {
+      const H = (col, d) => haze('vnHoiAn', col, d);
+      sun(c, W * .7, 150, 30, '#fff0c8', 'rgba(255,220,160,.6)');
+      each(camX, W, .1, 120, (x, i) => shophouse(c, x, 246, .8, H('#e8c45a', .45), H('#7a4a3a', .45), H('#7a4a2a', .45)));
+      c.fillStyle = H('#6fa8b8', .3); c.fillRect(0, 246, W, 16); // the Thu Bồn river
+      each(camX, W, .16, 1100, (x) => coveredBridge(c, x + 200, 252, 1, H('#d87a5a', .3), H('#7a4a3a', .3)));
+      each(camX, W, .3, 76, (x, i) => shophouse(c, x, 290, 1.05 + hash(i) * .1, H(['#f2c94c', '#e8b84a', '#f0d070'][((i % 3) + 3) % 3], .15), H('#6a3a2a', .15), H('#6a4024', .15)));
+      silkLanterns(c, camX, W, .3, 150, t);
+      silkLanterns(c, camX, W, .5, 60, t);
+    },
+    vnHue(c, camX, W, t) {
+      const H = (col, d) => haze('vnHue', col, d);
+      sun(c, W * .6, 150, 40, '#fff4d0', 'rgba(255,230,160,.7)');
+      fireworks(c, W, t);
+      for (let i = 0; i < 4; i++) flatCloud(c, ((i * 280 - camX * .06) % (W + 340) + W + 340) % (W + 340) - 170, 110 + (i % 2) * 40, 140, H('#ffd9a8', .2), 'rgba(255,248,230,.7)');
+      each(camX, W, .14, 640, (x) => meridianGate(c, x + 120, 256, .95, H('#9a8270', .4), H('#e8b83a', .35), H('#b8323a', .35), H('#ffe2a0', .3)));
+      mistBand(c, W, 258, 18, 'rgba(255,236,190,.75)');
+      each(camX, W, .32, 70, (x, i) => { if (hash(i + 3) < .6) lotus(c, x, 290, 1.1); });
+      cloudBank(c, camX, W, .36, 296, 'rgba(255,250,240,.95)', 18);
+      lanternString(c, camX, W, .22, 34, t, 1, 14);
+    }
+  });
+  // Painted parallax layers from assets/manifest.json, each covering the full 400-unit height and tiling sideways.
+  function layers(c, camX, W, b) {
+    for (const l of b.layers) {
+      const im = l.img, dh = 400, dw = im.width * dh / im.height, off = ((camX * (l.pf || 0)) % dw + dw) % dw;
+      for (let x = -off; x < W; x += dw) c.drawImage(im, x, 0, dw, dh);
+    }
+  }
   function far(c, camX, W, rid, t) {
-    FAR[rid](c, camX, W, t);
+    const ext = typeof ASSETS !== 'undefined' && ASSETS.bg(rid);
+    if (ext) layers(c, camX, W, ext); else (FAR[rid] || FAR.terraces)(c, camX, W, t);
     // soften everything just above the path so the race reads on top of it
-    const g = c.createLinearGradient(0, 230, 0, GY); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, mix(SKY[rid][1], '#ffffff', .3) + '99');
+    const g = c.createLinearGradient(0, 230, 0, GY); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, mix((SKY[rid] || SKY.terraces)[1], '#ffffff', .3) + '99');
     c.fillStyle = g; c.fillRect(0, 230, W, GY - 230);
     grain(c, W);
   }
   // Nothing stands on the path any more except things you play with; this only adds pebbles and roots in the soil.
   function near(c, rid, x0, x1, t, seed, skip) {
-    const col = mix(GROUND[rid][1], '#000000', .14);
+    const col = mix((GROUND[rid] || GROUND.terraces)[1], '#000000', .14);
     for (let i = Math.floor(x0 / 90); i <= Math.ceil(x1 / 90); i++) {
       const x = i * 90 + hash(i + seed) * 60; if (x < x0 || x > x1 || (skip && skip(x))) continue;
       c.fillStyle = col; c.beginPath(); c.ellipse(x, GY + 34 + hash(i * 7) * 40, 4 + hash(i) * 4, 2.5, 0, 0, 7); c.fill();
@@ -309,7 +448,7 @@ const SCENE = (() => {
   }
   // The path. A bright lip sits on top with a dark edge line, so it is always clear where you can stand.
   function ground(c, rid, x0, x1, floating) {
-    const [lip, soil, stripe] = GROUND[rid];
+    const [lip, soil, stripe] = GROUND[rid] || GROUND.terraces;
     if (floating) { // granite peak top over the clouds
       c.fillStyle = soil; c.beginPath(); c.roundRect(x0, GY, x1 - x0, 140, [10, 10, 30, 30]); c.fill();
       c.fillStyle = stripe; c.fillRect(x0 + 6, GY + 30, x1 - x0 - 12, 6); c.fillRect(x0 + 10, GY + 60, x1 - x0 - 20, 5);
@@ -318,7 +457,7 @@ const SCENE = (() => {
       return;
     }
     c.fillStyle = soil; c.fillRect(x0, GY, x1 - x0, 110);
-    if (rid === 'wall') { // stone walkway: mortar lines in brick courses
+    if (rid === 'wall' || rid === 'vnHoiAn') { // stone walkway: mortar lines in brick courses
       c.strokeStyle = 'rgba(80,60,50,.35)'; c.lineWidth = 1;
       for (let y = GY + 22, r = 0; y < 400; y += 16, r++) { c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); for (let x = Math.ceil(x0 / 40) * 40 + (r % 2) * 20; x < x1; x += 40) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 16); c.stroke(); } }
     } else {
@@ -330,7 +469,7 @@ const SCENE = (() => {
     c.fillStyle = mix(lip, '#ffffff', .35); c.fillRect(x0, GY - 2, x1 - x0, 3);
     c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, GY - 2); c.lineTo(x1, GY - 2); c.stroke();
     c.strokeStyle = 'rgba(42,23,18,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x0, GY + 10); c.lineTo(x1, GY + 10); c.stroke();
-    if (rid === 'palace') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
+    if (rid === 'palace' || rid === 'vnHue') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
   }
   // The dark edge where the path stops at a river bank or a cliff.
   function edge(c, x, dir) { c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, GY - 2); c.lineTo(x, GY + 14); c.stroke(); }
@@ -343,11 +482,11 @@ const SCENE = (() => {
     c.fillStyle = '#1d1414'; c.beginPath(); c.arc(ex - 4, ey - 63, 1.5, 0, 7); c.arc(ex + 4, ey - 63, 1.5, 0, 7); c.fill();
   }
   // The heavenly gate at the finish, with the Emperor in it.
-  function heavenGate(c, f, t) {
+  function heavenGate(c, f, t, label = '天宫', latin) {
     for (let i = 0; i < 9; i++) cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
     c.fillStyle = '#b3001b'; for (const dx of [-10, 50, 150, 210]) c.fillRect(f + dx, GY - 190, 16, 190);
     roof(c, f - 40, GY - 200, 290, 34, '#f2b822'); roof(c, f - 10, GY - 236, 230, 26, '#f2b822');
-    c.fillStyle = '#16337a'; c.fillRect(f + 70, GY - 182, 70, 28); c.fillStyle = '#ffd24a'; c.font = '700 20px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText('天宫', f + 105, GY - 161); c.textAlign = 'start';
+    c.fillStyle = '#16337a'; c.fillRect(f + 70, GY - 182, 70, 28); c.fillStyle = '#ffd24a'; c.font = latin ? '700 15px Fredoka, sans-serif' : '700 20px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(label, f + 105, GY - 162); c.textAlign = 'start';
     emperor(c, f + 105, GY - 20);
     for (const dx of [0, 216]) lantern(c, f + dx + 8, GY - 160, 1.2, t);
   }

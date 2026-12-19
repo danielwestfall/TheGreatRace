@@ -75,13 +75,20 @@ const AUDIO = (() => {
       step++; next += e;
     }
   }
+  let file = null;
+  function playFile(src) { if (file && file.dataset.src === src) return; stopFile(); file = new Audio(src + (new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? '.ogg' : '.mp3')); file.dataset.src = src; file.loop = true; file.volume = muted ? 0 : .5; file.play().catch(() => {}); }
+  function stopFile() { if (file) { file.pause(); file = null; } }
   function play(id) {
+    const ext = typeof ASSETS !== 'undefined' && ASSETS.music(id);
+    if (ext) { stop(); playFile(ext); return; } stopFile();
     init(); if (!ctx) return;
     if (id !== cur || !timer) { cur = ARR[id] ? id : 'menu'; mi = 0; left = 0; step = 0; next = ctx.currentTime + .08; }
     if (!timer) timer = setInterval(tick, 40);
   }
   function stop() { if (timer) clearInterval(timer); timer = null; }
   function fx(kind) {
+    const ext = typeof ASSETS !== 'undefined' && ASSETS.sfx(kind);
+    if (ext) { if (!muted) { const a = ext.cloneNode(); a.volume = .7; a.play().catch(() => {}); } return; }
     if (!ctx || muted) return; const t = ctx.currentTime + .01;
     if (kind === 'jump') { I.zheng(f(5), t, .2, .14, sfx); I.zheng(f(7), t + .05, .2, .1, sfx); }
     if (kind === 'coin') { I.zheng(f(8), t, .2, .18, sfx); I.zheng(f(10), t + .07, .2, .14, sfx); }
@@ -95,6 +102,6 @@ const AUDIO = (() => {
     if (kind === 'beep') { I.block(t, .3, sfx); }
     if (kind === 'finish') { I.gong(t, .4, sfx); for (let i = 0; i < 18; i++) noise(t + .3 + i * .06 + Math.random() * .04, .05, 'highpass', 2500, .25, sfx); }
   }
-  function setMuted(m) { muted = m; try { localStorage.setItem('gr-muted', m ? '1' : '0'); } catch (e) {} if (master) master.gain.value = m ? 0 : .8; }
+  function setMuted(m) { muted = m; try { localStorage.setItem('gr-muted', m ? '1' : '0'); } catch (e) {} if (master) master.gain.value = m ? 0 : .8; if (file) file.volume = m ? 0 : .5; }
   return { play, stop, fx, init, setMuted, get muted() { return muted; } };
 })();

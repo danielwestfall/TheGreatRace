@@ -9,6 +9,8 @@ const PLUSH = (() => {
     rabbit: { c:'#f7f3ec', c2:'#ffd9e1', bw:15, bh:12, hr:15, leg:5, ear:'long', tail:'puff', nose:'#f08aa0', s:.85 },
     horse:  { c:'#b0602e', c2:'#f0c89a', bw:22, bh:13, hr:14, leg:13, ear:'point', tail:'mane', mane:'#4a2614', muz:'long', s:1.1 },
     goat:   { c:'#f2ead8', c2:'#fffaf0', bw:18, bh:12, hr:14, leg:9, ear:'side', tail:'puff', horn:'goat', beard:1, s:.95 },
+    // Vietnamese telling: the Water Buffalo (in place of the Ox). Its Cat uses the Cat drawing.
+    buffalo:{ c:'#5d636b', c2:'#a9aeb4', bw:25, bh:15, hr:16, leg:9, ear:'side', tail:'tuft', horn:'buffalo', muz:'wide', s:1.15 },
     // 羊 can also be shown as a sheep or a ram (see yang.js): woolly body, tan face and legs.
     sheep:  { c:'#fbf6ea', c2:'#fffaf0', hc:'#ecd3b2', legc:'#d9bb94', bw:19, bh:13, hr:13.5, leg:8, ear:'side', tail:'puff', wool:1, s:.95 },
     ram:    { c:'#efe5cf', c2:'#fff6e6', hc:'#dcc29c', legc:'#c9aa80', bw:20, bh:14, hr:14.5, leg:9, ear:'side', tail:'puff', wool:1, horn:'ram', s:1 },
@@ -25,6 +27,7 @@ const PLUSH = (() => {
   const mk = () => { const e = document.createElement('canvas'); e.width = 300; e.height = 260; return e; };
   const OC = mk(), SC = mk(), oc = OC.getContext('2d'), sc = SC.getContext('2d');
   const PSEL = id => id; // which drawing routine an id uses
+  P.vcat = P.cat;
   // Element looks: a soft glow behind the toy, a little badge, and something drifting around it.
   const EL_LOOK = { Wood: { c: '#4fae4a', han: '木' }, Fire: { c: '#ff5a2a', han: '火' }, Earth: { c: '#c8923a', han: '土' }, Metal: { c: '#e8c45a', han: '金' }, Water: { c: '#3a8ad8', han: '水' } };
   const hgt = p => (p.hr ? p.leg + p.bh * 2 + p.hr : 40) * p.s;
@@ -115,6 +118,8 @@ const PLUSH = (() => {
     if (p.ear === 'point' || p.ear === 'cat') { c.fillStyle = p.c; for (const ex of [-.5, .35]) { c.beginPath(); c.moveTo(hx + r * (ex - .3), hy - r * .6); c.lineTo(hx + r * (ex + .05), hy - r * 1.35); c.lineTo(hx + r * (ex + .35), hy - r * .6); c.fill(); } if (p.ear === 'cat') { c.fillStyle = '#f6b3c0'; c.beginPath(); c.moveTo(hx + r * .15, hy - r * .7); c.lineTo(hx + r * .4, hy - r * 1.15); c.lineTo(hx + r * .6, hy - r * .7); c.fill(); } }
     if (p.ear === 'monkey') { ell(c, hx - r * .95, hy - r * .1, r * .3, r * .35, p.c); ell(c, hx - r * .95, hy - r * .1, r * .17, r * .2, p.c2); }
     if (p.horn === 'ox') { c.strokeStyle = '#f5ead2'; c.lineWidth = 4.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(hx - r * .5, hy - r * .7); c.quadraticCurveTo(hx - r * 1.1, hy - r * 1.2, hx - r * .7, hy - r * 1.55); c.moveTo(hx + r * .3, hy - r * .8); c.quadraticCurveTo(hx + r * .9, hy - r * 1.3, hx + r * .5, hy - r * 1.65); c.stroke(); }
+    if (p.horn === 'buffalo') { // wide crescent horns that sweep back
+      c.lineCap = 'round'; for (const [col, w, dx] of [['#b9b0a0', 5.5, .25], ['#e8e0cf', 6, 0]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(hx - r * (.1 + dx), hy - r * .72); c.quadraticCurveTo(hx - r * (1.5 + dx), hy - r * 1.35, hx - r * (1.75 + dx), hy - r * .35); c.stroke(); } }
     if (p.horn === 'goat') { c.strokeStyle = '#c9b48a'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.arc(hx - r * .5, hy - r * .55, r * .5, Math.PI * 1.1, Math.PI * 1.85); c.stroke(); }
     if (p.mane) { c.fillStyle = p.mane; for (let i = 0; i < 4; i++) ell(c, hx - r * .7 - i * 3, hy - r * .55 + i * 5, 5, 6, p.mane); }
     // head
@@ -197,7 +202,10 @@ const PLUSH = (() => {
   }
 
   function draw(c, id, x, y, t, st = {}) {
-    const p = P[id === 'goat' && typeof YANG !== 'undefined' ? YANG.form : id]; if (!p) return;
+    const vid = id === 'goat' && typeof YANG !== 'undefined' ? YANG.form : id;
+    const ext = typeof ASSETS !== 'undefined' && ASSETS.sprite(vid);
+    if (ext) { drawExt(c, ext, vid, x, y, t, st); return; }
+    const p = P[vid]; if (!p) return;
     let sx = p.s, sy = p.s;
     if (st.air) { const k = Math.max(-.12, Math.min(.12, -(st.vy || 0) / 2500)); sx *= 1 - k * .6; sy *= 1 + k; }
     if (st.flip) sx = -sx;
@@ -221,7 +229,7 @@ const PLUSH = (() => {
     c.restore();
   }
   // Height of the animal's back above its feet, for riders.
-  const back = id => ({ ox: 40, horse: 4, dragon: 30 }[id] || 26) * (P[id] ? P[id].s : 1);
+  const back = id => ({ ox: 40, buffalo: 40, horse: 4, dragon: 30 }[id] || 26) * (P[id] ? P[id].s : 1);
   function portrait(cv, id, el) {
     const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     cv.width = (r.width || 96) * d; cv.height = (r.height || 96) * d;
@@ -229,5 +237,17 @@ const PLUSH = (() => {
     ell(c, 48, 82, 26, 5, 'rgba(0,0,0,.12)');
     draw(c, id, id === 'dragon' ? 58 : 40, 82, 1.3, { run: false, el });
   }
-  return { draw, back, portrait, mix };
+  // Sprite sheets from assets/manifest.json: horizontal strips of frames, facing right, with their own outline.
+  function drawExt(c, s, id, x, y, t, st) {
+    const anim = st.sleep || (st.blink && t === 0) ? 'sleep' : st.swim ? 'swim' : st.air ? 'jump' : st.run ? 'run' : 'idle';
+    const { a, f } = ASSETS.frame(s, anim, t), fw = a.w || s.w || 256, fh = a.h || s.h || 256, u = s.scale || .4, [ax, ay] = s.anchor || [fw / 2, fh - 24];
+    const p = P[id] || { s: 1, hr: 15, leg: 8, bh: 12, bw: 18 };
+    c.save(); c.translate(x, y);
+    if (st.el && EL_LOOK[st.el]) aura(c, st.el, p, t, !!st.flip);
+    c.save(); if (st.flip) c.scale(-1, 1); c.drawImage(a.img, f * fw, 0, fw, fh, -ax * u, -ay * u, fw * u, fh * u); c.restore();
+    if (st.el && EL_LOOK[st.el]) badge(c, st.el, p, t, !!st.flip);
+    c.restore();
+  }
+  const has = id => !!P[id] || !!(typeof ASSETS !== 'undefined' && ASSETS.sprite(id));
+  return { draw, back, portrait, mix, has };
 })();

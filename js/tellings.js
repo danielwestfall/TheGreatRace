@@ -1,0 +1,210 @@
+// Tellings: the legend of the twelve animals as told by different peoples.
+// Every telling shares the same 12-year cycle, so slot 0 is always the year of 2020, 2032, ...
+// A telling marked ready: true can be played and watched. The others are planned, and the site shows
+// what is known about them (animals, where they are followed, when the year starts) so people can learn.
+// Sources for these facts are listed in docs/TELLINGS_PLAN.md. Anything marked check: is still to be confirmed.
+
+const clone = (o, over = {}) => Object.defineProperties(Object.defineProperties({}, Object.getOwnPropertyDescriptors(o)), Object.getOwnPropertyDescriptors(over));
+const CN = { animals: ANIMALS, regions: REGIONS, story: STORY, moments: MOMENTS, choices: CHOICES, cat: CAT };
+const md = (m, d) => ({ m, d });
+const lnyMD = y => { const v = LNY[y - LNY_START]; return v ? md(Math.floor(v / 100), v % 100) : md(2, 1); };
+
+// ---------- Vietnamese telling (Tết) ----------
+const VN_NAMES = { rat: ['Chuột', 'Tý'], ox: ['Trâu', 'Sửu'], tiger: ['Hổ', 'Dần'], rabbit: ['Mèo', 'Mão'], dragon: ['Rồng', 'Thìn'], snake: ['Rắn', 'Tỵ'],
+  horse: ['Ngựa', 'Ngọ'], goat: ['Dê', 'Mùi'], monkey: ['Khỉ', 'Thân'], rooster: ['Gà', 'Dậu'], dog: ['Chó', 'Tuất'], pig: ['Lợn', 'Hợi'] };
+const VN_SWAP = { ox: 'buffalo', rabbit: 'vcat' };
+const vnFriend = id => VN_SWAP[id] || id;
+const VN_ANIMALS = CN.animals.map(a => {
+  const [nm, br] = VN_NAMES[a.id], base = { han: nm, py: br, friends: a.friends.map(vnFriend) };
+  if (a.id === 'rat') return clone(a, Object.assign(base, { abT: 'buffalo',
+    legend: 'The clever Rat could not swim the wide river, so it asked the kind Water Buffalo for a ride. Just before the finish, it leapt off the Buffalo\u2019s head and came first.',
+    intro: 'You are tiny and cannot swim the great river. But the Water Buffalo is strong and kind. Stay close, and ask for a ride...',
+    end: 'In the legend, the Rat rode across the river on the Water Buffalo\u2019s back and leapt ahead to come first.' }));
+  if (a.id === 'ox') return clone(a, Object.assign(base, { id: 'buffalo', name: 'Water buffalo', short: 'Buffalo',
+    legend: 'The Water Buffalo was strong, patient and a fine swimmer. It kindly carried the little Rat across the river, but the Rat jumped ahead at the finish, so the Buffalo came second.',
+    other: 'In the Chinese telling this animal is the Ox. Vietnam honours the water buffalo, the animal that ploughs its rice fields.',
+    fact: 'Water buffalo have pulled ploughs through Vietnam\u2019s flooded rice paddies for thousands of years, and they are a much-loved symbol of village life and hard work.',
+    intro: 'You woke before sunrise, as you always do. You love the water, and the river does not scare you. A tiny voice asks for a ride...',
+    end: 'In the legend, the Water Buffalo came second after carrying the Rat across the river.' }));
+  if (a.id === 'rabbit') return clone(CN.cat, Object.assign(base, { id: 'vcat', name: 'Cat', el: a.el, yy: a.yy, hours: a.hours, traits: ['Calm', 'Clever', 'Artistic'],
+    land: 1.04, water: .92, jump: 1.12, ab: 'leap', abN: 'Pounce', abD: 'You can jump twice, and your power is a giant pounce.',
+    legend: 'In the Vietnamese telling there is no Rabbit. The Cat was not afraid of the water. It swam bravely across the great river and came fourth.',
+    other: 'In the Chinese telling the Rat tricks the Cat out of the race, and the Rabbit takes fourth place.',
+    fact: 'Vietnam is the only country with a Year of the Cat in place of the Year of the Rabbit. Cats are seen as lucky in Vietnam, and are said to keep bad spirits away.',
+    intro: 'Other cats hate getting wet, but not you! The river is wide and fast, and you are ready to swim it.',
+    end: 'In the Vietnamese legend, the Cat swam the river and came fourth.' }));
+  if (a.id === 'dragon') return clone(a, Object.assign(base, {
+    legend: 'The Dragon could have flown straight to the palace, but it stopped to bring rain to the people\u2019s dry fields below. So it came fifth.' }));
+  return clone(a, base);
+});
+const VN_REGIONS = [
+  { id: 'vn-sapa', mech: 'terraces', bg: 'vnTerraces', name: 'Rice terraces of Sa Pa', place: 'Sa Pa, in Vietnam\u2019s northern mountains', len: 2600,
+    fact: 'Sa Pa\u2019s rice terraces climb the valleys below Fansipan, the highest mountain in Vietnam at about 3,143 metres.',
+    about: 'Around Sa Pa, in the mountains of far northern Vietnam, the Hmong, Dao and other peoples have built rice terraces that step down the valley sides. In late summer the terraces turn gold before the harvest.' },
+  { id: 'vn-village', mech: 'bamboo', bg: 'vnVillage', name: 'A bamboo village', place: 'The Red River Delta', len: 2600,
+    fact: 'Villages in northern Vietnam were traditionally ringed by tall hedges of bamboo. Each village had a đình, a communal house where people met and honoured the village\u2019s guardian spirit.',
+    about: 'The flat, green Red River Delta around Hà Nội is dotted with old villages. Bamboo hedges, banana trees, lotus ponds and the curved roof of the đình are part of a scene Vietnamese people know from songs and paintings.' },
+  { id: 'vn-river', mech: 'river', bg: 'vnRiver', name: 'The river of Tam Cốc', place: 'Ninh Bình', len: 3600,
+    fact: 'At Tam Cốc and Tràng An, boat rowers paddle visitors through rivers and caves between limestone peaks, and some row with their feet! The Tràng An landscape is a UNESCO World Heritage Site.',
+    about: 'South of Hà Nội, the Ngô Đồng River winds between towering limestone peaks and rice fields. The area is sometimes called the Hạ Long Bay on land.' },
+  { id: 'vn-hagiang', mech: 'peaks', bg: 'vnHaGiang', name: 'The Đồng Văn karst plateau', place: 'Hà Giang, at Vietnam\u2019s northern tip', len: 2800,
+    fact: 'The Mã Pí Lèng Pass winds high above the Nho Quế River on the Đồng Văn Karst Plateau, a UNESCO Global Geopark.',
+    about: 'In Vietnam\u2019s far north, near the border with China, jagged grey limestone mountains rise above deep gorges. In autumn the valleys bloom with pink and white buckwheat flowers.' },
+  { id: 'vn-hoian', mech: 'town', bg: 'vnHoiAn', name: 'Hội An Ancient Town', place: 'Hội An, central Vietnam', len: 2600,
+    fact: 'Hội An was a busy trading port for centuries. It is famous for its silk lanterns and its Japanese Covered Bridge, and the old town is a UNESCO World Heritage Site.',
+    about: 'Hội An\u2019s yellow-walled shops and wooden houses line the Thu Bồn River. Every month, on the night of the full moon, the town turns off its electric lights and glows with lanterns.' },
+  { id: 'vn-hue', mech: 'palace', bg: 'vnHue', name: 'The Jade Emperor\u2019s palace', place: 'In the clouds above the Imperial City of Huế', len: 2200,
+    fact: 'Huế was the capital of Vietnam\u2019s last dynasty, the Nguyễn, from 1802 to 1945. Its monuments are a UNESCO World Heritage Site.',
+    about: 'In Vietnamese, the Jade Emperor is called Ngọc Hoàng. In this telling his palace floats above Huế, whose Imperial City has red and gold gates, moats and lotus ponds.' }
+];
+const VN_STORY = {
+  'vn-sapa': { all: 'Ngọc Hoàng, the Jade Emperor, announced a great race. The first twelve animals to cross the river and reach his palace would each give their name to a year. Off they went, through the rice terraces of Sa Pa!',
+    rat: 'You are the smallest animal in the race, and the cleverest. The Water Buffalo is big, kind and a strong swimmer. Stay close to it.',
+    buffalo: 'You are not fast, but you are strong and patient, and you love the water. You set off before sunrise.',
+    vcat: 'You are quick and clever, and unlike most cats, you are not afraid of a little water. Today you will prove it!',
+    dragon: 'You could fly straight to the palace. But below you, the farmers\u2019 fields are dry...' },
+  'vn-village': { all: 'The path runs through a village in the Red River Delta, past bamboo hedges, lotus ponds and the curved roof of the đình, the village communal house.',
+    pig: 'Mmm, what is that smell? Someone in the village is cooking. Your tummy rumbles.' },
+  'vn-river': { all: 'Now comes the hardest part: the great river, winding between the limestone peaks of Tam Cốc. Every animal must find its own way across.',
+    rat: 'You cannot swim this river alone. The kind Water Buffalo is wading in. Maybe it will carry you?',
+    buffalo: 'The water is cool and you are a strong swimmer. A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
+    vcat: 'This is your moment! Other cats would turn back, but you dive in and swim with all your might.',
+    tiger: 'You are strong, but the current keeps pushing you downstream. Fight it with all your might!',
+    goat: 'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft. Climb aboard!',
+    dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
+  'vn-hagiang': { all: 'On the far bank, the trail climbs the Đồng Văn karst plateau, where the road twists along the edge of deep gorges. Mind the gaps!',
+    horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. Shh!' },
+  'vn-hoian': { all: 'The race rushes through Hội An, past yellow walls and glowing silk lanterns. The palace is close now!' },
+  'vn-hue': { all: 'The Jade Emperor\u2019s palace floats in the clouds above Huế. One last dash! Who will reach the gate first?',
+    rat: 'The Water Buffalo is almost at the gate. Leap off and dash for the finish!', snake: 'The gate is right ahead. Uncoil and surprise the Horse!' }
+};
+const VN_MOMENTS = {
+  dragon: [{ r: 0, f: .45, dur: 4, say: 'Rain for the farmers!' }], pig: [{ r: 1, f: .5, dur: 3, say: 'Something smells good!' }, { r: 5, f: .3, dur: 4, say: 'Zzz...' }],
+  dog: [{ r: 2, f: .45, dur: 4, say: 'Splash! So fun!' }], tiger: [{ r: 2, f: .3, dur: 0, say: 'This current is strong!' }], vcat: [{ r: 2, f: .2, dur: 0, say: 'I can swim!' }],
+  monkey: [{ r: 2, f: .4, dur: 0, say: 'Clearing the weeds!' }], rooster: [{ r: 2, f: .85, dur: 0, say: 'Land ahoy!' }], goat: [{ r: 2, f: .15, dur: 0, say: 'All aboard the raft!' }],
+  horse: [{ r: 3, f: .5, dur: 0, say: 'Nobody is faster!' }], buffalo: [{ r: 2, f: .05, dur: 0, say: 'Hop on, little Rat.' }]
+};
+const VN_CHOICES = {
+  buffalo: { r: 2, f: 0, q: 'A tiny Rat asks to ride on your back across the river. Will you carry it?', a: [{ t: 'Hop on, little friend', flag: 'carry' }, { t: 'Sorry, not today', flag: 'noCarry' }] },
+  dragon: CN.choices.dragon, dog: CN.choices.dog, pig: { r: 1, f: .45, q: 'Someone in the village is cooking, and it smells wonderful. Stop for a snack?', a: [{ t: 'Yes, please!', flag: 'feast', pause: 2, boost: 6 }, { t: 'Keep running', flag: 'noFeast' }] }
+};
+
+// ---------- the tellings ----------
+const TELLINGS = [
+  { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
+    frame: 'The Jade Emperor holds a great race across a river. The Rat rides the Ox and jumps ahead to win, and the Rat tricks the Cat out of the race.',
+    where: 'China, Taiwan, Hong Kong and Macau, and Chinese communities around the world, including in Singapore and Malaysia.',
+    starts: 'Lunar New Year (late January to mid-February). Some astrologers instead start the year at Lìchūn, the start of spring, around February 4.',
+    elements: 'five', lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'],
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'],
+    start: y => lnyMD(y), fest: y => { const s = lnyMD(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 14)]; }, // to the Lantern Festival
+    data: CN, ratHost: 'ox', catBonus: true, deco: 'cn' },
+  { id: 'vn', ready: true, name: 'Vietnamese telling', native: 'Việt Nam', festival: 'Tết Nguyên Đán', greet: ['Chúc mừng năm mới', 'Happy New Year'],
+    frame: 'Ngọc Hoàng, the Jade Emperor, holds the race. The Water Buffalo carries the Rat, and the Cat swims the river and takes fourth place. There is no Rabbit.',
+    where: 'Vietnam, and Vietnamese communities around the world.',
+    starts: 'Tết, the lunar new year. It is usually the same day as Chinese New Year, but Vietnam calculates its calendar for its own time zone, so the date can differ: in 1985 Tết came a month earlier, and in 2007 a day earlier.',
+    elements: 'five', lineup: ['Rat', 'Water buffalo', 'Tiger', 'Cat', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'],
+    names: ['Chuột', 'Trâu', 'Hổ', 'Mèo', 'Rồng', 'Rắn', 'Ngựa', 'Dê', 'Khỉ', 'Gà', 'Chó', 'Lợn'],
+    sprites: ['rat', 'buffalo', 'tiger', 'vcat', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'],
+    start: y => ({ 1985: md(1, 21), 2007: md(2, 17) })[y] || lnyMD(y), fest: y => { const s = TELLINGS[1].start(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 3)]; },
+    data: { animals: VN_ANIMALS, regions: VN_REGIONS, story: VN_STORY, moments: VN_MOMENTS, choices: VN_CHOICES, cat: null }, ratHost: 'buffalo', catBonus: false, deco: 'vn', latin: true },
+  { id: 'ko', name: 'Korean telling', native: '한국', festival: 'Seollal', greet: ['새해 복 많이 받으세요', 'Saehae bok mani badeuseyo: Receive many blessings in the New Year'],
+    frame: 'A race of twelve animal guardians (the Sibijisin) decides their order. The animals and the story are very close to the Chinese telling, with the Sheep as the eighth animal.',
+    where: 'South Korea and North Korea, and Korean communities around the world.',
+    starts: 'Seollal, the lunar new year (usually the same day as Chinese New Year).', elements: 'five',
+    lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Rooster', 'Dog', 'Pig'], names: ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'],
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig'],
+    start: y => lnyMD(y), fest: y => { const s = lnyMD(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 1)]; }, deco: 'ko',
+    places: 'Planned stages: Jeju Island\u2019s stone walls, a bamboo grove in Damyang, the Han River, Seoraksan\u2019s granite peaks, a hanok village, and a palace above Gyeongbokgung.' },
+  { id: 'jp', name: 'Japanese telling', native: '日本', festival: 'Shōgatsu', greet: ['あけましておめでとうございます', 'Akemashite omedetō gozaimasu: Happy New Year'],
+    frame: 'A god invites the animals to greet him on New Year\u2019s morning. The Ox sets out at midnight with the Rat secretly riding on its back, and the Rat tells the Cat the wrong day, so the Cat arrives a day late.',
+    where: 'Japan.', starts: 'January 1. Japan has celebrated New Year on January 1 since it adopted the Gregorian calendar in 1873.', elements: 'five',
+    lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Rooster', 'Dog', 'Wild boar'], names: ['子 ne', '丑 ushi', '寅 tora', '卯 u', '辰 tatsu', '巳 mi', '午 uma', '未 hitsuji', '申 saru', '酉 tori', '戌 inu', '亥 i'],
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'boar'],
+    start: () => md(1, 1), fest: y => [new Date(y, 0, 1), new Date(y, 0, 3)], deco: 'jp',
+    places: 'Planned stages: tea fields below Mount Fuji, the Arashiyama bamboo grove, a river crossing, the torii gates of Fushimi Inari, snowy Shirakawa-gō, and the god\u2019s hall in the clouds.' },
+  { id: 'th', name: 'Thai telling', native: 'ไทย', festival: 'Songkran', greet: ['สุขสันต์วันสงกรานต์', 'Suk san wan Songkran: Happy Songkran'],
+    frame: 'The animals are those of the Chinese zodiac, but the fifth is the Naga, a great serpent of the waters, in place of the Dragon.',
+    where: 'Thailand. Cambodia and Laos follow closely related cycles and also change the animal at their April new year.',
+    starts: 'Songkran, the traditional Thai New Year, on April 13. Traditional astrology uses the first day of the fifth lunar month, around late March or early April.', elements: 'none',
+    lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Naga', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'], names: ['ชวด Chuat', 'ฉลู Chalu', 'ขาล Khan', 'เถาะ Tho', 'มะโรง Marong', 'มะเส็ง Maseng', 'มะเมีย Mamia', 'มะแม Mamae', 'วอก Wok', 'ระกา Raka', 'จอ Cho', 'กุน Kun'],
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'naga', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'],
+    start: () => md(4, 13), fest: y => [new Date(y, 3, 13), new Date(y, 3, 15)], deco: 'th',
+    places: 'Planned stages: rice fields of the central plains, a teak forest, the Chao Phraya River, the peaks of Doi Inthanon, a temple town, and a golden hall in the clouds.' },
+  { id: 'tai', name: 'Lanna and Dai telling', native: 'ล้านนา · 傣', festival: 'Pi Mai Mueang and the Water-Splashing Festival', greet: ['', 'Happy New Year'],
+    frame: 'The Lanna people of northern Thailand and the Dai people of Yunnan, China, place the Elephant where the Pig stands in the Chinese zodiac.',
+    where: 'Northern Thailand (the old Lanna kingdom, around Chiang Mai and Chiang Rai) and the Dai people of Xishuangbanna in Yunnan, China.',
+    starts: 'The April new year, around April 13 to 16.', elements: 'none', check: 'Confirm the Lanna and Dai names and whether the Dai fifth animal is a Dragon or Naga.',
+    lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Naga', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Elephant'],
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'naga', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'elephant'],
+    start: () => md(4, 13), fest: y => [new Date(y, 3, 13), new Date(y, 3, 16)], deco: 'th',
+    places: 'Planned stages: Chiang Mai\u2019s old city, a hill forest, the Mekong, Doi Suthep, Xishuangbanna\u2019s tea hills, and a golden hall in the clouds.' },
+  { id: 'bo', name: 'Tibetan telling', native: 'བོད', festival: 'Losar', greet: ['', 'Losar Tashi Delek: Happy New Year'],
+    frame: 'At the end of the year a god calls the animals. The Cat is a day late, so the god sends it away to wash its face, and the Cat has been washing its face ever since.',
+    where: 'Tibet, Bhutan, Ladakh, Sikkim and the Himalayan communities of Nepal and India, and Tibetan Buddhists worldwide.',
+    starts: 'Losar, the first day of the Tibetan lunar year. It often falls on the same day as Chinese New Year, but can be a month later, so people born in January to March should check an almanac.',
+    elements: 'tibetan', check: 'Losar dates need a table; the finder shows a caution for January to March birthdays.',
+    lineup: ['Mouse', 'Ox', 'Tiger', 'Hare', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Bird', 'Dog', 'Pig'], names: ['བྱི་བ་', 'གླང་', 'སྟག་', 'ཡོས་', 'འབྲུག་', 'སྦྲུལ་', 'རྟ་', 'ལུག་', 'སྤྲེ་', 'བྱ་', 'ཁྱི་', 'ཕག་'],
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'bird', 'dog', 'pig'],
+    start: y => lnyMD(y), approx: true, fest: null, deco: 'bo',
+    places: 'Planned stages: barley fields of the Yarlung valley, a rhododendron forest, the Yarlung Tsangpo river, high mountain passes, a monastery village, and a palace in the clouds.' },
+  { id: 'mn', name: 'Mongolian telling', native: 'Монгол', festival: 'Tsagaan Sar', greet: ['Сар шинэдээ сайхан шинэлээрэй', 'Sar shinedee saikhan shineleerei: Happy New Month'],
+    frame: 'The cycle follows the Tibetan one, with the Cow and the Hen. Mongolian tales also tell of the Camel who lost its year to the Mouse.',
+    where: 'Mongolia, and Mongolic peoples such as the Buryats and Kalmyks.', starts: 'Tsagaan Sar, the lunar new year, which often falls near Losar.', elements: 'tibetan', check: 'Tsagaan Sar dates need a table.',
+    lineup: ['Mouse', 'Cow', 'Tiger', 'Hare', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Hen', 'Dog', 'Pig'], names: ['хулгана', 'үхэр', 'бар', 'туулай', 'луу', 'могой', 'морь', 'хонь', 'бич', 'тахиа', 'нохой', 'гахай'],
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'pig'], start: y => lnyMD(y), approx: true, fest: null, deco: 'mn',
+    places: 'Planned stages: the open steppe, larch forest, the Orkhon River, the Altai mountains, a ger camp, and a hall in the clouds.' },
+  { id: 'kz', name: 'Kazakh telling', native: 'Қазақ', festival: 'Nauryz', greet: ['Наурыз құтты болсын!', 'Nauryz qutty bolsyn: Blessed Nauryz!'],
+    frame: 'The animals agree that whoever sees the sunrise first will begin the cycle. The proud Camel is sure it will win because it is so tall, but the clever Mouse climbs onto its hump and sees the sun first. The Camel is left without a year.',
+    where: 'Kazakhstan, where the 12-year cycle is called mushel, and related Turkic calendars across Central Asia.',
+    starts: 'Nauryz, the spring equinox new year, on March 22.', elements: 'none',
+    lineup: ['Mouse', 'Cow', 'Snow leopard', 'Hare', 'Snail', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Hen', 'Dog', 'Boar'], names: ['тышқан', 'сиыр', 'барыс', 'қоян', 'ұлу', 'жылан', 'жылқы', 'қой', 'мешін', 'тауық', 'ит', 'доңыз'],
+    sprites: ['rat', 'ox', 'leopard', 'rabbit', 'snail', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'boar'],
+    start: () => md(3, 22), fest: y => [new Date(y, 2, 21), new Date(y, 2, 23)], deco: 'kz',
+    places: 'Planned stages: the golden steppe at dawn, the Charyn Canyon, a river of the Altai, the Tian Shan mountains, a yurt camp, and the sunrise ridge where the Mouse rides the Camel.' },
+  { id: 'tamu', name: 'Tamu (Gurung) telling', native: 'तमु', festival: 'Tamu Lhosar', greet: ['तो ल्होसार्बे आशिमलाँ', 'Happy Tamu Lhosar'],
+    frame: 'The Tamu cycle of twelve lho has its own animals: the Garuda, a great mythical bird, stands where the Dragon is in the Chinese zodiac, the Deer where the Pig is, and the Cat where the Rabbit is.',
+    where: 'The Tamu (Gurung) people of Nepal, and Tamu communities in India, Bhutan and around the world.',
+    starts: 'Tamu Lhosar, on the 15th day of the Nepali month of Poush, around December 30. The new lho begins at midnight.', elements: 'none',
+    check: 'Confirm the Tamu names of each lho with a Tamu cultural organisation before showing them.',
+    lineup: ['Mouse', 'Cow', 'Tiger', 'Cat', 'Garuda', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Bird', 'Dog', 'Deer'],
+    sprites: ['rat', 'ox', 'tiger', 'cat', 'garuda', 'snake', 'horse', 'sheep', 'monkey', 'bird', 'dog', 'deer'],
+    start: () => md(12, 30), prevYear: true, fest: y => [new Date(y, 11, 29), new Date(y, 11, 31)], deco: 'tamu',
+    places: 'Planned stages: terraced hills of Lamjung, a rhododendron forest, the Marsyangdi River, the Annapurna range, the stone village of Ghandruk, and a hall in the clouds.' },
+  { id: 'buddha', name: 'The Buddha\u2019s gathering', native: '', festival: '', greet: ['', ''],
+    frame: 'The Buddha calls all the animals to him before he leaves the world, and only twelve come to say goodbye. He names a year after each, in the order they arrive. Some tellings make it his birthday or a New Year feast.',
+    where: 'Told across many Buddhist countries, including China, Japan, Korea and Vietnam. It is a different story frame, not a separate calendar.',
+    starts: 'Uses the calendar of the country where it is told.', elements: 'five',
+    lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'],
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'], start: y => lnyMD(y), calendar: false, fest: null, deco: 'cn',
+    places: 'Planned stages: the same journey across a wide river, ending at a gathering in the Himalayas rather than a heavenly palace.' }
+];
+
+// ---------- choosing a telling ----------
+const TELL = (() => {
+  let cur = null;
+  try { const v = localStorage.getItem('gr-tell'); if (TELLINGS.some(t => t.id === v && t.ready)) cur = v; } catch (e) {}
+  const subs = [];
+  function apply(id) {
+    const T = TELLINGS.find(t => t.id === id) || TELLINGS[0], d = T.data;
+    ANIMALS = d.animals; REGIONS = d.regions; STORY = d.story; MOMENTS = d.moments; CHOICES = d.choices; CAT = d.cat || CN.cat;
+    if (typeof document !== 'undefined') { document.documentElement.dataset.telling = T.id; }
+  }
+  apply(cur || 'cn');
+  return {
+    get id() { return cur; }, get T() { return TELLINGS.find(t => t.id === (cur || 'cn')); }, get chosen() { return !!cur; },
+    set(id) { if (!TELLINGS.some(t => t.id === id && t.ready)) return; cur = id; try { localStorage.setItem('gr-tell', id); } catch (e) {} apply(id); subs.forEach(f => f(id)); },
+    on(f) { subs.push(f); },
+    // The zodiac year a date falls in, for a telling, and its slot (0 = Rat/Mouse ... 11 = Pig).
+    yearOf(T, date) {
+      const y = date.getFullYear(), s = T.start(y), mmdd = (date.getMonth() + 1) * 100 + date.getDate(), b = s.m * 100 + s.d;
+      if (T.prevYear) return mmdd >= b ? y + 1 : y; // the Tamu new lho begins around Dec 30 for the year that follows
+      return mmdd >= b ? y : y - 1;
+    },
+    slotOf: zy => ((zy - 4) % 12 + 12) % 12,
+    // Tellings whose festival is on today (or on the given date)
+    festNow(date = new Date()) {
+      return TELLINGS.filter(t => t.fest).filter(t => [date.getFullYear() - 1, date.getFullYear(), date.getFullYear() + 1].some(y => { const [a, b] = t.fest(y); const e = new Date(b); e.setHours(23, 59, 59); return date >= a && date <= e; }));
+    }
+  };
+})();

@@ -23,8 +23,9 @@ const NARRATE = (() => {
   // done (optional) is called when the line has finished being read, or straight away if nothing will be read.
   function say(key, text, done) {
     stop(); if (!on) { done && done(); return; }
-    if (!RECORDED.includes(key)) { tts(text, done); return; }
-    const a = new Audio('audio/narration/' + key + '.mp3'); cur = a; if (done) a.onended = done;
+    const rec = typeof ASSETS !== 'undefined' && ASSETS.narration(key);
+    if (!rec && !RECORDED.includes(key)) { tts(text, done); return; }
+    const a = new Audio(rec ? rec + (new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? '.ogg' : '.mp3') : 'audio/narration/' + key + '.mp3'); cur = a; if (done) a.onended = done;
     a.play().catch(() => { if (cur === a) { cur = null; tts(text, done); } });
   }
   function set(v) { on = v; try { localStorage.setItem('gr-narrate', v ? '1' : '0'); } catch (e) {} if (!v) stop(); }

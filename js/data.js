@@ -1,5 +1,5 @@
 // All the words and facts the site and game use. Edit text here.
-const ANIMALS = [
+let ANIMALS = [
   { id:'rat', name:'Rat', han:'鼠', py:'shǔ', el:'Water', yy:'Yang', hours:'11 pm to 1 am', friends:['dragon','monkey'],
     traits:['Quick-witted','Resourceful','Adaptable'],
     land:1.0, water:.75, jump:1.0, ab:'ride', abT:'ox', abN:'Hitch a ride', abD:'Press the power button when the Ox is close to ride on its back.',
@@ -98,7 +98,7 @@ const ANIMALS = [
     end:'In the legend, the Pig came twelfth after a feast and a nap.' }
 ];
 
-const CAT = { id:'cat', name:'Cat', han:'猫', py:'māo', el:'', yy:'', hours:'', friends:[],
+let CAT = { id:'cat', name:'Cat', han:'猫', py:'māo', el:'', yy:'', hours:'', friends:[],
   traits:['Independent','Curious','Sleepy'],
   land:1.08, water:.55, jump:1.15, ab:'leap', abN:'Pounce', abD:'You can jump twice, and your power is a giant pounce.',
   legend:'The Cat asked its friend the Rat to wake it up for the race. The Rat never did. By the time the Cat woke, the race was over and all twelve places were taken.',
@@ -117,7 +117,7 @@ const ELEMENTS = {
 // The last digit of the zodiac year gives the element: 0-1 Metal, 2-3 Water, 4-5 Wood, 6-7 Fire, 8-9 Earth.
 const EL_ORDER = ['Metal','Metal','Water','Water','Wood','Wood','Fire','Fire','Earth','Earth'];
 
-const REGIONS = [
+let REGIONS = [
   { id:'terraces', name:'Rice terraces', place:'Yuanyang, Yunnan', len:2600,
     fact:'The Hani people have carved these rice terraces into the mountains for over 1,300 years. They are a UNESCO World Heritage Site.' , about:"High in the mountains of south-west China, the Hani people have shaped whole hillsides into thousands of rice terraces. Streams from the forests at the top of the mountains flow down through every terrace, so the water reaches each field. In winter and early spring the flooded terraces shine like mirrors at sunrise.", see:["Sunrise over the flooded terraces at Duoyishu", "Mushroom-shaped Hani houses with thatched roofs", "Ducks and fish raised right in the rice fields"], stage:"Run down the terraces at dawn, hop the rocks and splash through muddy puddles.", unesco:"UNESCO World Heritage Site since 2013"
   },
@@ -139,7 +139,7 @@ const REGIONS = [
 ];
 
 // Legend moments for the computer-controlled animals. at = region index, f = how far through it (0 to 1).
-const MOMENTS = {
+let MOMENTS = {
   dragon:[{r:0,f:.45,dur:4,say:'Rain for the farmers!'},{r:2,f:.7,dur:0,say:'A puff of wind for Rabbit!'}],
   pig:[{r:1,f:.5,dur:3,say:'Dumplings!'},{r:5,f:.3,dur:4,say:'Zzz...'}],
   dog:[{r:2,f:.45,dur:4,say:'Splash! So fun!'}],
@@ -153,7 +153,7 @@ const MOMENTS = {
 };
 
 // Choices the player makes in some chapters.
-const CHOICES = {
+let CHOICES = {
   rat:{ r:0, f:0, q:'Your friend the Cat is still asleep. Will you wake it up?',
     a:[{t:'Wake the Cat', flag:'wokeCat'},{t:'Let it sleep', flag:'catSleeps'}] },
   ox:{ r:2, f:0, q:'A tiny Rat asks to ride on your back across the river. Will you carry it?',
@@ -181,7 +181,7 @@ const ENDINGS = {
 
 // Storybook lines shown (and read aloud) as you enter each stage. `all` is used unless the animal has its own line.
 // Use {N} for the Goat / Sheep / Ram name, which follows the switch in yang.js.
-const STORY = {
+let STORY = {
   terraces: {
     all:'At dawn the Jade Emperor\u2019s messengers called out: the first twelve animals to reach his palace will each give their name to a year. The race begins in the rice terraces of Yunnan!',
     rat:'You are the smallest animal in the race, but you are also the cleverest. The Ox is big and strong. Stay close to it.',

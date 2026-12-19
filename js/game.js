@@ -1,9 +1,10 @@
 // The Great Race: a side-scrolling race through six regions of China.
 const GAME = (() => {
   const GY = SCENE.GY, WS = GY + 22, SWIM = WS + 12, G = 1500;
-  const TF = { ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04 };
+  const TF = { buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04 };
   const R = (a, b) => a + Math.random() * (b - a);
-  const LEGEND = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
+  const legend = () => ANIMALS.map(a => a.id); // the legend's finishing order for the current telling
+  const mech = r => r.mech || r.id, bgOf = r => r.bg || r.id;
   const PACE = { easy: 1.2, normal: 1.0, legend: 1.0 };
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {};
   let S = null; // the race state
@@ -11,11 +12,11 @@ const GAME = (() => {
   function byId(id) { return id === 'cat' ? CAT : ANIMALS.find(a => a.id === id); }
 
   function build() {
-    let x = 0; const regs = REGIONS.map(r => { const o = { ...r, x0: x, x1: x + r.len }; x += r.len; return o; });
+    let x = 0; const regs = REGIONS.map(r => { const o = { ...r, mech: mech(r), bg: bgOf(r), x0: x, x1: x + r.len }; x += r.len; return o; });
     const L = { regs, fin: x - 260, water: [], gaps: [], plats: [], obs: [], items: [], springs: [] };
     for (const r of regs) {
       const a = r.x0 + (r.x0 ? 480 : 420), b = r.x1 - 160;
-      if (r.id === 'river') {
+      if (r.mech === 'river') {
         const w0 = r.x0 + 180, w1 = r.x1 - 180; L.water.push({ x0: w0, x1: w1 });
         let p = w0 + 140;
         while (p < w1 - 260) {
@@ -26,7 +27,7 @@ const GAME = (() => {
           if (Math.random() < .55) { const n = 3 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const w = R(56, 76); L.plats.push({ x: p, w, top: GY + 6, kind: 'stone' }); p += w + R(40, 85); } }
           else { const w = R(170, 230); L.plats.push({ x: p, w, top: GY + 12, kind: 'log' }); p += w + R(40, 70); }
         }
-      } else if (r.id === 'peaks') {
+      } else if (r.mech === 'peaks') {
         let p = a + 80;
         while (p < b - 200) {
           p += R(260, 480); const gw = R(55, 88); L.gaps.push({ x0: p, x1: p + gw });
@@ -38,10 +39,11 @@ const GAME = (() => {
         while (p < b) {
           p += R(240, 420); if (p > b) break;
           const k = Math.random();
-          if (r.id === 'terraces') L.obs.push(k < .65 ? { x: p, w: 28, h: 22, kind: 'rock' } : { x: p, w: 70, h: 0, kind: 'puddle' });
-          if (r.id === 'bamboo') { if (k < .6) L.obs.push({ x: p, w: 22, h: 26, kind: 'stump' }); else L.springs.push({ x: p, w: 40 }); }
-          if (r.id === 'wall') L.obs.push(k < .55 ? { x: p, w: 80, h: 0, kind: 'drift' } : { x: p, w: 30, h: 24, kind: 'brick' });
-          if (r.id === 'palace' && p < x - 700) L.obs.push({ x: p, w: 30, h: 26, kind: 'drum' });
+          if (r.mech === 'terraces') L.obs.push(k < .65 ? { x: p, w: 28, h: 22, kind: 'rock' } : { x: p, w: 70, h: 0, kind: 'puddle' });
+          if (r.mech === 'bamboo') { if (k < .6) L.obs.push({ x: p, w: 22, h: 26, kind: 'stump' }); else L.springs.push({ x: p, w: 40 }); }
+          if (r.mech === 'wall') L.obs.push(k < .55 ? { x: p, w: 80, h: 0, kind: 'drift' } : { x: p, w: 30, h: 24, kind: 'brick' });
+          if (r.mech === 'palace' && p < x - 700) L.obs.push({ x: p, w: 30, h: 26, kind: 'drum' });
+          if (r.mech === 'town') L.obs.push(k < .6 ? { x: p, w: 30, h: 22, kind: 'basket' } : { x: p, w: 70, h: 0, kind: 'puddle' });
           if (Math.random() < .55) L.items.push({ x: p + R(100, 160), y: GY - R(40, 80), kind: 'env' });
         }
       }
@@ -76,13 +78,19 @@ const GAME = (() => {
       const target = Tref * TF[id] * pace * R(.98, 1.02);
       return { id, a, x: 50 - i * 16, y: GY, k: T0 / Math.max(10, target - pz), pause: 0, say: '', sayT: 0, ms, fin: 0, seed: Math.random() * 6, host: null, mode: 'free' };
     });
+    const cat = rivals.find(r => r.id === 'cat');
+    if (cat) { // naps at two or three random spots; the last one lasts forever
+      const n = 2 + (Math.random() * 2 | 0), spots = Array.from({ length: n }, () => R(.12, .9) * L.fin).sort((a, b) => a - b);
+      cat.ms = spots.map((x, i) => ({ x, done: false, dur: i === n - 1 ? 0 : R(4, 7), say: i === n - 1 ? 'Zzz... just a little nap...' : 'Zzz...', forever: i === n - 1 }));
+    }
     const find = id => id === o.id ? 'player' : rivals.find(r => r.id === id);
     for (const r of rivals) {
-      if (r.id === 'rat') { const h = find('ox'); if (h && !(o.id === 'ox' && o.flags.noCarry)) { r.host = h; r.mode = 'beside'; } }
+      const host = TELL.T.ratHost || 'ox';
+      if (r.id === 'rat') { const h = find(host); if (h && !(o.id === host && o.flags.noCarry)) { r.host = h; r.mode = 'beside'; } }
       if (r.id === 'snake') { const h = find('horse'); if (h) { r.host = h; r.mode = 'hoof'; } }
     }
     // Legendary: everyone's place in the legend. You start at your own and must defy fate to move up.
-    const order = LEGEND.map(id => id === o.id ? 'you' : id); if (o.id === 'cat') order.push('you'); if (o.id === 'rat' && o.flags.wokeCat) order.push('cat');
+    const order = legend().map(id => id === o.id ? 'you' : id); if (o.id === 'cat') order.push('you'); if (o.id === 'rat' && o.flags.wokeCat) order.push('cat');
     const nItems = L.items.length;
     S = { o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' ? 10 : 0, spr: 1, sprT: 0 },
       reg: 0, story: null, toast: '', toastT: 0, parts: [], env: 0, cards: [], labels: [], events: {}, flags: o.flags, choiceDone: {}, done: false };
@@ -103,7 +111,7 @@ const GAME = (() => {
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
     if (p.ride) { dismount(); return; }
     if (p.ground) { p.vy = -(p.surf === 'water' && !p.raftT ? 460 : 545) * S.A.jump; p.ground = false; p.jumps = 1; AUDIO.fx('jump'); if (p.surf === 'water') AUDIO.fx('splash'); }
-    else if ((S.o.id === 'rabbit' || S.o.id === 'cat' || S.o.id === 'rooster') && p.jumps < 2 && p.flyT <= 0) { p.vy = -(S.o.id === 'rooster' ? 380 : 470); p.jumps = 2; AUDIO.fx('jump'); }
+    else if ((S.o.id === 'rabbit' || S.o.id === 'cat' || S.o.id === 'vcat' || S.o.id === 'rooster') && p.jumps < 2 && p.flyT <= 0) { p.vy = -(S.o.id === 'rooster' ? 380 : 470); p.jumps = 2; AUDIO.fx('jump'); }
   }
   function power() {
     if (!S || S.phase !== 'race') return; const p = S.p, A = S.A;
@@ -138,7 +146,7 @@ const GAME = (() => {
   const EP = { Fire: { t: 2, x: 1.55, fx: ['#ff7a2a', '#ffcc3a'] }, Water: { t: 3.2, x: 1.2, xw: 1.9, fx: ['#7fc8f0', '#d8f2ff'] },
     Wood: { t: 1.1, x: 1, fx: ['#6fbf4a', '#b8e07a'] }, Metal: { t: 3.4, x: 1.25, fx: ['#ffe9a0', '#ffffff'] }, Earth: { t: 3.8, x: 1.3, fx: ['#c49a5a', '#8a6a3a'] } };
   const defaultEl = id => (byId(id) || {}).el || 'Fire';
-  const placeOf = p => S.rivals.filter(r => r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x).length + 1;
+  const placeOf = p => S.rivals.filter(r => !r.asleep && (r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x)).length + 1;
   function dismount() { const p = S.p; const h = p.ride; p.ride = null; p.y = h.y - PLUSH.back(h.id); p.vy = -480; p.ground = false; p.leap = true; p.surf = 'land'; toast(S.o.id === 'rat' ? 'You leap off!' : 'You spring out!', 1.6); }
 
   // ---- update
@@ -153,14 +161,14 @@ const GAME = (() => {
     const ff = p.fin ? 8 : 1; S.raceT = (S.raceT || 0) + dt * ff;
     // region change
     const ri = regAt(L, p.x);
-    if (ri > S.reg) { S.reg = ri; AUDIO.play(L.regs[ri].id); stageBreak(ri); return; }
+    if (ri > S.reg) { S.reg = ri; const rg = L.regs[ri]; AUDIO.play(ASSETS.music(rg.bg) ? rg.bg : rg.mech); stageBreak(ri); return; }
     // choices
     const ch = CHOICES[S.o.id];
     if (ch && !S.choiceDone[S.o.id] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
     if (!p.fin) updatePlayer(dt, A, L, p);
     for (const r of S.rivals) updateRival(r, dt * ff, L);
     if (S.mode === 'legend') updateFate();
-    if (p.fin && !S.done && S.rivals.every(r => r.fin)) finish();
+    if (p.fin && !S.done && S.rivals.every(r => r.fin || r.asleep)) finish();
   }
   function pick(a) {
     S.flags[a.flag] = true; S.phase = 'race';
@@ -171,8 +179,8 @@ const GAME = (() => {
   }
   function stageInfo(ri) {
     const r = S.L.regs[ri], st = STORY[r.id] || {}, txt = (st[S.o.id] || st.all || '').replace(/\{N\}/g, YANG.name);
-    return { n: ri + 1, total: S.L.regs.length, id: r.id, name: r.name, place: r.place, text: txt, hint: hint(S.o.id, r.id),
-      rank: placeOf(S.p), of: S.rivals.length + 1, mode: S.mode, fate: S.mode === 'legend' ? S.fate : 0, regroup: S.mode === 'easy' && ri > 0, key: S.o.id + '-' + r.id };
+    return { n: ri + 1, total: S.L.regs.length, id: r.id, name: r.name, place: r.place, text: txt, hint: hint(S.o.id, r.mech),
+      rank: placeOf(S.p), of: S.rivals.filter(r => !r.asleep).length + 1, mode: S.mode, fate: S.mode === 'legend' ? S.fate : 0, regroup: S.mode === 'easy' && ri > 0, key: S.o.id + '-' + r.id };
   }
   function stageBreak(ri) { S.phase = 'stage'; ui.stage && ui.stage(stageInfo(ri)); }
   // Called when the player presses Continue on the stage screen.
@@ -191,11 +199,14 @@ const GAME = (() => {
       if (id === 'rat') return 'Tip: get close to the Ox and use your power to hop on.';
       if (id === 'tiger') return 'Tip: use Mighty swim to fight the current, and sprint when it runs out.';
       if (['goat', 'monkey', 'rooster'].includes(id)) return 'Tip: use your power in the water to ride the raft.';
+      if (id === 'vcat') return 'Tip: you can swim! Use your pounce to leap from log to log.';
       if (id === 'rabbit' || id === 'cat') return 'Tip: hop from stone to stone. Falling in is slow!';
+      if (id === 'buffalo') return 'Tip: you are a strong swimmer. Currents cannot push you around.';
       return 'Tip: swim around the whirlpools.';
     }
     if (rid === 'peaks') return 'Tip: jump at the very edge of each cliff.';
     if (rid === 'wall') return 'Tip: snow drifts and fallen bricks slow you down. Jump them.';
+    if (rid === 'town') return 'Tip: jump the baskets and puddles in the lantern-lit streets.';
     return 'Tip: save a sprint for the last stretch!';
   }
 
@@ -269,7 +280,7 @@ const GAME = (() => {
       if (ep === 'Metal' && o.h > 0 && p.y > GY - o.h + 3) { o.hit = true; o.smashed = true; AUDIO.fx('bump'); puff(o.x + o.w / 2, GY - o.h / 2, 12, '#c9c0d4', -160); continue; }
       if ((ep === 'Water' || ep === 'Earth') && o.h === 0) { o.hit = true; continue; }
       if (o.h > 0 && p.y > GY - o.h + 3 && p.surf === 'land') { o.hit = true; p.stunT = .6; p.x -= 8; AUDIO.fx('bump'); puff(p.x + 10, GY - 10, 6, '#bfae98'); }
-      if (o.kind === 'whirl' && p.ground && p.surf === 'water' && S.o.id !== 'ox') { o.hit = true; p.slowT = 1.1; toast('A whirlpool spins you around!', 1.5); }
+      if (o.kind === 'whirl' && p.ground && p.surf === 'water' && S.o.id !== 'ox' && S.o.id !== 'buffalo') { o.hit = true; p.slowT = 1.1; toast('A whirlpool spins you around!', 1.5); }
       if ((o.kind === 'puddle' || o.kind === 'drift') && p.ground) { o.hit = true; p.slowT = .8; puff(p.x, GY, 6, o.kind === 'drift' ? '#ffffff' : '#8a6a4a'); }
     }
     for (const s of L.springs) if (!s.hit && p.ground && p.x > s.x && p.x < s.x + s.w) { s.hit = true; p.vy = -720; p.ground = false; p.boostT = 1; p.jumps = 1; AUDIO.fx('jump'); }
@@ -292,10 +303,12 @@ const GAME = (() => {
     if (r.fight > 0) r.fight -= dt;
     const host = r.host === 'player' ? S.p : r.host;
     if (r.mode === 'beside' && host) { r.x = host.x - 26; r.y = host.y; if (inWater(L, r.x + 30)) { r.mode = 'ride'; say(r, 'Thank you, Ox!'); } r.y = rivalY(r, L); return; }
+    if (r.asleep) { r.y = rivalY(r, L); return; }
     if (r.mode === 'ride' && host) { r.x = host.x - 2; r.y = host.y - PLUSH.back(host === S.p ? S.o.id : host.id); if (host.x > L.fin - 220 || host.fin) { r.mode = 'dash'; say(r, 'Wheee! First!'); if (host === S.p) toast('The Rat leaps off your head and races ahead!'); } return; }
     if (r.mode === 'hoof' && host) { r.x = host.x + 10; r.y = host === S.p ? S.p.y : host.y; if (host.x > L.fin - 160 || host.fin) { r.mode = 'dash'; say(r, 'Surprise!'); if (host === S.p) { S.p.stunT = 1; toast('A Snake shoots out from your hoof! You jump back in fright.'); } else { host.pause = 1; say(host, 'Eek! A snake!'); } } return; }
     if (r.pause > 0) { r.pause -= dt; r.y = rivalY(r, L); return; }
-    for (const m of r.ms) if (!m.done && r.x >= m.x) { m.done = true; r.pause = m.dur; say(r, m.say, Math.max(2.4, m.dur)); }
+    for (const m of r.ms) if (!m.done && r.x >= m.x) { m.done = true; r.pause = m.dur; say(r, m.say, Math.max(2.4, m.dur)); if (m.forever) { r.asleep = true; r.nap = true; return; } if (r.id === 'cat') r.nap = true; }
+    if (r.nap && r.pause <= 0 && !r.asleep) r.nap = false;
     const v = r.mode === 'dash' ? 380 : S.mode === 'legend' ? fateSpeed(r, L) : (inWater(L, r.x) && r.id !== 'dragon' ? 110 * r.a.water : 170 * r.a.land) * r.k * (1 + .05 * Math.sin(S.t * .9 + r.seed));
     r.x += v * dt; r.y = rivalY(r, L);
     if (r.x >= L.fin) r.fin = S.raceT;
@@ -337,9 +350,10 @@ const GAME = (() => {
   }
   function finish() {
     S.done = true;
-    const all = [{ id: S.o.id, t: S.p.fin, you: true }, ...S.rivals.map(r => ({ id: r.id, t: r.fin }))].sort((a, b) => a.t - b.t);
+    const all = [{ id: S.o.id, t: S.p.fin, you: true }, ...S.rivals.filter(r => !r.asleep).map(r => ({ id: r.id, t: r.fin }))].sort((a, b) => a.t - b.t);
+    S.rivals.filter(r => r.asleep).forEach(r => all.push({ id: r.id, t: 0, asleep: true }));
     const place = all.findIndex(e => e.you) + 1;
-    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: S.o.id === 'cat' ? 13 : LEGEND.indexOf(S.o.id) + 1 };
+    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: legend().indexOf(S.o.id) < 0 ? 13 : legend().indexOf(S.o.id) + 1 };
     setTimeout(() => { if (S === R0) ui.end(res); }, 1400); // skip if the race was left in the meantime
   }
 
@@ -348,11 +362,11 @@ const GAME = (() => {
     const L = S.L, p = S.p, t = S.t;
     c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
     const camX = Math.max(0, p.x - W * .3);
-    const ri = regAt(L, camX + W * .5), reg = L.regs[ri], nx = L.regs[ri + 1];
+    const ri = regAt(L, camX + W * .5), reg = L.regs[ri], nx = L.regs[ri + 1], rb = reg.bg, nb = nx ? nx.bg : rb;
     const k = nx ? Math.max(0, Math.min(1, (camX + W * .5 - (reg.x1 - 500)) / 500)) : 0;
-    SCENE.sky(c, W, reg.id, nx ? nx.id : reg.id, k);
-    c.save(); c.globalAlpha = 1; SCENE.far(c, camX, W, reg.id, t); c.restore();
-    if (k > 0 && nx) { c.save(); c.globalAlpha = k; SCENE.sky(c, W, nx.id, nx.id, 0); SCENE.far(c, camX, W, nx.id, t); c.restore(); }
+    SCENE.sky(c, W, rb, nb, k);
+    c.save(); c.globalAlpha = 1; SCENE.far(c, camX, W, rb, t); c.restore();
+    if (k > 0 && nx) { c.save(); c.globalAlpha = k; SCENE.sky(c, W, nb, nb, 0); SCENE.far(c, camX, W, nb, t); c.restore(); }
     c.save(); c.translate(-camX, 0);
     const x0 = camX - 40, x1 = camX + W + 40;
     // ground, with holes for water and gaps
@@ -360,9 +374,9 @@ const GAME = (() => {
       if (r.x1 < x0 || r.x0 > x1) continue;
       const cuts = [...L.water, ...L.gaps.map(g => ({ x0: g.x0, x1: g.x1 }))].filter(w => w.x1 > r.x0 && w.x0 < r.x1).sort((a, b) => a.x0 - b.x0);
       let s = Math.max(r.x0, x0);
-      for (const w of cuts) { if (w.x0 > s) SCENE.ground(c, r.id, s, Math.min(w.x0, x1), r.id === 'peaks'); s = Math.max(s, w.x1); }
-      if (s < Math.min(r.x1, x1)) SCENE.ground(c, r.id, s, Math.min(r.x1, x1), r.id === 'peaks');
-      SCENE.near(c, r.id, Math.max(r.x0, x0), Math.min(r.x1, x1), t, r.x0 * .001, x => inGap(L, x) || inWater(L, x));
+      for (const w of cuts) { if (w.x0 > s) SCENE.ground(c, r.bg, s, Math.min(w.x0, x1), r.mech === 'peaks'); s = Math.max(s, w.x1); }
+      if (s < Math.min(r.x1, x1)) SCENE.ground(c, r.bg, s, Math.min(r.x1, x1), r.mech === 'peaks');
+      SCENE.near(c, r.bg, Math.max(r.x0, x0), Math.min(r.x1, x1), t, r.x0 * .001, x => inGap(L, x) || inWater(L, x));
       for (const w of cuts) { if (w.x0 > x0 && w.x0 < x1) SCENE.edge(c, w.x0); if (w.x1 > x0 && w.x1 < x1) SCENE.edge(c, w.x1); }
     }
     // clouds in the Huangshan gaps
@@ -394,7 +408,7 @@ const GAME = (() => {
     for (const r of runners) {
       if (r.mode === 'ride' || r.mode === 'hoof') continue;
       const inw = inWater(L, r.x) && r.y > WS - 3 && r.id !== 'dragon';
-      drawRunner(r.id, r.x, r.y, r.pause <= 0 && !r.fin, inw && r.y !== WS - 2, r.id, r, .92);
+      drawRunner(r.id, r.x, r.y, r.pause <= 0 && !r.fin && !r.asleep, inw && r.y !== WS - 2, r.id, r, .92, r.nap || r.asleep ? { sleep: 1 } : undefined);
     }
     const ps = { run: p.ground && p.pause <= 0 && p.sleepT <= 0 && !p.fin || p.ride, air: !p.ground && !p.ride, vy: p.vy };
     ps.el = S.el; drawRunner(S.o.id, p.x, p.y, ps.run, inWater(L, p.x) && p.surf === 'water', S.o.id, p, 1, ps);
@@ -404,7 +418,7 @@ const GAME = (() => {
       c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; for (let x = Math.max(w.x0, x0 - (x0 % 60)); x < Math.min(w.x1, x1); x += 60) { const y = WS + 2 + Math.sin(t * 2 + x) * 1.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 12, y - 3, x + 24, y); c.stroke(); } }
     for (const q of S.parts) { c.fillStyle = q.col; c.globalAlpha = Math.min(1, q.life * 2); c.beginPath(); c.arc(q.x, q.y, q.r, 0, 7); c.fill(); }
     c.globalAlpha = 1;
-    if (reg.id === 'wall') { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { const sx = camX + ((SCENE.hash(i) * W + t * 20 * (1 + i % 3)) % W), sy = (SCENE.hash(i + 50) * 400 + t * 40 * (1 + i % 2)) % 400; c.beginPath(); c.arc(sx, sy, 1.5 + i % 2, 0, 7); c.fill(); } }
+    if (reg.mech === 'wall') { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { const sx = camX + ((SCENE.hash(i) * W + t * 20 * (1 + i % 3)) % W), sy = (SCENE.hash(i + 50) * 400 + t * 40 * (1 + i % 2)) % 400; c.beginPath(); c.arc(sx, sy, 1.5 + i % 2, 0, 7); c.fill(); } }
     // name labels, skipping ones that would overlap; yours always shows
     const you = S.labels.find(l => l.you), shown = you ? [you] : [];
     for (const l of S.labels.sort((a, b) => a.x - b.x)) if (!l.you && shown.every(o => Math.abs(o.x - l.x) > 56 || Math.abs(o.y - l.y) > 16)) shown.push(l);
@@ -421,7 +435,7 @@ const GAME = (() => {
     c.save(); c.globalAlpha = alpha;
     if (!swim && y >= GY - 1) { c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath(); c.ellipse(x, GY + 2, 22, 4, 0, 0, 7); c.fill(); }
     if (Math.abs(y - (WS - 2)) < .5 && inWater(S.L, x)) { c.fillStyle = '#9a6a3a'; c.beginPath(); c.roundRect(x - 34, WS - 2, 68, 10, 4); c.fill(); c.fillStyle = '#c08a4a'; for (let i = -30; i < 30; i += 12) c.fillRect(x + i, WS - 2, 8, 3); }
-    if (who === S.p && S.p.sleepT > 0) { PLUSH.draw(c, id, x, y, 0, { blink: true }); c.fillStyle = '#3a2a4a'; c.font = '600 16px Fredoka, sans-serif'; c.fillText('z', x + 18, y - 50 - (S.t * 20 % 20)); c.fillText('Z', x + 28, y - 64 - (S.t * 14 % 20)); }
+    if ((who === S.p && S.p.sleepT > 0) || (st && st.sleep)) { PLUSH.draw(c, id, x, y, 0, { blink: true }); c.fillStyle = '#3a2a4a'; c.font = '600 16px Fredoka, sans-serif'; c.fillText('z', x + 18, y - 50 - (S.t * 20 % 20)); c.fillText('Z', x + 28, y - 64 - (S.t * 14 % 20)); }
     else PLUSH.draw(c, id, x, y, S.t + (who.seed || 0), { run, swim, air: st && st.air, vy: st && st.vy, el: st && st.el, blink: (S.t + (who.seed || 0)) % 3.3 < .12 });
     if (who === S.p && S.p.gust) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(x, y - 26, 30 + i * 8, 10 + i * 3, 0, S.t * 7 + i * 2, S.t * 7 + i * 2 + 3.6); c.stroke(); } }
     if (who === S.p && (S.p.flyT > 0 || S.p.sprT > 0)) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x - 40 - i * 14, y - 20 + i * 8); c.lineTo(x - 70 - i * 14, y - 20 + i * 8); c.stroke(); } }
@@ -450,6 +464,11 @@ const GAME = (() => {
       c.fillStyle = '#4f9a32'; c.beginPath(); c.moveTo(x, GY); c.lineTo(x, GY - h); c.lineTo(x + w, GY - h + 4); c.lineTo(x + w, GY); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#d8eeb0'; c.beginPath(); c.ellipse(x + w / 2, GY - h + 2, w / 2, 4, .18, 0, 7); c.fill(); c.stroke();
       c.strokeStyle = '#2f6a1e'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 2, GY - h * .45); c.lineTo(x + w - 2, GY - h * .45 + 2); c.stroke();
+    }
+    if (o.kind === 'basket') { // a round bamboo basket of fruit
+      c.fillStyle = '#c99a4a'; c.beginPath(); c.moveTo(x, GY - h); c.lineTo(x + w, GY - h); c.lineTo(x + w - 4, GY); c.lineTo(x + 4, GY); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(90,60,20,.6)'; c.lineWidth = 1.2; for (let i = 6; i < w - 2; i += 6) { c.beginPath(); c.moveTo(x + i, GY - h + 2); c.lineTo(x + i - 1, GY - 2); c.stroke(); }
+      c.strokeStyle = I; c.lineWidth = 2.6; for (const [dx, col] of [[8, '#f2a63a'], [15, '#e8413a'], [22, '#9cc94a']]) { c.fillStyle = col; c.beginPath(); c.arc(x + dx, GY - h - 2, 4.5, 0, 7); c.fill(); c.stroke(); }
     }
     if (o.kind === 'drum') {
       c.fillStyle = '#d2141e'; c.beginPath(); c.roundRect(x, GY - h, w, h, 6); c.fill(); c.stroke();
@@ -497,7 +516,7 @@ const GAME = (() => {
       for (let i = 0; i < 9; i++) SCENE.cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
       c.fillStyle = '#b3001b'; for (const dx of [-10, 50, 150, 210]) c.fillRect(f + dx, GY - 190, 16, 190);
       SCENE.roof(c, f - 40, GY - 200, 290, 34, '#f2b822'); SCENE.roof(c, f - 10, GY - 236, 230, 26, '#f2b822');
-      c.fillStyle = '#16337a'; c.fillRect(f + 70, GY - 182, 70, 28); c.fillStyle = '#ffd24a'; c.font = '700 20px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText('天宫', f + 105, GY - 161);
+      c.fillStyle = '#16337a'; c.fillRect(f + 70, GY - 182, 70, 28); c.fillStyle = '#ffd24a'; c.font = TELL.T.latin ? '700 15px Fredoka, sans-serif' : '700 20px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(TELL.T.latin ? 'Thiên Cung' : '天宫', f + 105, GY - 162);
       // the Jade Emperor
       const ex = f + 105, ey = GY - 20;
       c.fillStyle = '#f2c230'; c.beginPath(); c.moveTo(ex - 26, ey); c.quadraticCurveTo(ex, ey - 70, ex + 26, ey); c.fill();
@@ -514,12 +533,12 @@ const GAME = (() => {
     // route strip
     const x0 = 16, w = W - 32, y = 12, total = L.fin;
     c.fillStyle = 'rgba(40,20,10,.45)'; c.beginPath(); c.roundRect(x0 - 6, y - 4, w + 12, 26, 13); c.fill();
-    const cols = { terraces: '#8fb85a', bamboo: '#4f8a3a', river: '#4f9bc2', peaks: '#a7a3b4', wall: '#e4ecf4', palace: '#e7a923' };
-    for (const r of L.regs) { const a = x0 + w * r.x0 / total, b = x0 + w * Math.min(r.x1, total) / total; c.fillStyle = cols[r.id]; c.fillRect(a, y + 6, b - a - 2, 6); }
+    const cols = { terraces: '#8fb85a', bamboo: '#4f8a3a', river: '#4f9bc2', peaks: '#a7a3b4', wall: '#e4ecf4', palace: '#e7a923', town: '#f2c94c' };
+    for (const r of L.regs) { const a = x0 + w * r.x0 / total, b = x0 + w * Math.min(r.x1, total) / total; c.fillStyle = cols[r.mech]; c.fillRect(a, y + 6, b - a - 2, 6); }
     for (const r of S.rivals) { const dx = x0 + w * Math.min(1, r.x / total); c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(dx, y + 9, 4, 0, 7); c.fill(); }
     const px = x0 + w * Math.min(1, p.x / total); c.fillStyle = '#d2141e'; c.strokeStyle = '#ffd24a'; c.lineWidth = 2; c.beginPath(); c.arc(px, y + 9, 7, 0, 7); c.fill(); c.stroke();
     // place and time
-    const ahead = S.rivals.filter(r => r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x).length + 1;
+    const ahead = S.rivals.filter(r => !r.asleep && (r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x)).length + 1;
     c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 4;
     const pl = ord(ahead) + ' of ' + (S.rivals.length + 1); c.strokeText(pl, 16, 62); c.fillText(pl, 16, 62);
     c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   红包 ' + S.env + '   宝 ' + S.cards.length + '/6';
