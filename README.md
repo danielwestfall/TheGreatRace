@@ -14,6 +14,7 @@ python3 -m http.server
 
 - `index.html` — page structure
 - `css/style.css` — styles
+- `js/yang.js` — the Goat / Sheep / Ram switch (羊 can mean any of the three)
 - `js/data.js` — animals, places and zodiac data
 - `js/game.js` — race game
 - `js/scenes.js`, `js/plush.js` — scene and character drawing

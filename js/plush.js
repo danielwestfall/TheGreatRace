@@ -9,6 +9,9 @@ const PLUSH = (() => {
     rabbit: { c:'#f7f3ec', c2:'#ffd9e1', bw:15, bh:12, hr:15, leg:5, ear:'long', tail:'puff', nose:'#f08aa0', s:.85 },
     horse:  { c:'#b0602e', c2:'#f0c89a', bw:22, bh:13, hr:14, leg:13, ear:'point', tail:'mane', mane:'#4a2614', muz:'long', s:1.1 },
     goat:   { c:'#f2ead8', c2:'#fffaf0', bw:18, bh:12, hr:14, leg:9, ear:'side', tail:'puff', horn:'goat', beard:1, s:.95 },
+    // 羊 can also be shown as a sheep or a ram (see yang.js): woolly body, tan face and legs.
+    sheep:  { c:'#fbf6ea', c2:'#fffaf0', hc:'#ecd3b2', legc:'#d9bb94', bw:19, bh:13, hr:13.5, leg:8, ear:'side', tail:'puff', wool:1, s:.95 },
+    ram:    { c:'#efe5cf', c2:'#fff6e6', hc:'#dcc29c', legc:'#c9aa80', bw:20, bh:14, hr:14.5, leg:9, ear:'side', tail:'puff', wool:1, horn:'ram', s:1 },
     monkey: { c:'#9a6431', c2:'#f4d3ab', bw:15, bh:12, hr:15, leg:7, ear:'monkey', tail:'curl', face:1, s:.9 },
     dog:    { c:'#d89a55', c2:'#fff0d8', bw:19, bh:12, hr:15, leg:8, ear:'floppy', tail:'wag', spot:1, s:.95 },
     pig:    { c:'#f6a9bb', c2:'#ffd3dd', bw:21, bh:15, hr:15, leg:5, ear:'point', tail:'curl', snout:1, s:1 },
@@ -45,7 +48,7 @@ const PLUSH = (() => {
   function quad(c, p, id, t, st) {
     const ph = st.run ? t * 15 : 0, sw = Math.sin(ph) * .5, bob = st.run ? -Math.abs(Math.sin(ph)) * 2.2 : 0;
     const by = -p.leg - p.bh + bob, hx = p.bw * .62, hy = by - p.bh * .55 - p.hr * .55;
-    const dark = mix(p.c, '#000', .18), lw = Math.max(6, p.bw * .38);
+    const hc = p.hc || p.c, lc = p.legc || p.c, dark = mix(lc, '#000', .18), lw = Math.max(6, p.bw * .38);
     // tail
     c.save(); c.lineCap = 'round';
     const tx = -p.bw * .95, ty = by - p.bh * .2;
@@ -65,14 +68,15 @@ const PLUSH = (() => {
     }
     // body
     ell(c, 0, by, p.bw, p.bh, soft(c, 0, by, p.bw, p.c));
+    if (p.wool) { const wr = p.bh * .46; for (let a = Math.PI * .92; a <= Math.PI * 2.09; a += Math.PI / 7) { const wx = Math.cos(a) * p.bw * .9, wy = by + Math.sin(a) * p.bh * .88; ell(c, wx, wy, wr, wr, soft(c, wx, wy, wr, p.c)); } }
     ell(c, p.bw * .2, by + p.bh * .35, p.bw * .55, p.bh * .5, mix(p.c2, p.c, .25));
     if (p.stripes) { c.strokeStyle = '#3a2416'; c.lineWidth = 2.6; c.lineCap = 'round'; for (let i = -2; i <= 1; i++) { c.beginPath(); c.moveTo(i * 7, by - p.bh * .95); c.quadraticCurveTo(i * 7 - 3, by - p.bh * .4, i * 7 + 1, by - p.bh * .1); c.stroke(); } }
     if (p.spot) ell(c, -p.bw * .35, by - p.bh * .3, 6, 5, '#8a5a2e');
     seam(c, [-p.bw * .9, by + 2, 0, by - p.bh * .35, p.bw * .7, by + 3]);
     // near legs
     if (!st.swim) {
-      leg(c, -p.bw * .55, by + p.bh * .55, p.leg + p.bh * .3, lw, p.c, sw);
-      leg(c, p.bw * .45, by + p.bh * .55, p.leg + p.bh * .3, lw, p.c, -sw);
+      leg(c, -p.bw * .55, by + p.bh * .55, p.leg + p.bh * .3, lw, lc, sw);
+      leg(c, p.bw * .45, by + p.bh * .55, p.leg + p.bh * .3, lw, lc, -sw);
     }
     knot(c, hx - p.hr * .35, hy + p.hr * .8);
     // ears behind head
@@ -80,17 +84,24 @@ const PLUSH = (() => {
     if (p.ear === 'mouse') { ell(c, hx - r * .55, hy - r * .75, r * .55, r * .55, p.c); ell(c, hx - r * .55, hy - r * .75, r * .32, r * .32, '#f6b3c0'); ell(c, hx + r * .3, hy - r * .9, r * .5, r * .5, p.c); ell(c, hx + r * .3, hy - r * .9, r * .28, r * .28, '#f6b3c0'); }
     if (p.ear === 'long') { const w = Math.sin(t * 3) * .08; ell(c, hx - r * .35, hy - r * 1.35, r * .28, r * .85, p.c, -.25 + w); ell(c, hx - r * .35, hy - r * 1.3, r * .13, r * .6, '#f6b3c0', -.25 + w); ell(c, hx + r * .2, hy - r * 1.4, r * .28, r * .85, p.c, .1 + w); ell(c, hx + r * .2, hy - r * 1.35, r * .13, r * .6, '#f6b3c0', .1 + w); }
     if (p.ear === 'round') { ell(c, hx - r * .6, hy - r * .75, r * .32, r * .32, p.c); ell(c, hx + r * .35, hy - r * .88, r * .32, r * .32, p.c); ell(c, hx + r * .35, hy - r * .88, r * .16, r * .16, '#3a2416'); }
-    if (p.ear === 'side') { ell(c, hx - r * .95, hy - r * .25, r * .42, r * .2, mix(p.c, '#000', .08), -.4); }
+    if (p.ear === 'side') { ell(c, hx - r * .95, hy - r * .25, r * .42, r * .2, mix(hc, '#000', .08), -.4); }
     if (p.ear === 'point' || p.ear === 'cat') { c.fillStyle = p.c; for (const ex of [-.5, .35]) { c.beginPath(); c.moveTo(hx + r * (ex - .3), hy - r * .6); c.lineTo(hx + r * (ex + .05), hy - r * 1.35); c.lineTo(hx + r * (ex + .35), hy - r * .6); c.fill(); } if (p.ear === 'cat') { c.fillStyle = '#f6b3c0'; c.beginPath(); c.moveTo(hx + r * .15, hy - r * .7); c.lineTo(hx + r * .4, hy - r * 1.15); c.lineTo(hx + r * .6, hy - r * .7); c.fill(); } }
     if (p.ear === 'monkey') { ell(c, hx - r * .95, hy - r * .1, r * .3, r * .35, p.c); ell(c, hx - r * .95, hy - r * .1, r * .17, r * .2, p.c2); }
     if (p.horn === 'ox') { c.strokeStyle = '#f5ead2'; c.lineWidth = 4.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(hx - r * .5, hy - r * .7); c.quadraticCurveTo(hx - r * 1.1, hy - r * 1.2, hx - r * .7, hy - r * 1.55); c.moveTo(hx + r * .3, hy - r * .8); c.quadraticCurveTo(hx + r * .9, hy - r * 1.3, hx + r * .5, hy - r * 1.65); c.stroke(); }
     if (p.horn === 'goat') { c.strokeStyle = '#c9b48a'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.arc(hx - r * .5, hy - r * .55, r * .5, Math.PI * 1.1, Math.PI * 1.85); c.stroke(); }
     if (p.mane) { c.fillStyle = p.mane; for (let i = 0; i < 4; i++) ell(c, hx - r * .7 - i * 3, hy - r * .55 + i * 5, 5, 6, p.mane); }
     // head
-    ell(c, hx, hy, r, r * .95, soft(c, hx, hy, r, p.c));
+    ell(c, hx, hy, r, r * .95, soft(c, hx, hy, r, hc));
+    if (p.wool) for (const [ox, oy] of [[-.55, -.68], [-.15, -.86], [.25, -.78]]) { const wx = hx + r * ox, wy = hy + r * oy; ell(c, wx, wy, r * .33, r * .3, soft(c, wx, wy, r * .33, p.c)); }
     seam(c, [hx - r * .1, hy - r * .95, hx - r * .45, hy, hx - r * .1, hy + r * .9]);
     if (p.stripes) { c.strokeStyle = '#3a2416'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); // the 王 mark on the forehead
       for (const dy of [-.62, -.47, -.32]) { c.moveTo(hx + r * .05, hy + r * dy); c.lineTo(hx + r * .45, hy + r * dy); } c.moveTo(hx + r * .25, hy - r * .62); c.lineTo(hx + r * .25, hy - r * .32); c.stroke(); }
+    if (p.horn === 'ram') { // thick curled horn on the side of the head, tapering as it spirals in
+      const cx = hx - r * .2, cy = hy - r * .2, N = 26; c.lineCap = 'round';
+      for (const [col, wk] of [['#9c7f55', 1.25], ['#d8bf92', 1]]) { c.strokeStyle = col;
+        for (let i = 0; i < N; i++) { const k0 = i / N, k1 = (i + 1) / N; c.lineWidth = r * .42 * (1 - k0 * .6) * wk; c.beginPath();
+          for (const k of [k0, k1]) { const a = -Math.PI * .45 - k * Math.PI * 1.75, R = r * .58 * (1 - k * .62); c[k === k0 ? 'moveTo' : 'lineTo'](cx + Math.cos(a) * R, cy + Math.sin(a) * R); } c.stroke(); } }
+      c.strokeStyle = 'rgba(110,80,40,.45)'; c.lineWidth = .9; for (let k = .08; k < .8; k += .12) { const a = -Math.PI * .45 - k * Math.PI * 1.75, R = r * .58 * (1 - k * .62), w = r * .2 * (1 - k * .6); c.beginPath(); c.moveTo(cx + Math.cos(a) * (R - w), cy + Math.sin(a) * (R - w)); c.lineTo(cx + Math.cos(a) * (R + w), cy + Math.sin(a) * (R + w)); c.stroke(); } }
     if (p.face) ell(c, hx + r * .25, hy + r * .1, r * .7, r * .72, p.c2);
     if (p.ear === 'floppy') { ell(c, hx - r * .55, hy + r * .05, r * .32, r * .62, '#9a6232', .35); }
     // muzzle
@@ -159,7 +170,7 @@ const PLUSH = (() => {
   }
 
   function draw(c, id, x, y, t, st = {}) {
-    const p = P[id]; if (!p) return;
+    const p = P[id === 'goat' && typeof YANG !== 'undefined' ? YANG.form : id]; if (!p) return;
     c.save(); c.translate(x, y);
     let sx = p.s, sy = p.s;
     if (st.air) { const k = Math.max(-.12, Math.min(.12, -(st.vy || 0) / 2500)); sx *= 1 - k * .6; sy *= 1 + k; }

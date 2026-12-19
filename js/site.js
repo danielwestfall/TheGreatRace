@@ -19,6 +19,7 @@
 
   // ---- portraits
   function paintPortraits(root = document) { root.querySelectorAll('canvas[data-p]').forEach(cv => PLUSH.portrait(cv, cv.dataset.p)); }
+  const yangSeg = () => '<div class="seg" role="group" aria-label="Show 羊 as">' + YANG.FORMS.map(f => '<button data-yang="' + f + '" aria-pressed="' + (YANG.form === f) + '">' + YANG.NAMES[f] + '</button>').join('') + '</div>';
   const pc = (id, cls = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '" aria-hidden="true"></canvas>';
 
   // ---- views
@@ -72,7 +73,7 @@
     const ys = cat ? [] : yearsOf(i).slice(-8).reverse();
     const fr = a.friends.map(f => '<a href="#' + f + '">' + byId(f).name + ' ' + byId(f).han + '</a>').join(' and ');
     $('#v-animal').innerHTML =
-      '<div class="band hero-a"><div class="wrap two"><div>' + pc(a.id, 'big') + '</div><div>' +
+      '<div class="band hero-a"><div class="wrap two"><div>' + pc(a.id, 'big') + (a.id === 'goat' ? '<div class="yang-row">' + yangSeg() + '</div>' : '') + '</div><div>' +
       '<p class="crumb"><a href="#animals">All animals</a></p>' +
       '<h1>' + (cat ? 'The Cat' : 'The ' + a.name) + ' <span class="han">' + a.han + '</span></h1>' +
       '<p class="py">' + a.py + (cat ? ' · the animal that missed the race' : ' · number ' + (i + 1) + ' of 12') + '</p>' +
@@ -137,6 +138,7 @@
         (dn ? '<i>Best: ' + GAME.ord(dn) + '</i>' : '') + '</button>';
     }).join('');
     $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+    $('#yang-pick').innerHTML = '<span>羊 can be a goat, a sheep or a ram. Race as the</span> ' + yangSeg();
     paintPortraits($('#grid'));
   }
   function intro(id) {
@@ -187,6 +189,17 @@
     const go = e.target.closest('[data-go]'); if (go) { pick = go.dataset.go; setTimeout(() => intro(pick), 30); }
     const ch = e.target.closest('.ch'); if (ch && !ch.disabled) { pick = ch.dataset.id; renderPick(); intro(pick); }
     const m = e.target.closest('#mode button'); if (m) { mode = m.dataset.m; renderPick(); }
+    const yb = e.target.closest('[data-yang]'); if (yb) YANG.set(yb.dataset.yang);
+  });
+  // Switching goat / sheep / ram redraws every page that shows its name or picture, in place.
+  YANG.on(f => {
+    const h = location.hash.slice(1);
+    renderHome();
+    if (h === 'goat') renderAnimal(byId('goat'));
+    if (h === 'play' && !$('#pick').hidden) renderPick();
+    if (h === 'finder' && $('#bday').value) find();
+    paintPortraits(); paintScenes();
+    const b = $$('[data-yang="' + f + '"]').find(x => x.offsetParent); if (b) b.focus();
   });
   $('#finder-form').addEventListener('submit', find);
   $('#bday').addEventListener('change', find);
