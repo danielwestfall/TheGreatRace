@@ -1,0 +1,21 @@
+# The Great Race
+
+A browser game and guide to the Chinese zodiac legend of the Great Race. Play as any of the twelve plush-toy animals racing through six regions of China to the Jade Emperor's palace, read about each animal and place, and enter a birthday to find a zodiac animal and element.
+
+## Run it
+
+It's a static site with no build step. Open `index.html` in a browser, or serve the folder:
+
+```
+python3 -m http.server
+```
+
+## Layout
+
+- `index.html` — page structure
+- `css/style.css` — styles
+- `js/data.js` — animals, places and zodiac data
+- `js/game.js` — race game
+- `js/scenes.js`, `js/plush.js` — scene and character drawing
+- `js/audio.js`, `js/narrate.js` — music and narration
+- `js/site.js`, `js/lny.js` — page navigation, birthday finder, Lunar New Year dates
