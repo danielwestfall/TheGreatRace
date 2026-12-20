@@ -7,7 +7,11 @@
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   let prog = { done: {}, cards: [], stars: {} }, pick = null, mode = 'normal';
   try { prog = Object.assign(prog, JSON.parse(localStorage.getItem('gr-progress') || '{}')); } catch (e) {}
-  prog.stars = prog.stars || {};
+  prog.stars = prog.stars || {}; prog.looks = prog.looks || {}; prog.look = prog.look || {};
+  // Unlockable charms for each animal (in any telling), worn in place of the telling's own charm.
+  const LOOKS = [['coin', 'Lucky coin', 'Win a race as this animal'], ['lantern', 'Red lantern', 'Earn all three stars with this animal'], ['blossom', 'Plum blossom', 'Defy fate in a Legendary race'], ['bell', 'Gold bell', 'Finish a daily race as this animal']];
+  const hasLook = (id, k) => (prog.looks[id] || []).includes(k);
+  const lookOf = id => { const k = prog.look[id]; return k && hasLook(id, k) ? k : ''; };
   // Three stars per animal per telling: 1 = a top-three finish, 2 = every gift and card, 4 = beating the legend.
   const STAR = [[1, 'Finish in the top three'], [2, 'Collect every gift and treasure card'], [4, 'Beat the legend\u2019s place']];
   const starsOf = id => prog.stars[pk(id)] || 0;
@@ -37,8 +41,8 @@
   const nextNY = thisZ + 1, nl = lny(nextNY);
 
   // ---- portraits
-  function paintPortraits(root = document) { root.querySelectorAll('canvas[data-p]').forEach(cv => PLUSH.portrait(cv, cv.dataset.p, cv.dataset.el || undefined)); }
-  const pc = (id, cls = '', el = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '"' + (el ? ' data-el="' + el + '"' : '') + ' aria-hidden="true"></canvas>';
+  function paintPortraits(root = document) { root.querySelectorAll('canvas[data-p]').forEach(cv => PLUSH.portrait(cv, cv.dataset.p, cv.dataset.el || undefined, cv.dataset.look || undefined)); }
+  const pc = (id, cls = '', el = '', look = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '"' + (el ? ' data-el="' + el + '"' : '') + (look ? ' data-look="' + look + '"' : '') + ' aria-hidden="true"></canvas>';
   // ---- elements
   let elFor = {}; try { elFor = JSON.parse(localStorage.getItem('gr-el') || '{}'); } catch (e) {}
   const elOf = id => elFor[id] || byId(id).el || 'Fire';
@@ -410,10 +414,11 @@
   function intro(id) {
     const a = byId(id); if (!a || !ALL.includes(a)) { pick = null; $('#ov').hidden = true; return; } pick = id;
     const el = elOf(id);
-    $('#ov').innerHTML = '<div class="book intro"><button class="x" id="x" aria-label="Back to the animals">\u00d7</button>' + pc(id, 'mid', el) + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
+    $('#ov').innerHTML = '<div class="book intro"><button class="x" id="x" aria-label="Back to the animals">\u00d7</button>' + pc(id, 'mid', el, lookOf(id)) + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
       '<div class="powers"><div class="move"><span class="key">Animal power · E</span><p><b>' + esc(a.abN) + '.</b> ' + esc(a.abD) + '</p></div><div class="move elp" id="elp"></div></div>' +
       '<h3 class="elh">' + (TELL.T.elements === 'none' ? 'Choose a bonus power' : 'Choose your element') + '</h3>' + (TELL.T.elements === 'tibetan' ? '<p class="small">Tibetan years also have five elements: wood, fire, earth, iron and water, each year male or female.</p>' : '') + (TELL.T.elements === 'none' ? '<p class="small">This telling does not use the five elements. In the game you can still pick one of these five bonus powers, which come from the Chinese elements.</p>' : '') + '<div class="seg elpick" role="group" aria-label="Element">' + EL_LIST.map(e => '<button data-el="' + e + '" style="--ec:' + ELEMENTS[e].c + '">' + (TELL.T.elements === 'tibetan' ? (e === 'Metal' ? 'Iron' : e) : '<span class="han">' + ELEMENTS[e].han + '</span> ' + e) + '</button>').join('') + '</div>' +
       '<p class="pair" id="pair"></p>' +
+      '<h3 class="elh">Charm</h3><div class="seg lookpick" role="group" aria-label="Charm"><button data-look="" aria-pressed="' + !lookOf(id) + '">This telling\u2019s charm</button>' + LOOKS.map(([k, n, how]) => '<button data-look="' + k + '" aria-pressed="' + (lookOf(id) === k) + '"' + (hasLook(id, k) ? '' : ' disabled title="' + how + '"') + '>' + (hasLook(id, k) ? '' : '\uD83D\uDD12 ') + n + '</button>').join('') + '</div><p class="small">' + (LOOKS.every(([k]) => hasLook(id, k)) ? 'Every charm unlocked!' : 'Locked charms: ' + LOOKS.filter(([k]) => !hasLook(id, k)).map(([, n, how]) => n + ' (' + how.toLowerCase() + ')').join('; ') + '.') + '</p>' +
       '<p class="small">Jump: Space, Up arrow or tap the game. Element power: F or Right arrow. Animal power: E or Shift. Pause: P.</p><p class="row"><button class="btn" id="go">Start the race</button> <button class="btn ghost" id="back">Choose another animal</button> ' + narBtn() + '</p></div>';
     const setEl = e => {
       setElFor(id, e); const E = ELEMENTS[e];
@@ -452,7 +457,7 @@
   function begin(id, flags) {
     $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
-    GAME.opts.ghost = ghosts[ghostKey(id)] || null;
+    GAME.opts.ghost = ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
     GAME.start({ id, mode, flags, el: elOf(id), canvas: $('#cv') }, { choice, end, power: meter, sprint: spMeter, stage });
     $('#pw-name').textContent = byId(id).abN; lastS = -1;
   }
@@ -480,6 +485,9 @@
     const won = (r.place <= 3 ? 1 : 0) | (r.allItems ? 2 : 0) | (beat ? 4 : 0), oldStars = starsOf(r.id), newStars = won & ~oldStars;
     prog.stars[pk(r.id)] = oldStars | won;
     if (TELL.T.daily) prog.daily[TELL.T.daily] = Math.min(prog.daily[TELL.T.daily] || 99, r.place);
+    const lk = prog.looks[r.id] || (prog.looks[r.id] = []), newLooks = [];
+    const earn = (k, ok) => { if (ok && !lk.includes(k)) { lk.push(k); newLooks.push(LOOKS.find(l => l[0] === k)[1]); } };
+    earn('coin', r.place === 1); earn('lantern', prog.stars[pk(r.id)] === 7); earn('blossom', r.mode === 'legend' && r.place < r.fate); earn('bell', !!TELL.T.daily);
     const newCustom = nextCustom(TELL.T.custom ? TELL.T.course : TELL.T.id), newCards = r.cards.filter(c => !prog.cards.includes(c));
     const hadGhost = !!ghosts[ghostKey(r.id)], prevBest = hadGhost ? ghosts[ghostKey(r.id)].t : 0, newBest = saveGhost(r.id, r.time, r.trail);
     r.cards.forEach(c => { if (!prog.cards.includes(c)) prog.cards.push(c); }); save();
@@ -489,7 +497,7 @@
     const idleLine = r.acts < 4 && r.mode !== 'easy' ? 'You hardly pressed a key! Jump (Space), use your power (E) and sprint (F) to race faster.' : '';
     const cmp = idleLine ? idleLine : fateLine || r.id === 'cat' ? fateLine : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
     $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>You came ' + GAME.ord(r.place) + '!</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' ' + esc(TELL.T.envName ? TELL.T.envName : 'red envelopes') + ' · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
-      '<p><b>' + cmp + '</b></p>' + (newBest ? '<p class="unlock">New best time! ' + GAME.fmt(r.time) + ' (was ' + GAME.fmt(prevBest) + '). Your ghost will race it next time.</p>' : hadGhost ? '<p class="small">Your best on this course: ' + GAME.fmt(ghosts[ghostKey(r.id)].t) + '</p>' : '<p class="small">Next time, your ghost from this run will race with you.</p>') + (newCustom || newCards.length ? '<p class="unlock">New sticker' + (newCards.length + (newCustom ? 1 : 0) > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + [...newCards.map(id => esc(regById(id).name)), ...(newCustom ? [esc(newCustom[0])] : [])].join(', ') + '</p>' : '') + '<div class="starrow">' + STAR.map(([m, t]) => '<span class="' + (won & m ? 'on' : '') + (newStars & m ? ' new' : '') + '">\u2605 ' + t + (newStars & m ? ' <b>New!</b>' : '') + '</span>').join('') + '</div>' + (r.allItems ? '' : '<p class="small">Gifts and cards: ' + r.got + ' of ' + r.nItems + '</p>') + '<p>' + esc(a.end) + '</p>' + lines +
+      '<p><b>' + cmp + '</b></p>' + (newBest ? '<p class="unlock">New best time! ' + GAME.fmt(r.time) + ' (was ' + GAME.fmt(prevBest) + '). Your ghost will race it next time.</p>' : hadGhost ? '<p class="small">Your best on this course: ' + GAME.fmt(ghosts[ghostKey(r.id)].t) + '</p>' : '<p class="small">Next time, your ghost from this run will race with you.</p>') + (newCustom || newCards.length ? '<p class="unlock">New sticker' + (newCards.length + (newCustom ? 1 : 0) > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + [...newCards.map(id => esc(regById(id).name)), ...(newCustom ? [esc(newCustom[0])] : [])].join(', ') + '</p>' : '') + (newLooks.length ? '<p class="unlock">New charm for the ' + esc(a.name) + ': ' + newLooks.join(', ') + '! Choose it before your next race.</p>' : '') + '<div class="starrow">' + STAR.map(([m, t]) => '<span class="' + (won & m ? 'on' : '') + (newStars & m ? ' new' : '') + '">\u2605 ' + t + (newStars & m ? ' <b>New!</b>' : '') + '</span>').join('') + '</div>' + (r.allItems ? '' : '<p class="small">Gifts and cards: ' + r.got + ' of ' + r.nItems + '</p>') + '<p>' + esc(a.end) + '</p>' + lines +
       (r.id === 'rat' && TELL.T.catBonus && !wasCat ? '<p class="unlock">You unlocked a bonus chapter: the Cat\u2019s story!</p>' : '') +
       (r.cards.length ? '<p class="small">Treasure cards: ' + r.cards.map(id => '<a href="#' + id + '">' + esc(regById(id).name) + '</a>').join(', ') + '</p>' : '') +
       '</div><ol class="rank">' + r.all.map(e => '<li' + (e.you ? ' class="you"' : e.asleep ? ' class="zz"' : '') + '><b>' + byId(e.id).name + '</b> ' + byId(e.id).han + (e.you ? ' (you)' : '') + '<span>' + (e.asleep ? (byId(e.id).outLabel || 'Fell asleep') : GAME.fmt(e.t)) + '</span></li>').join('') + '</ol></div>' +
@@ -508,6 +516,7 @@
     const go = e.target.closest('[data-go]'); if (go) { pick = go.dataset.go; if (go.dataset.el) setElFor(pick, go.dataset.el); setTimeout(() => intro(pick), 30); }
     const ch = e.target.closest('.ch'); if (ch && !ch.disabled) { pick = ch.dataset.id; renderPick(); intro(pick); }
     const m = e.target.closest('#mode button'); if (m) { mode = m.dataset.m; renderPick(); }
+    const lb = e.target.closest('#ov [data-look]'); if (lb && !lb.disabled && pick) { prog.look[pick] = lb.dataset.look; save(); $$('#ov [data-look]').forEach(b => b.setAttribute('aria-pressed', b === lb)); const cv = $('#ov .intro canvas.pt'); if (cv) { cv.dataset.look = lb.dataset.look; paintPortraits($('#ov')); } }
     const cm = e.target.closest('#cz-mode button'); if (cm) { mode = cm.dataset.m; renderCustom(); }
     const cb = e.target.closest('[data-cz]'); if (cb) { const id = cb.dataset.id;
       if (cb.dataset.cz === 'you') { cz.player = id; cz.rivals = cz.rivals.filter(x => x !== id); if (!cz.rivals.length) czRandom(); }

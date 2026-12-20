@@ -195,7 +195,7 @@ const GAME = (() => {
       rank: placeOf(S.p), of: S.rivals.filter(r => !r.asleep && !r.out).length + 1, mode: S.mode, fate: S.mode === 'legend' ? S.fate : 0, regroup: S.mode === 'easy' && ri > 0, key: S.o.id + '-' + r.id };
   }
   // Stage cards can be turned off for quick replays: then a banner names the stage and the race runs on.
-  const OPTS = { cards: true, ghost: null, ghostOn: true }; // ghost: { t, p: [x0, y0, x1, y1, ...] } sampled every 0.1 s of race time
+  const OPTS = { cards: true, ghost: null, ghostOn: true, look: null }; // ghost: { t, p: [x0, y0, x1, y1, ...] } sampled every 0.1 s of race time
   function stageBreak(ri) {
     if (!OPTS.cards) {
       const s = stageInfo(ri); S.banner = { t: 2.6, a: 'Stage ' + s.n + ' of ' + s.total, b: s.name };
@@ -472,7 +472,7 @@ const GAME = (() => {
       if (gx > x0 - 60 && gx < x1 + 60) { c.save(); c.globalAlpha = .34; PLUSH.draw(c, S.o.id, gx, gy, S.t * .97, { run: gy >= GY - 1 && S.raceT < G.t, air: gy < GY - 1 }); c.globalAlpha = .7; c.fillStyle = '#3a2a4a'; c.font = '600 12px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('Your best', gx, gy - 74); c.restore(); }
     }
     const ps = { run: p.ground && p.pause <= 0 && p.sleepT <= 0 && !p.fin || p.ride, air: !p.ground && !p.ride, vy: p.vy };
-    ps.el = S.el; drawRunner(S.o.id, p.x, p.y, ps.run, inWater(L, p.x) && p.surf === 'water', S.o.id, p, 1, ps);
+    ps.el = S.el; ps.look = OPTS.look; drawRunner(S.o.id, p.x, p.y, ps.run, inWater(L, p.x) && p.surf === 'water', S.o.id, p, 1, ps);
     for (const r of runners) if (r.mode === 'ride' || r.mode === 'hoof') drawRunner(r.id, r.x, r.y, false, false, r.id, r, .95, { run: r.mode === 'hoof' });
     // water front, covering what is under the surface
     for (const w of L.water) { if (w.x1 < x0 || w.x0 > x1) continue; c.fillStyle = 'rgba(40,110,150,.72)'; c.fillRect(w.x0, WS + 4, w.x1 - w.x0, 100);
@@ -497,7 +497,7 @@ const GAME = (() => {
     if (!swim && y >= GY - 1) { c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath(); c.ellipse(x, GY + 2, 22, 4, 0, 0, 7); c.fill(); }
     if (Math.abs(y - (WS - 2)) < .5 && inWater(S.L, x)) { c.fillStyle = '#9a6a3a'; c.beginPath(); c.roundRect(x - 34, WS - 2, 68, 10, 4); c.fill(); c.fillStyle = '#c08a4a'; for (let i = -30; i < 30; i += 12) c.fillRect(x + i, WS - 2, 8, 3); }
     if ((who === S.p && S.p.sleepT > 0) || (st && st.sleep)) { PLUSH.draw(c, id, x, y, 0, { blink: true }); c.fillStyle = '#3a2a4a'; c.font = '600 16px Fredoka, sans-serif'; c.fillText('z', x + 18, y - 50 - (S.t * 20 % 20)); c.fillText('Z', x + 28, y - 64 - (S.t * 14 % 20)); }
-    else PLUSH.draw(c, id, x, y, S.t + (who.seed || 0), { run, swim, air: st && st.air, vy: st && st.vy, el: st && st.el, blink: (S.t + (who.seed || 0)) % 3.3 < .12 });
+    else PLUSH.draw(c, id, x, y, S.t + (who.seed || 0), { run, swim, air: st && st.air, vy: st && st.vy, el: st && st.el, look: st && st.look, blink: (S.t + (who.seed || 0)) % 3.3 < .12 });
     if (who === S.p && S.p.gust) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(x, y - 26, 30 + i * 8, 10 + i * 3, 0, S.t * 7 + i * 2, S.t * 7 + i * 2 + 3.6); c.stroke(); } }
     if (who === S.p && (S.p.flyT > 0 || S.p.sprT > 0)) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x - 40 - i * 14, y - 20 + i * 8); c.lineTo(x - 70 - i * 14, y - 20 + i * 8); c.stroke(); } }
     c.restore();

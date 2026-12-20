@@ -80,7 +80,25 @@ const PLUSH = (() => {
     ell(c, x, y, r * .85, r, '#1d1414'); ell(c, x + r * .3, y - r * .35, r * .3, r * .3, '#fff');
   }
   function cheek(c, x, y, r) { ell(c, x, y, r, r * .7, 'rgba(255,110,120,.35)'); }
+  let LOOK = null;
+  // Unlockable charms. Each replaces the telling's charm on the animal's chest.
+  function lookCharm(c, x, y) {
+    if (LOOK === 'coin') { // a lucky gold coin with a square hole and a red cord
+      c.strokeStyle = '#d8282a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x, y - 9); c.stroke();
+      c.fillStyle = '#f2c230'; c.strokeStyle = '#8a5a10'; c.lineWidth = .9; c.beginPath(); c.arc(x, y, 4.6, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#8a5a10'; c.fillRect(x - 1.3, y - 1.3, 2.6, 2.6); return true; }
+    if (LOOK === 'lantern') { // a tiny red lantern
+      c.fillStyle = '#e0262e'; c.strokeStyle = '#7a0a14'; c.lineWidth = .8; c.beginPath(); c.ellipse(x, y + 1, 4.2, 5, 0, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#ffcc3a'; c.fillRect(x - 2.6, y - 4.6, 5.2, 1.6); c.fillRect(x - 2.6, y + 5.2, 5.2, 1.6); c.strokeStyle = '#ffcc3a'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y + 6.8); c.lineTo(x, y + 10); c.stroke(); return true; }
+    if (LOOK === 'blossom') { // a plum blossom, flower of the new year
+      c.fillStyle = '#ff9ac0'; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; c.beginPath(); c.arc(x + Math.cos(a) * 3, y + Math.sin(a) * 3, 2.4, 0, 7); c.fill(); }
+      c.fillStyle = '#ffd24a'; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); return true; }
+    if (LOOK === 'bell') { // a small gold bell
+      c.fillStyle = '#f2c230'; c.strokeStyle = '#8a5a10'; c.lineWidth = .8; c.beginPath(); c.moveTo(x - 4, y + 3); c.quadraticCurveTo(x - 4, y - 5, x, y - 5); c.quadraticCurveTo(x + 4, y - 5, x + 4, y + 3); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#8a5a10'; c.beginPath(); c.arc(x, y + 3.6, 1.2, 0, 7); c.fill(); return true; }
+    return false;
+  }
   function knot(c, x, y) { // little red Chinese knot charm with a gold tassel
+    if (LOOK) { c.save(); c.translate(x, y); c.scale(1.35, 1.35); const ok = lookCharm(c, 0, 0); c.restore(); if (ok) return; }
     if (typeof TELL !== 'undefined' && (TELL.id === 'bo' || TELL.id === 'mn')) { // a little gold endless knot, one of the eight auspicious symbols
       c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.strokeStyle = '#e8b830'; c.lineWidth = 1.4; c.strokeRect(-3.4, -3.4, 6.8, 6.8); c.beginPath(); c.moveTo(-3.4, 0); c.lineTo(3.4, 0); c.moveTo(0, -3.4); c.lineTo(0, 3.4); c.stroke(); c.restore();
       c.strokeStyle = '#d8282a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 5); c.lineTo(x, y + 9); c.stroke(); return; }
@@ -407,6 +425,7 @@ const PLUSH = (() => {
   }
 
   function draw(c, id, x, y, t, st = {}) {
+    LOOK = st.look || null; // an unlocked charm, worn in place of the telling's own
     const vid = id === 'goat' && typeof YANG !== 'undefined' && (typeof TELL === 'undefined' || TELL.T.yang !== false) ? YANG.form : id;
     const ext = typeof ASSETS !== 'undefined' && ASSETS.sprite(vid);
     if (ext) { drawExt(c, ext, vid, x, y, t, st); return; }
@@ -435,15 +454,15 @@ const PLUSH = (() => {
   }
   // Height of the animal's back above its feet, for riders.
   const back = id => ({ ox: 40, buffalo: 40, horse: 4, dragon: 34, naga: 30, camel: 66, snail: 40, elephant: 52 }[id] || 26) * (P[id] ? P[id].s : 1);
-  function portrait(cv, id, el) {
+  function portrait(cv, id, el, look) {
     const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     cv.width = (r.width || 96) * d; cv.height = (r.height || 96) * d;
     const c = cv.getContext('2d'); c.scale(d * (r.width || 96) / 96, d * (r.height || 96) / 96);
     ell(c, 48, 82, 26, 5, 'rgba(0,0,0,.12)');
-    if (id === 'elephant') { c.translate(40, 86); c.scale(.7, .7); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
-    if (id === 'camel') { c.translate(42, 86); c.scale(.72, .72); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
-    if (id === 'dragon' || id === 'naga') { c.translate(50, 80); c.scale(.62, .62); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
-    draw(c, id, 40, 82, 1.3, { run: false, el });
+    if (id === 'elephant') { c.translate(40, 86); c.scale(.7, .7); draw(c, id, 0, 0, 1.3, { run: false, el, look }); return; }
+    if (id === 'camel') { c.translate(42, 86); c.scale(.72, .72); draw(c, id, 0, 0, 1.3, { run: false, el, look }); return; }
+    if (id === 'dragon' || id === 'naga') { c.translate(50, 80); c.scale(.62, .62); draw(c, id, 0, 0, 1.3, { run: false, el, look }); return; }
+    draw(c, id, 40, 82, 1.3, { run: false, el, look });
   }
   // Sprite sheets from assets/manifest.json: horizontal strips of frames, facing right, with their own outline.
   function drawExt(c, s, id, x, y, t, st) {
