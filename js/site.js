@@ -5,7 +5,7 @@
   let ALL = []; const refreshAll = () => { ALL = TELL.T.catBonus ? [...ANIMALS, CAT] : TELL.T.extra ? [...ANIMALS, TELL.T.extra] : [...ANIMALS]; }; refreshAll();
   const byId = id => ALL.find(a => a.id === id) || (id === 'cat' ? CN.cat : undefined), regById = id => REGIONS.find(r => r.id === id);
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  let prog = { done: {}, cards: [], stars: {} }, pick = null, mode = 'normal';
+  let prog = { done: {}, cards: [], stars: {} }, pick = null, mode = 'normal', players = 1, pick2 = null;
   try { prog = Object.assign(prog, JSON.parse(localStorage.getItem('gr-progress') || '{}')); } catch (e) {}
   prog.stars = prog.stars || {}; prog.looks = prog.looks || {}; prog.look = prog.look || {};
   // Unlockable charms for each animal (in any telling), worn in place of the telling's own charm.
@@ -416,6 +416,8 @@
     }).join('');
     $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
     $('#mode-note').textContent = MODE_NOTE[mode];
+    $$('#players button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pl === players));
+    $('#players-note').textContent = players === 2 ? 'Player 1: W or Space to jump, E power, F sprint. Player 2: Up arrow to jump, Left arrow power, Right arrow sprint. Legendary is for one player. Pick Player 1\u2019s animal; you choose Player 2\u2019s next.' : '';
     { const tot = ALL.filter(a => a !== TELL.T.extra).reduce((n, a) => n + STAR.filter(([m]) => starsOf(a.id) & m).length, 0); const st = $('#star-total'); if (st) st.textContent = '\u2605 ' + tot + ' of ' + ALL.filter(a => a !== TELL.T.extra).length * 3 + ' stars in the ' + TELL.T.name; }
     $('#yang-pick').innerHTML = ANIMALS.some(a => a.id === 'goat') && TELL.T.yang !== false ? '<span>羊 can be a goat, a sheep or a ram. Race as the</span> ' + yangSeg() : '';
     paintPortraits($('#grid'));
@@ -427,6 +429,7 @@
       '<div class="powers"><div class="move"><span class="key">Animal power · E</span><p><b>' + esc(a.abN) + '.</b> ' + esc(a.abD) + '</p></div><div class="move elp" id="elp"></div></div>' +
       '<h3 class="elh">' + (TELL.T.elements === 'none' ? 'Choose a bonus power' : 'Choose your element') + '</h3>' + (TELL.T.elements === 'tibetan' ? '<p class="small">Tibetan years also have five elements: wood, fire, earth, iron and water, each year male or female.</p>' : '') + (TELL.T.elements === 'none' ? '<p class="small">This telling does not use the five elements. In the game you can still pick one of these five bonus powers, which come from the Chinese elements.</p>' : '') + '<div class="seg elpick" role="group" aria-label="Element">' + EL_LIST.map(e => '<button data-el="' + e + '" style="--ec:' + ELEMENTS[e].c + '">' + (TELL.T.elements === 'tibetan' ? (e === 'Metal' ? 'Iron' : e) : '<span class="han">' + ELEMENTS[e].han + '</span> ' + e) + '</button>').join('') + '</div>' +
       '<p class="pair" id="pair"></p>' +
+      (players === 2 ? (() => { const opts = ALL.filter(x => x !== TELL.T.extra && x.id !== id && !(x.id === 'cat' && !catOpen() && !TELL.T.custom)); if (!pick2 || pick2 === id || !opts.some(x => x.id === pick2)) pick2 = opts[0] && opts[0].id; return '<h3 class="elh">Player 2\u2019s animal</h3><div class="seg p2pick" role="group" aria-label="Player 2">' + opts.map(x => '<button data-p2="' + x.id + '" aria-pressed="' + (x.id === pick2) + '">' + esc(x.name) + '</button>').join('') + '</div>'; })() : '') +
       '<h3 class="elh">Charm</h3><div class="seg lookpick" role="group" aria-label="Charm"><button data-look="" aria-pressed="' + !lookOf(id) + '">This telling\u2019s charm</button>' + LOOKS.map(([k, n, how]) => '<button data-look="' + k + '" aria-pressed="' + (lookOf(id) === k) + '"' + (hasLook(id, k) ? '' : ' disabled title="' + how + '"') + '>' + (hasLook(id, k) ? '' : '\uD83D\uDD12 ') + n + '</button>').join('') + '</div><p class="small">' + (LOOKS.every(([k]) => hasLook(id, k)) ? 'Every charm unlocked!' : 'Locked charms: ' + LOOKS.filter(([k]) => !hasLook(id, k)).map(([, n, how]) => n + ' (' + how.toLowerCase() + ')').join('; ') + '.') + '</p>' +
       '<p class="small">Jump: Space, Up arrow or tap the game. Element power: F or Right arrow. Animal power: E or Shift. Pause: P.</p><p class="row"><button class="btn" id="go">Start the race</button> <button class="btn ghost" id="back">Choose another animal</button> ' + narBtn() + '</p></div>';
     const setEl = e => {
@@ -467,7 +470,7 @@
     $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
     GAME.opts.ghost = ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
-    GAME.start({ id, mode, flags, el: elOf(id), canvas: $('#cv') }, { choice, end, power: meter, sprint: spMeter, stage });
+    GAME.start({ id, mode: players === 2 && mode === 'legend' ? 'normal' : mode, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null }, { choice, end, power: meter, sprint: spMeter, stage });
     $('#pw-name').textContent = byId(id).abN; lastS = -1;
   }
   let lastS = -1;
@@ -507,12 +510,13 @@
     const fins = r.all.filter(e => !e.asleep && !e.you).map(e => e.t), together = fins.length && Math.max(...fins) - r.time < 20;
     const gatherLine = (TELL.T.course || TELL.T.id) === 'buddha' ? '<p class="unlock">You cheered on ' + r.helped + (r.helped === 1 ? ' friend' : ' friends') + ' along the way.' + (together ? ' Everyone arrived at the gathering together!' : ' Help more friends, and everyone will arrive together.') + '</p>' : '';
     const chaseLine = TELL.T.chase ? (r.caught ? 'You caught the Rat! Japanese tellings say that is why cats chase mice to this day.' : 'The Rat reached the palace first. Try again: sprint, and jump the obstacles!') : '';
+    const twoLine = r.p2 ? '<p class="unlock">Player 1 (' + esc(a.name) + ') came ' + GAME.ord(r.place) + ', Player 2 (' + esc(byId(r.p2.id).name) + ') came ' + GAME.ord(r.p2.place) + '. ' + (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') + '</p>' : '';
     const cmp = chaseLine ? chaseLine : idleLine ? idleLine : fateLine || r.id === 'cat' ? fateLine : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
-    $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>' + (TELL.T.chase ? (r.caught ? 'You caught the Rat!' : 'The Rat got away!') : 'You came ' + GAME.ord(r.place) + '!') + '</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' ' + esc(TELL.T.envName ? TELL.T.envName : 'red envelopes') + ' · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
-      '<p><b>' + cmp + '</b></p>' + gatherLine + (newBest ? '<p class="unlock">New best time! ' + GAME.fmt(r.time) + ' (was ' + GAME.fmt(prevBest) + '). Your ghost will race it next time.</p>' : hadGhost ? '<p class="small">Your best on this course: ' + GAME.fmt(ghosts[ghostKey(r.id)].t) + '</p>' : '<p class="small">Next time, your ghost from this run will race with you.</p>') + (newCustom || newCards.length ? '<p class="unlock">New sticker' + (newCards.length + (newCustom ? 1 : 0) > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + [...newCards.map(id => esc(regById(id).name)), ...(newCustom ? [esc(newCustom[0])] : [])].join(', ') + '</p>' : '') + (newLooks.length ? '<p class="unlock">New charm for the ' + esc(a.name) + ': ' + newLooks.join(', ') + '! Choose it before your next race.</p>' : '') + '<div class="starrow">' + STAR.map(([m, t]) => '<span class="' + (won & m ? 'on' : '') + (newStars & m ? ' new' : '') + '">\u2605 ' + t + (newStars & m ? ' <b>New!</b>' : '') + '</span>').join('') + '</div>' + (r.allItems ? '' : '<p class="small">Gifts and cards: ' + r.got + ' of ' + r.nItems + '</p>') + '<p>' + esc(a.end) + '</p>' + lines +
+    $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>' + (TELL.T.chase ? (r.caught ? 'You caught the Rat!' : 'The Rat got away!') : r.p2 ? (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') : 'You came ' + GAME.ord(r.place) + '!') + '</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' ' + esc(TELL.T.envName ? TELL.T.envName : 'red envelopes') + ' · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
+      '<p><b>' + cmp + '</b></p>' + twoLine + gatherLine + (newBest ? '<p class="unlock">New best time! ' + GAME.fmt(r.time) + ' (was ' + GAME.fmt(prevBest) + '). Your ghost will race it next time.</p>' : hadGhost ? '<p class="small">Your best on this course: ' + GAME.fmt(ghosts[ghostKey(r.id)].t) + '</p>' : '<p class="small">Next time, your ghost from this run will race with you.</p>') + (newCustom || newCards.length ? '<p class="unlock">New sticker' + (newCards.length + (newCustom ? 1 : 0) > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + [...newCards.map(id => esc(regById(id).name)), ...(newCustom ? [esc(newCustom[0])] : [])].join(', ') + '</p>' : '') + (newLooks.length ? '<p class="unlock">New charm for the ' + esc(a.name) + ': ' + newLooks.join(', ') + '! Choose it before your next race.</p>' : '') + '<div class="starrow">' + STAR.map(([m, t]) => '<span class="' + (won & m ? 'on' : '') + (newStars & m ? ' new' : '') + '">\u2605 ' + t + (newStars & m ? ' <b>New!</b>' : '') + '</span>').join('') + '</div>' + (r.allItems ? '' : '<p class="small">Gifts and cards: ' + r.got + ' of ' + r.nItems + '</p>') + '<p>' + esc(a.end) + '</p>' + lines +
       (r.id === 'rat' && TELL.T.catBonus && !wasCat ? '<p class="unlock">You unlocked a bonus chapter: the Cat\u2019s story!</p>' : '') +
       (r.cards.length ? '<p class="small">Treasure cards: ' + r.cards.map(id => '<a href="#' + id + '">' + esc(regById(id).name) + '</a>').join(', ') + '</p>' : '') +
-      '</div><ol class="rank">' + r.all.map(e => '<li' + (e.you ? ' class="you"' : e.asleep ? ' class="zz"' : '') + '><b>' + byId(e.id).name + '</b> ' + byId(e.id).han + (e.you ? ' (you)' : '') + '<span>' + (e.asleep ? (byId(e.id).outLabel || 'Fell asleep') : GAME.fmt(e.t)) + '</span></li>').join('') + '</ol></div>' +
+      '</div><ol class="rank">' + r.all.map(e => '<li' + (e.you || e.p2 ? ' class="you"' : e.asleep ? ' class="zz"' : '') + '><b>' + byId(e.id).name + '</b> ' + byId(e.id).han + (e.you ? (r.p2 ? ' (Player 1)' : ' (you)') : e.p2 ? ' (Player 2)' : '') + '<span>' + (e.asleep ? (byId(e.id).outLabel || 'Fell asleep') : GAME.fmt(e.t)) + '</span></li>').join('') + '</ol></div>' +
       (TELL.T.id === 'jp' && !TELL.T.custom ? '<p class="unlock">Epilogue: the Cat arrives a day late. <button class="btn sm-btn" id="chase" type="button">Play the Cat\u2019s chase</button></p>' : '') + '<p class="row"><button class="btn" id="again">Race again</button> <button class="btn ghost" id="other">Choose another animal</button> <a class="btn ghost" href="#' + r.id + '">About the ' + a.name + '</a> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; paintPortraits($('#ov'));
     const rp = () => NARRATE.say(nk(r.id + '-end'), 'You came ' + GAME.ord(r.place) + '! ' + a.end + ' ' + Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => ENDINGS[f]).join(' ')); bindNar(rp); rp();
@@ -527,7 +531,9 @@
   document.addEventListener('click', e => {
     const go = e.target.closest('[data-go]'); if (go) { pick = go.dataset.go; if (go.dataset.el) setElFor(pick, go.dataset.el); setTimeout(() => intro(pick), 30); }
     const ch = e.target.closest('.ch'); if (ch && !ch.disabled) { pick = ch.dataset.id; renderPick(); intro(pick); }
-    const m = e.target.closest('#mode button'); if (m) { mode = m.dataset.m; renderPick(); }
+    const m = e.target.closest('#mode button'); if (m) { mode = m.dataset.m; if (mode === 'legend' && players === 2) players = 1; renderPick(); }
+    const pl = e.target.closest('#players button'); if (pl) { players = +pl.dataset.pl; if (players === 2 && mode === 'legend') mode = 'normal'; renderPick(); }
+    const p2b = e.target.closest('#ov [data-p2]'); if (p2b) { pick2 = p2b.dataset.p2; $$('#ov [data-p2]').forEach(b => b.setAttribute('aria-pressed', b === p2b)); }
     const lb = e.target.closest('#ov [data-look]'); if (lb && !lb.disabled && pick) { prog.look[pick] = lb.dataset.look; save(); $$('#ov [data-look]').forEach(b => b.setAttribute('aria-pressed', b === lb)); const cv = $('#ov .intro canvas.pt'); if (cv) { cv.dataset.look = lb.dataset.look; paintPortraits($('#ov')); } }
     const cm = e.target.closest('#cz-mode button'); if (cm) { mode = cm.dataset.m; renderCustom(); }
     const cb = e.target.closest('[data-cz]'); if (cb) { const id = cb.dataset.id;
@@ -578,9 +584,18 @@
     if (!GAME.state || $('#stage').hidden || !$('#ov').hidden) return;
     if (['Space', 'Enter'].includes(e.code) && e.target.closest && e.target.closest('button, a, input, select')) return; // let keyboard users press Leave race and Sound
     if (paused && e.code !== 'KeyP' && e.code !== 'Escape') { paused = false; GAME.pause(false); return; } // any key resumes a paused race
+    if (GAME.state.two) {
+      if (['Space', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(); }
+      if (['KeyE', 'ShiftLeft'].includes(e.code)) { e.preventDefault(); GAME.power(); }
+      if (['KeyF', 'KeyD'].includes(e.code)) { e.preventDefault(); GAME.sprint(); }
+      if (e.code === 'ArrowUp') { e.preventDefault(); GAME.jump2(); }
+      if (['ArrowLeft', 'ShiftRight', 'Enter'].includes(e.code)) { e.preventDefault(); GAME.power2(); }
+      if (['ArrowRight', 'ArrowDown'].includes(e.code)) { e.preventDefault(); GAME.sprint2(); }
+    } else {
     if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(); }
     if (['KeyE', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(e.code)) { e.preventDefault(); GAME.power(); }
     if (['KeyF', 'ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); GAME.sprint(); }
+    }
     if (e.code === 'KeyP' || e.code === 'Escape') { paused = !paused; GAME.pause(paused); }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && GAME.state && !GAME.state.done) { paused = true; GAME.pause(true); } });

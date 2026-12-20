@@ -74,7 +74,7 @@ const GAME = (() => {
     const mode = PACE[o.mode] ? o.mode : 'normal', A0 = byId(o.id), A = TELL.T.id === 'vn' && o.id === 'vcat' ? Object.assign({}, A0, { water: Math.max(A0.water, 1.1) }) : A0, pace = PACE[mode]; // the Vietnamese Cat swims the river
     const landLen = L.fin - L.water.reduce((s, w) => s + w.x1 - w.x0, 0), waterLen = L.fin - landLen;
     const Tref = landLen / 170 + waterLen / (110 * .85);
-    const field = ANIMALS.map(a => a.id).filter(id => id !== o.id);
+    const field = ANIMALS.map(a => a.id).filter(id => id !== o.id && !(o.p2 && id === o.p2.id)); // in a two-player race both animals are players
     const catCame = o.id === 'rat' && (o.flags.wokeCat || o.flags.toldTruth);
     if (catCame) field.push('cat');
     if (TELL.T.extra) field.push(TELL.T.extra.id); // the Kazakh Camel races too, but is left without a year
@@ -103,7 +103,7 @@ const GAME = (() => {
     if (TELL.T.chase) rivals.forEach(r => { r.x += 560; r.k = (r.k || 1) * .97; }); // a head start, but the Rat is a little slower than a sprinting Cat
     const nItems = L.items.length;
     S = { o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: TELL.T.fatePlace ? TELL.T.fatePlace[o.id] : order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' && !TELL.T.custom ? 10 : 0, spr: 1, sprT: 0 },
-      reg: 0, story: null, toast: '', toastT: 0, parts: [], env: 0, cards: [], labels: [], events: {}, flags: o.flags, choiceDone: {}, done: false };
+      reg: 0, story: null, toast: '', toastT: 0, two: o.p2 ? mkTwo(o.p2) : null, parts: [], env: 0, cards: [], labels: [], events: {}, flags: o.flags, choiceDone: {}, done: false };
     if (mode === 'legend') { // line up in legend order around you, ahead or behind
       const iP = order.indexOf('you');
       for (const r of rivals) { const iR = order.indexOf(r.id); if (r.mode === 'free') r.x = 60 + (iP - iR) * 22; r.side = iR < iP ? 1 : -1; }
@@ -169,9 +169,9 @@ const GAME = (() => {
     if (S.phase === 'count') { const before = Math.ceil(S.count); S.count -= dt; if (Math.ceil(S.count) !== before && S.count > 0) AUDIO.fx('beep'); if (S.count <= 0) { S.phase = 'race'; S.goT = 1; AUDIO.fx('go'); } return; }
     if (S.phase === 'choice' || S.phase === 'stage') return;
     if (S.goT > 0) S.goT -= dt;
-    const ff = p.fin ? 8 : 1; S.raceT = (S.raceT || 0) + dt * ff;
+    const P2 = S.two && S.two.p, ff = p.fin && (!P2 || P2.fin) ? 8 : 1; S.raceT = (S.raceT || 0) + dt * ff;
     // region change
-    const ri = regAt(L, p.x);
+    const ri = regAt(L, P2 ? Math.max(p.x, P2.x) : p.x);
     if (ri > S.reg) { S.reg = ri; const rg = L.regs[ri]; AUDIO.play(ASSETS.music(rg.bg) ? rg.bg : rg.mech); stageBreak(ri); return; }
     if (TELL.T.gate === 'sun' && S.reg === L.regs.length - 1 && !p.fin) firstLight(L, p);
     if (S.lightT > 0) S.lightT -= dt;
@@ -181,10 +181,21 @@ const GAME = (() => {
     const ch = CHOICES[S.o.id];
     if (ch && !S.choiceDone[S.o.id] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
     if (!p.fin) updatePlayer(dt, A, L, p);
+    if (P2 && !P2.fin) asTwo(() => updatePlayer(dt, S.A, L, S.p));
+    if (P2) { // keep the two players on one screen: the wind carries whoever falls far behind
+      const lead = Math.max(p.fin ? -1e9 : p.x, P2.fin ? -1e9 : P2.x), lag = !p.fin && lead - p.x > W * .72 ? p : !P2.fin && lead - P2.x > W * .72 ? P2 : null;
+      if (lag && !inWater(L, lead - 180) && !L.gaps.some(g => lead - 180 > g.x0 - 20 && lead - 180 < g.x1 + 20)) { lag.x = lead - 180; lag.y = GY; lag.vy = 0; lag.ground = true; lag.surf = 'land'; puff(lag.x, GY - 30, 10, '#ffffff'); toast((lag === p ? 'Player 1' : 'Player 2') + ' is carried along by the wind!', 1.6); }
+    }
     for (const r of S.rivals) updateRival(r, dt * ff, L);
     if (S.mode === 'legend') updateFate();
-    if (p.fin && !S.done && S.rivals.every(r => r.fin || r.asleep || r.out)) finish();
+    if (p.fin && (!P2 || P2.fin) && !S.done && S.rivals.every(r => r.fin || r.asleep || r.out)) finish();
   }
+  // Two players: player 2 has its own animal, body and element, and runs the same player code with the state swapped in.
+  function mkTwo(o2) {
+    const A2 = byId(o2.id), el2 = EP[o2.el] ? o2.el : defaultEl(o2.id);
+    return { o: Object.assign({}, o2, { flags: {} }), A: A2, el: el2, p: { x: 30, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 30, fin: 0, sleepT: 0, spr: 1, sprT: 0, two: true } };
+  }
+  function asTwo(fn) { const T2 = S.two, keep = [S.p, S.A, S.o, S.el]; S.p = T2.p; S.A = T2.A; S.o = T2.o; S.el = T2.el; try { return fn(); } finally { [S.p, S.A, S.o, S.el] = keep; } }
   function pick(a) {
     S.flags[a.flag] = true; S.phase = 'race';
     if (a.pause) { S.p.pause = a.pause; say(S.p, a.flag === 'rain' ? 'Rain, rain, come down!' : a.flag === 'splash' ? 'Splash!' : 'Yum!', a.pause); }
@@ -415,10 +426,10 @@ const GAME = (() => {
   }
   function finish() {
     S.done = true;
-    const all = [{ id: S.o.id, t: S.p.fin, you: true }, ...S.rivals.filter(r => !r.asleep && !r.out).map(r => ({ id: r.id, t: r.fin }))].sort((a, b) => a.t - b.t);
+    const all = [{ id: S.o.id, t: S.p.fin, you: true }, ...(S.two ? [{ id: S.two.o.id, t: S.two.p.fin, p2: true }] : []), ...S.rivals.filter(r => !r.asleep && !r.out).map(r => ({ id: r.id, t: r.fin }))].sort((a, b) => a.t - b.t);
     S.rivals.filter(r => r.asleep || r.out).forEach(r => all.push({ id: r.id, t: 0, asleep: true }));
-    const place = all.findIndex(e => e.you) + 1;
-    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: S.fate, acts: S.acts || 0, allItems: S.got >= S.nItems, caught: !!S.caught, helped: S.helped || 0, trail: S.trail || [], got: S.got, nItems: S.nItems, tied: !!(TELL.T.ties && TELL.T.ties(S.o.id)) };
+    const place = all.findIndex(e => e.you) + 1, place2 = all.findIndex(e => e.p2) + 1;
+    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: S.fate, acts: S.acts || 0, allItems: S.got >= S.nItems, caught: !!S.caught, p2: S.two ? { id: S.two.o.id, place: place2, time: S.two.p.fin } : null, helped: S.helped || 0, trail: S.trail || [], got: S.got, nItems: S.nItems, tied: !!(TELL.T.ties && TELL.T.ties(S.o.id)) };
     setTimeout(() => { if (S === R0) ui.end(res); }, 1400); // skip if the race was left in the meantime
   }
 
@@ -426,7 +437,7 @@ const GAME = (() => {
   function draw() {
     const L = S.L, p = S.p, t = S.t;
     c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
-    const camX = Math.max(0, p.x - W * .3);
+    const P2c = S.two && S.two.p, camX = Math.max(0, P2c ? (Math.max(p.x, P2c.x) + Math.min(p.x, P2c.x)) / 2 - W * .45 : p.x - W * .3);
     const ri = regAt(L, camX + W * .5), reg = L.regs[ri], nx = L.regs[ri + 1], rb = reg.bg, nb = nx ? nx.bg : rb;
     const k = nx ? Math.max(0, Math.min(1, (camX + W * .5 - (reg.x1 - 500)) / 500)) : 0;
     SCENE.sky(c, W, rb, nb, k);
@@ -486,6 +497,7 @@ const GAME = (() => {
     }
     const ps = { run: p.ground && p.pause <= 0 && p.sleepT <= 0 && !p.fin || p.ride, air: !p.ground && !p.ride, vy: p.vy };
     ps.el = S.el; ps.look = OPTS.look; drawRunner(S.o.id, p.x, p.y, ps.run, inWater(L, p.x) && p.surf === 'water', S.o.id, p, 1, ps);
+    if (S.two) { const q = S.two.p, qs = { run: q.ground && q.pause <= 0 && !q.fin || q.ride, air: !q.ground && !q.ride, vy: q.vy, el: S.two.el }; drawRunner(S.two.o.id, q.x, q.y, qs.run, inWater(L, q.x) && q.surf === 'water', S.two.o.id, q, 1, qs); }
     for (const r of runners) if (r.mode === 'ride' || r.mode === 'hoof') drawRunner(r.id, r.x, r.y, false, false, r.id, r, .95, { run: r.mode === 'hoof' });
     // water front, covering what is under the surface
     for (const w of L.water) { if (w.x1 < x0 || w.x0 > x1) continue; c.fillStyle = 'rgba(40,110,150,.72)'; c.fillRect(w.x0, WS + 4, w.x1 - w.x0, 100);
@@ -494,10 +506,10 @@ const GAME = (() => {
     c.globalAlpha = 1;
     if (reg.mech === 'wall') { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { const sx = camX + ((SCENE.hash(i) * W + t * 20 * (1 + i % 3)) % W), sy = (SCENE.hash(i + 50) * 400 + t * 40 * (1 + i % 2)) % 400; c.beginPath(); c.arc(sx, sy, 1.5 + i % 2, 0, 7); c.fill(); } }
     // name labels, skipping ones that would overlap; yours always shows
-    const you = S.labels.find(l => l.you), shown = you ? [you] : [];
+    const shown = S.labels.filter(l => l.you); // players' labels always show (both, in a two-player race)
     for (const l of S.labels.sort((a, b) => a.x - b.x)) if (!l.you && shown.every(o => Math.abs(o.x - l.x) > 56 || Math.abs(o.y - l.y) > 16)) shown.push(l);
     c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.85)';
-    for (const l of shown) { c.font = (l.you ? '700 15px' : '600 13px') + ' Fredoka, sans-serif'; c.strokeText(l.txt, l.x, l.y); c.fillStyle = l.you ? '#b3001b' : '#3a2a22'; c.fillText(l.txt, l.x, l.y); }
+    for (const l of shown) { c.font = (l.you ? '700 15px' : '600 13px') + ' Fredoka, sans-serif'; c.strokeText(l.txt, l.x, l.y); c.fillStyle = l.txt === 'P2' ? '#1f5fb3' : l.you ? '#b3001b' : '#3a2a22'; c.fillText(l.txt, l.x, l.y); }
     c.textAlign = 'start'; S.labels = [];
     // speech bubbles
     for (const r of runners) if (r.sayT > 0) bubble(r.x, r.y - 60, r.say);
@@ -514,7 +526,7 @@ const GAME = (() => {
     if (who === S.p && S.p.gust) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(x, y - 26, 30 + i * 8, 10 + i * 3, 0, S.t * 7 + i * 2, S.t * 7 + i * 2 + 3.6); c.stroke(); } }
     if (who === S.p && (S.p.flyT > 0 || S.p.sprT > 0)) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x - 40 - i * 14, y - 20 + i * 8); c.lineTo(x - 70 - i * 14, y - 20 + i * 8); c.stroke(); } }
     c.restore();
-    S.labels.push({ x: x + 6, y: y - (FLY(id) ? 64 : id === 'camel' ? 112 : id === 'ox' || id === 'horse' ? 70 : 54), txt: who === S.p ? 'You' : byId(id).name, you: who === S.p });
+    S.labels.push({ x: x + 6, y: y - (FLY(id) ? 64 : id === 'camel' ? 112 : id === 'ox' || id === 'horse' ? 70 : 54), txt: who === S.p ? (S.two ? 'P1' : 'You') : S.two && who === S.two.p ? 'P2' : byId(id).name, you: who === S.p || (S.two && who === S.two.p) });
   }
   function bubble(x, y, txt) {
     c.font = '600 14px Fredoka, sans-serif'; const w = c.measureText(txt).width + 18;
@@ -741,5 +753,6 @@ const GAME = (() => {
   }
   function stop() { cancelAnimationFrame(raf); S = null; AUDIO.play('menu'); }
   function pause(v) { if (S) S.paused = v; }
-  return { start, stop, jump, power, sprint, resume, pause, ord, fmt, opts: OPTS, get state() { return S; }, _update: dt => update(dt) };
+  const two = fn => (...a) => { if (S && S.two) asTwo(() => fn(...a)); };
+  return { start, stop, jump, power, sprint, jump2: two(jump), power2: two(power), sprint2: two(sprint), resume, pause, ord, fmt, opts: OPTS, get state() { return S; }, _update: dt => update(dt) };
 })();
