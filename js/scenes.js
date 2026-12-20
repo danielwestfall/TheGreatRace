@@ -14,7 +14,8 @@ const SCENE = (() => {
     vnTerraces: ['#f2b98a', '#fff3d6'], vnVillage: ['#c6e2d4', '#fbf6dc'], vnRiver: ['#addad8', '#fff0d0'], vnHaGiang: ['#cfdcec', '#ffe6e0'], vnHoiAn: ['#f0956e', '#ffe2b0'], vnHue: ['#f0aa62', '#ffe9b8'],
     jpFuji: ['#f2c39a', '#fff4dc'], jpBamboo: ['#c9e4bc', '#f6f6e0'], jpRiver: ['#b8dae6', '#fff0dc'], jpAlps: ['#c9d8ee', '#fdeee6'], jpShirakawa: ['#c4d4ea', '#f8ece8'], jpHall: ['#f4ae66', '#ffeec0'],
     koJeju: ['#a9d4e6', '#fff2dc'], koBamboo: ['#c6e2c0', '#f6f6e0'], koHan: ['#b4d6e6', '#ffeedc'], koSeorak: ['#d0d4ea', '#ffe8dc'], koHanok: ['#f0b48a', '#fff0d6'], koPalace: ['#f2aa66', '#ffecc0'],
-    kzSteppe: ['#f4a98a', '#ffe8c0'], kzCharyn: ['#b8d4ea', '#ffeedc'], kzIli: ['#a8d0e4', '#fff0d4'], kzTianshan: ['#bcd0ec', '#f6ecec'], kzAul: ['#a8d4ec', '#f6f4dc'], kzRidge: ['#e98a7a', '#ffd89a']
+    kzSteppe: ['#f4a98a', '#ffe8c0'], kzCharyn: ['#b8d4ea', '#ffeedc'], kzIli: ['#a8d0e4', '#fff0d4'], kzTianshan: ['#bcd0ec', '#f6ecec'], kzAul: ['#a8d4ec', '#f6f4dc'], kzRidge: ['#e98a7a', '#ffd89a'],
+    thPlains: ['#f6b07a', '#fff0cc'], thTeak: ['#cfe0b0', '#f8f2d8'], thRiver: ['#a8d6e6', '#fff0d0'], thDoi: ['#c8d8e8', '#f6f0e4'], thSukhothai: ['#f4a27a', '#ffe8c0'], thHall: ['#f4a860', '#ffeab0']
   };
   // ground: lip on top of the path, soil, soil stripe
   const GROUND = {
@@ -23,7 +24,8 @@ const SCENE = (() => {
     vnTerraces: ['#a6c84a', '#a86f45', '#8f5c38'], vnVillage: ['#7cbc4c', '#8a6040', '#734f34'], vnRiver: ['#8fb65a', '#8a7058', '#76604b'], vnHaGiang: ['#b8b4ac', '#8e8a84', '#7a766f'], vnHoiAn: ['#ead9ac', '#b38b5c', '#9c774c'], vnHue: ['#f4e3b8', '#a8202c', '#8c1824'],
     jpFuji: ['#8cbf4a', '#8a6a48', '#765a3c'], jpBamboo: ['#7ab04c', '#7a5a3c', '#664a30'], jpRiver: ['#9cb85a', '#8a7058', '#76604b'], jpAlps: ['#c4beb4', '#958f86', '#807a72'], jpShirakawa: ['#fbfcff', '#9a8a7a', '#857565'], jpHall: ['#ece6d8', '#b8321e', '#962616'],
     koJeju: ['#8cbf4a', '#3e3a3a', '#2e2a2a'], koBamboo: ['#7ab04c', '#7a5a3c', '#664a30'], koHan: ['#9cb85a', '#8a7058', '#76604b'], koSeorak: ['#c8bfb4', '#9a8f84', '#857a70'], koHanok: ['#d8d0c0', '#9a8a78', '#857565'], koPalace: ['#ece4d0', '#2f7a5a', '#245f46'],
-    kzSteppe: ['#d4bc5c', '#a8804e', '#916c40'], kzCharyn: ['#de9460', '#a8563a', '#8f4730'], kzIli: ['#cdbc7a', '#a88a5a', '#90744a'], kzTianshan: ['#fbfcff', '#8a8078', '#766c64'], kzAul: ['#8cbf4a', '#8a6a48', '#765a3c'], kzRidge: ['#dcc46a', '#9a6a3a', '#84582e']
+    kzSteppe: ['#d4bc5c', '#a8804e', '#916c40'], kzCharyn: ['#de9460', '#a8563a', '#8f4730'], kzIli: ['#cdbc7a', '#a88a5a', '#90744a'], kzTianshan: ['#fbfcff', '#8a8078', '#766c64'], kzAul: ['#8cbf4a', '#8a6a48', '#765a3c'], kzRidge: ['#dcc46a', '#9a6a3a', '#84582e'],
+    thPlains: ['#9cc84a', '#9a6a40', '#845a36'], thTeak: ['#8aae4a', '#8a5e3a', '#744e30'], thRiver: ['#a8b85a', '#8f7257', '#7a604a'], thDoi: ['#7aac5a', '#806a54', '#6c5846'], thSukhothai: ['#d8c8a8', '#a8684a', '#90583c'], thHall: ['#f4e2b0', '#b8202e', '#951826']
   };
 
   function sky(c, W, rid, nid, k) {
@@ -713,6 +715,102 @@ const SCENE = (() => {
       featherGrass(c, camX, W, .4, 300, 'rgba(255,246,220,.9)', 10, t);
     }
   });
+  // ---- Thailand
+  function sugarPalm(c, x, base, s, trunk, leaf) { // toddy palms stand above the rice fields of the central plains
+    c.strokeStyle = trunk; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(x, base); c.lineTo(x + 2 * s, base - 70 * s); c.stroke();
+    c.fillStyle = leaf; c.beginPath(); c.arc(x + 2 * s, base - 72 * s, 13 * s, 0, 7); c.fill();
+    c.strokeStyle = leaf; c.lineWidth = 2 * s; for (let a = 0; a < 7; a++) { const an = a / 6 * Math.PI * 2; c.beginPath(); c.moveTo(x + 2 * s, base - 72 * s); c.lineTo(x + 2 * s + Math.cos(an) * 18 * s, base - 72 * s + Math.sin(an) * 14 * s); c.stroke(); }
+  }
+  function chofaRoof(c, x, y, w, h, col, trim) { // a steep Thai temple roof in tiers, with chofa finials curling up at the ends
+    for (let k = 0; k < 3; k++) { const ww = w * (1 - k * .18), xx = x + (w - ww) / 2, yy = y - k * h * .42, hh = h * (1 - k * .2);
+      c.fillStyle = k % 2 ? trim : col; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + ww * .5, yy - hh); c.lineTo(xx + ww, yy); c.closePath(); c.fill();
+      c.strokeStyle = '#ffd24a'; c.lineWidth = 2; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + ww * .5, yy - hh); c.lineTo(xx + ww, yy); c.stroke(); }
+    c.strokeStyle = '#ffd24a'; c.lineWidth = 2.4; c.lineCap = 'round'; const top = y - h * .84 - h * .8;
+    c.beginPath(); c.moveTo(x + w * .5, top + 6); c.quadraticCurveTo(x + w * .5 + 2, top - 6, x + w * .5 + 8, top - 8); c.stroke(); // chofa at the peak
+    for (const [ex, d] of [[x, -1], [x + w, 1]]) { c.beginPath(); c.moveTo(ex, y); c.quadraticCurveTo(ex + d * 6, y - 2, ex + d * 6, y - 10); c.stroke(); }
+  }
+  function lotusChedi(c, x, base, s, col, shade) { // Sukhothai's lotus-bud chedi
+    c.fillStyle = col; c.fillRect(x - 18 * s, base - 10 * s, 36 * s, 10 * s); c.fillRect(x - 13 * s, base - 20 * s, 26 * s, 10 * s); c.fillRect(x - 8 * s, base - 42 * s, 16 * s, 22 * s);
+    c.beginPath(); c.moveTo(x - 10 * s, base - 42 * s); c.quadraticCurveTo(x - 10 * s, base - 62 * s, x, base - 72 * s); c.quadraticCurveTo(x + 10 * s, base - 62 * s, x + 10 * s, base - 42 * s); c.closePath(); c.fill();
+    c.strokeStyle = col; c.lineWidth = 2 * s; c.beginPath(); c.moveTo(x, base - 72 * s); c.lineTo(x, base - 88 * s); c.stroke();
+    c.fillStyle = shade; c.fillRect(x - 18 * s, base - 10 * s, 6 * s, 10 * s); c.fillRect(x - 8 * s, base - 42 * s, 4 * s, 22 * s);
+  }
+  function bellChedi(c, x, base, s, col, gold) { // a bell-shaped chedi with a tall spire
+    c.fillStyle = col; c.fillRect(x - 20 * s, base - 8 * s, 40 * s, 8 * s);
+    c.beginPath(); c.moveTo(x - 18 * s, base - 8 * s); c.quadraticCurveTo(x - 18 * s, base - 36 * s, x, base - 40 * s); c.quadraticCurveTo(x + 18 * s, base - 36 * s, x + 18 * s, base - 8 * s); c.closePath(); c.fill();
+    c.fillStyle = gold; c.beginPath(); c.moveTo(x - 5 * s, base - 40 * s); c.lineTo(x, base - 84 * s); c.lineTo(x + 5 * s, base - 40 * s); c.closePath(); c.fill();
+  }
+  function prang(c, x, base, s, col, shade) { // a corncob-shaped prang tower, like Wat Arun's
+    c.fillStyle = col; c.beginPath(); c.moveTo(x - 22 * s, base); c.lineTo(x - 16 * s, base - 40 * s); c.quadraticCurveTo(x - 14 * s, base - 96 * s, x, base - 110 * s); c.quadraticCurveTo(x + 14 * s, base - 96 * s, x + 16 * s, base - 40 * s); c.lineTo(x + 22 * s, base); c.closePath(); c.fill();
+    c.strokeStyle = shade; c.lineWidth = 1.6 * s; for (let k = 1; k < 7; k++) { const y = base - 40 * s - k * 10 * s, hw = 16 * s * (1 - k * .1); c.beginPath(); c.moveTo(x - hw, y); c.lineTo(x + hw, y); c.stroke(); }
+    c.beginPath(); c.moveTo(x, base - 110 * s); c.lineTo(x, base - 126 * s); c.stroke();
+  }
+  function teakTree(c, x, base, s, trunk, leaf) { c.strokeStyle = trunk; c.lineWidth = 5 * s; c.beginPath(); c.moveTo(x, base); c.lineTo(x, base - 70 * s); c.stroke(); c.fillStyle = leaf; for (const [dx, dy, r] of [[0, -86, 20], [-16, -72, 15], [16, -74, 15], [-8, -98, 12], [10, -96, 13]]) { c.beginPath(); c.ellipse(x + dx * s, base + dy * s, r * s, r * .8 * s, 0, 0, 7); c.fill(); } }
+  function elephantSil(c, x, base, s, col, t) { c.fillStyle = col; const b = Math.sin(t * 1.5 + x) * 1.2;
+    c.beginPath(); c.ellipse(x, base - 20 * s, 22 * s, 14 * s, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + 22 * s, base - 22 * s, 10 * s, 10 * s, 0, 0, 7); c.fill();
+    for (const dx of [-14, -4, 8, 16]) c.fillRect(x + dx * s, base - 12 * s, 6 * s, 12 * s);
+    c.strokeStyle = col; c.lineWidth = 5 * s; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + 30 * s, base - 20 * s); c.quadraticCurveTo(x + 36 * s, base - 8 * s + b, x + 33 * s, base - 2 * s); c.stroke();
+    c.beginPath(); c.ellipse(x + 17 * s, base - 22 * s, 7 * s, 9 * s, 0, 0, 7); c.fillStyle = mix(col, '#000000', .1); c.fill(); }
+  function longTail(c, x, y, s, hull, t) { c.fillStyle = hull; c.beginPath(); c.moveTo(x - 30 * s, y); c.lineTo(x + 26 * s, y); c.quadraticCurveTo(x + 38 * s, y - 2 * s, x + 40 * s, y - 10 * s); c.lineTo(x + 30 * s, y + 5 * s); c.lineTo(x - 26 * s, y + 5 * s); c.closePath(); c.fill();
+    c.strokeStyle = '#e8b83a'; c.lineWidth = 1.5 * s; c.beginPath(); c.moveTo(x + 40 * s, y - 10 * s); c.lineTo(x + 44 * s, y - 14 * s); c.stroke(); c.strokeStyle = hull; c.beginPath(); c.moveTo(x - 28 * s, y); c.lineTo(x - 42 * s, y + 6 * s); c.stroke(); }
+  Object.assign(FAR, {
+    thPlains(c, camX, W, t) {
+      const H = (col, d) => haze('thPlains', col, d);
+      sun(c, W * .76, 130, 30, '#fff3d0', 'rgba(255,220,160,.65)');
+      ridge(c, camX, W, .04, 232, 26, H('#a8a8b8', .5), 2, false);
+      each(camX, W, .08, 520, (x, i) => { if (hash(i + 3) < .6) prang(c, x, 240, .7, H('#c8a888', .45), H('#a8886a', .45)); }); // the old temple towers of Ayutthaya
+      c.fillStyle = H('#a6cc5a', .3); c.fillRect(0, 240, W, 70);
+      c.strokeStyle = H('#8ab048', .25); c.lineWidth = 2; for (let y = 250; y < 300; y += 10) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } // paddy dykes
+      each(camX, W, .2, 120, (x, i) => { if (hash(i) < .6) sugarPalm(c, x, 270, .9 + hash(i + 1) * .3, H('#5a4a3a', .2), H('#4a7a3a', .2)); });
+      c.fillStyle = 'rgba(200,230,255,.35)'; each(camX, W, .3, 80, x => c.fillRect(x, 290, 40, 3));
+      each(camX, W, .36, 40, (x, i) => { c.strokeStyle = H('#7fb84a', .1); c.lineWidth = 1.6; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(x + k * 3, 302); c.lineTo(x + k * 3 + (k - 2) * 2, 290); c.stroke(); } });
+    },
+    thTeak(c, camX, W, t) {
+      const H = (col, d) => haze('thTeak', col, d);
+      ridge(c, camX, W, .04, 210, 70, H('#8aa880', .5), 2, false);
+      each(camX, W, .1, 70, (x, i) => teakTree(c, x, 250, .8 + hash(i) * .3, H('#7a5a3a', .4), H('#6a9a4a', .4)));
+      beams(c, W, 'rgba(255,250,215,.3)');
+      mistBand(c, W, 246, 26, 'rgba(250,250,230,.8)');
+      each(camX, W, .2, 640, (x, i) => { if (hash(i + 4) < .7) elephantSil(c, x, 276, 1, H('#6a6a72', .25), t); });
+      each(camX, W, .3, 110, (x, i) => teakTree(c, x, 300, 1.2 + hash(i + 2) * .3, H('#6a4a30', .15), H('#4f8a3a', .15)));
+    },
+    thRiver(c, camX, W, t) {
+      const H = (col, d) => haze('thRiver', col, d);
+      sun(c, W * .3, 120, 26, '#fff7e4', 'rgba(255,236,200,.6)');
+      each(camX, W, .06, 900, (x) => { prang(c, x + 200, 254, 1.2, H('#d8cbb8', .4), H('#b8a890', .4)); prang(c, x + 140, 254, .7, H('#d8cbb8', .45), H('#b8a890', .45)); prang(c, x + 260, 254, .7, H('#d8cbb8', .45), H('#b8a890', .45)); }); // Wat Arun on the far bank
+      each(camX, W, .1, 180, (x, i) => { if (hash(i + 2) < .5) stiltHouse(c, x, 258, .8, H('#8a5a3a', .35), H('#a8663a', .35), H('#5a3a2a', .35)); });
+      c.fillStyle = H('#8fb8b0', .3); c.fillRect(0, 258, W, 40);
+      c.fillStyle = 'rgba(255,255,255,.45)'; each(camX, W, .2, 90, x => c.fillRect(x, 270 + (x % 3) * 6, 26, 2));
+      each(camX, W, .24, 520, (x, i) => { if (hash(i + 6) < .7) longTail(c, x, 282 + Math.sin(t + i) * 1.5, 1, H('#9a5a32', .15), t); });
+    },
+    thDoi(c, camX, W, t) {
+      const H = (col, d) => haze('thDoi', col, d);
+      sun(c, W * .32, 90, 22, '#fffaf0', 'rgba(255,240,230,.6)');
+      ridge(c, camX, W, .03, 200, 110, H('#8a9ab4', .5), 3, false);
+      cloudBank(c, camX, W, .06, 222, 'rgba(255,255,255,.9)', 22);
+      each(camX, W, .1, 900, (x) => { bellChedi(c, x + 120, 236, .9, H('#8a6a8a', .4), H('#c8a850', .4)); bellChedi(c, x + 200, 236, .9, H('#6a8ab0', .4), H('#c8a850', .4)); }); // the twin royal chedis near the summit of Doi Inthanon
+      ridge(c, camX, W, .14, 262, 60, H('#4f8a4a', .3), 7, false);
+      cloudBank(c, camX, W, .2, 270, 'rgba(255,255,255,.92)', 24);
+      each(camX, W, .3, 46, (x, i) => { c.fillStyle = H('#3f7a3a', .15); c.beginPath(); c.arc(x, 288, 16 + hash(i) * 8, 0, 7); c.fill(); });
+    },
+    thSukhothai(c, camX, W, t) {
+      const H = (col, d) => haze('thSukhothai', col, d);
+      sun(c, W * .7, 150, 30, '#fff0c8', 'rgba(255,220,160,.6)');
+      ridge(c, camX, W, .04, 222, 40, H('#9a8aa0', .5), 5, false);
+      each(camX, W, .1, 150, (x, i) => lotusChedi(c, x, 252, .8 + hash(i) * .3, H('#a89482', .4), H('#8a7666', .4)));
+      c.fillStyle = H('#8fb8c0', .3); c.fillRect(0, 252, W, 18); // the moats and ponds of the old city
+      each(camX, W, .18, 60, (x, i) => { if (hash(i + 3) < .5) lotus(c, x, 262, 1); });
+      each(camX, W, .3, 200, (x, i) => { const k = hash(i + 5); if (k < .45) lotusChedi(c, x, 298, 1.3, H('#9a8270', .15), H('#7a6656', .15)); else if (k < .8) sugarPalm(c, x, 298, 1.1, H('#5a4a3a', .15), H('#4a7a3a', .15)); });
+    },
+    thHall(c, camX, W, t) {
+      const H = (col, d) => haze('thHall', col, d);
+      sun(c, W * .62, 150, 40, '#fff4d0', 'rgba(255,230,160,.7)');
+      for (let i = 0; i < 4; i++) flatCloud(c, ((i * 280 - camX * .06) % (W + 340) + W + 340) % (W + 340) - 170, 110 + (i % 2) * 40, 140, H('#ffd9a8', .2), 'rgba(255,248,230,.7)');
+      each(camX, W, .14, 560, (x) => { c.fillStyle = H('#f4ecd8', .35); c.fillRect(x + 50, 222, 140, 34); chofaRoof(c, x + 30, 224, 180, 40, H('#c8322a', .35), H('#2f6a4a', .35)); });
+      mistBand(c, W, 256, 18, 'rgba(255,236,190,.75)');
+      cloudBank(c, camX, W, .36, 296, 'rgba(255,250,240,.95)', 18);
+    }
+  });
   // Painted parallax layers from assets/manifest.json, each covering the full 400-unit height and tiling sideways.
   function layers(c, camX, W, b) {
     for (const l of b.layers) {
@@ -747,7 +845,7 @@ const SCENE = (() => {
       return;
     }
     c.fillStyle = soil; c.fillRect(x0, GY, x1 - x0, 110);
-    if (rid === 'wall' || rid === 'vnHoiAn' || rid === 'koHanok') { // stone walkway: mortar lines in brick courses
+    if (rid === 'wall' || rid === 'vnHoiAn' || rid === 'koHanok' || rid === 'thSukhothai') { // stone walkway: mortar lines in brick courses
       c.strokeStyle = 'rgba(80,60,50,.35)'; c.lineWidth = 1;
       for (let y = GY + 22, r = 0; y < 400; y += 16, r++) { c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); for (let x = Math.ceil(x0 / 40) * 40 + (r % 2) * 20; x < x1; x += 40) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 16); c.stroke(); } }
     } else {
@@ -759,7 +857,7 @@ const SCENE = (() => {
     c.fillStyle = mix(lip, '#ffffff', .35); c.fillRect(x0, GY - 2, x1 - x0, 3);
     c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, GY - 2); c.lineTo(x1, GY - 2); c.stroke();
     c.strokeStyle = 'rgba(42,23,18,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x0, GY + 10); c.lineTo(x1, GY + 10); c.stroke();
-    if (rid === 'palace' || rid === 'vnHue' || rid === 'jpHall' || rid === 'koPalace') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
+    if (rid === 'palace' || rid === 'vnHue' || rid === 'jpHall' || rid === 'koPalace' || rid === 'thHall') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
   }
   // The dark edge where the path stops at a river bank or a cliff.
   function edge(c, x, dir) { c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, GY - 2); c.lineTo(x, GY + 14); c.stroke(); }
@@ -790,12 +888,13 @@ const SCENE = (() => {
   // The heavenly gate at the finish, with the Emperor in it.
   function heavenGate(c, f, t, label = '天宫', latin, style) {
     for (let i = 0; i < 9; i++) cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
-    c.fillStyle = '#b3001b'; for (const dx of [-10, 50, 150, 210]) c.fillRect(f + dx, GY - 190, 16, 190);
-    if (style === 'ko') { c.fillStyle = '#2f8a6a'; c.fillRect(f - 20, GY - 206, 250, 10); giwaRoof(c, f - 40, GY - 200, 290, 30, '#4a4a52', '#2f8a6a'); giwaRoof(c, f - 10, GY - 232, 230, 24, '#4a4a52', '#2f8a6a'); }
+    c.fillStyle = style === 'th' ? '#f4ecd8' : '#b3001b'; for (const dx of [-10, 50, 150, 210]) { c.fillRect(f + dx, GY - 190, 16, 190); if (style === 'th') { c.fillStyle = '#e8b83a'; c.fillRect(f + dx - 2, GY - 190, 20, 8); c.fillRect(f + dx - 2, GY - 10, 20, 10); c.fillStyle = '#f4ecd8'; } }
+    if (style === 'th') { c.fillStyle = '#f4ecd8'; c.fillRect(f - 10, GY - 196, 236, 10); chofaRoof(c, f - 30, GY - 196, 270, 64, '#c8322a', '#2f6a4a'); }
+    else if (style === 'ko') { c.fillStyle = '#2f8a6a'; c.fillRect(f - 20, GY - 206, 250, 10); giwaRoof(c, f - 40, GY - 200, 290, 30, '#4a4a52', '#2f8a6a'); giwaRoof(c, f - 10, GY - 232, 230, 24, '#4a4a52', '#2f8a6a'); }
     else { roof(c, f - 40, GY - 200, 290, 34, '#f2b822'); roof(c, f - 10, GY - 236, 230, 26, '#f2b822'); }
     c.fillStyle = '#16337a'; c.fillRect(f + 70, GY - 182, 70, 28); c.fillStyle = '#ffd24a'; c.font = latin ? '700 15px Fredoka, sans-serif' : '700 20px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(label, f + 105, GY - 162); c.textAlign = 'start';
     emperor(c, f + 105, GY - 20);
-    for (const dx of [0, 216]) lantern(c, f + dx + 8, GY - 160, 1.2, t);
+    if (style !== 'th') for (const dx of [0, 216]) lantern(c, f + dx + 8, GY - 160, 1.2, t);
   }
   return { sky, far, near, ground, edge, lantern, roof, cloud, GY, hash, INK, emperor, heavenGate, shrineGate, sunrise, yurt, pagoda, panda };
 })();

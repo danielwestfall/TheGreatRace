@@ -10,7 +10,7 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 | Vietnamese | ready | Water Buffalo for Ox, Cat for Rabbit; the Cat swims and comes 4th | Tết (usually the same day; 1985 and 2007 differ) | Tết Nguyên Đán |
 | Korean | ready | Sheep; race of the twelve guardians (Sibijisin) | Seollal | Seollal |
 | Japanese | ready | Sheep, Wild Boar; a god's New Year greeting; the Rat gives the Cat the wrong day | January 1 | Shōgatsu |
-| Thai | planned | Naga for Dragon | Songkran, April 13 (traditionally the 1st day of the 5th lunar month) | Songkran |
+| Thai | ready | Naga for Dragon | Songkran, April 13 (traditionally the 1st day of the 5th lunar month) | Songkran |
 | Lanna and Dai | planned | Elephant for Pig | April new year | Pi Mai Mueang / Water-Splashing Festival |
 | Tibetan | planned | Hare, Bird; Iron for Metal; male and female years; the Cat must wash its face | Losar (needs a date table) | Losar |
 | Mongolian | planned | Cow, Hen; the Camel and the Mouse | Tsagaan Sar (needs a date table) | Tsagaan Sar |
@@ -75,7 +75,8 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 1. ~~Japanese~~ done.
 2. ~~Korean~~ done.
 3. ~~Kazakh~~ done.
-4. Thai — next.
+4. ~~Thai~~ done: Thailand took its animals from the Chinese cycle, and Thai books tell the same race, held by Ngek Sian Hongte (the Jade Emperor). The game says so plainly, uses the Thai year names (Chuat ... Kun, probably from old Khmer), puts the Naga (the big snake of Marong year, giver of rain) in the Dragon's place, and keeps the Goat. Stages: Ayutthaya's rice plains · a teak forest near Lampang · the Chao Phraya · Doi Inthanon · Sukhothai · a golden hall with a Thai roof. Collectibles are jasmine garlands (phuang malai). Rat-and-Cat pages are left out.
+5. Lanna and Dai — next.
 4. Thai, then Lanna and Dai.
 5. Tamu, after cultural review.
 6. Tibetan and Mongolian, after date tables are added.

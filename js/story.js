@@ -184,6 +184,15 @@ const STORYMODE = (() => {
     text: KO_TXT.reduce((t, [a, b]) => t.replace(a, b), sc.text),
     cast: sc.cast && sc.cast.map(m => Object.assign({}, m, { id: m.id === 'goat' ? 'sheep' : m.id }))
   }));
+  // The Thai telling follows the Chinese race in Thai places, with the Naga and Ngek Sian Hongte.
+  // The Rat-and-Cat pages are left out, as Thai retellings do not always include them.
+  const TH_BG = { palace: 'thHall', terraces: 'thPlains', bamboo: 'thTeak', river: 'thRiver', peaks: 'thDoi', wall: 'thSukhothai' };
+  const SCENES_TH = SCENES.filter((sc, i) => ![2, 3, SCENES.length - 1].includes(i)).map(sc => Object.assign({}, sc, {
+    bg: TH_BG[sc.bg] || sc.bg, gateLabel: sc.gate != null ? '\u0e27\u0e34\u0e21\u0e32\u0e19' : undefined, gateStyle: 'th', fx: (sc.fx || []).filter(f => !f.snow),
+    ch: thx(sc.ch).replace('Over the Great Wall', 'Through Sukhothai').replace('Ngek Sian Hongte\u2019s race', 'The Jade Emperor\u2019s race'),
+    text: thx(sc.text),
+    cast: sc.cast && sc.cast.map(m => Object.assign({}, m, m.id === 'dragon' ? { id: 'naga', y: m.y === 'air' ? (TH_BG[sc.bg] === 'thRiver' ? 'swim' : '') : m.y } : {}, m.say ? { say: [m.say[0], thx(m.say[1])] } : {}))
+  }));
   // The Kazakh telling: who will see the sunrise first? The race east across the country is this game's own addition.
   const KZ12 = ['rat', 'ox', 'leopard', 'rabbit', 'snail', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'boar'];
   const SCENES_KZ = [
@@ -221,7 +230,7 @@ const STORYMODE = (() => {
       text: 'And the Camel? It had been so busy being proud that it was left without a year. Even so, Kazakhs honour the Camel, and another legend says it became a sacred animal.',
       cast: [{ id: 'camel', k: [[0, .2], [1, .5]], say: [.5, 'Oh dear...'] }] }
   ];
-  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : SCENES);
+  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : SCENES);
 
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
@@ -368,5 +377,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

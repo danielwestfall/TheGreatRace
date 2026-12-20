@@ -218,3 +218,6 @@ html[data-home-tell=vn] .spoke b,html[data-home-tell=ko] .spoke b,html[data-home
 /* Nauryz: a band of ram's-horn (qoshqar müyiz) curls in Kazakh blue and gold */
 html[data-fest=kz] header.top::after{content:"";display:block;height:26px;background-repeat:repeat-x;background-size:52px 26px;background-color:#1f8ac0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 26'%3E%3Cpath d='M26 22V12M26 12c0-6-10-8-12-2s6 7 7 2M26 12c0-6 10-8 12-2s-6 7-7 2' stroke='%23ffd24a' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
 html[data-telling=kz] .han{font-family:Nunito,"Segoe UI",sans-serif;font-weight:700}
+/* Songkran: a string of jasmine and marigold garlands */
+html[data-fest=th] header.top::after{content:"";display:block;height:30px;background-repeat:repeat-x;background-size:60px 30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Cpath d='M0 3Q30 14 60 3' stroke='%233a9a4a' fill='none' stroke-width='1.5'/%3E%3Cellipse cx='30' cy='16' rx='6' ry='8' fill='%23fffaf0' stroke='%23d8c8a8'/%3E%3Cellipse cx='30' cy='16' rx='3' ry='5' fill='%23f2a03a'/%3E%3Ccircle cx='30' cy='26' r='2.5' fill='%23e0306a'/%3E%3C/svg%3E")}
+html[data-telling=th] .han{font-family:"Noto Sans Thai","Leelawadee UI",Tahoma,Nunito,sans-serif;font-weight:700}

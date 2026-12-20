@@ -312,6 +312,85 @@ const KZ_STORY = {
 const KZ_MOMENTS = {};
 const KZ_CHOICES = {};
 
+// ---------- Thai telling: the race retold in Thailand, with the Naga ----------
+// Thailand took its twelve animals from the Chinese cycle. Thai books tell the same race, held by Ngek Sian Hongte
+// (the Jade Emperor), but the Thai cycle has its own year names and puts the Naga in the Dragon's place.
+const TH_NAMES = { rat: ['ชวด', 'Chuat'], ox: ['ฉลู', 'Chalu'], tiger: ['ขาล', 'Khan'], rabbit: ['เถาะ', 'Tho'], dragon: ['มะโรง', 'Marong'], snake: ['มะเส็ง', 'Maseng'],
+  horse: ['มะเมีย', 'Mamia'], goat: ['มะแม', 'Mamae'], monkey: ['วอก', 'Wok'], rooster: ['ระกา', 'Raka'], dog: ['จอ', 'Cho'], pig: ['กุน', 'Kun'] };
+const TH_TXT = [[/the Jade Emperor, ruler of heaven/g, 'Ngek Sian Hongte, the Jade Emperor, ruler of heaven'], [/through the rice terraces of Yunnan/g, 'through the rice fields of the central plains'],
+  [/In the misty bamboo forests of Sichuan/g, 'In the teak forests of the north'], [/Dumplings!/g, 'Sticky rice and mango!'], [/steaming dumplings/g, 'cooking sticky rice and mango'], [/Yum, dumplings!/g, 'Yum, sticky rice!'], [/dumplings/g, 'sticky rice'],
+  [/Over the misty peaks of Huangshan/g, 'Over the misty peaks of Doi Inthanon'], [/Across the snowy Great Wall raced the animals/g, 'Through the old city of Sukhothai raced the animals'],
+  [/The Dragon could have flown straight to the palace\./g, 'The Naga could have swum straight up the river to the palace.'], [/A kind puff of breath from the Dragon blew the log/g, 'A kind wave from the Naga pushed the log'],
+  [/the Dragon flew in fifth/g, 'the Naga swept in fifth'], [/A puff of wind from the Dragon blew the log/g, 'A wave from the Naga pushed the log'], [/the great river/g, 'the Chao Phraya River'], [/The great river/g, 'The Chao Phraya River'],
+  [/rice terraces/g, 'rice fields'], [/Dragon/g, 'Naga'], [/palace/g, 'golden hall'], [/\{N\}/g, 'Goat'], [/the Jade Emperor(?!, ruler)/g, 'Ngek Sian Hongte'], [/The Jade Emperor/g, 'Ngek Sian Hongte']];
+const thx = t => TH_TXT.reduce((a, [x, y]) => a.replace(x, y), t);
+const TH_FACT = {
+  rat: 'The Thai year names, such as Chuat for the Rat, are not the everyday Thai words for the animals. Many scholars think they came from old Khmer.',
+  ox: 'Oxen and water buffalo ploughed Thailand\u2019s rice fields for hundreds of years. Thailand is still one of the world\u2019s biggest growers of rice.',
+  tiger: 'Wild tigers still live in the forests of western Thailand, in the Thungyai and Huai Kha Khaeng wildlife sanctuaries, a UNESCO World Heritage Site.',
+  rabbit: 'Thais, like people in China, Japan and India, see a rabbit in the Moon.',
+  snake: 'In Thailand the sixth year, Maseng, is the year of the little snake (ngu lek), and the fifth is the year of the big snake (ngu yai), shown as a Naga.',
+  horse: 'Mamia is the Thai name for the horse year.',
+  goat: 'Mamae is the Thai name for the goat year. In Thailand the eighth animal is the Goat.',
+  monkey: 'Hanuman, the white monkey warrior of the Ramakien, Thailand\u2019s national epic, is one of Thailand\u2019s best-loved heroes.',
+  rooster: 'The red junglefowl, the wild ancestor of the farm chicken, still lives in Thailand\u2019s forests.',
+  dog: 'The Thai Ridgeback is a native Thai dog with a ridge of hair growing backwards along its spine.',
+  pig: 'Kun is the Thai name for the pig year.' };
+const TH_ANIMALS = CN.animals.map(a => {
+  const [th, rm] = TH_NAMES[a.id], base = { han: th, py: rm, friends: a.friends.map(f => f === 'dragon' ? 'naga' : f), fact: TH_FACT[a.id],
+    legend: thx(a.legend), intro: thx(a.intro).replace(/ Your friend the Cat asked you to wake it up this morning\.\.\./, ' The Ox is big, strong and kind. Stay close to it...'), end: thx(a.end),
+    other: 'In the Chinese telling: ' + a.other.replace(/^./, m => m.toLowerCase()) };
+  if (a.id === 'rat') base.other = 'In the Chinese telling the Rat also tricks the Cat out of the race.';
+  if (a.id === 'goat') return clone(a, Object.assign(base, { name: 'Goat', legend: 'The Goat, the Monkey and the Rooster found a raft and crossed the river together. The Goat came eighth.', end: 'In the legend, the Goat came eighth after crossing the river on a raft with friends.',
+    other: 'In China the same character can mean a goat, a sheep or a ram. In Thailand the eighth animal is the Goat.', intro: 'The river is wide and you do not like getting wet. Luckily, you have friends, and the Monkey has spotted a pile of logs...' }));
+  if (a.id === 'dragon') return clone(a, Object.assign(base, { id: 'naga', name: 'Naga', traits: ['Generous', 'Powerful', 'Protective'], water: 1.2, ab: 'swim', abN: 'Serpent of the waters', abD: 'You are at home in water. Your power is a fast, powerful swim.',
+    legend: 'Everyone expected the Naga, a great serpent of the waters, to win. But it stopped to bring rain to a village whose rice was dying, then pushed the Rabbit\u2019s log to shore with a wave. It came fifth.',
+    other: 'In the Chinese telling the fifth animal is the Dragon. In Thailand the fifth year, Marong, is the year of the big snake, shown as a Naga.',
+    fact: 'In Thai belief nagas live in rivers and bring the rain. Thai almanacs say how many nagas will "give water" each year, a traditional forecast of the rains, and naga stair rails guard the steps of many temples.',
+    intro: 'You could win this race easily: no one swims like a Naga. But the farmers on the plains are looking up at a cloudless sky, and their rice is dry...', end: 'In the legend, the Naga came fifth because it stopped to help others.' }));
+  return clone(a, base);
+});
+const TH_REGIONS = [
+  { id: 'th-plains', mech: 'terraces', bg: 'thPlains', name: 'Rice fields of the central plains', place: 'Ayutthaya', len: 2600,
+    fact: 'Ayutthaya was the capital of Siam for over 400 years. Its ruined temples and prangs are a UNESCO World Heritage Site.',
+    about: 'Flat green rice fields stretch across Thailand\u2019s central plains, dotted with tall sugar palms whose sap is boiled into palm sugar.' },
+  { id: 'th-teak', mech: 'bamboo', bg: 'thTeak', name: 'A teak forest', place: 'Lampang', len: 2600,
+    fact: 'For centuries elephants hauled teak logs out of northern Thailand\u2019s forests. Today the Thai Elephant Conservation Center near Lampang cares for them.',
+    about: 'Teak trees grow tall and straight in the northern hills, with huge leaves. Their hard, golden wood was used for temples, houses and boats.' },
+  { id: 'th-river', mech: 'river', bg: 'thRiver', name: 'The Chao Phraya River', place: 'Bangkok', len: 3600,
+    fact: 'Wat Arun, the Temple of Dawn, stands on the bank of the Chao Phraya in Bangkok. Its tall prang is covered in pieces of coloured porcelain.',
+    about: 'The Chao Phraya is Thailand\u2019s great river. Long-tail boats, with their engines on long poles, zip along it past houses on stilts.' },
+  { id: 'th-doi', mech: 'peaks', bg: 'thDoi', name: 'Doi Inthanon', place: 'Chiang Mai', len: 2800,
+    fact: 'Doi Inthanon, at 2,565 metres, is the highest mountain in Thailand. Two royal chedis stand near its misty summit.',
+    about: 'Cloud forest, mossy trees and waterfalls cover Doi Inthanon, high above the rice fields of the north.' },
+  { id: 'th-sukhothai', mech: 'town', bg: 'thSukhothai', name: 'The old city of Sukhothai', place: 'Sukhothai', len: 2600,
+    fact: 'Sukhothai was the capital of one of the first Thai kingdoms, in the 13th century. Its lotus-bud chedis and ponds are a UNESCO World Heritage Site.',
+    about: 'Old brick chedis shaped like lotus buds rise beside ponds of lotus flowers in the ruins of Sukhothai.' },
+  { id: 'th-hall', mech: 'palace', bg: 'thHall', name: 'The golden hall in the clouds', place: 'In the clouds above Bangkok', len: 2200,
+    fact: 'Thai temple roofs rise in steep tiers, with golden chofa finials curling up from the peak like birds\u2019 heads.',
+    about: 'In Thailand the Jade Emperor is called Ngek Sian Hongte. In this telling his golden hall, with a Thai roof, floats in the clouds.' }
+];
+const TH_STORY = {
+  'th-plains': { all: 'At dawn Ngek Sian Hongte, the Jade Emperor, called out: the first twelve animals to reach his golden hall will each give their name to a year. Off they went across the rice fields!',
+    rat: 'You are the smallest animal in the race, but also the cleverest. The Ox is big and strong. Stay close to it.', ox: 'You are slow, but you never give up. You set off before sunrise.',
+    naga: 'You could swim straight up the river to the hall. But the farmers\u2019 rice fields are cracked and dry...' },
+  'th-teak': { all: 'The path winds through a tall teak forest, where elephants are hauling logs.', pig: 'Mmm, what is that smell? Someone is cooking sticky rice and mango. Your tummy rumbles.' },
+  'th-river': { all: 'Now comes the hardest part: the wide Chao Phraya River, busy with long-tail boats. Every animal must find its own way across.',
+    rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will let you ride on its back?', ox: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
+    tiger: 'You are strong, but the current keeps pushing you back. Fight it with all your might!', rabbit: 'Rabbits cannot swim! Hop from stone to stone and log to log.',
+    naga: 'This is your river! But the little Rabbit is clinging to a log. One wave from you could push it safely to shore.', goat: 'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft!',
+    dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
+  'th-doi': { all: 'Across the river, the trail climbs the misty slopes of Doi Inthanon, high above the clouds. Mind the gaps!',
+    horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. Shh!' },
+  'th-sukhothai': { all: 'The race rushes through the old city of Sukhothai, past lotus-bud chedis and ponds full of lotus flowers. The golden hall is close!',
+    pig: 'You are so full of sticky rice. Maybe just a little nap? No! Keep going!' },
+  'th-hall': { all: 'The golden hall of Ngek Sian Hongte floats in the clouds. One last dash! Who will reach it first?',
+    rat: 'The Ox is almost at the hall. Leap off and dash for the finish!', snake: 'The hall is right ahead. Uncoil and surprise the Horse!' }
+};
+const TH_MOMENTS = Object.fromEntries(Object.entries(CN.moments).map(([k, v]) => [k === 'dragon' ? 'naga' : k, k === 'dragon' ? [{ r: 0, f: .45, dur: 4, say: 'Rain for the farmers!' }, { r: 2, f: .7, dur: 0, say: 'A wave for Rabbit!' }] : v.map(m => Object.assign({}, m, { say: m.say === 'Dumplings!' ? 'Sticky rice!' : m.say }))]));
+const TH_CHOICES = { ox: CN.choices.ox, dog: CN.choices.dog, naga: CN.choices.dragon && Object.assign({}, CN.choices.dragon, { q: thx(CN.choices.dragon.q) }),
+  pig: { r: 1, f: .45, q: 'Someone is cooking sticky rice and mango by the path. Stop for a snack?', a: [{ t: 'Yum, sticky rice!', flag: 'feast', pause: 2, boost: 6 }, { t: 'Keep running', flag: 'noFeast' }] } };
+
 // ---------- the tellings ----------
 const TELLINGS = [
   { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
@@ -361,14 +440,20 @@ const TELLINGS = [
     stagesP: 'The race runs from the tea fields below Mount Fuji, through Kyoto and the snowy Alps, to the god\u2019s hall at the top of a path of torii gates.',
     minute: ['The Rat fibbed to the Cat about the day, then rode secretly on the Ox, which had set out at midnight, and jumped down at the gate to greet the god first. The Monkey and the Dog quarrelled all the way, with the Rooster walking between them, and the Wild Boar charged in last.', 'And the Cat? It arrived on January 2, a day too late, and has chased the Rat ever since.'],
     places: 'Planned stages: tea fields below Mount Fuji, the Arashiyama bamboo grove, a river crossing, the torii gates of Fushimi Inari, snowy Shirakawa-gō, and the god\u2019s hall in the clouds.' },
-  { id: 'th', name: 'Thai telling', native: 'ไทย', festival: 'Songkran', greet: ['สุขสันต์วันสงกรานต์', 'Suk san wan Songkran: Happy Songkran'],
-    frame: 'The animals are those of the Chinese zodiac, but the fifth is the Naga, a great serpent of the waters, in place of the Dragon.',
+  { id: 'th', ready: true, name: 'Thai telling', native: 'ไทย', festival: 'Songkran', greet: ['สุขสันต์วันสงกรานต์', 'Suk san wan Songkran: Happy Songkran'],
+    frame: 'Thailand took its twelve animals from the Chinese cycle, and Thai books tell the same race, held by Ngek Sian Hongte, the Jade Emperor. But the Thai years have their own names, and the fifth animal is the Naga, a great serpent of the waters, in place of the Dragon.',
     where: 'Thailand. Cambodia and Laos follow closely related cycles and also change the animal at their April new year.',
     starts: 'Songkran, the traditional Thai New Year, on April 13. Traditional astrology uses the first day of the fifth lunar month, around late March or early April.', elements: 'none',
     lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Naga', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'], names: ['ชวด Chuat', 'ฉลู Chalu', 'ขาล Khan', 'เถาะ Tho', 'มะโรง Marong', 'มะเส็ง Maseng', 'มะเมีย Mamia', 'มะแม Mamae', 'วอก Wok', 'ระกา Raka', 'จอ Cho', 'กุน Kun'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'naga', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'], country: 'Thailand', hub: 'สิบสองนักษัตร', hubLatin: 1,
     start: () => md(4, 13), fest: y => [new Date(y, 3, 13), new Date(y, 3, 15)], deco: 'th',
-    places: 'Planned stages: rice fields of the central plains, a teak forest, the Chao Phraya River, the peaks of Doi Inthanon, a temple town, and a golden hall in the clouds.' },
+    data: { animals: TH_ANIMALS, regions: TH_REGIONS, story: TH_STORY, moments: TH_MOMENTS, choices: TH_CHOICES, cat: null }, ratHost: 'ox', catBonus: false,
+    gateStyle: 'th', gateLabel: 'วิมาน', latin: true, envName: 'พวงมาลัย', startLabel: 'เริ่ม · Start', yang: false,
+    lead: 'Long ago Ngek Sian Hongte, the Jade Emperor, called every animal to a race. The first twelve to reach his golden hall would each give their name to a year. Play as any of them, race through real places in Thailand, and find out how the zodiac came to be.',
+    stagesP: 'The race runs from the rice fields of Ayutthaya, through a teak forest and across the Chao Phraya, over Doi Inthanon and through Sukhothai, to a golden hall in the clouds.',
+    minute: ['The clever Rat rode across the river on the Ox’s back and leapt off to come first. The Tiger fought the current, the Rabbit hopped on stones, and the Naga, a great serpent of the waters, stopped to bring rain for the rice farmers. The Snake hid on the Horse’s hoof, the Goat, Monkey and Rooster shared a raft, the Dog stopped to play, and the Pig stopped for sticky rice.', 'Thailand took its animals from the Chinese cycle, but gave the years their own names: Chuat, Chalu, Khan, Tho, Marong, Maseng, Mamia, Mamae, Wok, Raka, Cho and Kun.'],
+    places: 'Stages: rice fields of the central plains, a teak forest, the Chao Phraya River, Doi Inthanon, the old city of Sukhothai, and a golden hall in the clouds.' },
+
   { id: 'tai', name: 'Lanna and Dai telling', native: 'ล้านนา · 傣', festival: 'Pi Mai Mueang and the Water-Splashing Festival', greet: ['', 'Happy New Year'],
     frame: 'The Lanna people of northern Thailand and the Dai people of Yunnan, China, place the Elephant where the Pig stands in the Chinese zodiac.',
     where: 'Northern Thailand (the old Lanna kingdom, around Chiang Mai and Chiang Rai) and the Dai people of Xishuangbanna in Yunnan, China.',

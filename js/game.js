@@ -1,7 +1,7 @@
 // The Great Race: a side-scrolling race through six regions of China.
 const GAME = (() => {
   const GY = SCENE.GY, WS = GY + 22, SWIM = WS + 12, G = 1500;
-  const TF = { sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8 };
+  const TF = { sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8, naga:.98 };
   const R = (a, b) => a + Math.random() * (b - a);
   const legend = () => ANIMALS.map(a => a.id); // the legend's finishing order for the current telling
   const mech = r => r.mech || r.id, bgOf = r => r.bg || r.id;
@@ -247,7 +247,7 @@ const GAME = (() => {
       checkItems(p); return;
     }
     const rab = S.o.id === 'rabbit', inW = inWater(L, p.x);
-    if (rab && inW && !S.events.gust && p.x > L.water[0].x0 + (L.water[0].x1 - L.water[0].x0) * .7) { S.events.gust = 1; p.boostT = 3; toast(ANIMALS.some(a => a.id === 'dragon') ? 'Whoosh! A gust from the Dragon pushes you along!' : 'Whoosh! A gust of wind pushes you along!'); }
+    if (rab && inW && !S.events.gust && p.x > L.water[0].x0 + (L.water[0].x1 - L.water[0].x0) * .7) { S.events.gust = 1; p.boostT = 3; toast(ANIMALS.some(a => a.id === 'dragon') ? 'Whoosh! A gust from the Dragon pushes you along!' : ANIMALS.some(a => a.id === 'naga') ? 'Whoosh! A wave from the Naga pushes you along!' : 'Whoosh! A gust of wind pushes you along!'); }
     // speed
     let base = (p.surf === 'water' && !p.raftT) ? 110 * A.water : 170 * A.land, m = 1;
     if (p.stunT > 0) m *= .4; else if (p.slowT > 0) m *= .5;
@@ -526,6 +526,11 @@ const GAME = (() => {
     if (it.kind === 'env' && TELL.T.id === 'jp') { // otoshidama: a small decorated paper envelope tied with a red and white cord
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#fff6ee'; c.strokeStyle = '#2a1712'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.stroke();
       c.fillStyle = '#f4a0b8'; c.beginPath(); c.arc(-2, 5, 3, 0, 7); c.arc(3, 2, 2.5, 0, 7); c.fill(); c.fillStyle = '#d2141e'; c.fillRect(-8, -4, 16, 3); c.restore(); }
+    else if (it.kind === 'env' && TELL.T.id === 'th') { // phuang malai: a garland of jasmine and marigold, given to elders at Songkran
+      c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1;
+      c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(0, 0, 9, 12, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f2a03a'; c.beginPath(); c.ellipse(0, 0, 4.5, 7, 0, 0, 7); c.fill();
+      c.fillStyle = '#e0306a'; c.beginPath(); c.arc(0, 12, 3, 0, 7); c.fill(); c.strokeStyle = '#3a9a4a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, 15); c.lineTo(-3, 22); c.moveTo(0, 15); c.lineTo(3, 22); c.stroke();
+      c.restore(); }
     else if (it.kind === 'env' && TELL.T.id === 'kz') { // baursak: golden puffs of fried dough, made for Nauryz and every celebration
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.2;
       for (const [dx, dy, r] of [[-5, 3, 6], [5, 3, 6], [0, -5, 6.5]]) { c.fillStyle = '#e8a64a'; c.beginPath(); c.roundRect(dx - r, dy - r * .85, r * 2, r * 1.7, r * .7); c.fill(); c.stroke(); c.fillStyle = '#f6d08a'; c.beginPath(); c.ellipse(dx - r * .25, dy - r * .3, r * .45, r * .3, -.4, 0, 7); c.fill(); }

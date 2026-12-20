@@ -163,7 +163,7 @@
     const ys = cat ? [] : yearsOf(i).slice(-8).reverse();
     const fr = a.friends.map(f => '<a href="#' + f + '">' + byId(f).name + ' ' + byId(f).han + '</a>').join(' and ');
     $('#v-animal').innerHTML =
-      '<div class="band hero-a"><div class="wrap two"><div>' + pc(a.id, 'big') + (a.id === 'goat' ? '<div class="yang-row">' + yangSeg() + '</div>' : '') + '</div><div>' +
+      '<div class="band hero-a"><div class="wrap two"><div>' + pc(a.id, 'big') + (a.id === 'goat' && TELL.T.yang !== false ? '<div class="yang-row">' + yangSeg() + '</div>' : '') + '</div><div>' +
       '<p class="crumb"><a href="#animals">All animals</a></p>' +
       '<h1>' + (a.id === 'cat' ? 'The Cat' : 'The ' + a.name) + ' <span class="han">' + a.han + '</span></h1>' +
       '<p class="py">' + a.py + (extra ? ' · the animal left without a year' : cat ? ' · the animal that missed the race' : ' · number ' + (i + 1) + ' of 12') + '</p>' +
@@ -262,7 +262,7 @@
     }).join('');
     $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
     $('#mode-note').textContent = MODE_NOTE[mode];
-    $('#yang-pick').innerHTML = ANIMALS.some(a => a.id === 'goat') ? '<span>羊 can be a goat, a sheep or a ram. Race as the</span> ' + yangSeg() : '';
+    $('#yang-pick').innerHTML = ANIMALS.some(a => a.id === 'goat') && TELL.T.yang !== false ? '<span>羊 can be a goat, a sheep or a ram. Race as the</span> ' + yangSeg() : '';
     paintPortraits($('#grid'));
   }
   function intro(id) {

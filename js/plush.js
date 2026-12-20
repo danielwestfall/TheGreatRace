@@ -22,6 +22,8 @@ const PLUSH = (() => {
     cat:    { c:'#e9a45c', c2:'#fff6ea', bw:16, bh:11, hr:15, leg:7, ear:'cat', tail:'stripe', stripes:1, nose:'#f08aa0', s:.9 },
     snake:  { c:'#5fb04a', c2:'#f3e27a', s:1 },
     dragon: { c:'#d8332a', c2:'#ffd24a', s:1.15 },
+    // Thai telling: the Naga, a great serpent of the waters with a tall crest (no legs, no antlers)
+    naga:   { c:'#2f9a6a', c2:'#ffd24a', s:1.15 },
     rooster:{ c:'#f4efe4', c2:'#e8542b', s:.95 },
     // Kazakh telling: the Snow Leopard (barys), the Snail (ulu), the Hen (tauyq) and the Bactrian Camel (tuye)
     leopard:{ c:'#e6e1d6', c2:'#fbf8f1', bw:21, bh:12, hr:15, leg:8, ear:'round', tail:'thick', rosettes:1, s:1.05 },
@@ -164,21 +166,27 @@ const PLUSH = (() => {
     cheek(c, hx + r * .2, hy + r * .42, r * .22);
   }
 
+  // The Snake: one smooth body that tapers to a thin tail and slithers in S-curves, with a raised head.
   function snake(c, p, t, st) {
-    const w = st.run ? t * 9 : 0;
-    for (let i = 4; i >= 0; i--) { const x = -28 + i * 10, y = -9 - Math.sin(w + i * 1.1) * 4; ell(c, x, y, 9, 8, soft(c, x, y, 9, i % 2 ? p.c : mix(p.c, '#2f7a2a', .3))); }
-    seam(c, [-34, -6, -10, -14, 12, -8]);
-    const hx = 16, hy = -18 - Math.sin(w + 5) * 3;
-    ell(c, hx, hy, 13, 11, soft(c, hx, hy, 13, p.c));
-    ell(c, hx + 3, hy + 5, 8, 4, p.c2);
-    if (Math.sin(t * 4) > .4) { c.strokeStyle = '#e02a3a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(hx + 12, hy + 3); c.lineTo(hx + 19, hy + 3); c.lineTo(hx + 22, hy); c.moveTo(hx + 19, hy + 3); c.lineTo(hx + 22, hy + 6); c.stroke(); }
+    const w = st.run ? t * 9 : t * 1.2, N = 20, pts = [];
+    for (let i = 0; i <= N; i++) { const k = i / N, x = -40 + k * 50; pts.push([x, -7 - Math.sin(k * Math.PI * 2.2 - w) * 4.5 * (1 - k * .3) - (k > .8 ? (k - .8) * 40 : 0)]); }
+    const wd = k => 2.5 + 11 * Math.pow(k, .6), dark = mix(p.c, '#000000', .25);
+    c.lineCap = 'round';
+    for (const [col, ws, off] of [[dark, 1, .6], [p.c, .84, 0]]) for (let i = 0; i < N; i++) { const k = (i + .5) / N; c.strokeStyle = col; c.lineWidth = wd(k) * ws; c.beginPath(); c.moveTo(pts[i][0], pts[i][1] + off); c.lineTo(pts[i + 1][0], pts[i + 1][1] + off); c.stroke(); }
+    for (let i = 1; i < N; i++) { const k = (i + .5) / N; c.strokeStyle = p.c2; c.lineWidth = wd(k) * .3; c.beginPath(); c.moveTo(pts[i][0], pts[i][1] + wd(k) * .28); c.lineTo(pts[i + 1][0], pts[i + 1][1] + wd(k) * .28); c.stroke(); }
+    c.fillStyle = mix(p.c, '#1f5a1a', .45); for (let i = 3; i < N - 1; i += 2) { const [x, y] = pts[i], r = wd(i / N) * .22; c.beginPath(); c.moveTo(x - r, y - r * .6); c.lineTo(x, y - r * 1.6); c.lineTo(x + r, y - r * .6); c.lineTo(x, y + r * .3); c.closePath(); c.fill(); }
+    const [nx, ny] = pts[N], hx = nx + 7, hy = ny - 6;
+    ell(c, hx, hy, 12.5, 10, soft(c, hx, hy, 12.5, p.c));
+    ell(c, hx + 4, hy + 4.5, 8, 3.8, p.c2);
+    if (Math.sin(t * 4) > .4) { c.strokeStyle = '#e02a3a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(hx + 11, hy + 3); c.lineTo(hx + 18, hy + 3); c.lineTo(hx + 21, hy); c.moveTo(hx + 18, hy + 3); c.lineTo(hx + 21, hy + 6); c.stroke(); }
+    ell(c, hx + 10, hy - 1, 1.1, .9, '#1d3a16');
     eye(c, hx + 4, hy - 3, 2.6, st.blink); cheek(c, hx + 2, hy + 4, 3);
-    knot(c, hx - 9, hy + 8);
+    knot(c, nx - 6, ny + 7);
   }
 
   // A Chinese long dragon: one long tapering body that waves up and down, a spiky ridge along the back,
   // a pale scaled belly, four clawed legs, antler horns, a flowing mane, a long snout and whiskers.
-  function dragon(c, p, t, st) {
+  function dragon(c, p, t, st, naga) {
     const w = st.run ? t * 7 : t * 2, N = 26, pts = [];
     for (let i = 0; i <= N; i++) { const k = i / N, x = -70 + k * 76;
       pts.push([x, -26 - Math.sin(k * Math.PI * 2.1 + w) * 13 * (1 - k * .5) - k * 8]); }
@@ -196,7 +204,7 @@ const PLUSH = (() => {
       c.beginPath(); c.moveTo(x + (far ? -3 : 0), y + 2); c.quadraticCurveTo(x - 4 + sw, y + wd(k) / 2 + 4, fx, fy); c.stroke();
       c.strokeStyle = '#fff3c4'; c.lineWidth = 1.6; c.beginPath();
       for (const a of [-.5, 0, .5]) { c.moveTo(fx, fy); c.lineTo(fx + 4 + Math.cos(a) * 3, fy + 1.5 + Math.sin(a) * 3); } c.stroke(); };
-    legAt(10, true); legAt(22, true);
+    if (!naga) { legAt(10, true); legAt(22, true); }
     // body: stroked in short pieces so it tapers, then a belly stripe with scale lines
     c.lineCap = 'round'; c.lineJoin = 'round';
     for (const [col, ws, off] of [[dark, 1, .6], [p.c, .86, 0]])
@@ -212,9 +220,10 @@ const PLUSH = (() => {
     // flame-like tail tuft
     const [tx, ty] = pts[0]; for (const [col, sz] of [['#ff7a1a', 1], ['#ffd24a', .62]]) { c.fillStyle = col; c.beginPath(); c.moveTo(tx + 3, ty);
       c.quadraticCurveTo(tx - 10 * sz, ty - 12 * sz, tx - 15 * sz, ty - 4 * sz + Math.sin(t * 6) * 2); c.quadraticCurveTo(tx - 8 * sz, ty - 1, tx - 16 * sz, ty + 7 * sz); c.quadraticCurveTo(tx - 6 * sz, ty + 8 * sz, tx + 3, ty + 2); c.fill(); }
-    legAt(8, false); legAt(20, false);
+    if (!naga) { legAt(8, false); legAt(20, false); }
     // head on the end of the neck
     const [nx0, ny0] = pts[N], hx = nx0 + 8, hy = ny0 - 8 - Math.sin(w + 1) * 2;
+    if (naga) return nagaHead(c, p, t, st, hx, hy, nx0, ny0);
     // mane: gold flame tufts streaming back from the head
     for (let i = 0; i < 4; i++) { const a = 2.45 + i * .42, L = 16 + (i % 2) * 4, fl = Math.sin(t * 5 + i) * 2, cx = hx - 2, cy = hy - 1;
       const ex = cx + Math.cos(a) * L, ey = cy + Math.sin(a) * L * .85 + fl;
@@ -241,6 +250,23 @@ const PLUSH = (() => {
     c.strokeStyle = '#ffd24a'; c.lineWidth = 1.5; c.beginPath();
     c.moveTo(hx + 23, hy + 1); c.bezierCurveTo(hx + 32, hy - 2, hx + 34, hy + 10 + Math.sin(t * 5) * 4, hx + 42, hy + 8 + Math.sin(t * 5 + .6) * 4);
     c.moveTo(hx + 22, hy + 2); c.bezierCurveTo(hx + 28, hy + 10, hx + 24, hy + 20, hx + 32, hy + 24 + Math.sin(t * 5 + 1.4) * 3); c.stroke();
+    eye(c, hx + 5, hy - 3, 3, st.blink); cheek(c, hx + 6, hy + 4, 2.8);
+    knot(c, nx0 - 4, ny0 + 9);
+  }
+
+  // The Naga's head: a tall gold crest of pointed flames (like the kranok flame pattern), a long snout and fangs.
+  function nagaHead(c, p, t, st, hx, hy, nx0, ny0) {
+    for (let i = 0; i < 5; i++) { const a = -2.5 + i * .42, L = 22 - Math.abs(i - 2) * 3, fl = Math.sin(t * 4 + i) * 1.5;
+      for (const [col, k] of [['#e8a020', 1], ['#ffd24a', .7]]) { c.fillStyle = col; c.beginPath(); c.moveTo(hx - 6 + Math.cos(a - .3) * 7, hy - 2 + Math.sin(a - .3) * 7);
+        c.quadraticCurveTo(hx - 6 + Math.cos(a) * L * k * .7 - 2, hy - 2 + Math.sin(a) * L * k * .7, hx - 6 + Math.cos(a) * L * k + fl, hy - 2 + Math.sin(a) * L * k);
+        c.quadraticCurveTo(hx - 6 + Math.cos(a + .3) * L * k * .5, hy - 2 + Math.sin(a + .3) * L * k * .5, hx - 6 + Math.cos(a + .3) * 7, hy - 2 + Math.sin(a + .3) * 7); c.fill(); } }
+    ell(c, hx, hy, 13, 11.5, soft(c, hx, hy, 13, p.c));
+    ell(c, hx + 14, hy + 3, 11, 7, soft(c, hx + 14, hy + 3, 11, p.c), .08);
+    ell(c, hx + 15, hy + 7, 9.5, 3.6, mix(p.c2, '#ffffff', .25), .08);
+    ell(c, hx + 23, hy - 1, 3.4, 3, mix(p.c, '#ffffff', .12)); ell(c, hx + 24, hy - 1.3, 1.3, 1, '#143a28');
+    c.strokeStyle = '#143a28'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(hx + 8, hy + 5); c.quadraticCurveTo(hx + 17, hy + 6.5, hx + 24, hy + 4); c.stroke();
+    c.fillStyle = '#fffaf0'; for (const fx of [14, 20]) { c.beginPath(); c.moveTo(fx + hx - 1.2, hy + 5.4); c.lineTo(fx + hx, hy + 8.6); c.lineTo(fx + hx + 1.2, hy + 5.2); c.fill(); }
+    c.strokeStyle = '#ffd24a'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(hx, hy - 7); c.quadraticCurveTo(hx + 6, hy - 11, hx + 11, hy - 7); c.stroke();
     eye(c, hx + 5, hy - 3, 3, st.blink); cheek(c, hx + 6, hy + 4, 2.8);
     knot(c, nx0 - 4, ny0 + 9);
   }
@@ -318,7 +344,7 @@ const PLUSH = (() => {
   }
 
   function draw(c, id, x, y, t, st = {}) {
-    const vid = id === 'goat' && typeof YANG !== 'undefined' ? YANG.form : id;
+    const vid = id === 'goat' && typeof YANG !== 'undefined' && (typeof TELL === 'undefined' || TELL.T.yang !== false) ? YANG.form : id;
     const ext = typeof ASSETS !== 'undefined' && ASSETS.sprite(vid);
     if (ext) { drawExt(c, ext, vid, x, y, t, st); return; }
     const p = P[vid]; if (!p) return;
@@ -333,7 +359,7 @@ const PLUSH = (() => {
     oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, Wd + 2, Ht + 2);
     oc.setTransform(ps * sx, 0, 0, ps * sy, BX * ps, BT * ps);
     const v = PSEL(id);
-    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else quad(oc, p, id, t, st);
+    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'naga') dragon(oc, p, t, st, true); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else quad(oc, p, id, t, st);
     sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalCompositeOperation = 'copy'; sc.drawImage(OC, 0, 0);
     sc.globalCompositeOperation = 'source-in'; sc.fillStyle = OUTLINE; sc.fillRect(0, 0, Wd, Ht); sc.globalCompositeOperation = 'source-over';
     c.save(); c.translate(x, y);
@@ -345,14 +371,14 @@ const PLUSH = (() => {
     c.restore();
   }
   // Height of the animal's back above its feet, for riders.
-  const back = id => ({ ox: 40, buffalo: 40, horse: 4, dragon: 34, camel: 66, snail: 40 }[id] || 26) * (P[id] ? P[id].s : 1);
+  const back = id => ({ ox: 40, buffalo: 40, horse: 4, dragon: 34, naga: 30, camel: 66, snail: 40 }[id] || 26) * (P[id] ? P[id].s : 1);
   function portrait(cv, id, el) {
     const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     cv.width = (r.width || 96) * d; cv.height = (r.height || 96) * d;
     const c = cv.getContext('2d'); c.scale(d * (r.width || 96) / 96, d * (r.height || 96) / 96);
     ell(c, 48, 82, 26, 5, 'rgba(0,0,0,.12)');
     if (id === 'camel') { c.translate(42, 86); c.scale(.72, .72); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
-    if (id === 'dragon') { c.translate(50, 80); c.scale(.62, .62); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
+    if (id === 'dragon' || id === 'naga') { c.translate(50, 80); c.scale(.62, .62); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
     draw(c, id, 40, 82, 1.3, { run: false, el });
   }
   // Sprite sheets from assets/manifest.json: horizontal strips of frames, facing right, with their own outline.
