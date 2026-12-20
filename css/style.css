@@ -304,3 +304,7 @@ html[data-home-tell=vn] .wlab b,html[data-home-tell=ko] .wlab b,html[data-home-t
 .stk.cu.on{background:#fff8e6}.stk .cuic{height:40px;font-size:28px;display:grid;place-items:center}
 #stk-list{padding-bottom:40px}
 .stk.cu.on span{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+#stk-list,#ny-list{padding-left:20px;padding-right:20px}
+.daily{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:rgba(255,224,138,.16);border:1px solid rgba(255,224,138,.5);border-radius:14px;padding:8px 14px;margin:0 0 12px}
+.daily .pt,.daily-home .pt{width:42px;height:42px;vertical-align:middle;margin-right:6px}
+.daily-home span{display:block;margin:4px 0 10px}

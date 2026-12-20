@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=X6b27fbf0">
+<link rel="stylesheet" href="css/style.css?v=X6b27fccb">
 </head>
 <body>
 <header class="top">
@@ -53,6 +53,7 @@
           <p>Enter a birthday to find its zodiac animal and element.</p>
           <a class="btn" href="#finder">Open the birthday finder</a>
         </div>
+        <div class="finder daily-home" id="daily-home"></div>
         <div class="finder">
           <h2>How is New Year celebrated?</h2>
           <p>The race is a story told at New Year. Find out how each place welcomes the new year: the food, the greetings and the customs.</p>
@@ -77,6 +78,7 @@
   <section id="v-play" hidden>
     <div class="band play">
       <div class="wrap" id="pick">
+        <div class="daily" id="daily-play"></div>
         <h1>Choose your animal</h1>
         <p class="star-total" id="star-total"></p>
         <p>Each animal has its own story, its own special move and its own ending. Or sit back and <button class="btn ghost sm-btn" id="watch-btn" type="button">Watch the whole story</button>, or build a <a class="btn ghost sm-btn" href="#custom">Custom race</a> with animals from every version.</p>
@@ -161,7 +163,7 @@
         <div class="czsteps">
           <div class="czstep"><h2>1. Your animal</h2><div class="czgrid" id="cz-you"></div><div class="czinfo" id="cz-info"></div></div>
           <div class="czstep"><h2>2. Your rivals <span class="small" id="cz-count"></span></h2><p class="row"><button class="btn ghost sm-btn" id="cz-rand" type="button">Pick 11 at random</button> <button class="btn ghost sm-btn" id="cz-legend" type="button">One for each place</button> <button class="btn ghost sm-btn" id="cz-clear" type="button">Clear</button></p><div class="czgrid" id="cz-riv"></div></div>
-          <div class="czstep"><h2>3. The course</h2><select id="cz-course"></select><p class="small" id="cz-course-p"></p></div>
+          <div class="czstep"><h2>3. The course</h2><p class="row"><select id="cz-course" aria-label="Course"></select> <select id="cz-remix" aria-label="Stages"><option value="none">Stages in order</option><option value="shuffle">Shuffle the stages</option><option value="mix">Mix in stages from every telling</option></select> <select id="cz-twist" aria-label="Twist"></select></p><p class="small" id="cz-course-p"></p></div>
           <div class="czstep"><h2>4. Difficulty</h2><div class="seg" id="cz-mode" role="group" aria-label="Difficulty"><button data-m="easy">Easy</button><button data-m="normal">Normal</button><button data-m="legend">Legendary</button></div><p class="small" id="cz-mode-note"></p><label class="optrow"><input type="checkbox" class="opt-cards"> Show a story card at each stage</label><label class="optrow"><input type="checkbox" class="opt-ghost"> Race against my best</label></div>
         </div>
         <p class="row"><button class="btn big" id="cz-go" type="button">Start the custom race</button></p>
@@ -208,18 +210,18 @@
     <p>The Great Race retells the legends of the twelve-year animal cycle as they are told across Asia, each telling in its own way. Each telling’s years begin on its own new year: Lunar New Year dates come from the Chinese lunar calendar, and the others follow their own calendars. <a href="#sources">Our sources, open questions, and how to suggest a correction</a>.</p>
   </div>
 </footer>
-<script src="js/lny.js?v=X6b27fbf0"></script>
-<script src="js/yang.js?v=X6b27fbf0"></script>
-<script src="js/data.js?v=X6b27fbf0"></script>
-<script src="js/tellings.js?v=X6b27fbf0"></script>
-<script src="js/custom.js?v=X6b27fbf0"></script>
-<script src="js/assets.js?v=X6b27fbf0"></script>
-<script src="js/plush.js?v=X6b27fbf0"></script>
-<script src="js/scenes.js?v=X6b27fbf0"></script>
-<script src="js/audio.js?v=X6b27fbf0"></script>
-<script src="js/game.js?v=X6b27fbf0"></script>
-<script src="js/story.js?v=X6b27fbf0"></script>
-<script src="js/narrate.js?v=X6b27fbf0"></script>
-<script src="js/site.js?v=X6b27fbf0"></script>
+<script src="js/lny.js?v=X6b27fccb"></script>
+<script src="js/yang.js?v=X6b27fccb"></script>
+<script src="js/data.js?v=X6b27fccb"></script>
+<script src="js/tellings.js?v=X6b27fccb"></script>
+<script src="js/custom.js?v=X6b27fccb"></script>
+<script src="js/assets.js?v=X6b27fccb"></script>
+<script src="js/plush.js?v=X6b27fccb"></script>
+<script src="js/scenes.js?v=X6b27fccb"></script>
+<script src="js/audio.js?v=X6b27fccb"></script>
+<script src="js/game.js?v=X6b27fccb"></script>
+<script src="js/story.js?v=X6b27fccb"></script>
+<script src="js/narrate.js?v=X6b27fccb"></script>
+<script src="js/site.js?v=X6b27fccb"></script>
 </body>
 </html>

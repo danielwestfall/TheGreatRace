@@ -137,7 +137,7 @@
   }
   // ---- custom race
   const short = T => T.name.replace(/ telling$/, '').replace(/^The /, '');
-  const cz = { player: null, rivals: [], course: 'cn' };
+  const cz = { player: null, rivals: [], course: 'cn', remix: 'none', twist: 'none' };
   const CZ_PLACES = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
   function czRandom() { const ids = CUSTOM.list().map(e => e.id).filter(id => id !== cz.player); for (let i = ids.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; } cz.rivals = ids.slice(0, 11); }
   // one animal for each of the twelve places, drawn from any version (so the rivals make a full cycle)
@@ -163,12 +163,25 @@
     $('#cz-count').textContent = '(' + cz.rivals.length + ' of 11)';
     $('#cz-course').innerHTML = TELLINGS.map(t => '<option value="' + t.id + '"' + (t.id === cz.course ? ' selected' : '') + '>' + esc(short(t)) + ': ' + esc(t.country || '') + '</option>').join('');
     const C = TELLINGS.find(t => t.id === cz.course);
-    $('#cz-course-p').textContent = C.data.regions.map(r => r.name).join(' \u2192 ') + '.';
+    $('#cz-remix').value = cz.remix;
+    $('#cz-twist').innerHTML = Object.entries(CUSTOM.TWISTS).map(([k, v]) => '<option value="' + k + '"' + (k === cz.twist ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('');
+    $('#cz-course-p').textContent = (cz.remix === 'mix' ? 'Five stages picked at random from every telling, then the ' + C.data.regions[C.data.regions.length - 1].name + ' finish.' : cz.remix === 'shuffle' ? 'The stages of this course in a new order each race, ending at ' + C.data.regions[C.data.regions.length - 1].name + '.' : C.data.regions.map(r => r.name).join(' \u2192 ') + '.') + (cz.twist !== 'none' ? ' Twist: ' + CUSTOM.TWISTS[cz.twist].d : '');
     $$('#cz-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
     $('#cz-mode-note').textContent = mode === 'legend' ? 'Legendary: each animal takes its place from one of its versions, chosen at random. Animals with the same place tie, and you must defy fate to finish higher.' : MODE_NOTE[mode];
     $('#cz-go').disabled = !cz.rivals.length;
     paintPortraits($('#v-custom'));
   }
+  // ---- daily race
+  prog.daily = prog.daily || {};
+  function dailyHTML(where) {
+    const d = CUSTOM.daily(), P = CUSTOM.pool(), a = P[d.player].a, C = TELLINGS.find(t => t.id === d.course), best = prog.daily[d.key];
+    const bits = [esc(a.name) + ' on the ' + esc(short(C)) + ' course'];
+    if (d.remix === 'shuffle') bits.push('stages shuffled'); if (d.remix === 'mix') bits.push('stages from every telling'); if (d.twist && d.twist !== 'none') bits.push(esc(CUSTOM.TWISTS[d.twist].name.toLowerCase()));
+    return (where === 'home' ? '<h2>' + esc(d.title) + '</h2>' : '<b>' + esc(d.title) + ':</b> ') + '<span>' + pc(d.player) + bits.join(' · ') + '. A new race every day, the same for everyone.' + (best ? ' Your best today: ' + GAME.ord(best) + '.' : '') + '</span> <button class="btn' + (where === 'home' ? '' : ' sm-btn') + '" data-daily="1" type="button">' + (best ? 'Race again' : 'Race today\u2019s race') + '</button>';
+  }
+  function renderDaily() { for (const [id, w] of [['#daily-home', 'home'], ['#daily-play', 'play']]) { const el = $(id); if (el) { el.innerHTML = dailyHTML(w); paintPortraits(el); } } }
+  function dailyStart() { const d = CUSTOM.daily(); TELL.setCustom(CUSTOM.build(Object.assign({}, d, { rng: CUSTOM.seeded(d.key + 7), daily: d.key }))); mode = 'normal'; refreshAll(); pick = d.player; history.replaceState(null, '', '#play'); show('play'); renderPick(); intro(d.player); }
+  document.addEventListener('click', e => { if (e.target.closest('[data-daily]')) dailyStart(); });
   function czStart() {
     if (!cz.rivals.length) return;
     TELL.setCustom(CUSTOM.build(cz)); refreshAll(); pick = cz.player;
@@ -238,6 +251,7 @@
     return esc(T.festival) + ' ' + y + (T.approx ? ' falls around' : ' falls on') + ' <b>' + MON[d.getMonth()] + ' ' + d.getDate() + '</b>, starting the Year of the ' + five + esc(T.lineup[slot]) + (T.names ? ' <span class="nat">' + esc(T.names[slot]) + '</span>' : '') + '.';
   }
   function renderHome() {
+    try { renderDaily(); } catch (e) {}
     renderElements(); renderFest(); renderChip();
     const T = homeT(), preview = !T.ready;
     $('#t-name').textContent = T.name + (preview ? ' (coming soon)' : '');
@@ -380,6 +394,7 @@
     legend: 'Fate holds every animal to its place in the legend. To finish higher, defy fate: collect every gift and treasure card along the way, and use your power at just the right moment. Stumble, and the animals behind you will slip past.'
   };
   function renderPick() {
+    try { renderDaily(); } catch (e) {}
     $('#grid').innerHTML = ALL.filter(a => a !== TELL.T.extra).map((a, i) => {
       const lock = a.id === 'cat' && !catOpen() && !TELL.T.custom, dn = done(a.id);
       return '<button class="ch' + (pick === a.id ? ' sel' : '') + '" data-id="' + a.id + '"' + (lock ? ' disabled' : '') + ' id="ch-' + a.id + '">' + pc(a.id) +
@@ -464,8 +479,10 @@
     const lp = TELL.T.fatePlace ? TELL.T.fatePlace[r.id] : ANIMALS.indexOf(a) + 1, beat = r.mode === 'legend' ? r.place < r.fate : r.place < lp;
     const won = (r.place <= 3 ? 1 : 0) | (r.allItems ? 2 : 0) | (beat ? 4 : 0), oldStars = starsOf(r.id), newStars = won & ~oldStars;
     prog.stars[pk(r.id)] = oldStars | won;
+    if (TELL.T.daily) prog.daily[TELL.T.daily] = Math.min(prog.daily[TELL.T.daily] || 99, r.place);
     const newCustom = nextCustom(TELL.T.custom ? TELL.T.course : TELL.T.id), newCards = r.cards.filter(c => !prog.cards.includes(c));
     const hadGhost = !!ghosts[ghostKey(r.id)], prevBest = hadGhost ? ghosts[ghostKey(r.id)].t : 0, newBest = saveGhost(r.id, r.time, r.trail);
+    r.cards.forEach(c => { if (!prog.cards.includes(c)) prog.cards.push(c); }); save();
     const lines = Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => '<p>' + esc(ENDINGS[f]) + '</p>').join('');
     const legendPlace = TELL.T.fatePlace ? TELL.T.fatePlace[r.id] : ANIMALS.indexOf(a) + 1;
     const fateLine = r.mode !== 'legend' ? '' : r.place < r.fate ? 'You defied fate! The legend says ' + GAME.ord(r.fate) + ', but you came ' + GAME.ord(r.place) + '.' : r.place === r.fate ? 'Fate held. You came ' + GAME.ord(r.place) + ', just as the legend says' + (r.tied ? ' (a tied place).' : '.') : 'Fate slipped away from you. The legend says ' + GAME.ord(r.fate) + (r.tied ? ' (tied).' : '.');
@@ -558,7 +575,7 @@
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-cards')) setCards(e.target.checked); });
   document.addEventListener('click', e => { if (e.target.id === 'cards-off') { setCards(false); const c = $('#cont'); c && c.click(); } });
   addEventListener('hashchange', route);
-  document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } });
+  document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
   let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);
 
   const boot = d => { if (d && ['easy', 'normal', 'legend'].includes(d.mode)) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };

@@ -30,23 +30,64 @@ const CUSTOM = (() => {
     return Object.entries(g).sort((a, b) => (+a[0].split('|')[0] || 99) - (+b[0].split('|')[0] || 99))
       .map(([k, ts]) => { const [p, n] = k.split('|'); return (+p ? GAME.ord(+p) : 'No place') + ' as the ' + n + ': ' + ts.join(', '); });
   }
-  // Build a telling for one race. cfg: { player, rivals: [ids], course: telling id }
+  // Twists change the rules of one race.
+  const TWISTS = {
+    none: { name: 'No twist', d: '' },
+    low: { name: 'Low gravity', d: 'Everyone jumps high and floats down slowly.' },
+    swift: { name: 'Everyone is speedy', d: 'The whole race runs a quarter faster.' },
+    gifts: { name: 'Gift shower', d: 'Twice as many New Year gifts along the way.' },
+    sleepy: { name: 'Sleepy rivals', d: 'Your rivals keep stopping for little naps.' },
+  };
+  // Course remixes: keep the course, shuffle its stages, or mix in stages from every telling. The last stage (the finish) always stays.
+  function regionsFor(C, remix, rnd) {
+    const regs = C.data.regions.slice(), fin = regs.pop();
+    if (remix === 'shuffle') { const orig = regs.map(r => r.id).join(); for (let i = regs.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [regs[i], regs[j]] = [regs[j], regs[i]]; } if (regs.map(r => r.id).join() === orig) regs.push(regs.shift()); }
+    if (remix === 'mix') {
+      const others = TELLINGS.flatMap(t => t.data.regions.slice(0, -1).map(r => ({ r, t: t.id })));
+      const out = [], used = new Set();
+      while (out.length < 5 && others.length) { const k = rnd() * others.length | 0, e = others.splice(k, 1)[0]; if (used.has(e.t) && used.size < TELLINGS.length - 1) continue; used.add(e.t); out.push(e.r); }
+      return [...out, fin];
+    }
+    return [...regs, fin];
+  }
+  const storyOf = id => { for (const t of TELLINGS) { const v = t.data.story && t.data.story[id]; if (v) return v; } return null; };
+  // Build a telling for one race. cfg: { player, rivals: [ids], course: telling id, remix, twist, rng }
   function build(cfg) {
-    const P = pool(), C = TELLINGS.find(t => t.id === cfg.course) || TELLINGS[0];
+    const P = pool(), C = TELLINGS.find(t => t.id === cfg.course) || TELLINGS[0], rnd = cfg.rng || Math.random;
+    const regions = regionsFor(C, cfg.remix || 'none', rnd);
     const ids = [cfg.player, ...cfg.rivals.filter(id => id !== cfg.player && P[id])];
-    const pickV = id => { const fr = P[id].from; return fr[Math.random() * fr.length | 0]; }; // one version at random
-    const chosen = ids.map(id => { const v = pickV(id); return { id, v, pos: v.pos || 13, r: Math.random() }; });
+    const pickV = id => { const fr = P[id].from; return fr[rnd() * fr.length | 0]; }; // one version at random
+    const chosen = ids.map(id => { const v = pickV(id); return { id, v, pos: v.pos || 13, r: rnd() }; });
     chosen.sort((a, b) => a.pos - b.pos || a.r - b.r);
     const fatePlace = {}, fateFrom = {};
     chosen.forEach((e, i) => { const first = chosen.findIndex(x => x.pos === e.pos); fatePlace[e.id] = first + 1; fateFrom[e.id] = e.v; });
-    const storyAll = {}; for (const [k, v] of Object.entries(C.data.story || {})) if (v && v.all) storyAll[k] = { all: v.all };
+    const storyAll = {}; for (const r of regions) { const v = storyOf(r.id); if (v && v.all) storyAll[r.id] = { all: v.all }; }
     const animals = chosen.map(e => P[e.id].a);
     return Object.assign({}, C, {
-      custom: true, course: C.id, name: 'Custom race', catBonus: false, extra: null, snakeHoof: false,
-      data: { animals, regions: C.data.regions, story: storyAll, moments: {}, choices: {}, cat: null },
+      custom: true, course: C.id, courseKey: C.id + (cfg.remix && cfg.remix !== 'none' ? ':' + regions.map(r => r.id).join('-') : ''), name: cfg.title || 'Custom race', twist: cfg.twist && cfg.twist !== 'none' ? cfg.twist : null, daily: cfg.daily || null, catBonus: false, extra: null, snakeHoof: false,
+      data: { animals, regions, story: storyAll, moments: {}, choices: {}, cat: null },
       sprites: animals.map(a => a.id), lineup: animals.map(a => a.name), names: null, fatePlace, fateFrom,
       ties: id => Object.values(fatePlace).filter(p => p === fatePlace[id]).length > 1
     });
   }
-  return { list, versions, build, pool };
+  // A small seeded random generator, so everyone gets the same daily race.
+  function seeded(n) { return () => { n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // Today's race. On a real New Year day of any telling, it is that telling's New Year race with this year's animal.
+  function daily(date = new Date()) {
+    const key = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate(), rnd = seeded(key);
+    const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    for (const T of TELLINGS.filter(t => t.ready && t.fest)) {
+      let f; try { f = T.fest(date.getFullYear()); } catch (e) { continue; }
+      if (f && day >= new Date(f[0].getFullYear(), f[0].getMonth(), f[0].getDate()) && day <= f[1]) {
+        const slot = TELL.slotOf(TELL.yearOf(T, date)), a = T.data.animals[slot];
+        return { key, festival: T, player: a.id, course: T.id, remix: 'none', twist: 'none', title: 'New Year race: ' + T.festival, rivals: T.data.animals.filter(x => x.id !== a.id).map(x => x.id) };
+      }
+    }
+    const L = list(), courses = TELLINGS.filter(t => t.ready);
+    const player = L[rnd() * L.length | 0].id, course = courses[rnd() * courses.length | 0].id;
+    const ids = L.map(e => e.id).filter(id => id !== player); for (let i = ids.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    const tw = Object.keys(TWISTS), twist = tw[rnd() * tw.length | 0], remix = ['none', 'shuffle', 'mix'][rnd() * 3 | 0];
+    return { key, player, course, remix, twist, title: 'Daily race', rivals: ids.slice(0, 11) };
+  }
+  return { list, versions, build, pool, TWISTS, daily, seeded };
 })();

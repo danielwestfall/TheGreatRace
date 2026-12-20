@@ -52,6 +52,7 @@ const GAME = (() => {
       let cx = r.x0 + r.len * .6; while (inWater(L, cx) && !platAt(L, cx)) cx += 30;
       L.items.push({ x: cx, y: GY - 105, kind: 'card', region: r.id });
     }
+    if (TELL.T.twist === 'gifts') for (const it of L.items.slice()) if (it.kind === 'env') L.items.push({ x: it.x + 70, y: it.y - 26, kind: 'env' }); // gift shower
     return L;
   }
   const inWater = (L, x) => L.water.some(w => x > w.x0 && x < w.x1);
@@ -271,11 +272,12 @@ const GAME = (() => {
     if (p.flyT > 0) { base = 170 * A.land; m = Math.max(m, 1.5); }
     if (p.sprT > 0) { const e = EP[S.el]; m *= p.surf === 'water' && e.xw ? e.xw : e.x; if (Math.random() < .5) puff(p.x - 16, p.y - R(4, 30), 1, e.fx[Math.random() < .5 ? 0 : 1], -40); }
     if (p.leap) m *= 1.8;
+    if (TELL.T.twist === 'swift') m *= 1.25;
     p.vx = base * m; p.x += base * m * dt; p.avg = (p.avg || base) + (base * m - (p.avg || base)) * Math.min(1, dt / 4); // smoothed real speed, for fate
     // vertical
     if (p.flyT > 0) { p.y += (GY - 90 - p.y) * Math.min(1, dt * 4); p.vy = 0; p.ground = false; }
     else {
-      const prevY = p.y; p.vy += G * dt; p.y += p.vy * dt;
+      const prevY = p.y; p.vy += G * (TELL.T.twist === 'low' ? .55 : 1) * dt; p.y += p.vy * dt;
       const pl = inWater(L, p.x) ? platAt(L, p.x) : null; let f;
       if (pl && prevY <= pl.top + 3) f = pl.top; else f = floorAt({ x: p.x, y: Math.min(prevY, p.y), raftT: p.raftT });
       if (f === GY && p.y > GY && p.y - GY < 45 && prevY >= GY - 2) { p.y = GY; } // climbing out of the river
@@ -333,7 +335,8 @@ const GAME = (() => {
     for (const m of r.ms) if (!m.done && r.x >= m.x) { m.done = true; r.pause = m.dur; say(r, m.say, Math.max(2.4, m.dur)); if (m.forever) { r.asleep = true; r.nap = !m.stand; r.stand = !!m.stand; return; } if (r.id === 'cat') r.nap = true; }
     if (r.nap && r.pause <= 0 && !r.asleep) r.nap = false;
     const v = r.mode === 'dash' ? 380 : S.mode === 'legend' ? fateSpeed(r, L) : (inWater(L, r.x) && !FLY(r.id) ? 110 * r.a.water : 170 * r.a.land) * r.k * (1 + .05 * Math.sin(S.t * .9 + r.seed));
-    r.x += v * dt; r.y = rivalY(r, L);
+    if (TELL.T.twist === 'sleepy' && r.mode !== 'dash') { if (!r.napAt) r.napAt = S.t + R(5, 12); if (S.t > r.napAt) { r.napAt = S.t + R(8, 14); r.pause = 1.6; say(r, 'Zzz...', 1.6); } }
+    r.x += v * (TELL.T.twist === 'swift' ? 1.25 : 1) * dt; r.y = rivalY(r, L);
     if (r.x >= L.fin) r.fin = S.raceT;
   }
   // In Legendary, each rival keeps its slot in the legend order relative to you. A rival just ahead
