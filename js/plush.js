@@ -29,6 +29,8 @@ const PLUSH = (() => {
     leopard:{ c:'#e6e1d6', c2:'#fbf8f1', bw:21, bh:12, hr:15, leg:8, ear:'round', tail:'thick', rosettes:1, s:1.05 },
     snail:  { c:'#d9b48a', c2:'#f2dcb8', shell:'#c8742e', s:1 },
     hen:    { c:'#c98a4a', c2:'#e0262e', s:.88 },
+    // Tibetan and Tamu tellings: the Bird, drawn as a Himalayan monal pheasant
+    bird:   { c:'#3a6ad0', c2:'#e8782a', s:.92 },
     camel:  { c:'#c9a06a', c2:'#ead2a8', s:1.25 },
     // Lanna telling: the Asian Elephant, in the Pig's place
     elephant:{ c:'#8f949e', c2:'#c8ccd4', s:1.25 }
@@ -76,6 +78,9 @@ const PLUSH = (() => {
   }
   function cheek(c, x, y, r) { ell(c, x, y, r, r * .7, 'rgba(255,110,120,.35)'); }
   function knot(c, x, y) { // little red Chinese knot charm with a gold tassel
+    if (typeof TELL !== 'undefined' && TELL.id === 'bo') { // a little gold endless knot, one of the eight auspicious symbols
+      c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.strokeStyle = '#e8b830'; c.lineWidth = 1.4; c.strokeRect(-3.4, -3.4, 6.8, 6.8); c.beginPath(); c.moveTo(-3.4, 0); c.lineTo(3.4, 0); c.moveTo(0, -3.4); c.lineTo(0, 3.4); c.stroke(); c.restore();
+      c.strokeStyle = '#d8282a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 5); c.lineTo(x, y + 9); c.stroke(); return; }
     if (typeof TELL !== 'undefined' && TELL.id === 'kz') { // a tumar: a small triangular Kazakh amulet with a tassel
       c.fillStyle = '#c8102e'; c.strokeStyle = '#ffcc3a'; c.lineWidth = .9; c.beginPath(); c.moveTo(x - 4.5, y - 2.5); c.lineTo(x + 4.5, y - 2.5); c.lineTo(x, y + 4); c.closePath(); c.fill(); c.stroke();
       c.strokeStyle = '#2a7ac8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x, y + 9); c.stroke(); return; }
@@ -273,23 +278,25 @@ const PLUSH = (() => {
     knot(c, nx0 - 4, ny0 + 9);
   }
 
-  function rooster(c, p, t, st, hen) {
+  function rooster(c, p, t, st, hen, monal) {
     const ph = st.run ? t * 16 : 0, bob = st.run ? -Math.abs(Math.sin(ph)) * 2 : 0;
     c.strokeStyle = '#f0b429'; c.lineWidth = 3; c.lineCap = 'round';
     for (const s of [1, -1]) { c.beginPath(); c.moveTo(-2 + s * 3, -12 + bob); c.lineTo(-2 + s * 3 + Math.sin(ph) * s * 5, 0); c.stroke(); }
-    const fan = hen ? ['#7a4a22', '#5a3418', '#7a4a22'] : ['#1f5a46', '#2b3f8a', '#c2412a', '#1f5a46'];
-    fan.forEach((f, i) => hen ? ell(c, -15, -26 + bob, 5, 9, f, -1.3 + i * .35) : ell(c, -16, -30 + bob, 6, 16, f, -1.1 + i * .3));
+    const fan = monal ? ['#c8561e', '#e8782a', '#d0662a'] : hen ? ['#7a4a22', '#5a3418', '#7a4a22'] : ['#1f5a46', '#2b3f8a', '#c2412a', '#1f5a46'];
+    if (monal) fan.forEach((f, i) => ell(c, -15, -24 + bob, 6, 11, f, -1.45 + i * .3)); else fan.forEach((f, i) => hen ? ell(c, -15, -26 + bob, 5, 9, f, -1.3 + i * .35) : ell(c, -16, -30 + bob, 6, 16, f, -1.1 + i * .3));
     const by = -24 + bob;
-    ell(c, 0, by, 16, 14, soft(c, 0, by, 16, hen ? p.c : '#f6c35a'));
-    ell(c, -2, by + 2, 10, 7, soft(c, -2, by + 2, 10, hen ? '#8e5a2c' : '#e8542b'), -.2);
+    ell(c, 0, by, 16, 14, soft(c, 0, by, 16, monal ? '#5a3a8a' : hen ? p.c : '#f6c35a'));
+    ell(c, -2, by + 2, 10, 7, soft(c, -2, by + 2, 10, monal ? '#2f8a6a' : hen ? '#8e5a2c' : '#e8542b'), -.2);
+    if (monal) { ell(c, -6, by - 7, 6, 3.5, '#ffffff', -.2); ell(c, 4, by + 8, 9, 5, '#1d1a2a'); }
     if (hen) { c.strokeStyle = 'rgba(90,50,20,.5)'; c.lineWidth = 1; for (const [dx, dy] of [[-8, -6], [-3, -9], [3, -7], [6, 4], [-10, 6]]) { c.beginPath(); c.arc(dx, by + dy, 2.2, .2, 2.9); c.stroke(); } }
     seam(c, [-12, by + 4, 0, by - 6, 12, by + 4]);
     const hx = 11, hy = by - 16;
-    ell(c, hx, hy, 11, 11, soft(c, hx, hy, 11, hen ? mix(p.c, '#ffffff', .15) : p.c));
-    if (hen) for (let i = 0; i < 2; i++) ell(c, hx - 1 + i * 4, hy - 11, 3, 3.4, '#e0262e');
+    ell(c, hx, hy, 11, 11, soft(c, hx, hy, 11, monal ? '#2f9a6a' : hen ? mix(p.c, '#ffffff', .15) : p.c));
+    if (monal) { c.strokeStyle = '#2f9a6a'; c.lineWidth = 1.4; for (const a of [-.5, -.2, .1, .4]) { c.beginPath(); c.moveTo(hx - 2, hy - 9); c.lineTo(hx - 2 + Math.sin(a) * 10, hy - 18 - Math.cos(a) * 2); c.stroke(); ell(c, hx - 2 + Math.sin(a) * 10, hy - 19 - Math.cos(a) * 2, 2.2, 2.2, '#3a7ae0'); } ell(c, hx + 3, hy - 3, 4.4, 4.4, '#4aa0f0'); } // crest of spoon-tipped feathers, blue eye ring
+    else if (hen) for (let i = 0; i < 2; i++) ell(c, hx - 1 + i * 4, hy - 11, 3, 3.4, '#e0262e');
     else for (let i = 0; i < 3; i++) ell(c, hx - 5 + i * 5, hy - 12, 4, 5, '#e0262e');
     c.fillStyle = '#f0b429'; c.beginPath(); c.moveTo(hx + 9, hy - 2); c.lineTo(hx + 17, hy + 1); c.lineTo(hx + 9, hy + 4); c.fill();
-    ell(c, hx + 8, hy + 8, hen ? 2 : 3, hen ? 2.6 : 4, '#e0262e');
+    if (!monal) ell(c, hx + 8, hy + 8, hen ? 2 : 3, hen ? 2.6 : 4, '#e0262e');
     eye(c, hx + 3, hy - 3, 2.4, st.blink); cheek(c, hx + 1, hy + 4, 3);
     knot(c, hx - 8, hy + 10);
   }
@@ -386,7 +393,7 @@ const PLUSH = (() => {
     oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, Wd + 2, Ht + 2);
     oc.setTransform(ps * sx, 0, 0, ps * sy, BX * ps, BT * ps);
     const v = PSEL(id);
-    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'naga') dragon(oc, p, t, st, true); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else if (v === 'elephant') elephant(oc, p, t, st); else quad(oc, p, id, t, st);
+    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'naga') dragon(oc, p, t, st, true); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'bird') rooster(oc, p, t, st, false, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else if (v === 'elephant') elephant(oc, p, t, st); else quad(oc, p, id, t, st);
     sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalCompositeOperation = 'copy'; sc.drawImage(OC, 0, 0);
     sc.globalCompositeOperation = 'source-in'; sc.fillStyle = OUTLINE; sc.fillRect(0, 0, Wd, Ht); sc.globalCompositeOperation = 'source-over';
     c.save(); c.translate(x, y);

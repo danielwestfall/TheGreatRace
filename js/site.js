@@ -271,13 +271,13 @@
     const el = elOf(id);
     $('#ov').innerHTML = '<div class="book intro"><button class="x" id="x" aria-label="Back to the animals">\u00d7</button>' + pc(id, 'mid', el) + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
       '<div class="powers"><div class="move"><span class="key">Animal power · E</span><p><b>' + esc(a.abN) + '.</b> ' + esc(a.abD) + '</p></div><div class="move elp" id="elp"></div></div>' +
-      '<h3 class="elh">' + (TELL.T.elements === 'none' ? 'Choose a bonus power' : 'Choose your element') + '</h3>' + (TELL.T.elements === 'none' ? '<p class="small">This telling does not use the five elements. In the game you can still pick one of these five bonus powers, which come from the Chinese elements.</p>' : '') + '<div class="seg elpick" role="group" aria-label="Element">' + EL_LIST.map(e => '<button data-el="' + e + '" style="--ec:' + ELEMENTS[e].c + '"><span class="han">' + ELEMENTS[e].han + '</span> ' + e + '</button>').join('') + '</div>' +
+      '<h3 class="elh">' + (TELL.T.elements === 'none' ? 'Choose a bonus power' : 'Choose your element') + '</h3>' + (TELL.T.elements === 'tibetan' ? '<p class="small">Tibetan years also have five elements: wood, fire, earth, iron and water, each year male or female.</p>' : '') + (TELL.T.elements === 'none' ? '<p class="small">This telling does not use the five elements. In the game you can still pick one of these five bonus powers, which come from the Chinese elements.</p>' : '') + '<div class="seg elpick" role="group" aria-label="Element">' + EL_LIST.map(e => '<button data-el="' + e + '" style="--ec:' + ELEMENTS[e].c + '">' + (TELL.T.elements === 'tibetan' ? (e === 'Metal' ? 'Iron' : e) : '<span class="han">' + ELEMENTS[e].han + '</span> ' + e) + '</button>').join('') + '</div>' +
       '<p class="pair" id="pair"></p>' +
       '<p class="small">Jump: Space, Up arrow or tap the game. Element power: F or Right arrow. Animal power: E or Shift. Pause: P.</p><p class="row"><button class="btn" id="go">Start the race</button> <button class="btn ghost" id="back">Choose another animal</button> ' + narBtn() + '</p></div>';
     const setEl = e => {
       setElFor(id, e); const E = ELEMENTS[e];
       $('#elp').innerHTML = '<span class="key">' + (TELL.T.elements === 'none' ? 'Bonus power' : 'Element power') + ' · F</span><p><b>' + E.power.n + '.</b> ' + esc(E.power.d) + ' It charges only when you are behind.</p>';
-      $('#pair').innerHTML = TELL.T.elements === 'none' ? '' : '<b>' + e + ' ' + a.name + ' ' + E.han + a.han + ':</b> ' + esc(pairLine(id, e)) + (a.el && e === a.el ? ' <span class="tag">fixed element</span>' : '');
+      $('#pair').innerHTML = TELL.T.elements !== 'five' ? '' : '<b>' + e + ' ' + a.name + ' ' + E.han + a.han + ':</b> ' + esc(pairLine(id, e)) + (a.el && e === a.el ? ' <span class="tag">fixed element</span>' : '');
       $$('#ov [data-el]').forEach(b => b.setAttribute('aria-pressed', b.dataset.el === e));
       const cv = $('#ov canvas.pt'); cv.dataset.el = e; PLUSH.portrait(cv, id, e);
     };

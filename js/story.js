@@ -204,6 +204,48 @@ const STORYMODE = (() => {
       .replace('Last of all, full of sticky rice and very sleepy, came the Elephant.', 'Last of all, still dripping from a bath in the river, came the gentle Elephant.'),
     cast: sc.cast && sc.cast.map(m => Object.assign({}, m, m.id === 'pig' ? { id: 'elephant' } : {}, m.say ? { say: [m.say[0], lnx(m.say[1])] } : {}))
   }));
+  // The Tibetan telling, after "Why Cat Is Not in the Twelve-Year Cycle". The god is never drawn: only his palace and its gate.
+  const BO12 = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'bird', 'dog', 'pig'];
+  const SCENES_BO = [
+    { bg: 'boPalace', ch: 'The god\u2019s message', gate: .6, tib: 1, cam: [0, 40],
+      text: 'Long ago, at the end of the year, a god told all the animals: "Come and wish me a happy New Year on the morning of the first day of the first month. Whoever arrives first will be king of the animals for the year, and the next for the year after, and so on."' },
+    { bg: 'boBarley', ch: 'The god\u2019s message', cam: [0, 60],
+      text: 'The animals were delighted, and every one of them wanted to be first.',
+      cast: BO12.map((id, i) => ({ id, y: id === 'dragon' ? 'air' : '', k: [[0, .05 + i * .08]], say: i === 2 ? [.3, 'I will be first!'] : i === 4 ? [.55, 'No, I will!'] : undefined })) },
+    { bg: 'boBarley', ch: 'The Cat and the Mouse', cam: [60, 80],
+      text: 'But the Cat had forgotten which day it was, so it asked the Mouse. The Mouse told a fib: "It\u2019s the morning of the second day!"',
+      cast: [{ id: 'cat', k: [[0, .58]], say: [.1, 'Which day is it?'] }, { id: 'rat', k: [[0, .4]], say: [.45, 'The second day!'] }] },
+    { bg: 'boBarley', ch: 'Before dawn', cam: [80, 380],
+      text: 'The Ox knew it walked slowly, so it set off before dawn. The tiny Mouse quietly hid on its back. It was so small and light that the Ox never noticed.',
+      cast: [{ id: 'ox', k: [[0, .05], [1, .75]] }, { id: 'rat', ride: 'ox', k: [], say: [.4, 'Shh...'] }] },
+    { bg: 'boRhodo', ch: 'Across the Himalaya', cam: [0, 380],
+      text: 'In our story, the way to the god\u2019s palace crosses the Himalaya, through forests of red rhododendrons. Behind the Ox hurried the Tiger, the Hare and the Dragon.',
+      cast: [{ id: 'ox', k: [[0, .3], [1, .9]] }, { id: 'rat', ride: 'ox', k: [] }, { id: 'tiger', k: [[0, .05], [1, .72]] }, { id: 'rabbit', y: 'hop', k: [[0, -.1], [1, .6]] }, { id: 'dragon', y: 'air', k: [[0, -.25], [1, .5]] }] },
+    { bg: 'boRiver', ch: 'The Yarlung Tsangpo', cam: [0, 380],
+      text: 'The Ox waded steadily across the wide Yarlung Tsangpo, with the Mouse still riding on its back. The Tiger and the Dog swam hard against the icy current.',
+      fx: [{ swirl: .5 }], cast: [{ id: 'ox', y: 'swim', k: [[0, .2], [1, .8]] }, { id: 'rat', ride: 'ox', k: [] }, { id: 'tiger', y: 'swim', k: [[0, .0], [1, .62]], say: [.4, 'So cold!'] }, { id: 'dog', y: 'swim', k: [[0, -.15], [1, .5]] }] },
+    { bg: 'boPeaks', ch: 'Over the high passes', cam: [0, 380],
+      text: 'Up over the high passes of the Himalaya climbed the Snake, the Horse, the Sheep and the Monkey, past cairns and fluttering prayer flags.',
+      fx: [{ snow: .4 }], cast: [{ id: 'horse', k: [[0, .0], [1, .8]] }, { id: 'snake', k: [[0, -.1], [1, .68]] }, { id: 'sheep', k: [[0, -.25], [1, .56]] }, { id: 'monkey', k: [[0, -.4], [1, .44]] }] },
+    { bg: 'boVillage', ch: 'Nearly there', cam: [0, 380],
+      text: 'Through a village of white houses came the Bird, the Dog and the Pig. The god\u2019s palace was close!',
+      cast: [{ id: 'bird', k: [[0, .0], [1, .76]] }, { id: 'dog', k: [[0, -.15], [1, .62]] }, { id: 'pig', k: [[0, -.3], [1, .46]], say: [.6, 'Wait for me!'] }] },
+    { bg: 'boPalace', ch: 'New Year\u2019s morning', gate: .8, tib: 1, cam: [0, 60],
+      text: 'At dawn on New Year\u2019s Day the palace gate opened. The Ox was there first, but the Mouse jumped down from its back and bowed to the god before it! The Ox ran after the Mouse, but could not catch it.',
+      cast: [{ id: 'ox', k: [[0, .05], [.6, .6], [1, .7]] }, { id: 'rat', ride: 'ox', until: .55, y: 'leap', k: [[.55, .56], [.78, .86]], say: [.6, 'Happy New Year!'], n: [.8, 1] }] },
+    { bg: 'boPalace', ch: 'New Year\u2019s morning', gate: .8, tib: 1, cam: [60, 120],
+      text: 'So the Mouse was first and the Ox second. Then came the Tiger, the Hare, the Dragon, the Snake, the Horse and the Sheep.',
+      cast: [{ id: 'tiger', k: [[0, .2], [.3, .72]] }, { id: 'rabbit', y: 'hop', k: [[0, .05], [.4, .64]] }, { id: 'dragon', y: 'air', k: [[.1, -.1], [.5, .56]] }, { id: 'snake', k: [[.2, -.1], [.6, .47]] }, { id: 'horse', k: [[.3, -.1], [.7, .38]] }, { id: 'sheep', k: [[.4, -.1], [.85, .28]] }] },
+    { bg: 'boPalace', ch: 'New Year\u2019s morning', gate: .8, tib: 1, cam: [120, 180],
+      text: 'After them came the Monkey, the Bird, the Dog and, last of all, the Pig.',
+      cast: [{ id: 'monkey', k: [[0, .05], [.4, .68]] }, { id: 'bird', k: [[0, -.03], [.4, .6]] }, { id: 'dog', k: [[0, -.11], [.4, .52]] }, { id: 'pig', k: [[.4, -.15], [1, .4]], say: [.7, 'Made it!'] }] },
+    { bg: 'boPalace', ch: 'The twelve animals', gate: .5, tib: 1, cam: [180, 180], recap: 1,
+      text: 'Ever since, these twelve have taken turns to be king of the animals, one each year: Mouse, Ox, Tiger, Hare, Dragon, Snake, Horse, Sheep, Monkey, Bird, Dog and Pig.',
+      cast: BO12.map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]], y: id === 'dragon' ? 'air' : '' })) },
+    { bg: 'boPalace', ch: 'And the Cat?', gate: .82, tib: 1, cam: [180, 240],
+      text: 'The Cat arrived on the second day. "You don\u2019t even know the day!" said the gatekeeper. "Go away, and come back when you have washed your face!" The Cat still hopes to be made king one day, so it washes its face carefully, all day and all night.',
+      cast: [{ id: 'cat', k: [[0, -.15], [.45, .6], [.6, .6], [1, .3]], say: [.5, 'Oh no! A day late!'] }] }
+  ];
   // The Kazakh telling: who will see the sunrise first? The race east across the country is this game's own addition.
   const KZ12 = ['rat', 'ox', 'leopard', 'rabbit', 'snail', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'boar'];
   const SCENES_KZ = [
@@ -241,7 +283,7 @@ const STORYMODE = (() => {
       text: 'And the Camel? It had been so busy being proud that it was left without a year. Even so, Kazakhs honour the Camel, and another legend says it became a sacred animal.',
       cast: [{ id: 'camel', k: [[0, .2], [1, .5]], say: [.5, 'Oh dear...'] }] }
   ];
-  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : SCENES);
+  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : TELL.id === 'bo' ? SCENES_BO : SCENES);
 
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
@@ -282,7 +324,7 @@ const STORYMODE = (() => {
     else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang' || sc.bg === 'jpAlps' || sc.bg === 'koSeorak') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
     else SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, false);
     if (sc.sun != null) SCENE.sunrise(c, camX + sc.sun * W - 60, now);
-    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
+    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else if (sc.tib) SCENE.tibGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
     for (const sx of sc.stones || []) { const x = camX + sx * W; c.fillStyle = '#a49e94'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 30, GY + 6, 60, 40, 12); c.fill(); c.stroke(); }
     for (const f of sc.fx || []) if (f.basket) basket(camX + f.basket * W, GY);
     c.restore();
@@ -388,5 +430,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

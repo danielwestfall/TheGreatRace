@@ -526,6 +526,10 @@ const GAME = (() => {
     if (it.kind === 'env' && TELL.T.id === 'jp') { // otoshidama: a small decorated paper envelope tied with a red and white cord
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#fff6ee'; c.strokeStyle = '#2a1712'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.stroke();
       c.fillStyle = '#f4a0b8'; c.beginPath(); c.arc(-2, 5, 3, 0, 7); c.arc(3, 2, 2.5, 0, 7); c.fill(); c.fillStyle = '#d2141e'; c.fillRect(-8, -4, 16, 3); c.restore(); }
+    else if (it.kind === 'env' && TELL.T.id === 'bo') { // a khata: a white silk scarf offered at Losar
+      c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1; c.fillStyle = '#fffdf6';
+      c.beginPath(); c.moveTo(-9, -12); c.quadraticCurveTo(0, -4, 9, -12); c.lineTo(7, 12); c.lineTo(3, 9); c.lineTo(0, 13); c.lineTo(-3, 9); c.lineTo(-7, 12); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(200,180,140,.8)'; c.beginPath(); c.moveTo(-5, -4); c.lineTo(-4, 8); c.moveTo(5, -4); c.lineTo(4, 8); c.stroke(); c.restore(); }
     else if (it.kind === 'env' && TELL.T.id === 'tai') { // tung: a paper flag like those placed on sand chedis at Lanna new year
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(-6, -13); c.lineTo(-6, 14); c.stroke();
       c.fillStyle = '#e0306a'; c.beginPath(); c.moveTo(-6, -12); c.lineTo(7, -12); c.lineTo(7, 8); c.lineTo(.5, 4); c.lineTo(-6, 8); c.closePath(); c.fill(); c.stroke();
@@ -562,6 +566,7 @@ const GAME = (() => {
     if (f > x0 - 300 && f < x1 + 300) { // the Jade Emperor's heavenly gate
       if (TELL.T.gate === 'shrine') { SCENE.shrineGate(c, f, t); return; }
       if (TELL.T.gate === 'sun') { SCENE.sunrise(c, f, t); return; }
+      if (TELL.T.gate === 'bo') { SCENE.tibGate(c, f, t); return; }
       if (TELL.T.gateStyle) { SCENE.heavenGate(c, f, t, TELL.T.gateLabel, TELL.T.latin, TELL.T.gateStyle); return; }
       for (let i = 0; i < 9; i++) SCENE.cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
       c.fillStyle = '#b3001b'; for (const dx of [-10, 50, 150, 210]) c.fillRect(f + dx, GY - 190, 16, 190);

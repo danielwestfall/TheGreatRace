@@ -114,6 +114,8 @@ const JP_ANIMALS = CN.animals.map(a => {
     fact: 'The Japanese saying ino-shishi moshin, "rushing ahead like a wild boar", describes charging straight at a goal without stopping.',
     intro: 'You do not like to turn or stop. Once you start running, you charge straight ahead!',
     end: 'In the Japanese legend, the Wild Boar charged in twelfth.' }));
+  if (a.id === 'snake') return clone(a, Object.assign(base, { ab: 'swim', abN: 'Slither', abD: 'Slither through the water at top speed.', legend: 'The Snake slithered quietly along all night and came sixth.', other: 'In the Chinese telling the Snake hides on the Horse\u2019s hoof.', intro: 'You have no legs, but you are quick and quiet. Slither along, and do not let the others leave you behind!', end: 'In the Japanese legend, the Snake came sixth.' }));
+  if (a.id === 'horse') return clone(a, Object.assign(base, { legend: 'The Horse galloped hard and came seventh.', other: 'In the Chinese telling a Snake hides on the Horse\u2019s hoof.', intro: 'You are the fastest runner on land. The god\u2019s hall is far, but you love to gallop!', end: 'In the Japanese legend, the Horse came seventh.' }));
   if (a.id === 'monkey') return clone(a, Object.assign(base, { legend: 'The Monkey and the Dog quarrelled all the way to the god\u2019s hall, so the Rooster walked between them to keep the peace. That is why the Monkey, the Rooster and the Dog come ninth, tenth and eleventh.' }));
   if (a.id === 'rooster') return clone(a, Object.assign(base, { legend: 'The Rooster walked between the quarrelling Monkey and Dog to keep them apart, and came tenth.' }));
   if (a.id === 'dog') return clone(a, Object.assign(base, { legend: 'The Dog quarrelled with the Monkey all the way, with the Rooster walking between them, and came eleventh.',
@@ -166,7 +168,7 @@ const JP_CHOICES = {
 };
 Object.assign(ENDINGS, {
   toldTruth: 'You told the Cat the right day, and it came to the greeting too. In the legend the Rat fibbed, and that is why cats chase rats.',
-  toldFib: 'You told the Cat the wrong day, just like the Rat in the legend. The Cat arrived on January 2, a day too late.'
+  toldFib: 'You told the Cat the wrong day, just like the Rat in the legend. The Cat arrived a day too late.'
 });
 
 // ---------- Korean telling (Seollal) ----------
@@ -444,6 +446,86 @@ const LN_MOMENTS = Object.fromEntries(Object.entries(TH_MOMENTS).filter(([k]) =>
 const LN_CHOICES = { ox: TH_CHOICES.ox, dog: TH_CHOICES.dog, naga: TH_CHOICES.naga,
   elephant: { r: 2, f: .4, q: 'The river is cool and you love a bath. Stop for a quick splash?', a: [{ t: 'Splash!', flag: 'splash', pause: 2, boost: 6 }, { t: 'Keep going', flag: 'noSplash' }] } };
 
+// ---------- Tibetan telling (Losar) ----------
+// Losar by the Phugpa calendar, after S. Janson, "Tibetan Calendar Mathematics" (epoch E806). Checked against his table.
+// The story follows "Why Cat Is Not in the Twelve-Year Cycle" (Bu bzhi, Qinghai Popular Literature 4, 1986; Tibetan and Himalayan Library).
+const PHUGPA = (() => {
+  const m1 = 167025 / 5656, m0 = 2015501 + 4783 / 5656, s1 = 65 / 804, s0 = 743 / 804, a1 = 253 / 3528, a0 = 475 / 3528, frac = x => x - Math.floor(x);
+  const tab = (T, half) => x => { const P = 2 * half; x = ((x % P) + P) % P; let sg = 1; if (x >= half) { x -= half; sg = -1; } if (x > half / 2) x = half - x;
+    const i = Math.floor(x), f = x - i; return sg * (T[i] + (i + 1 < T.length ? (T[i + 1] - T[i]) * f : 0)); };
+  const moonTab = tab([0, 5, 10, 15, 19, 22, 24, 25], 14), sunTab = tab([0, 6, 10, 11], 6);
+  const trueJD = (d, n) => n * m1 + d * m1 / 30 + m0 + moonTab(28 * frac(n * a1 + d / 28 + a0)) / 60 - sunTab(12 * frac(n * s1 + d * s1 / 30 + s0 - .25)) / 60;
+  const jdToMD = J => { const a = J + 32044, b = Math.floor((4 * a + 3) / 146097), c = a - Math.floor(146097 * b / 4), d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * d / 4), m = Math.floor((5 * e + 2) / 153);
+    return md(m + 3 - 12 * Math.floor(m / 10), e - Math.floor((153 * m + 2) / 5) + 1); };
+  const cache = {};
+  // Losar of the year that begins in Gregorian year Y: the day after day 30 of the regular 12th month of the year before.
+  return { losar: Y => cache[Y] || (cache[Y] = jdToMD(Math.floor(trueJD(30, Math.floor((67 * (12 * (Y - 1 - 806) + 9) + 78) / 65))) + 1)) };
+})();
+const BO_NAMES = { rat: ['བྱི་བ་', 'jiwa'], ox: ['གླང་', 'lang'], tiger: ['སྟག་', 'tak'], rabbit: ['ཡོས་', 'yö'], dragon: ['འབྲུག་', 'druk'], snake: ['སྦྲུལ་', 'drul'],
+  horse: ['རྟ་', 'ta'], goat: ['ལུག་', 'luk'], monkey: ['སྤྲེལ་', 'trel'], rooster: ['བྱ་', 'ja'], dog: ['ཁྱི་', 'khyi'], pig: ['ཕག་', 'pak'] };
+const BO_SEEN = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+const BO_FACT = {
+  ox: 'On the high plateau, the yak, a shaggy cousin of the ox, gives Tibetan families milk, butter, wool and leather, and carries their loads.',
+  tiger: 'Tigers live in the forests below the Himalaya, in Bhutan, Nepal and India. In Bhutan they have been seen high in the mountains.',
+  rabbit: 'In a Buddhist story told across Asia, a kind hare offered itself as food to a hungry traveller, and its picture was placed in the Moon.',
+  dragon: 'Bhutan\u2019s own name for itself, Druk Yul, means the Land of the Thunder Dragon, and a dragon is on its flag.',
+  snake: 'Drul is the Tibetan word for snake.',
+  horse: 'Lungta, "wind horse", prayer flags show a horse carrying a jewel. Their prayers are said to be carried away on the wind.',
+  goat: 'Herders drive great flocks of sheep and goats across the high pastures, and spin their wool into thread for blankets and clothes.',
+  monkey: 'An old Tibetan story says the Tibetan people are descended from a monkey and a mountain ogress.',
+  rooster: 'In the Tibetan cycle the tenth year is simply the Bird (ja), often shown as a rooster. In this game it is drawn as a Himalayan monal, a bright pheasant of the high mountains.',
+  dog: 'Big, shaggy Tibetan mastiffs have guarded nomads\u2019 tents and herds for centuries.',
+  pig: 'Pak is the Tibetan word for pig.' };
+const BO_ANIMALS = CN.animals.map((a, i) => {
+  const [bo, ph] = BO_NAMES[a.id], o = { han: bo, py: ph, friends: a.friends.map(f => ({ goat: 'sheep', rooster: 'bird' }[f] || f)), fact: BO_FACT[a.id] || a.fact,
+    intro: 'On the last day of the year, a god has told all the animals: come and wish me a happy New Year on the morning of the first day. Whoever arrives first will be king of the animals for a year.' };
+  const nm = { rat: 'Mouse', rabbit: 'Hare', goat: 'Sheep', rooster: 'Bird' }[a.id] || a.name;
+  o.legend = 'The ' + nm + ' was ' + BO_SEEN[i] + ' to reach the god\u2019s palace on New Year\u2019s morning.'; o.end = 'In the Tibetan story, the ' + nm + ' came ' + BO_SEEN[i] + '.';
+  o.other = { rat: 'In the Chinese telling the Rat rides across a river on the Ox\u2019s back.', ox: 'In the Chinese telling the Ox knowingly carries the Rat. In the Tibetan story it never notices the Mouse.' }[a.id] || 'The Tibetan story does not say how the ' + nm + ' made its way to the palace.';
+  if (a.id === 'rat') Object.assign(o, { name: 'Mouse', legend: 'The Mouse told the Cat the wrong day. Then it hid on the slow Ox\u2019s back, and when the palace gate opened on New Year\u2019s morning it jumped down and bowed to the god first.',
+    fact: 'Jiwa, the Mouse, begins every twelve-year cycle.', intro: o.intro + ' Your friend the Cat has forgotten which day it is, and is asking you...', end: 'In the Tibetan story, the Mouse hid on the Ox\u2019s back and jumped down to greet the god first.' });
+  if (a.id === 'ox') Object.assign(o, { legend: 'The Ox walked slowly, so it set off before dawn. It never noticed the tiny Mouse riding on its back, and came second.', intro: o.intro + ' You walk slowly, so you set off before dawn. Something light has just landed on your back... probably a leaf.' });
+  if (a.id === 'rabbit') o.name = 'Hare';
+  if (a.id === 'snake') Object.assign(o, { ab: 'swim', abN: 'Slither', abD: 'Slither through the water at top speed.', intro: o.intro + ' You have no legs, but you are quick and quiet.', other: 'In the Chinese telling the Snake hides on the Horse\u2019s hoof.' });
+  if (a.id === 'horse') Object.assign(o, { intro: o.intro + ' You are the fastest runner on land!', other: 'In the Chinese telling a Snake hides on the Horse\u2019s hoof.' });
+  if (a.id === 'goat') return clone(a, Object.assign(o, { id: 'sheep', name: 'Sheep', get legend() { return 'The Sheep was eighth to reach the god\u2019s palace on New Year\u2019s morning.'; }, get end() { return 'In the Tibetan story, the Sheep came eighth.'; }, other: 'In China the same character can mean a goat, a sheep or a ram. In Tibet the eighth year is the Sheep (luk).', get fact() { return BO_FACT.goat; } }));
+  if (a.id === 'rooster') return clone(a, Object.assign(o, { id: 'bird', name: 'Bird' }));
+  return clone(a, o);
+});
+const BO_REGIONS = [
+  { id: 'bo-barley', mech: 'terraces', bg: 'boBarley', name: 'Barley fields near Lhasa', place: 'Lhasa, Tibet', len: 2600,
+    fact: 'Barley grows high on the Tibetan plateau, more than 3,500 metres above the sea. Roasted barley flour, tsampa, is a Tibetan staple.',
+    about: 'Golden barley fields fill the valleys around Lhasa, below bare brown mountains. Strings of prayer flags flutter over the passes and rooftops.' },
+  { id: 'bo-rhodo', mech: 'bamboo', bg: 'boRhodo', name: 'A rhododendron forest', place: 'Sikkim, India', len: 2600,
+    fact: 'In spring, Himalayan rhododendron forests bloom red, pink and white. The rhododendron is Nepal\u2019s national flower and Sikkim\u2019s state tree.',
+    about: 'On the southern slopes of the Himalaya, mossy rhododendron and bamboo forests cover the hills, with snowy peaks above.' },
+  { id: 'bo-river', mech: 'river', bg: 'boRiver', name: 'The Yarlung Tsangpo', place: 'Southern Tibet', len: 3600,
+    fact: 'The Yarlung Tsangpo flows east across Tibet and becomes the Brahmaputra in India. People once crossed it in round coracle boats made of yak hide.',
+    about: 'The Yarlung Tsangpo is one of the highest big rivers in the world. Its wide valley is the old heart of Tibet.' },
+  { id: 'bo-peaks', mech: 'peaks', bg: 'boPeaks', name: 'The high Himalaya', place: 'Chomolungma (Mount Everest)', len: 2800,
+    fact: 'Chomolungma, Mount Everest, is the highest mountain on Earth at 8,849 metres. It stands on the border of Nepal and Tibet.',
+    about: 'The Himalaya, "the abode of snow", stretch 2,400 kilometres across Asia. Prayer flags and stone cairns mark the high passes.' },
+  { id: 'bo-village', mech: 'town', bg: 'boVillage', name: 'A Ladakhi village', place: 'Ladakh, India', len: 2600,
+    fact: 'Ladakhi houses are flat-roofed and whitewashed, with firewood and hay stacked on the roof for the long winter. White chortens (stupas) stand along the paths.',
+    about: 'Ladakh, high in the far north of India, is a land of Tibetan Buddhist culture, with monasteries perched on rocky hills above green barley fields.' },
+  { id: 'bo-palace', mech: 'palace', bg: 'boPalace', name: 'The god\u2019s palace in the clouds', place: 'Above the Himalaya', len: 2200,
+    fact: 'Tibetan buildings have walls that slope inwards as they rise, painted white, with a band of dark red near the top and gold ornaments on the roof.',
+    about: 'In the story the palace gate opens on New Year\u2019s morning. The god is never seen, only his palace and its gatekeeper.' }
+];
+const BO_STORY = {
+  'bo-barley': { all: 'On the last day of the year, a god told the animals: whoever wishes me a happy New Year first, on the morning of the first day, will be king of the animals for a year. Before dawn, they set off across the barley fields!',
+    ox: 'You walk slowly, so you set off before dawn, while the others are still asleep.', rat: 'You are riding quietly on the Ox\u2019s back. It has no idea you are there. Shh!' },
+  'bo-rhodo': { all: 'In our story the way to the palace crosses the Himalaya. First comes a forest of rhododendrons, bright with red flowers.' },
+  'bo-river': { all: 'The great Yarlung Tsangpo river lies ahead. Every animal must find its own way across.', tiger: 'You are strong, but the current pushes hard. Swim with all your might!', dog: 'The water is icy cold! Paddle fast!' },
+  'bo-peaks': { all: 'The path climbs over the high passes of the Himalaya, past cairns and fluttering prayer flags. Mind the gaps!' },
+  'bo-village': { all: 'The race hurries through a village of white houses with firewood stacked on their roofs. The god\u2019s palace is close now!' },
+  'bo-palace': { all: 'New Year\u2019s morning! The palace gate is opening. Who will greet the god first?', rat: 'The Ox is almost at the gate. Now! Jump down and dash ahead!' }
+};
+const BO_MOMENTS = { tiger: [{ r: 2, f: .3, dur: 0, say: 'This current is strong!' }], rabbit: [{ r: 2, f: .2, dur: 0, say: 'Hop, hop, hop!' }], horse: [{ r: 3, f: .5, dur: 0, say: 'Nobody is faster!' }], dog: [{ r: 2, f: .45, dur: 0, say: 'Brrr, cold!' }] };
+const BO_CHOICES = {
+  rat: { r: 0, f: 0, q: 'Your friend the Cat has forgotten which day the New Year greeting is. It asks you. What will you tell it?',
+    a: [{ t: 'The truth: the first day', flag: 'toldTruth' }, { t: 'A fib: the second day', flag: 'toldFib' }] } };
+
 // ---------- the tellings ----------
 const TELLINGS = [
   { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
@@ -487,7 +569,7 @@ const TELLINGS = [
     where: 'Japan.', starts: 'January 1. Japan has celebrated New Year on January 1 since it adopted the Gregorian calendar in 1873.', elements: 'five',
     lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Rooster', 'Dog', 'Wild boar'], names: ['子 ne', '丑 ushi', '寅 tora', '卯 u', '辰 tatsu', '巳 mi', '午 uma', '未 hitsuji', '申 saru', '酉 tori', '戌 inu', '亥 i'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'boar'],
-    start: () => md(1, 1), fest: y => [new Date(y, 0, 1), new Date(y, 0, 3)], deco: 'jp', country: 'Japan', envName: 'お年玉', hub: '十二支', gate: 'shrine', ratHost: 'ox', catBonus: false,
+    start: () => md(1, 1), fest: y => [new Date(y, 0, 1), new Date(y, 0, 3)], deco: 'jp', country: 'Japan', envName: 'お年玉', hub: '十二支', gate: 'shrine', ratHost: 'ox', catBonus: false, snakeHoof: false,
     data: { animals: JP_ANIMALS, regions: JP_REGIONS, story: JP_STORY, moments: JP_MOMENTS, choices: JP_CHOICES, cat: null },
     lead: 'Long ago, a god wrote to all the animals: the first twelve to greet him on New Year\u2019s morning would each be king of the animals for a year. Play as any of them, race through real places in Japan, and find out how the zodiac came to be.',
     stagesP: 'The race runs from the tea fields below Mount Fuji, through Kyoto and the snowy Alps, to the god\u2019s hall at the top of a path of torii gates.',
@@ -521,15 +603,20 @@ const TELLINGS = [
     stagesP: 'The race runs from the rice fields of the Chiang Mai valley, through the hill forests and across the Mekong, up Doi Suthep and through old Chiang Mai, to a golden hall above Doi Tung.',
     minute: ['The race is told in northern Thailand much as in the rest of Thailand: the Rat rode the Ox and leapt off to come first, the Naga stopped to bring rain, and the Snake hid on the Horse’s hoof. But in Lanna the twelfth year often belongs to the gentle Elephant instead of the Pig.', 'Lanna people believe each year’s animal has its own birth-year temple, such as Phra That Doi Suthep for the Goat and Phra That Doi Tung for the Elephant, and many visit theirs at the new year.'],
     places: 'Stages: rice fields of the Chiang Mai valley, a hill forest, the Mekong, Doi Suthep, the old city of Chiang Mai, and a golden hall above Doi Tung.' },
-  { id: 'bo', name: 'Tibetan telling', native: 'བོད', festival: 'Losar', greet: ['', 'Losar Tashi Delek: Happy New Year'],
-    frame: 'At the end of the year a god calls the animals. The Cat is a day late, so the god sends it away to wash its face, and the Cat has been washing its face ever since.',
+  { id: 'bo', ready: true, name: 'Tibetan telling', native: 'བོད', festival: 'Losar', greet: ['ལོ་གསར་བཀྲ་ཤིས་བདེ་ལེགས།', 'Losar Tashi Delek: Happy New Year'],
+    frame: 'At the end of the year a god calls the animals to wish him a happy New Year. The Mouse tells the Cat the wrong day and rides to the palace hidden on the Ox\u2019s back. The Cat arrives a day late and is sent away to wash its face, and it has been washing its face ever since.',
     where: 'Tibet, Bhutan, Ladakh, Sikkim and the Himalayan communities of Nepal and India, and Tibetan Buddhists worldwide.',
-    starts: 'Losar, the first day of the Tibetan lunar year. It often falls on the same day as Chinese New Year, but can be a month later, so people born in January to March should check an almanac.',
-    elements: 'tibetan', check: 'Losar dates need a table; the finder shows a caution for January to March birthdays.',
-    lineup: ['Mouse', 'Ox', 'Tiger', 'Hare', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Bird', 'Dog', 'Pig'], names: ['བྱི་བ་', 'གླང་', 'སྟག་', 'ཡོས་', 'འབྲུག་', 'སྦྲུལ་', 'རྟ་', 'ལུག་', 'སྤྲེ་', 'བྱ་', 'ཁྱི་', 'ཕག་'],
+    starts: 'Losar, the first day of the Tibetan year, worked out here by the Phugpa calendar used in Tibet and by most Tibetans. It falls in February or early March, often on the same day as Chinese New Year but sometimes a month later. Bhutan and some traditions (such as Tsurphu) can differ by a day or so.',
+    elements: 'tibetan',
+    lineup: ['Mouse', 'Ox', 'Tiger', 'Hare', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Bird', 'Dog', 'Pig'], names: ['བྱི་བ་', 'གླང་', 'སྟག་', 'ཡོས་', 'འབྲུག་', 'སྦྲུལ་', 'རྟ་', 'ལུག་', 'སྤྲེལ་', 'བྱ་', 'ཁྱི་', 'ཕག་'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'bird', 'dog', 'pig'],
-    start: y => lnyMD(y), approx: true, fest: null, deco: 'bo', country: 'Tibet and the Himalayas', hub: 'Lo-tak', hubLatin: 1,
-    places: 'Planned stages: barley fields of the Yarlung valley, a rhododendron forest, the Yarlung Tsangpo river, high mountain passes, a monastery village, and a palace in the clouds.' },
+    start: y => PHUGPA.losar(y), fest: y => { const s = PHUGPA.losar(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 2)]; }, deco: 'bo', country: 'Tibet and the Himalaya', hub: 'ལོ་སྐོར་', hubLatin: 1,
+    data: { animals: BO_ANIMALS, regions: BO_REGIONS, story: BO_STORY, moments: BO_MOMENTS, choices: BO_CHOICES, cat: null }, ratHost: 'ox', catBonus: false,
+    gate: 'bo', envName: 'khata', latin: true, snakeHoof: false, startLabel: 'Start', yang: false,
+    lead: 'Long ago a god told the animals: the first to wish him a happy New Year would be king of the animals for a year. Play as any of them, race across the Himalaya, and find out how the twelve-year cycle came to be.',
+    stagesP: 'In our story the race runs from the barley fields of Lhasa, through a rhododendron forest and across the Yarlung Tsangpo, over the high Himalaya and through a Ladakhi village, to the god\u2019s palace in the clouds.',
+    minute: ['A god told the animals that whoever wished him a happy New Year first would be king of the animals for a year. The Mouse told the Cat the wrong day, then hid on the slow Ox\u2019s back and jumped down first at the palace gate. The others came in turn: Tiger, Hare, Dragon, Snake, Horse, Sheep, Monkey, Bird, Dog and Pig.', 'And the Cat? It came a day late, and the gatekeeper sent it away to wash its face. It still hopes to be made king one day, so it washes its face carefully, day and night.'],
+    places: 'Stages: barley fields near Lhasa, a rhododendron forest, the Yarlung Tsangpo, the high Himalaya, a Ladakhi village, and the god\u2019s palace in the clouds.' },
   { id: 'mn', name: 'Mongolian telling', native: 'Монгол', festival: 'Tsagaan Sar', greet: ['Сар шинэдээ сайхан шинэлээрэй', 'Sar shinedee saikhan shineleerei: Happy New Month'],
     frame: 'The cycle follows the Tibetan one, with the Cow and the Hen. Mongolian tales also tell of the Camel who lost its year to the Mouse.',
     where: 'Mongolia, and Mongolic peoples such as the Buryats and Kalmyks.', starts: 'Tsagaan Sar, the lunar new year, which often falls near Losar.', elements: 'tibetan', check: 'Tsagaan Sar dates need a table.',
