@@ -26,3 +26,7 @@ python3 -m http.server
 - `js/scenes.js`, `js/plush.js` — scene and character drawing
 - `js/audio.js`, `js/narrate.js` — music and narration
 - `js/site.js`, `js/lny.js` — page navigation, birthday finder, Lunar New Year dates
+
+## Tellings
+
+All eleven tellings are playable, each with its own animals, stages, story mode and new-year date: Chinese, Vietnamese, Korean, Japanese, Thai, Lanna, Tibetan (Losar by the Phugpa calendar), Mongolian (Tsagaan Sar by the Mongolian calendar), Kazakh, Tamu (Gurung) and the Buddha's gathering. See docs/TELLINGS_PLAN.md for sources and what still needs checking.

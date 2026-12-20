@@ -304,6 +304,35 @@ const STORYMODE = (() => {
       text: 'At midnight they reach the fire, just in time to say goodbye to the old lho and welcome the new one. Happy Tamu Lhosar!',
       cast: TM12.map((id, i) => ({ id, y: id === 'garuda' ? 'air' : '', k: [[0, -.2 - i * .05], [.8, .04 + i * .05]] })) }
   ];
+  // The Buddha's gathering. The Buddha is never drawn: his presence is shown only as soft light and a lotus.
+  const BD12 = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
+  const SCENES_BD = [
+    { bg: 'bdKushi', ch: 'The Buddha\u2019s message', gate: .6, lotus: 1, cam: [0, 40],
+      text: 'Long ago, before the Buddha left this world, he sent a message to all the animals: "Come and say goodbye."' },
+    { bg: 'bdLumbini', ch: 'Only twelve came', cam: [0, 60],
+      text: 'Many animals were too busy, or did not listen. Only twelve set out: the Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, {N}, Monkey, Rooster, Dog and Pig.',
+      cast: BD12.map((id, i) => ({ id, y: id === 'dragon' ? 'air' : '', k: [[0, .05 + i * .08]] })) },
+    { bg: 'bdSal', ch: 'Through the sal forest', cam: [0, 380],
+      text: 'In our story they set off from Lumbini, where the Buddha was born, and travelled through forests of sal trees, which Buddhists hold sacred.',
+      cast: [{ id: 'ox', k: [[0, .1], [1, .8]] }, { id: 'rat', k: [[0, .0], [1, .7]] }, { id: 'tiger', k: [[0, -.15], [1, .6]] }, { id: 'rabbit', y: 'hop', k: [[0, -.3], [1, .5]] }] },
+    { bg: 'bdGanga', ch: 'The wide river', cam: [0, 380],
+      text: 'In some tellings a wide river lay in the way. The clever Rat asked the kind Ox for a ride, and the Ox carried it across. The Tiger fought the current, and the Dragon flew over the water.',
+      fx: [{ swirl: .5 }], cast: [{ id: 'ox', y: 'swim', k: [[0, .1], [1, .75]] }, { id: 'rat', ride: 'ox', k: [], say: [.4, 'Thank you, Ox!'] }, { id: 'tiger', y: 'swim', k: [[0, -.05], [1, .6]] }, { id: 'dragon', y: 'air', k: [[0, -.2], [1, .9]] }] },
+    { bg: 'bdVulture', ch: 'Over the hills', cam: [0, 380],
+      text: 'On they went, over the rocky hills around Vulture Peak, where the Buddha had often taught.',
+      cast: [{ id: 'horse', k: [[0, .0], [1, .82]] }, { id: 'snake', k: [[0, -.12], [1, .68]] }, { id: 'goat', k: [[0, -.24], [1, .56]] }, { id: 'monkey', k: [[0, -.36], [1, .46]] }] },
+    { bg: 'bdBodhgaya', ch: 'Past the Bodhi tree', cam: [0, 380],
+      text: 'They passed Bodh Gaya, where the Buddha had become enlightened under the Bodhi tree. Behind came the Rooster, the Dog and the Pig.',
+      cast: [{ id: 'rooster', k: [[0, .0], [1, .74]] }, { id: 'dog', k: [[0, -.14], [1, .6]] }, { id: 'pig', k: [[0, -.3], [1, .44]] }] },
+    { bg: 'bdKushi', ch: 'The gathering', gate: .8, lotus: 1, cam: [0, 60],
+      text: 'At last they reached the grove of sal trees at Kushinagar. The Rat jumped down from the Ox\u2019s back and arrived first, then the Ox, then the Tiger.',
+      cast: [{ id: 'ox', k: [[0, .05], [.6, .55], [1, .6]] }, { id: 'rat', ride: 'ox', until: .5, y: 'leap', k: [[.5, .52], [.78, .72]], n: [.8, 1] }, { id: 'tiger', k: [[.4, -.15], [1, .4]] }] },
+    { bg: 'bdKushi', ch: 'Twelve years', gate: .5, lotus: 1, cam: [60, 60], recap: 1,
+      text: 'To thank the twelve animals for coming, the Buddha named a year after each one, in the order they arrived: Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, {N}, Monkey, Rooster, Dog and Pig.',
+      cast: BD12.map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]], y: id === 'dragon' ? 'air' : '' })) },
+    { bg: 'bdLumbini', ch: 'Other tellings', cam: [60, 120],
+      text: 'Other tellings say the animals were invited to the Buddha\u2019s birthday, or to a New Year feast. In every version, only twelve came, and each was given a year.' }
+  ];
   // The Kazakh telling: who will see the sunrise first? The race east across the country is this game's own addition.
   const KZ12 = ['rat', 'ox', 'leopard', 'rabbit', 'snail', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'boar'];
   const SCENES_KZ = [
@@ -341,7 +370,7 @@ const STORYMODE = (() => {
       text: 'And the Camel? It had been so busy being proud that it was left without a year. Even so, Kazakhs honour the Camel, and another legend says it became a sacred animal.',
       cast: [{ id: 'camel', k: [[0, .2], [1, .5]], say: [.5, 'Oh dear...'] }] }
   ];
-  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : TELL.id === 'bo' ? SCENES_BO : TELL.id === 'mn' ? SCENES_MN : TELL.id === 'tamu' ? SCENES_TAMU : SCENES);
+  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : TELL.id === 'bo' ? SCENES_BO : TELL.id === 'mn' ? SCENES_MN : TELL.id === 'tamu' ? SCENES_TAMU : TELL.id === 'buddha' ? SCENES_BD : SCENES);
 
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
@@ -382,7 +411,7 @@ const STORYMODE = (() => {
     else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang' || sc.bg === 'jpAlps' || sc.bg === 'koSeorak') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
     else SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, false);
     if (sc.sun != null) SCENE.sunrise(c, camX + sc.sun * W - 60, now);
-    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else if (sc.tib) SCENE.tibGate(c, camX + sc.gate * W - 105, now); else if (sc.lhosar) SCENE.lhosarGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
+    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else if (sc.tib) SCENE.tibGate(c, camX + sc.gate * W - 105, now); else if (sc.lhosar) SCENE.lhosarGate(c, camX + sc.gate * W - 105, now); else if (sc.lotus) SCENE.lotusGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
     for (const sx of sc.stones || []) { const x = camX + sx * W; c.fillStyle = '#a49e94'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 30, GY + 6, 60, 40, 12); c.fill(); c.stroke(); }
     for (const f of sc.fx || []) if (f.basket) basket(camX + f.basket * W, GY);
     c.restore();
@@ -488,5 +517,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : id === 'tamu' ? SCENES_TAMU : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : id === 'tamu' ? SCENES_TAMU : id === 'buddha' ? SCENES_BD : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

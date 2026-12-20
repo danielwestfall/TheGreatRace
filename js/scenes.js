@@ -19,7 +19,8 @@ const SCENE = (() => {
     lnFields: ['#f2b88a', '#fff2d4'], lnMekong: ['#b0d4e2', '#fff0d8'], lnSuthep: ['#c4d8e8', '#f8f0e0'], lnCity: ['#f2a07a', '#ffe6c0'],
     boBarley: ['#8ec4ee', '#fdf2dc'], boRhodo: ['#c8dcc0', '#f8f2e0'], boRiver: ['#94c4ec', '#fbf0dc'], boPeaks: ['#9cc0ec', '#f4f0f4'], boVillage: ['#9ccaee', '#fcf2e0'], boPalace: ['#f4b070', '#ffeec8'],
     mnSteppe: ['#f4a98a', '#ffeccc'], mnGobi: ['#a8d0ec', '#fff0d8'], mnOrkhon: ['#a8d4ec', '#f6f4dc'], mnAltai: ['#bcd0ec', '#f6ecec'], mnCamp: ['#a8d4ec', '#f6f4dc'], mnHill: ['#e98a7a', '#ffd89a'],
-    tmTerraces: ['#9ccaee', '#fdf2dc'], tmRiver: ['#a8d0e8', '#f8f0e0'], tmPeaks: ['#9cc0ec', '#f6f0ec'], tmVillage: ['#a8cce8', '#fbf0e0'], tmHall: ['#2a2a5a', '#e88a5a']
+    tmTerraces: ['#9ccaee', '#fdf2dc'], tmRiver: ['#a8d0e8', '#f8f0e0'], tmPeaks: ['#9cc0ec', '#f6f0ec'], tmVillage: ['#a8cce8', '#fbf0e0'], tmHall: ['#2a2a5a', '#e88a5a'],
+    bdLumbini: ['#a8d4ec', '#fbf4dc'], bdSal: ['#c8e0b4', '#f8f4e0'], bdGanga: ['#f4b48a', '#fff0d0'], bdVulture: ['#c8d4e8', '#fbf0e0'], bdBodhgaya: ['#f4c08a', '#fff2d8'], bdKushi: ['#f6c080', '#fff4d8']
   };
   // ground: lip on top of the path, soil, soil stripe
   const GROUND = {
@@ -33,7 +34,8 @@ const SCENE = (() => {
     lnFields: ['#9cc84a', '#9a6a40', '#845a36'], lnMekong: ['#b0b45a', '#8f7257', '#7a604a'], lnSuthep: ['#7aac5a', '#806a54', '#6c5846'], lnCity: ['#d8c4a0', '#9a5a3a', '#844a30'],
     boBarley: ['#d8b85a', '#9a7a52', '#846846'], boRhodo: ['#7aa84a', '#7a5a3c', '#664a30'], boRiver: ['#b8b07a', '#8f7a60', '#7a6650'], boPeaks: ['#d4ccc0', '#9a9086', '#857b72'], boVillage: ['#d8cbb4', '#9a8268', '#846e56'], boPalace: ['#f4ead8', '#8a2a2a', '#702020'],
     mnSteppe: ['#9cc84a', '#8a6a48', '#765a3c'], mnGobi: ['#e0a86a', '#b8683a', '#9a5430'], mnOrkhon: ['#8cbf4a', '#8a6a48', '#765a3c'], mnAltai: ['#fbfcff', '#8a8078', '#766c64'], mnCamp: ['#8cbf4a', '#8a6a48', '#765a3c'], mnHill: ['#a8c858', '#8a6a3a', '#74582e'],
-    tmTerraces: ['#8cbf4a', '#9a6a40', '#845a36'], tmRiver: ['#9cb85a', '#8a7058', '#76604b'], tmPeaks: ['#b8b4ac', '#8e8a84', '#7a766f'], tmVillage: ['#b8b0a4', '#7a7068', '#665c56'], tmHall: ['#c8b898', '#6a4a30', '#583c26']
+    tmTerraces: ['#8cbf4a', '#9a6a40', '#845a36'], tmRiver: ['#9cb85a', '#8a7058', '#76604b'], tmPeaks: ['#b8b4ac', '#8e8a84', '#7a766f'], tmVillage: ['#b8b0a4', '#7a7068', '#665c56'], tmHall: ['#c8b898', '#6a4a30', '#583c26'],
+    bdLumbini: ['#9cc84a', '#9a6a40', '#845a36'], bdSal: ['#7aac4a', '#7a5a3c', '#664a30'], bdGanga: ['#d8c898', '#a8805a', '#906c4a'], bdVulture: ['#c8b08a', '#9a7a5a', '#846648'], bdBodhgaya: ['#e0d0a8', '#a87850', '#906444'], bdKushi: ['#f4e8c8', '#c89a4a', '#a8803a']
   };
 
   function sky(c, W, rid, nid, k) {
@@ -1110,6 +1112,82 @@ const SCENE = (() => {
     c.fillStyle = '#ffe08a'; c.font = '700 17px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('Tamu Lhosar', f + 105, GY - 129); c.textAlign = 'start';
     prayerFlags(c, f - 10, GY - 196, f + 210, GY - 196, 34, t, 1.1);
   }
+  // ---- The Buddha's gathering: pilgrimage places of India and Nepal. The Buddha is never drawn.
+  function salTree(c, x, base, s, trunk, leaf) { c.strokeStyle = trunk; c.lineWidth = 5 * s; c.beginPath(); c.moveTo(x, base); c.lineTo(x + 2 * s, base - 64 * s); c.stroke();
+    c.fillStyle = leaf; for (const [dx, dy, rx, ry] of [[0, -78, 22, 16], [-18, -64, 16, 12], [18, -66, 16, 12], [0, -94, 14, 11]]) { c.beginPath(); c.ellipse(x + dx * s, base + dy * s, rx * s, ry * s, 0, 0, 7); c.fill(); } }
+  function mahabodhi(c, x, base, s, col, shade, gold) { // the tall stepped tower of the Mahabodhi Temple
+    c.fillStyle = col; c.fillRect(x - 34 * s, base - 22 * s, 68 * s, 22 * s);
+    c.beginPath(); c.moveTo(x - 20 * s, base - 22 * s); c.lineTo(x - 8 * s, base - 120 * s); c.lineTo(x + 8 * s, base - 120 * s); c.lineTo(x + 20 * s, base - 22 * s); c.closePath(); c.fill();
+    c.strokeStyle = shade; c.lineWidth = 1.5 * s; for (let k = 1; k < 9; k++) { const y = base - 22 * s - k * 11 * s, hw = 20 * s - k * 1.4 * s; c.beginPath(); c.moveTo(x - hw, y); c.lineTo(x + hw, y); c.stroke(); }
+    for (const dx of [-28, 28]) { c.fillStyle = col; c.beginPath(); c.moveTo(x + dx * s - 6 * s, base - 22 * s); c.lineTo(x + dx * s, base - 46 * s); c.lineTo(x + dx * s + 6 * s, base - 22 * s); c.closePath(); c.fill(); }
+    c.fillStyle = gold; c.beginPath(); c.arc(x, base - 124 * s, 4 * s, 0, 7); c.fill(); c.fillRect(x - 1 * s, base - 138 * s, 2 * s, 12 * s);
+  }
+  function whiteTemple(c, x, base, s, wall, shade) { c.fillStyle = wall; c.fillRect(x - 30 * s, base - 30 * s, 60 * s, 30 * s); c.fillStyle = shade; c.fillRect(x - 30 * s, base - 34 * s, 60 * s, 4 * s); c.fillRect(x - 6 * s, base - 16 * s, 12 * s, 16 * s); c.fillStyle = wall; c.beginPath(); c.moveTo(x - 10 * s, base - 34 * s); c.lineTo(x, base - 46 * s); c.lineTo(x + 10 * s, base - 34 * s); c.fill(); }
+  function ghats(c, camX, W, pf, y, col, shade) { c.fillStyle = col; c.fillRect(0, y, W, 18); c.strokeStyle = shade; c.lineWidth = 1.2; for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(0, y + k * 4.5); c.lineTo(W, y + k * 4.5); c.stroke(); }
+    each(camX, W, pf, 220, (x, i) => { if (hash(i + 3) < .6) { c.fillStyle = shade; c.fillRect(x, y - 34, 26, 34); c.beginPath(); c.moveTo(x - 2, y - 34); c.lineTo(x + 13, y - 50); c.lineTo(x + 28, y - 34); c.fill(); } }); }
+  function lotusPond(c, camX, W, pf, y, t) { c.fillStyle = 'rgba(120,180,200,.5)'; c.fillRect(0, y, W, 14); each(camX, W, pf, 50, (x, i) => { if (hash(i) < .6) lotus(c, x, y + 6, 1); }); }
+  Object.assign(FAR, {
+    bdLumbini(c, camX, W, t) {
+      const H = (col, d) => haze('bdLumbini', col, d);
+      sun(c, W * .76, 110, 28, '#fff6dc', 'rgba(255,236,190,.6)');
+      each(camX, W, .02, 160, (x, i) => snowPeak(c, x, 210, 200 + hash(i) * 60, 60 + hash(i + 1) * 30, H('#9aa4c4', .6), H('#8a94b4', .6), H('#ffffff', .4))); // the Himalaya, far to the north
+      c.fillStyle = H('#a6cc5a', .35); c.fillRect(0, 230, W, 80);
+      each(camX, W, .1, 900, (x) => { whiteTemple(c, x + 200, 250, 1, H('#fbf8f2', .3), H('#c8b898', .3)); prayerFlags(c, x + 120, 226, x + 290, 230, 14, t); }); // the white Maya Devi Temple, where the Buddha was born
+      lotusPond(c, camX, W, .16, 258, t);
+      each(camX, W, .26, 120, (x, i) => { if (hash(i + 2) < .6) salTree(c, x, 298, 1, H('#6a4a30', .15), H('#4f8a3a', .15)); });
+    },
+    bdSal(c, camX, W, t) {
+      const H = (col, d) => haze('bdSal', col, d);
+      ridge(c, camX, W, .04, 220, 50, H('#8aa880', .5), 2, false);
+      each(camX, W, .1, 50, (x, i) => salTree(c, x, 252, .8 + hash(i) * .3, H('#6a4a30', .4), H('#5f9a4a', .4)));
+      beams(c, W, 'rgba(255,250,215,.3)');
+      mistBand(c, W, 248, 24, 'rgba(250,250,230,.8)');
+      each(camX, W, .3, 90, (x, i) => salTree(c, x, 300, 1.3 + hash(i + 2) * .3, H('#5a3a22', .15), H('#4a7a32', .15)));
+    },
+    bdGanga(c, camX, W, t) {
+      const H = (col, d) => haze('bdGanga', col, d);
+      sun(c, W * .7, 160, 34, '#fff0c8', 'rgba(255,220,160,.7)');
+      ghats(c, camX, W, .08, 240, H('#d8b48a', .15), H('#a8865e', .15)); // stone steps down to the river
+      c.fillStyle = H('#9ab8c0', .3); c.fillRect(0, 258, W, 40);
+      c.fillStyle = 'rgba(255,230,180,.5)'; each(camX, W, .2, 90, x => c.fillRect(x, 270 + (x % 3) * 6, 26, 2));
+      each(camX, W, .24, 480, (x, i) => { if (hash(i + 6) < .7) longTail(c, x, 284 + Math.sin(t + i) * 1.5, 1, H('#6a4a2a', .15), t); });
+    },
+    bdVulture(c, camX, W, t) {
+      const H = (col, d) => haze('bdVulture', col, d);
+      sun(c, W * .3, 100, 24, '#fffaf0', 'rgba(255,250,230,.6)');
+      ridge(c, camX, W, .03, 210, 80, H('#a8987a', .5), 3, true); // the rocky hills around Rajgir
+      each(camX, W, .08, 120, (x, i) => peak(c, x, 246, 70 + hash(i) * 40, 60 + hash(i + 1) * 40, H('#b89a7a', .35), H('#9a7e60', .35), H('#e8d8c0', .3)));
+      { const x = W * .58 - camX * .008; c.fillStyle = H('#fbf8f2', .3); c.fillRect(x - 12, 196, 24, 10); } // a small shrine on the peak
+      cloudBank(c, camX, W, .16, 268, 'rgba(255,255,255,.85)', 22);
+      each(camX, W, .26, 60, (x, i) => { c.fillStyle = H('#7a8a4a', .15); c.beginPath(); c.arc(x, 290, 14 + hash(i) * 6, 0, 7); c.fill(); });
+    },
+    bdBodhgaya(c, camX, W, t) {
+      const H = (col, d) => haze('bdBodhgaya', col, d);
+      sun(c, W * .74, 130, 30, '#fff0c8', 'rgba(255,220,160,.6)');
+      each(camX, W, .08, 800, (x) => { mahabodhi(c, x + 200, 252, 1, H('#d8b890', .35), H('#b8966e', .35), H('#e8b830', .3)); salTree(c, x + 300, 252, 1.2, H('#6a4a30', .35), H('#4f8a3a', .35)); }); // the Mahabodhi Temple and the Bodhi tree
+      c.fillStyle = H('#e8d4a8', .3); c.fillRect(0, 252, W, 50);
+      each(camX, W, .3, 140, (x, i) => { if (hash(i + 3) < .5) chorten(c, x, 298, 1, H('#f4ead8', .12), H('#d8a838', .12)); });
+      each(camX, W, .3, 300, (x, i) => { if (hash(i + 6) < .6) prayerFlags(c, x, 246, x + 180, 252, 16, t); });
+    },
+    bdKushi(c, camX, W, t) {
+      const H = (col, d) => haze('bdKushi', col, d);
+      sun(c, W * .62, 150, 40, '#fff4d0', 'rgba(255,230,160,.7)');
+      each(camX, W, .1, 160, (x, i) => salTree(c, x, 254, 1, H('#6a4a30', .35), H('#5f9a4a', .35)));
+      mistBand(c, W, 254, 22, 'rgba(255,240,200,.8)');
+      each(camX, W, .3, 70, (x, i) => { if (hash(i + 2) < .6) lotus(c, x, 296, 1.3); });
+    }
+  });
+  // The finish of the Buddha's gathering: twin sal trees, soft golden light and a lotus. No figure is drawn.
+  function lotusGate(c, f, t) {
+    const x = f + 100, g = c.createRadialGradient(x, GY - 90, 10, x, GY - 90, 170); g.addColorStop(0, 'rgba(255,240,190,.95)'); g.addColorStop(.5, 'rgba(255,225,150,.45)'); g.addColorStop(1, 'rgba(255,220,140,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, GY - 90, 170, 0, 7); c.fill();
+    for (const dx of [-70, 270]) salTree(c, f + dx, GY, 2.1, '#6a4a30', '#5f9a4a');
+    c.fillStyle = '#f4ead8'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 70, GY - 18, 140, 18, 4); c.fill(); c.stroke();
+    for (let i = 0; i < 7; i++) { const a = -Math.PI + (i + .5) / 7 * Math.PI, r = 34, px = x + Math.cos(a) * r * .9, py = GY - 22 + Math.sin(a) * r * .55;
+      c.fillStyle = i % 2 ? '#f6b8c8' : '#f4a0b8'; c.beginPath(); c.ellipse(px, py, 9, 22, a + Math.PI / 2, 0, 7); c.fill(); c.stroke(); }
+    c.fillStyle = '#ffd24a'; c.beginPath(); c.arc(x, GY - 34, 6, 0, 7); c.fill();
+    for (let i = 0; i < 8; i++) { const k = (t * .2 + i / 8) % 1; c.fillStyle = 'rgba(255,240,180,' + (1 - k) * .8 + ')'; c.beginPath(); c.arc(x + Math.sin(i * 2.3) * 60, GY - 60 - k * 120, 2.5, 0, 7); c.fill(); }
+  }
   // The Tibetan palace gate at the finish: white walls leaning in, a dark red band, gold roof ornaments. The god is never drawn.
   function tibGate(c, f, t) {
     for (let i = 0; i < 9; i++) cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
@@ -1157,7 +1235,7 @@ const SCENE = (() => {
       return;
     }
     c.fillStyle = soil; c.fillRect(x0, GY, x1 - x0, 110);
-    if (rid === 'wall' || rid === 'vnHoiAn' || rid === 'koHanok' || rid === 'thSukhothai' || rid === 'lnCity' || rid === 'boVillage' || rid === 'tmVillage' || rid === 'tmHall') { // stone walkway: mortar lines in brick courses
+    if (rid === 'wall' || rid === 'vnHoiAn' || rid === 'koHanok' || rid === 'thSukhothai' || rid === 'lnCity' || rid === 'boVillage' || rid === 'tmVillage' || rid === 'tmHall' || rid === 'bdBodhgaya') { // stone walkway: mortar lines in brick courses
       c.strokeStyle = 'rgba(80,60,50,.35)'; c.lineWidth = 1;
       for (let y = GY + 22, r = 0; y < 400; y += 16, r++) { c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); for (let x = Math.ceil(x0 / 40) * 40 + (r % 2) * 20; x < x1; x += 40) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 16); c.stroke(); } }
     } else {
@@ -1169,7 +1247,7 @@ const SCENE = (() => {
     c.fillStyle = mix(lip, '#ffffff', .35); c.fillRect(x0, GY - 2, x1 - x0, 3);
     c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, GY - 2); c.lineTo(x1, GY - 2); c.stroke();
     c.strokeStyle = 'rgba(42,23,18,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x0, GY + 10); c.lineTo(x1, GY + 10); c.stroke();
-    if (rid === 'palace' || rid === 'vnHue' || rid === 'jpHall' || rid === 'koPalace' || rid === 'thHall' || rid === 'boPalace') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
+    if (rid === 'palace' || rid === 'vnHue' || rid === 'jpHall' || rid === 'koPalace' || rid === 'thHall' || rid === 'boPalace' || rid === 'bdKushi') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
   }
   // The dark edge where the path stops at a river bank or a cliff.
   function edge(c, x, dir) { c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, GY - 2); c.lineTo(x, GY + 14); c.stroke(); }
@@ -1208,5 +1286,5 @@ const SCENE = (() => {
     emperor(c, f + 105, GY - 20);
     if (style !== 'th') for (const dx of [0, 216]) lantern(c, f + dx + 8, GY - 160, 1.2, t);
   }
-  return { sky, far, near, ground, edge, lantern, roof, cloud, GY, hash, INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, prayerFlags, pagoda, panda };
+  return { sky, far, near, ground, edge, lantern, roof, cloud, GY, hash, INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, lotusGate, prayerFlags, pagoda, panda };
 })();

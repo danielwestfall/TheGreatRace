@@ -670,6 +670,50 @@ const TM_STORY = {
   'tm-hall': { all: 'Midnight is coming, and the fire is lit. One last dash to welcome the new lho!' }
 };
 
+// ---------- The Buddha's gathering ----------
+// A story frame told across Buddhist Asia (e.g. Columbia University's Asia for Educators; SCMP): before the Buddha left
+// this world he called the animals to say goodbye; only twelve came, and he named a year after each in the order they
+// arrived. Some tellings add a river to cross, or make it his birthday or a New Year feast. The Buddha is never drawn.
+const BD_SEEN = KZ_SEEN;
+const BD_ANIMALS = CN.animals.map((a, i) => {
+  const nm = a.short || a.name, o = { legend: 'The ' + nm + ' was ' + BD_SEEN[i] + ' to arrive at the gathering, so the ' + BD_SEEN[i] + ' year was named after it.',
+    end: 'In this telling, the ' + nm + ' was ' + BD_SEEN[i] + ' to come and say goodbye.',
+    intro: 'The Buddha has sent a message to all the animals: come and say goodbye. Only a few have set out. In our game, the twelve hurry across India to the grove of sal trees at Kushinagar.',
+    other: 'In the Chinese telling the Jade Emperor holds a race across a river. Some tellings of the Buddha\u2019s gathering also have a river to cross.' };
+  if (a.id === 'rat') Object.assign(o, { legend: 'In tellings with a river to cross, the clever Rat rode on the kind Ox\u2019s back and jumped ashore first, so it was first to arrive and leads the twelve years.', intro: o.intro + ' You are small, but the kind Ox is going too...' });
+  if (a.id === 'ox') Object.assign(o, { legend: 'The kind Ox carried the little Rat across the river and came second.' });
+  if (a.id === 'goat') return clone(a, Object.assign(o, { get legend() { return 'The ' + YANG.name + ' was eighth to arrive at the gathering, so the eighth year was named after it.'; } }));
+  return clone(a, o);
+});
+const BD_REGIONS = [
+  { id: 'bd-lumbini', mech: 'terraces', bg: 'bdLumbini', name: 'Lumbini', place: 'Rupandehi, Nepal', len: 2600,
+    fact: 'Lumbini, in southern Nepal, is where the Buddha was born, about 2,500 years ago. A stone pillar put up by the emperor Ashoka in 249 BCE marks the spot. It is a UNESCO World Heritage Site.',
+    about: 'Today Lumbini has a white temple over the birthplace, a sacred pond, and monasteries built by Buddhists from many countries.' },
+  { id: 'bd-sal', mech: 'bamboo', bg: 'bdSal', name: 'A sal forest', place: 'The Terai', len: 2600,
+    fact: 'Sal trees are sacred to Buddhists. The Buddha is said to have been born, and to have passed away, beneath sal trees.',
+    about: 'Tall sal forests cover the Terai, the low, warm plains along the foot of the Himalaya in Nepal and India.' },
+  { id: 'bd-ganga', mech: 'river', bg: 'bdGanga', name: 'The Ganges', place: 'Near Varanasi', len: 3600,
+    fact: 'At Sarnath, near Varanasi on the Ganges, the Buddha gave his first teaching.',
+    about: 'The wide Ganges flows across northern India. Stone steps called ghats lead down to the water in its riverside cities.' },
+  { id: 'bd-vulture', mech: 'peaks', bg: 'bdVulture', name: 'Vulture Peak', place: 'Rajgir, Bihar', len: 2800,
+    fact: 'The Buddha often taught on Vulture Peak (Gridhrakuta), a rocky hill above Rajgir.',
+    about: 'Rocky, forested hills ring the old city of Rajgir, once the capital of the kingdom of Magadha.' },
+  { id: 'bd-bodhgaya', mech: 'town', bg: 'bdBodhgaya', name: 'Bodh Gaya', place: 'Bihar', len: 2600,
+    fact: 'At Bodh Gaya, the Buddha became enlightened while meditating under a Bodhi tree. The Mahabodhi Temple there is a UNESCO World Heritage Site.',
+    about: 'Pilgrims from all over the world come to Bodh Gaya, and monasteries from many countries stand around the temple.' },
+  { id: 'bd-kushi', mech: 'palace', bg: 'bdKushi', name: 'The grove at Kushinagar', place: 'Kushinagar, Uttar Pradesh', len: 2200,
+    fact: 'Kushinagar is where the Buddha passed away, in a grove between two sal trees. Buddhists call this his parinirvana.',
+    about: 'In this telling, the twelve animals came here to say goodbye. The Buddha is never drawn: only the grove, the light and a lotus.' }
+];
+const BD_STORY = {
+  'bd-lumbini': { all: 'The Buddha has asked all the animals to come and say goodbye. In our game, the twelve set off from Lumbini, where he was born.', rat: 'You are small, but the kind Ox is going too. Stay close to it.' },
+  'bd-sal': { all: 'The path winds through a forest of tall sal trees, sacred to Buddhists.' },
+  'bd-ganga': { all: 'In some tellings, a wide river lay in the way. Every animal must find its own way across the Ganges.', rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will carry you?', ox: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.', tiger: 'The current is strong. Swim with all your might!' },
+  'bd-vulture': { all: 'The path climbs over the rocky hills around Vulture Peak, where the Buddha often taught. Mind the gaps!' },
+  'bd-bodhgaya': { all: 'On through Bodh Gaya, past the great Mahabodhi Temple and the Bodhi tree. The grove is close now!' },
+  'bd-kushi': { all: 'The grove of sal trees at Kushinagar is just ahead, glowing with a soft golden light. Hurry to say goodbye!', rat: 'The Ox is almost there. Jump down and dash ahead!' }
+};
+
 // ---------- the tellings ----------
 const TELLINGS = [
   { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
@@ -803,13 +847,18 @@ const TELLINGS = [
     stagesP: 'In our game the race runs from the terraced hills of Lamjung, through a rhododendron forest and across the Marsyangdi, below the Annapurna range and through Ghandruk, to the Lhosar celebration.',
     minute: ['The Tamu count time in a lhokhor of twelve lho: the Garuda, Snake, Horse, Sheep, Monkey, Bird, Dog, Deer, Mouse, Cow, Tiger and Cat. Each year at Tamu Lhosar, on the 15th of Poush, they say goodbye to the old lho at midnight and welcome the new one.', 'The tradition does not tell a race. In this game the twelve lho animals race through the Gurung homeland below the Annapurna mountains to welcome the new year.'],
     places: 'Stages: the terraced hills of Lamjung, a rhododendron forest, the Marsyangdi River, below the Annapurna range, the stone village of Ghandruk, and the Lhosar celebration.' },
-  { id: 'buddha', name: 'The Buddha\u2019s gathering', native: '', festival: '', greet: ['', ''],
-    frame: 'The Buddha calls all the animals to him before he leaves the world, and only twelve come to say goodbye. He names a year after each, in the order they arrive. Some tellings make it his birthday or a New Year feast.',
+  { id: 'buddha', ready: true, name: 'The Buddha\u2019s gathering', native: '', festival: '', greet: ['', ''],
+    frame: 'Before the Buddha left this world, he called all the animals to come and say goodbye. Only twelve came, and he named a year after each, in the order they arrived. Some tellings add a river to cross, or make it his birthday or a New Year feast.',
     where: 'Told across many Buddhist countries, including China, Japan, Korea and Vietnam. It is a different story frame, not a separate calendar.',
     starts: 'Uses the calendar of the country where it is told.', elements: 'five',
     lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'],
-    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'], start: y => lnyMD(y), calendar: false, fest: null, deco: 'cn', country: 'Asia', hub: '12', hubLatin: 1,
-    places: 'Planned stages: the same journey across a wide river, ending at a gathering in the Himalayas rather than a heavenly palace.' }
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'], start: y => lnyMD(y), calendar: false, fest: null, deco: 'cn', country: 'India and Nepal', hub: '12', hubLatin: 1,
+    data: { animals: BD_ANIMALS, regions: BD_REGIONS, story: BD_STORY, moments: { tiger: [{ r: 2, f: .3, dur: 0, say: 'This current is strong!' }], rabbit: [{ r: 2, f: .2, dur: 0, say: 'Hop, hop, hop!' }] }, choices: {}, cat: null }, ratHost: 'ox', catBonus: false,
+    snakeHoof: false, gate: 'lotus', envName: 'lotus', latin: true, startLabel: 'Start',
+    lead: 'Before the Buddha left this world, he called all the animals to say goodbye, and named a year after each of the twelve who came. Play as any of them and travel through the Buddhist pilgrimage places of India and Nepal.',
+    stagesP: 'In our game the journey runs from Lumbini, where the Buddha was born, through a sal forest and across the Ganges, past Vulture Peak and Bodh Gaya, to the grove at Kushinagar.',
+    minute: ['Before the Buddha left this world, he called all the animals to come and say goodbye. Only twelve came: the Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Goat, Monkey, Rooster, Dog and Pig. To thank them, he named a year after each, in the order they arrived.', 'In some tellings there was a wide river to cross, and the clever Rat rode across on the kind Ox\u2019s back. Other tellings make it the Buddha\u2019s birthday, or a New Year feast.'],
+    places: 'Stages: Lumbini, a sal forest, the Ganges, Vulture Peak, Bodh Gaya, and the grove at Kushinagar.' }
 ];
 
 // ---------- choosing a telling ----------
