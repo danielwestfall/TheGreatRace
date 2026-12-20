@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{var t=localStorage.getItem("gr-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Great Race: the zodiac animals’ New Year story</title>
 <meta name="claude:search" content="A free browser game and storybook about the race of the twelve zodiac animals, as the New Year story is told in China, Vietnam, Korea, Japan, Tibet, Mongolia and Kazakhstan, and in the Buddha's gathering. Play as plush-toy animals through real places, learn each place's New Year customs, collect stickers, race your ghost, take the daily race, build custom races with animals from every version, play with a friend on one keyboard, and find your own zodiac animal and element.">
@@ -27,8 +28,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="css/fonts.css?v=X6b2803e6">
-<link rel="stylesheet" href="css/style.css?v=X6b2803e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Great Race">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/fonts.css?v=X6b280cb8">
+<link rel="stylesheet" href="css/style.css?v=X6b280cb8">
 </head>
 <body>
 <header class="top">
@@ -130,14 +135,14 @@
         </div>
       </div>
     </div>
-    <div class="ov" id="ov" hidden></div>
+    <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Game window" hidden></div>
   </section>
 
   <section id="v-animals" hidden>
     <div class="band">
       <div class="wrap">
         <h1>The twelve animals</h1>
-        <p>In the order they reached the Jade Emperor, plus the Cat who missed the race.</p>
+        <p id="animals-p">In the order they reached the Jade Emperor, plus the Cat who missed the race.</p>
         <div class="cards" id="all-animals"></div>
       </div>
     </div>
@@ -157,7 +162,7 @@
     <div class="band hero">
       <div class="wrap">
         <h1>Find your zodiac animal</h1>
-        <p class="lead">Your animal comes from the year you were born, and your element comes from the last digit of that year. The zodiac year starts at Lunar New Year, not January 1.</p>
+        <p class="lead" id="finder-lead">Your animal comes from the year you were born, and your element comes from the last digit of that year. The zodiac year starts at Lunar New Year, not January 1.</p>
         <form class="finder" id="finder-form">
           <label for="bday">Birthday</label>
           <div class="row"><input type="date" id="bday" min="1901-01-01" max="2099-12-31"> <button class="btn" type="submit">Find my animal</button></div>
@@ -211,7 +216,7 @@
         <li>your chosen telling, your stars and best places, and your daily race results;</li>
         <li>your stickers (treasure cards and New Year customs) and your unlocked charms;</li>
         <li>ghosts: recordings of your fastest run for each animal and course;</li>
-        <li>settings: sound, narrator, stage cards, ghosts, element choices and goat, sheep or ram.</li>
+        <li>settings: sound, narrator, colours, stage cards, ghosts, element choices and goat, sheep or ram.</li>
       </ul>
       <p>This means your progress belongs to one browser on one device. If you clear your browser’s data for this site, use a private window, or switch to another device or browser, it will not be there, unless you have kept a save link or a save file.</p>
 
@@ -225,6 +230,24 @@
         <li><b>There is nothing about you in it.</b> The code holds only game progress: which animals, stars, places, stickers and charms. Anyone you give the link to can load that progress, so share it only if you want to.</li>
         <li><b>Ghosts are not in the link</b>, because a recording of a whole run is too big for an address.</li>
       </ul>
+
+      <h2 id="homescreen">Put the game on your home screen</h2>
+      <p>You can add The Great Race to your phone or tablet’s home screen, so it opens like an app, full screen and without the address bar. Nothing is downloaded from an app store, and it still keeps no data about you.</p>
+      <h3>iPhone and iPad</h3>
+      <ol>
+        <li>Open <b>greatzodiacrace.com</b> in <b>Safari</b>.</li>
+        <li>Tap the <b>Share</b> button (the square with an arrow pointing up). On iPhone it is at the bottom of the screen; on iPad it is at the top.</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>. If you do not see it, tap <b>Edit Actions</b> and add it.</li>
+        <li>Check the name, then tap <b>Add</b>. The Great Race appears on your home screen.</li>
+      </ol>
+      <h3>Android</h3>
+      <ol>
+        <li>Open <b>greatzodiacrace.com</b> in <b>Chrome</b>.</li>
+        <li>Tap the <b>menu</b> (the three dots, at the top right).</li>
+        <li>Tap <b>Add to Home screen</b> (some phones say <b>Install app</b>).</li>
+        <li>Tap <b>Add</b> or <b>Install</b>. Other browsers, such as Samsung Internet, have the same option in their menu.</li>
+      </ol>
+      <p><b>Your progress in the home-screen app:</b> the app keeps its own progress, separate from the browser, and especially on iPhone and iPad it does not share progress with Safari. To bring progress across, copy your save link on the <a href="#stickers">Stickers</a> page in one and open it in the other. The app has no address bar, so instead of bookmarking, use <b>Copy my save link</b> now and then and keep the link somewhere safe, such as your notes.</p>
 
       <h2>A save file, if you prefer</h2>
       <p>On the <a href="#stickers">Stickers</a> page you can save everything, ghosts included, to a file on your device, and load it again later or somewhere else. The file stays wherever you put it.</p>
@@ -316,22 +339,23 @@
   <div class="wrap">
     <p>The Great Race retells the legends of the twelve-year animal cycle as they are told across Asia, each telling in its own way. Each telling’s years begin on its own new year: Lunar New Year dates come from the Chinese lunar calendar, and the others follow their own calendars. <a href="#sources">Our sources, open questions, and how to suggest a correction</a>.</p>
     <p class="support" id="support" hidden></p>
-    <p class="small"><a href="#privacy">Privacy and saving: we keep no data</a> · <a href="#invite">Invite a friend</a> · <a href="#stickers">Keep your progress</a></p>
+    <p class="themepick"><label for="theme">Colours</label> <select id="theme"><option value="">Auto (match my device)</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option><option value="contrast-dark">High contrast dark</option></select></p>
+    <p class="small"><a href="#privacy">Privacy and saving: we keep no data</a> · <a href="#homescreen">Add the game to your home screen</a> · <a href="#invite">Invite a friend</a> · <a href="#stickers">Keep your progress</a></p>
   </div>
 </footer>
-<script src="js/lny.js?v=X6b2803e6"></script>
-<script src="js/yang.js?v=X6b2803e6"></script>
-<script src="js/data.js?v=X6b2803e6"></script>
-<script src="js/tellings.js?v=X6b2803e6"></script>
-<script src="js/invite.js?v=X6b2803e6"></script>
-<script src="js/custom.js?v=X6b2803e6"></script>
-<script src="js/assets.js?v=X6b2803e6"></script>
-<script src="js/plush.js?v=X6b2803e6"></script>
-<script src="js/scenes.js?v=X6b2803e6"></script>
-<script src="js/audio.js?v=X6b2803e6"></script>
-<script src="js/game.js?v=X6b2803e6"></script>
-<script src="js/story.js?v=X6b2803e6"></script>
-<script src="js/narrate.js?v=X6b2803e6"></script>
-<script src="js/site.js?v=X6b2803e6"></script>
+<script src="js/lny.js?v=X6b280cb8"></script>
+<script src="js/yang.js?v=X6b280cb8"></script>
+<script src="js/data.js?v=X6b280cb8"></script>
+<script src="js/tellings.js?v=X6b280cb8"></script>
+<script src="js/invite.js?v=X6b280cb8"></script>
+<script src="js/custom.js?v=X6b280cb8"></script>
+<script src="js/assets.js?v=X6b280cb8"></script>
+<script src="js/plush.js?v=X6b280cb8"></script>
+<script src="js/scenes.js?v=X6b280cb8"></script>
+<script src="js/audio.js?v=X6b280cb8"></script>
+<script src="js/game.js?v=X6b280cb8"></script>
+<script src="js/story.js?v=X6b280cb8"></script>
+<script src="js/narrate.js?v=X6b280cb8"></script>
+<script src="js/site.js?v=X6b280cb8"></script>
 </body>
 </html>

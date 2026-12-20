@@ -756,7 +756,7 @@ const DAI_STORY = {
 
 // ---------- Sources, footnotes and open questions for every telling ----------
 // Shown on the Sources page, telling cards and animal pages. Readers can suggest corrections and sources.
-const FEEDBACK = { email: 'Dwwestfall@protonmail.com', issues: 'https://github.com/danielwestfall/TheGreatRace/issues/new' };
+const FEEDBACK = { email: 'hello@greatzodiacrace.com', issues: 'https://github.com/danielwestfall/TheGreatRace/issues/new' };
 // ---------- New Year customs: the festival behind each telling, for learners beyond the story ----------
 // Written in our own words from the sources listed with each one. Customs vary by family and region.
 const NEWYEAR = {

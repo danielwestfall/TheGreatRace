@@ -81,6 +81,7 @@ const PLUSH = (() => {
   }
   function cheek(c, x, y, r) { ell(c, x, y, r, r * .7, 'rgba(255,110,120,.35)'); }
   let LOOK = null;
+  const CACHE = new Map(); // finished pictures of runners, by key
   // Unlockable charms. Each replaces the telling's charm on the animal's chest.
   function lookCharm(c, x, y) {
     if (LOOK === 'coin') { // a lucky gold coin with a square hole and a red cord
@@ -435,7 +436,20 @@ const PLUSH = (() => {
     if (st.flip) sx = -sx;
     // Draw the toy into a scratch canvas, then stamp a dark silhouette around it as a cartoon outline,
     // so every animal reads clearly against any background.
-    const m = c.getTransform(), ps = Math.max(.5, Math.hypot(m.a, m.b));
+    const m = c.getTransform(), ps = Math.min(2, Math.max(.5, Math.hypot(m.a, m.b))); // at most 2x detail: sharper than that is not visible at this size
+    // Runners in a race pass a key. Their finished picture (body + outline) is kept and redrawn only when the
+    // pose changes (24 times a second, like cartoon animation), instead of being rebuilt every frame.
+    const ow = st.thin ? 1.4 : 2.3, pad = Math.ceil(3 * ps);
+    let ce = null, sig = '';
+    if (st.key) {
+      sig = vid + '|' + Math.floor(t * 24) + '|' + (st.run ? 1 : 0) + (st.swim ? 1 : 0) + (st.air ? 1 : 0) + (st.blink ? 1 : 0) + (st.sleep ? 1 : 0) + (st.flip ? 1 : 0) + (st.thin ? 1 : 0) + '|' + Math.round((st.vy || 0) / 250) + '|' + LOOK + '|' + ps.toFixed(2) + '|' + (typeof TELL !== 'undefined' ? TELL.id : '');
+      ce = CACHE.get(st.key);
+      if (ce && ce.sig === sig) {
+        c.save(); c.translate(x, y); if (st.el && EL_LOOK[st.el]) aura(c, st.el, p, t, ce.flip);
+        c.drawImage(ce.cv, 0, 0, ce.w, ce.h, -100 - pad / ps, -130 - pad / ps, ce.w / ps, ce.h / ps);
+        if (st.el && EL_LOOK[st.el]) badge(c, st.el, p, t, ce.flip); c.restore(); return;
+      }
+    }
     const BX = 100, BT = 130, BB = 40, Wd = Math.ceil(BX * 2 * ps), Ht = Math.ceil((BT + BB) * ps);
     if (OC.width < Wd || OC.height < Ht) { OC.width = SC.width = Math.max(OC.width, Wd); OC.height = SC.height = Math.max(OC.height, Ht); }
     oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, Wd + 2, Ht + 2);
@@ -446,9 +460,19 @@ const PLUSH = (() => {
     sc.globalCompositeOperation = 'source-in'; sc.fillStyle = OUTLINE; sc.fillRect(0, 0, Wd, Ht); sc.globalCompositeOperation = 'source-over';
     c.save(); c.translate(x, y);
     if (st.el && EL_LOOK[st.el]) aura(c, st.el, p, t, sx < 0);
-    const ow = st.thin ? 1.4 : 2.3, sw = Wd / ps, sh = Ht / ps;
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.drawImage(SC, 0, 0, Wd, Ht, -BX + Math.cos(a) * ow, -BT + Math.sin(a) * ow, sw, sh); }
-    c.drawImage(OC, 0, 0, Wd, Ht, -BX, -BT, sw, sh);
+    const sw = Wd / ps, sh = Ht / ps;
+    if (st.key) { // build the finished picture once, then draw it
+      if (!ce) { ce = { cv: document.createElement('canvas') }; CACHE.set(st.key, ce); if (CACHE.size > 64) CACHE.delete(CACHE.keys().next().value); }
+      const w = Wd + pad * 2, h = Ht + pad * 2; if (ce.cv.width < w || ce.cv.height < h) { ce.cv.width = w; ce.cv.height = h; }
+      const k = ce.cv.getContext('2d'); k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, ce.cv.width, ce.cv.height);
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; k.drawImage(SC, 0, 0, Wd, Ht, pad + Math.cos(a) * ow * ps, pad + Math.sin(a) * ow * ps, Wd, Ht); }
+      k.drawImage(OC, 0, 0, Wd, Ht, pad, pad, Wd, Ht);
+      ce.sig = sig; ce.w = w; ce.h = h; ce.flip = sx < 0;
+      c.drawImage(ce.cv, 0, 0, w, h, -BX - pad / ps, -BT - pad / ps, w / ps, h / ps);
+    } else {
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.drawImage(SC, 0, 0, Wd, Ht, -BX + Math.cos(a) * ow, -BT + Math.sin(a) * ow, sw, sh); }
+      c.drawImage(OC, 0, 0, Wd, Ht, -BX, -BT, sw, sh);
+    }
     if (st.el && EL_LOOK[st.el]) badge(c, st.el, p, t, sx < 0);
     c.restore();
   }

@@ -5,6 +5,8 @@
   let ALL = []; const refreshAll = () => { ALL = TELL.T.catBonus ? [...ANIMALS, CAT] : TELL.T.extra ? [...ANIMALS, TELL.T.extra] : [...ANIMALS]; }; refreshAll();
   const byId = id => ALL.find(a => a.id === id) || (id === 'cat' ? CN.cat : undefined), regById = id => REGIONS.find(r => r.id === id);
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // "the Chinese telling", but never "the The Buddha's gathering"
+  const theName = T => /^the /i.test(T.name) ? 'the' + T.name.slice(3) : 'the ' + T.name, TheName = T => { const n = theName(T); return n[0].toUpperCase() + n.slice(1); };
   let prog = { done: {}, cards: [], stars: {} }, pick = null, mode = 'normal', players = 1, pick2 = null;
   try { prog = Object.assign(prog, JSON.parse(localStorage.getItem('gr-progress') || '{}')); } catch (e) {}
   prog.stars = prog.stars || {}; prog.looks = prog.looks || {}; prog.look = prog.look || {};
@@ -120,7 +122,7 @@
   // ---- views
   function show(v) {
     NARRATE.stop();
-    if (v !== 'play' && !$('#ov').hidden && !(window.GAME && GAME.state && !GAME.state.done)) $('#ov').hidden = true; // don't leave an intro or result open over another page
+    if (!$('#ov').hidden && !(window.GAME && GAME.state && !GAME.state.done)) $('#ov').hidden = true; // don't leave an intro or result open over another page
     $$('main > section').forEach(s => s.hidden = true);
     const el = $('#v-' + v); if (el) el.hidden = false;
     $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v || (v === 'home' && a.getAttribute('href') === '#')));
@@ -133,6 +135,7 @@
     const h = routeOf(); setTimeout(withCode, 0);
     if (!h) return show('home');
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') setTimeout(() => { const e = document.getElementById('nostory'); e && e.scrollIntoView(); }, 30); return; }
+    if (h === 'homescreen') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); show('privacy'); setTimeout(() => { const e = document.getElementById('homescreen'); e && e.scrollIntoView(); }, 30); return; }
     if (h === 'privacy') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); return show('privacy'); }
     if (h === 'invite') { renderInvite(); return show('invite'); }
     if (h === 'stickers') { renderStickers(); return show('stickers'); }
@@ -144,6 +147,11 @@
     if (h === 'watch') { show('play'); return watch(); }
     if (['play', 'animals', 'places', 'finder'].includes(h)) { if (h === 'play') renderPick(); return show(h); }
     if (byId(h)) { renderAnimal(byId(h)); return show('animal'); }
+    { const e = CUSTOM.pool()[h]; if (e) { // an animal from another telling: say where it lives instead of quietly going home
+      const ready = e.from.filter(f => TELLINGS.find(t => t.id === f.t).ready), other = e.from.filter(f => !TELLINGS.find(t => t.id === f.t).ready);
+      $('#v-animal').innerHTML = '<div class="band hero-a"><div class="wrap two"><div>' + pc(h, 'big') + '</div><div><h1>The ' + esc(e.a.name) + '</h1><p class="lead">The ' + esc(e.a.name) + ' is not in ' + esc(theName(TELL.T)) + '. It appears in: ' + CUSTOM.versions(h).map(esc).join('; ') + '.</p>' +
+        '<p class="row">' + ready.map(f => '<button class="btn" data-tell-animal="' + f.t + '|' + h + '">Switch to ' + esc(theName(TELLINGS.find(t => t.id === f.t))) + '</button>').join(' ') + ' <a class="btn ghost" href="#custom">Race it in a Custom race</a>' + (other.length ? ' <a class="btn ghost" href="#nostory">About the calendars with no story</a>' : '') + '</p></div></div></div>';
+      paintPortraits($('#v-animal')); return show('animal'); } }
     if (regById(h)) { renderRegion(regById(h)); return show('region'); }
     show('home');
   }
@@ -187,7 +195,7 @@
         '<p><b>When:</b> ' + esc(n.when) + (date ? ' ' + date : '') + '</p>' +
         '<div class="nyitems">' + n.items.map(([h, x]) => '<div class="nyitem"><h3>' + esc(h) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div>' +
         '<p class="small srcs"><b>Sources:</b> ' + n.src.map(([l, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + '</a>').join(' · ') + '</p>' +
-        (t.ready ? '<p class="row"><button class="btn sm-btn" data-tell-go="' + t.id + '">Play the ' + esc(t.name) + '</button></p>' : '') + '</div>';
+        (t.ready ? '<p class="row"><button class="btn sm-btn" data-tell-go="' + t.id + '">Play ' + esc(theName(t)) + '</button></p>' : '') + '</div>';
     }).join('') + '<div class="nyblock">' + fbHTML('New Year customs') + '</div>';
   }
   // ---- custom race
@@ -298,7 +306,7 @@
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
     for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); try { history.replaceState(null, '', location.pathname + '#home'); } catch (e2) {} location.reload(); });
   // ---- back up and restore progress (everything is kept in this browser; there is no account)
-  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang'];
+  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme'];
   document.addEventListener('click', e => {
     if (e.target.id === 'bk-save') { const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const k of BK) { const v = localStorage.getItem(k); if (v != null) o.data[k] = v; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'great-race-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
@@ -351,7 +359,7 @@
     if (!f.length) { box.hidden = true; return; }
     const t = f[0];
     box.innerHTML = '<div class="wrap fest-in"><div><p class="fest-greet">' + (t.greet[0] ? '<span class="nat">' + esc(t.greet[0]) + '</span> ' : '') + '<span>' + esc(t.greet[1]) + '</span></p><h2>It is ' + esc(t.festival) + '!</h2></div>' +
-      (t.ready ? '<button class="btn big" data-tell-go="' + t.id + '">Play the ' + esc(t.name) + '</button>' : t.nostory ? '<a class="btn ghost" href="#nostory">About the ' + esc(t.name.replace(/ telling$/, '')) + ' twelve animals</a>' : '<a class="btn ghost" href="#tellings">The ' + esc(t.name) + ' is coming soon</a>') + '</div>';
+      (t.ready ? '<button class="btn big" data-tell-go="' + t.id + '">Play ' + esc(theName(t)) + '</button>' : t.nostory ? '<a class="btn ghost" href="#nostory">About the ' + esc(t.name.replace(/ telling$/, '')) + ' twelve animals</a>' : '<a class="btn ghost" href="#tellings">' + esc(TheName(t)) + ' is coming soon</a>') + '</div>';
     box.hidden = false;
   }
   function renderChip() { const t = TELL.T; $('#tchip').textContent = TELL.chosen ? t.name : 'Choose a telling'; $('#tchip').classList.toggle('pick', !TELL.chosen); }
@@ -378,7 +386,7 @@
     const T = homeT(), preview = !T.ready;
     $('#t-name').textContent = T.name + (preview ? ' (coming soon)' : '');
     $('#t-dots').innerHTML = HT.map((t, i) => '<i class="' + (i === homeIdx ? 'on' : '') + (t.ready ? '' : ' soon') + '"></i>').join('');
-    $('#hero-lead').textContent = preview ? T.frame + ' This telling is coming soon.' : TELL.chosen ? T.lead + ' You are playing the ' + T.name + '.' : T.lead;
+    $('#hero-lead').textContent = preview ? T.frame + ' This telling is coming soon.' : TELL.chosen ? T.lead + ' You are playing ' + theName(T) + '.' : T.lead;
     $('#hero-cta').innerHTML = preview ? '<a class="btn big" href="#tellings">Learn about this telling</a> <a class="btn ghost" href="#finder">Find your animal</a>'
       : '<a class="btn big" href="#play">Play the race</a> <a class="btn ghost" href="#watch">Watch the story</a> <a class="btn ghost" href="#finder">Find your animal</a> <a class="btn ghost" href="#tellings">All tellings</a>';
     $('#nextyear').innerHTML = nextNewYear(T);
@@ -396,7 +404,12 @@
     $('#stages-h').textContent = (preview ? 'Six planned stages through ' : 'Six stages through ') + (T.country || 'China');
     $('#stages-p').textContent = preview ? (T.places || '') : (T.stagesP || '') + ' ' + placesNote(T);
     { const pp = $('#places-p'); if (pp) pp.textContent = placesNote(T) + ' Find the treasure card in each one to unlock its fact.'; }
-    $('#minute').innerHTML = (T.minute || [T.frame]).map(p => '<p>' + esc(p) + '</p>').join('') + fnHTML(T) + '<p class="small"><a href="#src-' + T.id + '">Sources and open questions for the ' + esc(T.name) + '</a></p>';
+    // fixed lines that used to assume the Chinese telling
+    { const ap = $('#animals-p'); if (ap) { const host = { cn: 'the Jade Emperor', vn: 'the Jade Emperor (Ng\u1ecdc Ho\u00e0ng)', ko: 'the Jade Emperor (Okhwang Sangje)', jp: 'the gathering on New Year\u2019s morning', buddha: 'the Buddha\u2019s gathering' }[T.id];
+      ap.textContent = (host ? 'In the order they reached ' + host : 'In the order of ' + theName(T).replace(/^The /, '')) + (T.catBonus ? ', plus the Cat who missed the race.' : T.extra ? ', plus the ' + T.extra.name + ', who has no year.' : '.'); } }
+    { const fl = $('#finder-lead'); if (fl) fl.textContent = 'Your animal comes from the year you were born' + (T.elements === 'none' ? '' : ', and your element comes from the last digit of that year') + '. ' + (T.id === 'jp' ? 'In Japan the zodiac year starts on January 1.' : 'The zodiac year starts at ' + (T.festival || 'Lunar New Year') + ', not January 1.'); }
+    { const lg = $('.logo .han'); if (lg) { lg.textContent = T.hub && T.hub !== '12' ? T.hub : '\u5341\u4e8c\u751f\u8096'; lg.lang = ({ cn: 'zh', vn: 'vi', ko: 'ko', jp: 'ja', bo: 'bo', mn: 'mn', kz: 'kk' })[T.id] || ''; } }
+    $('#minute').innerHTML = (T.minute || [T.frame]).map(p => '<p>' + esc(p) + '</p>').join('') + fnHTML(T) + '<p class="small"><a href="#src-' + T.id + '">Sources and open questions for ' + esc(theName(T)) + '</a></p>';
     if (preview) { $('#home-places').innerHTML = ''; return; }
     $('#home-places').innerHTML = REGIONS.map((r, i) => '<a class="place" href="#' + r.id + '"><canvas class="scene" data-scene="' + r.id + '" aria-hidden="true"></canvas><b>Stage ' + (i + 1) + ': ' + esc(r.name) + '</b><span>' + esc(r.place) + '</span></a>').join('');
     $('#all-places').innerHTML = $('#home-places').innerHTML;
@@ -483,13 +496,13 @@
     const a = ANIMALS[me.slot], el = me.fiveEl || elementOf(me.zy), E = ELEMENTS[el], yy = me.zy % 2 ? 'Yin' : 'Yang', zl = T.start(sy);
     const before = !T.prevYear && (m * 100 + d) < (T.start(y).m * 100 + T.start(y).d);
     const mushel = T.mushel ? '<p class="small"><b>Mushel:</b> ' + esc(T.mushel) + '</p>' : '';
-    const main = T.elements === 'none' ? '<div class="result">' + pc(a.id, 'mid') + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + ' · in the ' + esc(T.name) + '</p>' +
+    const main = T.elements === 'none' ? '<div class="result">' + pc(a.id, 'mid') + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + ' · in ' + (/^the /i.test(T.name) ? '' : 'the ') + esc(T.name) + '</p>' +
       '<h2>You are ' + an(a.short || a.name) + ' <span class="han">' + a.han + '</span></h2>' +
       '<p>Your year began at ' + esc(T.festival) + ' on ' + MON[zl.m - 1] + ' ' + zl.d + ', ' + sy + '. ' + (before ? 'Your birthday comes before ' + esc(T.festival) + ' in ' + y + ', so you belong to the year before.' : '') + '</p>' +
       '<p class="lead">' + esc(a.legend) + '</p><p>The ' + a.name + ' is said to be ' + a.traits.join(', ').toLowerCase() + '. ' + esc(a.fact) + '</p>' + mushel + (T.temples && T.temples[a.id] ? '<p class="small"><b>Your birth-year temple:</b> ' + esc(T.temples[a.id]) + '.</p>' : '') +
       '<p class="small">This telling does not use the five elements, so you race with a bonus power you choose.</p>' +
       '<p class="row"><a class="btn" href="#play" data-go="' + a.id + '">Race as the ' + a.name + '</a> <a class="btn ghost" href="#' + a.id + '">About the ' + a.name + '</a></p></div></div>' : '';
-    out.innerHTML = main ? main + '<h3 class="others-h">Your animal in every telling</h3><p class="small">Each telling starts its year on its own day, so a birthday near a new year can belong to different years. Tellings that do not use the five elements show only the animal.</p>' + OTHERS() : '<div class="result">' + pc(a.id, 'mid', el) + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + ' · in the ' + esc(T.name) + '</p>' +
+    out.innerHTML = main ? main + '<h3 class="others-h">Your animal in every telling</h3><p class="small">Each telling starts its year on its own day, so a birthday near a new year can belong to different years. Tellings that do not use the five elements show only the animal.</p>' + OTHERS() : '<div class="result">' + pc(a.id, 'mid', el) + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + ' · in ' + esc(theName(T)) + '</p>' +
       '<h2>You are ' + an(el) + ' ' + (a.short || a.name) + ' <span class="han">' + (T.latin ? '' : E.han) + a.han + '</span></h2>' +
       '<p>Your zodiac year began on ' + MON[zl.m - 1] + ' ' + zl.d + ', ' + sy + '. ' + (before ? 'Your birthday comes before the ' + esc(T.festival) + ' new year of ' + y + ', so you belong to the year before.' : '') + '</p>' +
       '<p class="lead">' + esc(pairLine(a.id, el)) + '</p>' +
@@ -527,7 +540,7 @@
     $('#mode-note').textContent = MODE_NOTE[mode];
     $$('#players button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pl === players));
     $('#players-note').textContent = players === 2 ? 'Player 1: W or Space to jump, E power, F sprint. Player 2: Up arrow to jump, Left arrow power, Right arrow sprint. Legendary is for one player. Pick Player 1\u2019s animal; you choose Player 2\u2019s next.' : '';
-    { const tot = ALL.filter(a => a !== TELL.T.extra).reduce((n, a) => n + STAR.filter(([m]) => starsOf(a.id) & m).length, 0); const st = $('#star-total'); if (st) st.textContent = '\u2605 ' + tot + ' of ' + ALL.filter(a => a !== TELL.T.extra).length * 3 + ' stars in the ' + TELL.T.name; }
+    { const tot = ALL.filter(a => a !== TELL.T.extra).reduce((n, a) => n + STAR.filter(([m]) => starsOf(a.id) & m).length, 0); const st = $('#star-total'); if (st) st.textContent = '\u2605 ' + tot + ' of ' + ALL.filter(a => a !== TELL.T.extra).length * 3 + ' stars in ' + theName(TELL.T); }
     $('#yang-pick').innerHTML = ANIMALS.some(a => a.id === 'goat') && TELL.T.yang !== false ? '<span>羊 can be a goat, a sheep or a ram. Race as the</span> ' + yangSeg() : '';
     paintPortraits($('#grid'));
   }
@@ -566,11 +579,11 @@
     $('#watch').scrollIntoView({ block: 'start' });
     const nb = $('#w-nar'); nb.textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; nb.setAttribute('aria-pressed', NARRATE.on); nb.hidden = !NARRATE.available;
     $('#w-pause').textContent = 'Pause';
-    STORYMODE.start($('#scv'), { scene: (i, n) => { $('#watch-text').textContent = 'Page ' + (i + 1) + ' of ' + n; }, end: storyEnd });
+    STORYMODE.start($('#scv'), { scene: (i, n, text) => { $('#watch-text').textContent = 'Page ' + (i + 1) + ' of ' + n + '. ' + (text || ''); }, end: storyEnd });
   }
   function leaveWatch() { STORYMODE.stop(); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); renderPick(); }
   function storyEnd() {
-    $('#ov').innerHTML = '<div class="book"><h2>The end</h2><p>' + (TELL.T.id === 'cn' ? 'That is the legend of the Great Race and the twelve animals of the Chinese zodiac.' : 'That is the ' + esc(TELL.T.name) + ' of the twelve animals.' + (TELL.T.id === 'buddha' ? '' : ' The race is told our way, and the Sources page says which parts come from the tradition.')) + '</p><p class="row"><button class="btn" id="s-play">Play the race</button> <button class="btn ghost" id="s-again">Watch again</button> <a class="btn ghost" href="#finder">Find your animal</a></p></div>';
+    $('#ov').innerHTML = '<div class="book"><h2>The end</h2><p>' + (TELL.T.id === 'cn' ? 'That is the legend of the Great Race and the twelve animals of the Chinese zodiac.' : 'That is ' + esc(theName(TELL.T)) + ' of the twelve animals.' + (TELL.T.id === 'buddha' ? '' : ' The race is told our way, and the Sources page says which parts come from the tradition.')) + '</p><p class="row"><button class="btn" id="s-play">Play the race</button> <button class="btn ghost" id="s-again">Watch again</button> <a class="btn ghost" href="#finder">Find your animal</a></p></div>';
     $('#ov').hidden = false; $('#s-play').focus();
     $('#s-play').onclick = () => leaveWatch();
     $('#s-again').onclick = () => { $('#ov').hidden = true; STORYMODE.replay(); };
@@ -655,6 +668,7 @@
     if (e.target.closest('#cz-go')) czStart();
     const yb = e.target.closest('[data-yang]'); if (yb) YANG.set(yb.dataset.yang);
     const tb = e.target.closest('[data-tell]'); if (tb) { TELL.set(tb.dataset.tell); const go = needTell || 'play'; needTell = ''; location.hash = go; if (location.hash === '#' + go) route(); }
+    const ta = e.target.closest('[data-tell-animal]'); if (ta) { const [tid, aid] = ta.dataset.tellAnimal.split('|'); TELL.set(tid); location.hash = aid; route(); }
     const tg = e.target.closest('[data-tell-go]'); if (tg) { TELL.set(tg.dataset.tellGo); location.hash = 'play'; }
     const fb = e.target.closest('[data-tell-pick]'); if (fb) { const [tid, aid, el] = fb.dataset.tellPick.split('|'); TELL.set(tid); pick = aid; setElFor(aid, el); location.hash = 'play'; setTimeout(() => intro(aid), 60); }
   });
@@ -719,6 +733,19 @@
   try { setCards(localStorage.getItem('gr-cards') !== 'off', false); } catch (e) { setCards(true, false); }
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-cards')) setCards(e.target.checked); });
   document.addEventListener('click', e => { if (e.target.id === 'cards-off') { setCards(false); const c = $('#cont'); c && c.click(); } });
+  // The pop-up window behaves as a dialog: focus moves into it, Tab stays inside it, and focus returns when it closes.
+  { const ov = $('#ov'); let back = null;
+    new MutationObserver(() => {
+      if (!ov.hidden) { if (!ov.contains(document.activeElement)) back = document.activeElement; const h = ov.querySelector('h2'); ov.setAttribute('aria-label', h ? h.textContent : 'Game window');
+        setTimeout(() => { const f = ov.querySelector('#go, #cont, #again, [data-i], button:not([disabled]), a[href]'); if (f && !ov.contains(document.activeElement)) f.focus({ preventScroll: true }); }, 30); }
+      else if (back && document.contains(back) && !(GAME.state && !GAME.state.done && !$('#stage').hidden)) { try { back.focus({ preventScroll: true }); } catch (e) {} back = null; }
+    }).observe(ov, { attributes: true, attributeFilter: ['hidden'], childList: true });
+    ov.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const f = [...ov.querySelectorAll('button:not([disabled]), a[href], input, select, textarea')].filter(x => x.offsetParent !== null); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } });
+  }
+  // colour mode: Auto (device), Light, Dark, High contrast, High contrast dark
+  { const sel = $('#theme'); if (sel) { sel.value = document.documentElement.dataset.theme || '';
+    sel.addEventListener('change', () => { const v = sel.value; if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; try { v ? localStorage.setItem('gr-theme', v) : localStorage.removeItem('gr-theme'); } catch (e) {} }); } }
   addEventListener('hashchange', route);
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
   let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);

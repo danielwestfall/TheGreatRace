@@ -415,7 +415,7 @@ const STORYMODE = (() => {
     AUDIO.play(sc.bg);
     const me = S.i;
     NARRATE.say('story-' + (TELL.id || 'cn') + '-' + S.i, N(sc.text), () => { if (S && S.i === me) S.spoken = true; });
-    ui.scene && ui.scene(S.i, BY().length);
+    ui.scene && ui.scene(S.i, BY().length, N(sc.text));
   }
   function update(dt) {
     if (S.paused) return;
@@ -542,7 +542,7 @@ const STORYMODE = (() => {
   }
   function stop() { cancelAnimationFrame(raf); S = null; NARRATE.stop(); AUDIO.play('menu'); }
   function pause(v) { if (!S) return; S.paused = v; if (v) NARRATE.stop(); else { S.spoken = true; } }
-  function next() { if (S) { S.ended = false; go(S.i + 1); } }
+  function next() { if (!S) return; if (S.i >= BY().length - 1) { if (!S.ended) { S.ended = true; ui.end && ui.end(); } return; } S.ended = false; go(S.i + 1); } // Next on the last page ends the story
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
   return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : id === 'tamu' ? SCENES_TAMU : id === 'buddha' ? SCENES_BD : id === 'dai' ? SCENES_DAI : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };

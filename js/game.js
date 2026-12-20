@@ -113,7 +113,9 @@ const GAME = (() => {
 
   function say(who, txt, dur = 2.6) { who.say = txt; who.sayT = dur; }
   function toast(t, d = 2.8) { S.toast = t; S.toastT = d; }
-  function puff(x, y, n, col, vy = -80) { for (let i = 0; i < n; i++) S.parts.push({ x, y, vx: R(-60, 60), vy: R(vy, vy * .3), life: R(.4, .8), col, r: R(2, 4) }); }
+  // People who ask their device to reduce motion get far fewer particles and no flashes.
+  const RM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function puff(x, y, n, col, vy = -80) { if (RM) n = Math.min(n, 2); for (let i = 0; i < n; i++) S.parts.push({ x, y, vx: R(-60, 60), vy: R(vy, vy * .3), life: R(.4, .8), col, r: R(2, 4) }); }
 
   // ---- input
   function jump() {
@@ -165,7 +167,7 @@ const GAME = (() => {
     S.t += dt; const L = S.L, p = S.p, A = S.A;
     if (S.toastT > 0) S.toastT -= dt;
     for (const q of S.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; q.life -= dt; }
-    S.parts = S.parts.filter(q => q.life > 0);
+    S.parts = S.parts.filter(q => q.life > 0); if (RM && S.parts.length > 24) S.parts.length = 24;
     if (S.phase === 'count') { const before = Math.ceil(S.count); S.count -= dt; if (Math.ceil(S.count) !== before && S.count > 0) AUDIO.fx('beep'); if (S.count <= 0) { S.phase = 'race'; S.goT = 1; AUDIO.fx('go'); } return; }
     if (S.phase === 'choice' || S.phase === 'stage') return;
     if (S.goT > 0) S.goT -= dt;
@@ -493,7 +495,7 @@ const GAME = (() => {
     if (G && G.p.length > 4) {
       const k = (S.raceT || 0) * 10, i = Math.min(G.p.length / 2 - 2, Math.floor(k)), f = Math.min(1, k - i);
       const gx = G.p[i * 2] + (G.p[i * 2 + 2] - G.p[i * 2]) * f, gy = G.p[i * 2 + 1] + (G.p[i * 2 + 3] - G.p[i * 2 + 1]) * f;
-      if (gx > x0 - 60 && gx < x1 + 60) { c.save(); c.globalAlpha = .34; PLUSH.draw(c, S.o.id, gx, gy, S.t * .97, { run: gy >= GY - 1 && S.raceT < G.t, air: gy < GY - 1 }); c.globalAlpha = .7; c.fillStyle = '#3a2a4a'; c.font = '600 12px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('Your best', gx, gy - 74); c.restore(); }
+      if (gx > x0 - 60 && gx < x1 + 60) { c.save(); c.globalAlpha = .34; PLUSH.draw(c, S.o.id, gx, gy, S.t * .97, { key: 'ghost', run: gy >= GY - 1 && S.raceT < G.t, air: gy < GY - 1 }); c.globalAlpha = .7; c.fillStyle = '#3a2a4a'; c.font = '600 12px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('Your best', gx, gy - 74); c.restore(); }
     }
     const ps = { run: p.ground && p.pause <= 0 && p.sleepT <= 0 && !p.fin || p.ride, air: !p.ground && !p.ride, vy: p.vy };
     ps.el = S.el; ps.look = OPTS.look; drawRunner(S.o.id, p.x, p.y, ps.run, inWater(L, p.x) && p.surf === 'water', S.o.id, p, 1, ps);
@@ -522,7 +524,7 @@ const GAME = (() => {
     if (!swim && y >= GY - 1) { c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath(); c.ellipse(x, GY + 2, 22, 4, 0, 0, 7); c.fill(); }
     if (Math.abs(y - (WS - 2)) < .5 && inWater(S.L, x)) { c.fillStyle = '#9a6a3a'; c.beginPath(); c.roundRect(x - 34, WS - 2, 68, 10, 4); c.fill(); c.fillStyle = '#c08a4a'; for (let i = -30; i < 30; i += 12) c.fillRect(x + i, WS - 2, 8, 3); }
     if ((who === S.p && S.p.sleepT > 0) || (st && st.sleep)) { PLUSH.draw(c, id, x, y, 0, { blink: true }); c.fillStyle = '#3a2a4a'; c.font = '600 16px Fredoka, sans-serif'; c.fillText('z', x + 18, y - 50 - (S.t * 20 % 20)); c.fillText('Z', x + 28, y - 64 - (S.t * 14 % 20)); }
-    else PLUSH.draw(c, id, x, y, S.t + (who.seed || 0), { run, swim, air: st && st.air, vy: st && st.vy, el: st && st.el, look: st && st.look, blink: (S.t + (who.seed || 0)) % 3.3 < .12 });
+    else PLUSH.draw(c, id, x, y, S.t + (who.seed || 0), { key: who === S.p ? 'p1' : S.two && who === S.two.p ? 'p2' : 'r-' + id, run, swim, air: st && st.air, vy: st && st.vy, el: st && st.el, look: st && st.look, blink: (S.t + (who.seed || 0)) % 3.3 < .12 });
     if (who === S.p && S.p.gust) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(x, y - 26, 30 + i * 8, 10 + i * 3, 0, S.t * 7 + i * 2, S.t * 7 + i * 2 + 3.6); c.stroke(); } }
     if (who === S.p && (S.p.flyT > 0 || S.p.sprT > 0)) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x - 40 - i * 14, y - 20 + i * 8); c.lineTo(x - 70 - i * 14, y - 20 + i * 8); c.stroke(); } }
     c.restore();
@@ -700,7 +702,7 @@ const GAME = (() => {
       c.save(); c.globalAlpha = Math.max(0, a); c.textAlign = 'center'; c.fillStyle = 'rgba(40,20,10,.6)'; c.beginPath(); c.roundRect(W / 2 - 190, 86, 380, 54, 16); c.fill();
       c.fillStyle = '#ffe08a'; c.font = '600 13px Fredoka, sans-serif'; c.fillText(S.banner.a, W / 2, 106); c.fillStyle = '#fffaf0'; c.font = '700 20px Fredoka, sans-serif'; c.fillText(S.banner.b, W / 2, 130); c.restore();
     }
-    if (S.lightT > 0) { c.fillStyle = 'rgba(255,236,170,' + (S.lightT / 1.8 * .55).toFixed(3) + ')'; c.fillRect(0, 0, W, 400); }
+    if (S.lightT > 0 && !RM) { c.fillStyle = 'rgba(255,236,170,' + (S.lightT / 1.8 * .55).toFixed(3) + ')'; c.fillRect(0, 0, W, 400); }
     // route strip
     const x0 = 16, w = W - 32, y = 12, total = L.fin;
     c.fillStyle = 'rgba(40,20,10,.45)'; c.beginPath(); c.roundRect(x0 - 6, y - 4, w + 12, 26, 13); c.fill();
