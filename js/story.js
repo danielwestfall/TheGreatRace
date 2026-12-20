@@ -488,13 +488,14 @@ const STORYMODE = (() => {
     // names, place numbers, speech
     c.textAlign = 'center';
     for (const e of list) {
-      const id = e.m.id, ty = e.y - (id === 'dragon' ? 64 : id === 'ox' || id === 'horse' ? 70 : 54);
+      const rider = list.some(o => o !== e && Math.abs(o.x - e.x) < 44 && o.y < e.y - 14); // someone rides on this one's back: name it under its feet
+      const id = e.m.id, ty = rider ? e.y - 34 : e.y - (id === 'dragon' ? 64 : id === 'ox' || id === 'horse' ? 70 : 54), lx = rider ? e.x + 62 : e.x; // a carrier is named beside itself
       if (sc.recap || (e.m.n && !sc.recap && k >= e.m.n[0])) {
         const num = sc.recap ? e.m.n[1] : e.m.n[1];
         c.fillStyle = '#d2141e'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; c.beginPath(); c.arc(e.x, ty - 22, 12, 0, 7); c.fill(); c.stroke();
         c.fillStyle = '#ffe08a'; c.font = '700 14px Fredoka, sans-serif'; c.fillText(String(num), e.x, ty - 17);
       }
-      c.font = '600 13px Fredoka, sans-serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.85)'; const nm = byName(id); c.strokeText(nm, e.x, ty); c.fillStyle = '#3a2a22'; c.fillText(nm, e.x, ty);
+      c.font = '600 13px Fredoka, sans-serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.85)'; const nm = byName(id); c.strokeText(nm, lx, ty); c.fillStyle = '#3a2a22'; c.fillText(nm, lx, ty);
     }
     c.textAlign = 'start';
     for (const e of list) if (e.m.say && k >= e.m.say[0] && k < e.m.say[0] + .3) bubble(e.x, e.y - (e.m.id === 'ox' || e.m.id === 'horse' ? 74 : 60), e.m.say[1]);

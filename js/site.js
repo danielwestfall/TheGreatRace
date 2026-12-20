@@ -122,7 +122,7 @@
   // ---- views
   function show(v) {
     NARRATE.stop();
-    if (!$('#ov').hidden && !(window.GAME && GAME.state && !GAME.state.done)) $('#ov').hidden = true; // don't leave an intro or result open over another page
+    if (!$('#ov').hidden && (v !== 'play' || !(typeof GAME !== 'undefined' && GAME.state && !GAME.state.done))) $('#ov').hidden = true; // don't leave an intro or result open over another page
     $$('main > section').forEach(s => s.hidden = true);
     const el = $('#v-' + v); if (el) el.hidden = false;
     $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v || (v === 'home' && a.getAttribute('href') === '#')));
@@ -673,7 +673,8 @@
     const fb = e.target.closest('[data-tell-pick]'); if (fb) { const [tid, aid, el] = fb.dataset.tellPick.split('|'); TELL.set(tid); pick = aid; setElFor(aid, el); location.hash = 'play'; setTimeout(() => intro(aid), 60); }
   });
   // Switching goat / sheep / ram redraws every page that shows its name or picture, in place.
-  TELL.on(() => { refreshAll(); if (pick && !byId(pick)) { pick = null; if (!(window.GAME && GAME.state && !GAME.state.done)) $('#ov').hidden = true; } prog.picked = TELL.id; homeIdx = Math.max(0, HT.findIndex(t => t.id === TELL.id)); renderHome(); paintPortraits(); paintScenes(); });
+  TELL.on(() => { if (typeof GAME !== 'undefined' && GAME.state && !GAME.state.done && !TELL.isCustom) { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; $('#ov').hidden = true; } // a telling change ends any race in progress
+  refreshAll(); if (pick && !byId(pick)) { pick = null; if (!(typeof GAME !== 'undefined' && GAME.state && !GAME.state.done)) $('#ov').hidden = true; } prog.picked = TELL.id; homeIdx = Math.max(0, HT.findIndex(t => t.id === TELL.id)); renderHome(); paintPortraits(); paintScenes(); });
   YANG.on(f => {
     const h = routeOf();
     renderHome();
