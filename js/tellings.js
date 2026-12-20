@@ -757,6 +757,107 @@ const DAI_STORY = {
 // ---------- Sources, footnotes and open questions for every telling ----------
 // Shown on the Sources page, telling cards and animal pages. Readers can suggest corrections and sources.
 const FEEDBACK = { email: 'Dwwestfall@protonmail.com', issues: 'https://github.com/danielwestfall/TheGreatRace/issues/new' };
+// ---------- New Year customs: the festival behind each telling, for learners beyond the story ----------
+// Written in our own words from the sources listed with each one. Customs vary by family and region.
+const NEWYEAR = {
+  cn: { name: 'Spring Festival (Chūnjié 春节)', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
+    when: 'On the first day of the Chinese lunisolar calendar, between late January and mid-February. The holiday runs to the Lantern Festival on the fifteenth day.',
+    items: [
+      ['Getting ready', 'Families clean the whole house before the new year, to sweep out the old year\u2019s bad luck, and decorate in red, the colour of good fortune, with paper lanterns and couplets of lucky words on the doors.'],
+      ['The reunion dinner', 'On New Year\u2019s Eve, families travel home to eat together. Dishes vary by region: dumplings (jiaozi) in the north, fish for plenty, and sticky rice cake (niangao), whose name sounds like \u201chigher every year\u201d.'],
+      ['Red envelopes', 'Elders give children money in red envelopes (hongbao), wishing them a safe and lucky year.'],
+      ['Firecrackers and lion dances', 'Firecrackers, fireworks and lion and dragon dances bring noise and colour to the first days of the year.'],
+      ['The Lantern Festival', 'On the fifteenth day, at the first full moon, people light lanterns, solve lantern riddles and eat sweet rice balls (tangyuan).'] ],
+    src: [['Asia for Educators (Columbia): The Lunar New Year, rituals and legends', 'https://afe.easia.columbia.edu/special/china_general_lunar.htm'], ['Live Science: Chinese New Year', 'https://www.livescience.com/61773-chinese-new-year.html']] },
+  vn: { name: 'Tết Nguyên Đán', greet: ['Chúc mừng năm mới', 'Happy New Year'],
+    when: 'The first day of the Vietnamese lunar calendar, usually the same day as Chinese New Year. The first three days matter most.',
+    items: [
+      ['Three parts of Tết', 'Tết moves from Tất Niên, the end of the old year, through Giao Thừa, New Year\u2019s Eve, to Tân Niên, the new year.'],
+      ['Bánh chưng and bánh tét', 'Families wrap sticky rice, mung beans and pork in leaves and boil them for hours. Square bánh chưng are made in the north and round bánh tét in the south.'],
+      ['The ancestors', 'Families tidy their ancestors\u2019 graves and place food and flowers on the family altar to invite the ancestors home for Tết.'],
+      ['Lucky money', 'Children wish their elders a happy new year and receive lì xì, lucky money in red envelopes.'],
+      ['First-footing', 'Xông đất, or first-footing: the first visitor to step into a home after midnight is thought to bring luck for the whole year, so families choose that person with care.'],
+      ['Blossoms', 'Homes are decorated with peach blossom in the north, yellow apricot blossom in the south, and kumquat trees.'] ],
+    src: [['VietnamPlus: Inside Vietnam\u2019s Lunar New Year celebrations', 'https://en.vietnamplus.vn/inside-vietnams-lunar-new-year-celebrations-post308800.vnp'], ['Vietcetera: Lunar New Year celebration 101', 'https://vietcetera.com/en/vietnam-survival-guide-lunar-new-year-celebration-101']] },
+  ko: { name: 'Seollal (설날)', greet: ['새해 복 많이 받으세요', 'Saehae bok mani badeuseyo: Receive many blessings in the new year'],
+    when: 'The first day of the Korean lunar calendar, with a three-day public holiday. It is usually the same day as Chinese New Year.',
+    items: [
+      ['Charye', 'On the morning of Seollal, families hold charye, a ceremony that honours their ancestors with a table of food.'],
+      ['Sebae', 'Children wear hanbok and make sebae, a deep New Year bow to their elders. The elders give them words of good wishes and gift money, sebaetdon.'],
+      ['Tteokguk', 'Everyone eats tteokguk, a clear soup with slices of white rice cake. Its clear broth stands for starting the year with a clean mind and body, and people say that eating it makes you a year older.'],
+      ['Games', 'Families play yunnori, a game of throwing four sticks, and children fly kites and spin tops.'] ],
+    src: [['Korea.net: Seollal and tteokguk', 'https://www.korea.net/NewsFocus/Culture/view?articleId=132527'], ['VisitKorea: Seollal in Korea, a glimpse of local customs', 'https://english.visitkorea.or.kr/svc/contents/infoHtmlView.do?vcontsId=220321']] },
+  jp: { name: 'Shōgatsu (正月)', greet: ['あけましておめでとう', 'Akemashite omedetō: Happy New Year'],
+    when: 'January 1 and the days around it. Japan moved its New Year to the solar calendar in 1873, so it no longer follows the lunar new year.',
+    items: [
+      ['Getting ready', 'Homes are cleaned in December, and doors are decorated with kadomatsu (pine and bamboo) and shimekazari (a straw rope), to welcome the gods of the new year.'],
+      ['Joya no kane', 'On New Year\u2019s Eve, Buddhist temples ring their great bells 108 times, and many families eat long toshikoshi soba noodles.'],
+      ['Hatsumōde', 'In the first days of January, people make their first visit of the year to a shrine or temple to pray for good luck.'],
+      ['Osechi', 'Families share osechi ry\u014dri, small dishes packed in stacked boxes, each with a meaning: black beans for good health, for example. They also eat ozōni, a soup with mochi rice cakes.'],
+      ['Otoshidama', 'Children receive otoshidama, New Year money in small decorated envelopes.'] ],
+    src: [['Nippon.com: Shōgatsu, the Japanese New Year', 'https://www.nippon.com/en/features/jg00070/shogatsu-japanese-new-year.html'], ['Government of Japan (Highlighting Japan): Shogatsu', 'https://www.gov-online.go.jp/hlj/en/january_2025/january_2025-00.html']] },
+  bo: { name: 'Losar (ལོ་གསར་)', greet: ['ལོ་གསར་བཀྲ་ཤིས་བདེ་ལེགས།', 'Losar tashi delek: Happy New Year'],
+    when: 'The first days of the first month of the Tibetan calendar, in February or early March. Customs differ between Amdo, Kham and Central Tibet, and in Bhutan, Ladakh and Nepal.',
+    items: [
+      ['Guthuk', 'Two days before Losar, houses are cleaned and families eat guthuk, a soup of nine ingredients. Some dumplings hide a surprise, such as a pebble or a chilli, that is said to tell something about the person who finds it.'],
+      ['Driving out the old year', 'In the evening, people carry torches and call out to chase away the bad luck of the old year.'],
+      ['Khapse', 'Families fry heaps of khapse, crisp Losar biscuits in twists and shapes, and set out a display table with a box of tsampa and grain for good luck.'],
+      ['Prayer flags', 'New prayer flags are raised on roofs and hilltops, and families visit monasteries to make offerings.'] ],
+    src: [['Smithsonian Folklife: New Year celebrations in a Tibetan village', 'https://folklife.si.edu/magazine/new-year-celebrations-losar-in-tibetan-village'], ['Central Tibetan Administration (tibet.net): Losar', 'https://tibet.net/?p=126858'], ['PBS Religion & Ethics: Preparing for Losar', 'https://www.pbs.org/wnet/religionandethics/2015/02/13/february-13-2015-preparing-losar/25250']] },
+  mn: { name: 'Tsagaan Sar (Цагаан сар)', greet: ['Сар шинэдээ сайхан шинэлэж байна уу', 'Sar shinedee saikhan shinelj baina uu: Are you celebrating the new moon well?'],
+    when: 'The first day of the Mongolian lunar calendar, usually in February. Customs differ from region to region.',
+    items: [
+      ['Bituun', 'The day before is Bituun, the night of the dark moon. Families finish cleaning, settle debts and quarrels, and eat well to close the old year.'],
+      ['Zolgokh', 'On the first morning, younger people greet their elders with zolgokh: they hold out their arms and support the elder\u2019s elbows, often holding a blue silk khadag.'],
+      ['Buuz', 'Families make hundreds or even thousands of buuz, steamed meat dumplings, for all the guests who visit over the holiday.'],
+      ['The feast table', 'The table holds a tower of layered biscuits and a whole cooked sheep\u2019s back, with white foods made from milk, the colour of the \u201cwhite moon\u201d.'],
+      ['Visiting', 'Over the next days, families visit their relatives in order of age, exchanging greetings and small gifts. Some people climb a hill to see the first sunrise of the year.'] ],
+    src: [['Eternal Landscapes: Tsagaan Sar guide', 'https://eternal-landscapes.co.uk/tsagaan-sar-guide/'], ['Kazinform: How Mongolia celebrates Tsagaan Sar', 'https://qazinform.com/news/how-mongolia-celebrates-tsagaan-sar-lunar-new-year-198c24'], ['Wikipedia: Zolgokh', 'https://en.wikipedia.org/wiki/Zolgokh']] },
+  kz: { name: 'Nauryz (Наурыз)', greet: ['Наурыз құтты болсын!', 'Nauryz qutty bolsyn: May Nauryz bring blessings!'],
+    when: 'Around March 21-23, at the spring equinox. Kazakhstan did not mark it officially from 1926 to 1988; today it is a public holiday.',
+    items: [
+      ['Nauryz kozhe', 'The special dish is nauryz kozhe, a soup made with seven ingredients such as water, meat, salt, milk and grain. Each one stands for a good thing, such as health, wisdom or luck.'],
+      ['The number seven', 'Seven is a lucky number at Nauryz. Families serve kozhe in seven bowls to the elders (aksakals), invite seven guests, and visit seven homes.'],
+      ['Spring and renewal', 'People tidy their homes, make up quarrels and wear their best clothes to welcome spring.'],
+      ['Games and music', 'Towns hold fairs with yurts, music, singing contests and horse games.'] ],
+    src: [['e-history.kz: Nauryz kozhe, a spring dish', 'https://e-history.kz/en/news/show/339074'], ['The Astana Times: Nauryz celebrates cultural diversity', 'https://astanatimes.com/?p=82380']] },
+  buddha: { none: 'The Buddha\u2019s gathering is told in Buddhist communities across Asia, and it has no new year of its own. Each community welcomes the new year in its own way: see the Chinese, Vietnamese, Korean, Japanese and Tibetan sections.' },
+  th: { name: 'Songkran (สงกรานต์)', greet: ['สุขสันต์วันสงกรานต์', 'Suk san wan Songkran: Happy Songkran'],
+    when: 'April 13-15, in the hottest time of the year. It is the traditional Thai New Year, and UNESCO lists it as intangible cultural heritage.',
+    items: [
+      ['Merit-making', 'People give food to monks in the morning and visit temples. Many build small chedis of sand in the temple grounds.'],
+      ['Song Nam Phra', 'People gently pour scented water over statues of the Buddha.'],
+      ['Rot Nam Dam Hua', 'Younger family members pour scented water over the hands of their parents and elders to show respect, and the elders give them their blessing.'],
+      ['Water splashing', 'In the streets, people splash water on each other, which washes away the old year and cools the April heat. It is polite not to splash monks or elders.'] ],
+    src: [['Tourism Authority of Thailand: Songkran is when family comes first', 'https://www.tatnews.org/2025/04/songkran-festival-is-when-family-comes-first/'], ['Smithsonian: Thailand splashes into spring with Songkran', 'https://www.smithsonianmag.com/smart-news/see-how-thailand-splashes-into-spring-with-songkran-a-new-years-water-festival-starting-april-13-180988536/']] },
+};
+Object.assign(NEWYEAR, {
+  tai: { name: 'Pi Mai Mueang (ปี๋ใหม่เมือง)', greet: ['สุขสันต์ปี๋ใหม่', 'Suk san pi mai: Happy New Year'],
+    when: 'Mid-April, at the same time as Songkran, when the sun moves into Aries. It is the New Year of the Lanna (Mueang) people of northern Thailand.',
+    items: [
+      ['Wan Sangkhan Long', 'On the first day, people clean their homes and wash themselves and their clothes, to send off the bad luck of the old year.'],
+      ['Wan Nao', 'On the second day, people prepare food for the monks and carry sand to the temple, to give back the sand they carried away on their feet during the year.'],
+      ['Sand chedis and tung', 'In the temple grounds, the sand is piled into chedis (small pagodas) and decorated with tung, colourful paper and cloth flags that carry wishes for the new year.'],
+      ['Dam hua', 'Younger people pour scented water over the hands of their parents and elders, who bless them in return.'] ],
+    src: [['Thailand Foundation: Pi Mai Mueang, the Lanna New Year', 'https://thailandfoundation.or.th/?p=518606'], ['Chang Puak Magazine: Sand chedis and tung', 'https://changpuakmagazine.com/en-article/SAND-CHEDIS-AND-TUNG/871804/']] },
+  dai: { name: 'The Water-Splashing Festival (泼水节)', greet: ['', ''],
+    when: 'In mid-April, around the same time as Songkran. It is the New Year of the Dai people of Xishuangbanna and Dehong in Yunnan.',
+    items: [
+      ['Bathing the Buddha', 'The festival begins at the temples, where people wash statues of the Buddha with fragrant water.'],
+      ['Water splashing', 'Then everyone splashes each other with water. Being splashed is a blessing that washes away the old year\u2019s troubles.'],
+      ['Dragon boats', 'Dragon boat races are held on the Lancang (Mekong) River.'],
+      ['Rockets and lanterns', 'Villages launch home-made bamboo rockets and float lanterns in the night sky.'] ],
+    src: [['Travel China: the Dai Water-Splashing Festival', 'https://www.travelchina.org.cn/en/article/boMbYtvDBC1m'], ['Wikipedia: Water-Sprinkling Festival', 'https://en.wikipedia.org/wiki/Water-Sprinkling_Festival']] },
+  tamu: { name: 'Tamu Lhosar', greet: ['', ''],
+    when: 'On Poush 15 of the Nepali calendar, around December 30. It is a public holiday in Nepal.',
+    items: [
+      ['The night before', 'On the night before Lhosar, people gather around a fire to sing and dance, and at midnight they say goodbye to the old lho and welcome the new one.'],
+      ['Blessings from elders', 'Families visit their elders, who give their blessings to the younger ones.'],
+      ['Food', 'Families share sel roti, a sweet ring-shaped rice bread, and other festival food.'],
+      ['Dress and dance', 'Gurung people wear their traditional dress and gather for music, cultural programmes and dances such as Ghatu and Sorathi.'] ],
+    src: [['Kathmandu Post: Tamu Lhosar celebrations (2025)', 'https://kathmandupost.com/visual-stories/2025/12/30/tamu-lhosar-celebrations-in-pictures-1767094594'], ['eKantipur: Tamu Lhosar covered by modernity (2024)', 'https://ekantipur.com/opinion/2024/12/27/en/tamu-lhosar-covered-by-modernity-20-26.html'], ['CollegeNP: Tamu Lhosar, history, traditions and Lhokhor', 'https://www.collegenp.com/event/tamu-lhosar-history-traditions-lhokhor']] },
+});
+
 const SOURCES = {
   cn: { src: [['Britannica: Chinese zodiac', 'https://www.britannica.com/topic/Chinese-zodiac'], ['South China Morning Post: How the 12 Chinese zodiac animals were chosen', 'https://www.scmp.com/lifestyle/chinese-zodiac/article/3295998/how-12-chinese-zodiac-animals-were-chosen-and-put-order-and-why-theres-no-cat']],
     gaps: ['There are many versions of the race. Details such as how the Cat lost its place, or why the Dragon was late, differ between tellings.'] },

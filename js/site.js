@@ -65,6 +65,7 @@
     const h = location.hash.slice(1);
     if (!h) return show('home');
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') setTimeout(() => { const e = document.getElementById('nostory'); e && e.scrollIntoView(); }, 30); return; }
+    if (h === 'newyear' || h.startsWith('ny-')) { renderNewYear(); show('newyear'); if (h !== 'newyear') setTimeout(() => { const e = document.getElementById(h); e && e.scrollIntoView(); }, 30); return; }
     if (h === 'sources' || h.startsWith('src-')) { renderSources(); show('sources'); if (h !== 'sources') setTimeout(() => { const e = document.getElementById(h); e && e.scrollIntoView(); }, 30); return; }
     if ((h === 'watch' || h === 'play') && !TELL.chosen && homeT().ready) TELL.set(homeT().id); // the telling shown on the home page counts as chosen
     if ((h === 'watch' || h === 'play') && !TELL.chosen) { needTell = h; renderTellings(true); return show('tellings'); }
@@ -102,6 +103,21 @@
   const festToday = () => FEST_TEST ? TELLINGS.filter(t => t.id === FEST_TEST) : TELL.festNow();
   // None of the stories we found says where the race took place, so every telling shows this note beside its stages.
   const placesNote = T => T.id === 'buddha' ? 'The stories do not say where the animals travelled from. In our game, the stages are real places in India and Nepal linked to the Buddha\u2019s life.' : 'The story does not say where the race took place. In our game, the stages are real places in ' + (T.country || 'the region') + ', where this telling is told.';
+  // ---- New Year customs: the chosen telling first, then the other tellings, then those with no story
+  function renderNewYear() {
+    const order = [TELL.T, ...TELLINGS.filter(t => t !== TELL.T && !t.nostory), ...TELLINGS.filter(t => t !== TELL.T && t.nostory)];
+    $('#ny-list').innerHTML = order.filter(t => NEWYEAR[t.id]).map(t => {
+      const n = NEWYEAR[t.id];
+      if (n.none) return '<div class="nyblock" id="ny-' + t.id + '"><h2>' + esc(t.name) + '</h2><p>' + esc(n.none) + '</p></div>';
+      const date = nextNewYear(t);
+      return '<div class="nyblock" id="ny-' + t.id + '"><p class="kicker">' + esc(t.name) + (t.nostory ? ' · no story found' : '') + '</p><h2>' + esc(n.name) + '</h2>' +
+        (n.greet[0] ? '<p class="greet"><span class="nat">' + esc(n.greet[0]) + '</span> <span class="small">' + esc(n.greet[1]) + '</span></p>' : '') +
+        '<p><b>When:</b> ' + esc(n.when) + (date ? ' ' + date : '') + '</p>' +
+        '<div class="nyitems">' + n.items.map(([h, x]) => '<div class="nyitem"><h3>' + esc(h) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div>' +
+        '<p class="small srcs"><b>Sources:</b> ' + n.src.map(([l, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + '</a>').join(' · ') + '</p>' +
+        (t.ready ? '<p class="row"><button class="btn sm-btn" data-tell-go="' + t.id + '">Play the ' + esc(t.name) + '</button></p>' : '') + '</div>';
+    }).join('') + '<div class="nyblock">' + fbHTML('New Year customs') + '</div>';
+  }
   function renderTellings(need) {
     $('#tell-need').hidden = !need;
     const fest = festToday().map(t => t.id);
@@ -159,10 +175,14 @@
     $('#nextyear').innerHTML = nextNewYear(T);
     const wheel = $('#wheel'), spokes = preview ? T.sprites.map((id, i) => ({ id, name: T.lineup[i], nat: T.names ? T.names[i] : '', href: '#tellings' }))
       : ANIMALS.map(a => ({ id: a.id, name: a.short || a.name, nat: a.han, href: '#' + a.id }));
+    // This year's animal, worked out from today's date with this telling's own new year (the Buddha's gathering uses the Chinese calendar).
+    const CT = T.calendar === false || !T.start ? TELLINGS[0] : T, nowY = TELL.yearOf(CT, new Date()), nowSlot = TELL.slotOf(nowY);
+    const pos = i => { const ang = (i / 12) * Math.PI * 2 - Math.PI / 2; return '--x:' + (50 + 41 * Math.cos(ang)).toFixed(2) + '%;--y:' + (50 + 41 * Math.sin(ang)).toFixed(2) + '%'; };
+    // Portraits first, then every label in a layer on top, so no white circle can cover a label.
     wheel.innerHTML = spokes.map((a, i) => {
-      const ang = (i / 12) * Math.PI * 2 - Math.PI / 2, img = PLUSH.has(a.id) ? pc(a.id) : '<span class="pt miss">' + esc(a.name[0]) + '</span>';
-      return '<a class="spoke" href="' + a.href + '" style="--x:' + (50 + 41 * Math.cos(ang)).toFixed(2) + '%;--y:' + (50 + 41 * Math.sin(ang)).toFixed(2) + '%">' + img + '<span>' + (i + 1) + '. ' + esc(a.name) + ' <b>' + esc(a.nat || '') + '</b></span></a>';
-    }).join('') + '<div class="hub"><b' + (T.latin || T.hubLatin ? ' class="lat"' : '') + '>' + esc(T.hub || '十二生肖') + '</b><span>The twelve animals</span></div>';
+      const img = PLUSH.has(a.id) ? pc(a.id) : '<span class="pt miss">' + esc(a.name[0]) + '</span>';
+      return '<a class="spoke' + (i === nowSlot ? ' now' : '') + '" href="' + a.href + '" style="' + pos(i) + '" aria-label="' + esc((i + 1) + '. ' + a.name + (i === nowSlot ? ', this year\u2019s animal' : '')) + '">' + img + (i === nowSlot ? '<em class="nowtag">' + nowY + '</em>' : '') + '</a>';
+    }).join('') + spokes.map((a, i) => '<span class="wlab' + (i === nowSlot ? ' now' : '') + '" style="' + pos(i) + '" aria-hidden="true">' + (i + 1) + '. ' + esc(a.name) + (a.nat ? ' <b>' + esc(a.nat) + '</b>' : '') + '</span>').join('') + '<div class="hub"><b' + (T.latin || T.hubLatin ? ' class="lat"' : '') + '>' + esc(T.hub || '十二生肖') + '</b><span>The twelve animals</span></div>';
     document.documentElement.dataset.homeTell = T.id;
     $('#stages-h').textContent = (preview ? 'Six planned stages through ' : 'Six stages through ') + (T.country || 'China');
     $('#stages-p').textContent = preview ? (T.places || '') : (T.stagesP || '') + ' ' + placesNote(T);

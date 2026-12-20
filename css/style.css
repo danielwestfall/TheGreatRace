@@ -252,3 +252,24 @@ html[data-telling=tamu] .han,html[data-telling=dai] .han,html[data-telling=mn] .
 @media (max-width:760px){#stage,#watch{scroll-margin-top:0}}
 .placenote{margin-top:8px;padding:6px 10px;border-left:3px solid #d8b47a;background:rgba(255,246,228,.7);border-radius:4px}
 .nostory a{color:#a0122a}
+.nyblock{background:#fffaf0;border-radius:16px;padding:18px 22px;margin:18px 0;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.nyblock h2{margin:2px 0 6px}
+.nyblock .greet{font-size:1.15em;margin:0 0 8px}
+.nyitems{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.nyitem{background:#fff;border-radius:12px;padding:10px 14px;border:1px solid #f0dcc0}
+.nyitem h3{margin:0 0 4px;font-size:1.02em;color:#a0122a}
+.nyitem p{margin:0}
+/* wheel labels sit in their own layer above every portrait, on a dark pill so they stay readable */
+.wlab{position:absolute;left:var(--x);top:calc(var(--y) + 8.6%);transform:translateX(-50%);z-index:3;pointer-events:none;white-space:nowrap;font-family:Fredoka,sans-serif;font-size:clamp(10px,1.25vw,13.5px);line-height:1.2;color:#fff;background:rgba(110,8,20,.82);padding:1px 7px 2px;border-radius:9px}
+.wlab b{color:#ffe08a;font-family:"Ma Shan Zheng",serif;font-weight:400}
+html[data-home-tell=vn] .wlab b,html[data-home-tell=ko] .wlab b,html[data-home-tell=kz] .wlab b,html[data-home-tell=mn] .wlab b,html[data-home-tell=bo] .wlab b{font-family:Nunito,sans-serif;font-weight:700}
+.spoke > span:not(.pt){display:none}
+/* this year's animal: a glowing gold ring and the year on a tag */
+.spoke.now{z-index:2}
+.spoke.now .pt{box-shadow:0 0 0 4px #ffd24a,0 0 0 7px #c8102e,0 0 18px 6px rgba(255,210,74,.75)}
+.spoke .nowtag{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#ffd24a;color:#7a0a14;font:700 clamp(9px,1.1vw,12px) Fredoka,sans-serif;font-style:normal;padding:1px 7px;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.wlab.now{background:#ffd24a;color:#7a0a14}.wlab.now b{color:#a0122a}
+@media(prefers-reduced-motion:no-preference){.spoke.now .pt{animation:nowglow 2.4s ease-in-out infinite}}
+@keyframes nowglow{50%{box-shadow:0 0 0 4px #ffd24a,0 0 0 7px #c8102e,0 0 26px 10px rgba(255,210,74,.95)}}
+.wheel{margin-bottom:30px}
+@media (max-width:560px){.wheel{width:84%}.wlab{font-size:10px;padding:1px 5px}.hub span{font-size:10px}}
