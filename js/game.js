@@ -172,6 +172,7 @@ const GAME = (() => {
     if (TELL.T.gate === 'sun' && S.reg === L.regs.length - 1 && !p.fin) firstLight(L, p);
     if (S.lightT > 0) S.lightT -= dt;
     if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;
+    if (!p.fin) { const tr = S.trail || (S.trail = []); while (tr.length / 2 <= S.raceT * 10) tr.push(Math.round(p.x), Math.round(p.y)); } // record this run for the ghost
     // choices
     const ch = CHOICES[S.o.id];
     if (ch && !S.choiceDone[S.o.id] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
@@ -193,7 +194,7 @@ const GAME = (() => {
       rank: placeOf(S.p), of: S.rivals.filter(r => !r.asleep && !r.out).length + 1, mode: S.mode, fate: S.mode === 'legend' ? S.fate : 0, regroup: S.mode === 'easy' && ri > 0, key: S.o.id + '-' + r.id };
   }
   // Stage cards can be turned off for quick replays: then a banner names the stage and the race runs on.
-  const OPTS = { cards: true };
+  const OPTS = { cards: true, ghost: null, ghostOn: true }; // ghost: { t, p: [x0, y0, x1, y1, ...] } sampled every 0.1 s of race time
   function stageBreak(ri) {
     if (!OPTS.cards) {
       const s = stageInfo(ri); S.banner = { t: 2.6, a: 'Stage ' + s.n + ' of ' + s.total, b: s.name };
@@ -402,7 +403,7 @@ const GAME = (() => {
     const all = [{ id: S.o.id, t: S.p.fin, you: true }, ...S.rivals.filter(r => !r.asleep && !r.out).map(r => ({ id: r.id, t: r.fin }))].sort((a, b) => a.t - b.t);
     S.rivals.filter(r => r.asleep || r.out).forEach(r => all.push({ id: r.id, t: 0, asleep: true }));
     const place = all.findIndex(e => e.you) + 1;
-    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: S.fate, acts: S.acts || 0, tied: !!(TELL.T.ties && TELL.T.ties(S.o.id)) };
+    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: S.fate, acts: S.acts || 0, allItems: S.got >= S.nItems, trail: S.trail || [], got: S.got, nItems: S.nItems, tied: !!(TELL.T.ties && TELL.T.ties(S.o.id)) };
     setTimeout(() => { if (S === R0) ui.end(res); }, 1400); // skip if the race was left in the meantime
   }
 
@@ -460,6 +461,12 @@ const GAME = (() => {
       if (r.mode === 'ride' || r.mode === 'hoof') continue;
       const inw = inWater(L, r.x) && r.y > WS - 3 && !FLY(r.id);
       drawRunner(r.id, r.x, r.y, r.pause <= 0 && !r.fin && !r.asleep, inw && r.y !== WS - 2, r.id, r, .92, (r.nap || r.asleep) && !r.stand ? { sleep: 1 } : undefined);
+    }
+    const G = OPTS.ghostOn && OPTS.ghost; // your best run, as a faint ghost
+    if (G && G.p.length > 4) {
+      const k = (S.raceT || 0) * 10, i = Math.min(G.p.length / 2 - 2, Math.floor(k)), f = Math.min(1, k - i);
+      const gx = G.p[i * 2] + (G.p[i * 2 + 2] - G.p[i * 2]) * f, gy = G.p[i * 2 + 1] + (G.p[i * 2 + 3] - G.p[i * 2 + 1]) * f;
+      if (gx > x0 - 60 && gx < x1 + 60) { c.save(); c.globalAlpha = .34; PLUSH.draw(c, S.o.id, gx, gy, S.t * .97, { run: gy >= GY - 1 && S.raceT < G.t, air: gy < GY - 1 }); c.globalAlpha = .7; c.fillStyle = '#3a2a4a'; c.font = '600 12px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('Your best', gx, gy - 74); c.restore(); }
     }
     const ps = { run: p.ground && p.pause <= 0 && p.sleepT <= 0 && !p.fin || p.ride, air: !p.ground && !p.ride, vy: p.vy };
     ps.el = S.el; drawRunner(S.o.id, p.x, p.y, ps.run, inWater(L, p.x) && p.surf === 'water', S.o.id, p, 1, ps);

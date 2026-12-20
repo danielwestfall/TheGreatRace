@@ -5,8 +5,23 @@
   let ALL = []; const refreshAll = () => { ALL = TELL.T.catBonus ? [...ANIMALS, CAT] : TELL.T.extra ? [...ANIMALS, TELL.T.extra] : [...ANIMALS]; }; refreshAll();
   const byId = id => ALL.find(a => a.id === id) || (id === 'cat' ? CN.cat : undefined), regById = id => REGIONS.find(r => r.id === id);
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  let prog = { done: {}, cards: [] }, pick = null, mode = 'normal';
+  let prog = { done: {}, cards: [], stars: {} }, pick = null, mode = 'normal';
   try { prog = Object.assign(prog, JSON.parse(localStorage.getItem('gr-progress') || '{}')); } catch (e) {}
+  prog.stars = prog.stars || {};
+  // Three stars per animal per telling: 1 = a top-three finish, 2 = every gift and card, 4 = beating the legend.
+  const STAR = [[1, 'Finish in the top three'], [2, 'Collect every gift and treasure card'], [4, 'Beat the legend\u2019s place']];
+  const starsOf = id => prog.stars[pk(id)] || 0;
+  // Ghosts: your best run for each animal on each course, kept on this device.
+  let ghosts = {}; try { ghosts = JSON.parse(localStorage.getItem('gr-ghosts') || '{}'); } catch (e) {}
+  const ghostKey = id => (TELL.T.custom ? 'c:' + (TELL.T.courseKey || TELL.T.course) : TELL.T.id) + ':' + id;
+  function saveGhost(id, time, trail) {
+    const k = ghostKey(id), old = ghosts[k]; if (!trail || trail.length < 20 || (old && old.t <= time)) return false;
+    ghosts[k] = { t: time, p: trail, at: Date.now() };
+    const keys = Object.keys(ghosts).sort((a, b) => ghosts[a].at - ghosts[b].at); while (keys.length > 40) delete ghosts[keys.shift()];
+    try { localStorage.setItem('gr-ghosts', JSON.stringify(ghosts)); } catch (e) { delete ghosts[keys.shift()]; }
+    return !!old;
+  }
+  const starHTML = (b, big) => '<span class="stars' + (big ? ' big' : '') + '" aria-label="' + STAR.filter(([m]) => b & m).length + ' of 3 stars">' + STAR.map(([m, t]) => '<i class="' + (b & m ? 'on' : '') + '" title="' + t + '">\u2605</i>').join('') + '</span>';
   const save = () => { try { localStorage.setItem('gr-progress', JSON.stringify(prog)); } catch (e) {} };
   // Progress is kept per telling (the Chinese telling keeps the old keys so earlier progress stays).
   const pk = id => TELL.T.custom ? 'custom:' + id : TELL.T.id === 'cn' ? id : TELL.T.id + ':' + id;
@@ -65,6 +80,7 @@
     const h = location.hash.slice(1);
     if (!h) return show('home');
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') setTimeout(() => { const e = document.getElementById('nostory'); e && e.scrollIntoView(); }, 30); return; }
+    if (h === 'stickers') { renderStickers(); return show('stickers'); }
     if (h === 'custom') { TELL.clearCustom(); refreshAll(); renderCustom(); return show('custom'); }
     if (h === 'newyear' || h.startsWith('ny-')) { renderNewYear(); show('newyear'); if (h !== 'newyear') setTimeout(() => { const e = document.getElementById(h); e && e.scrollIntoView(); }, 30); return; }
     if (h === 'sources' || h.startsWith('src-')) { renderSources(); show('sources'); if (h !== 'sources') setTimeout(() => { const e = document.getElementById(h); e && e.scrollIntoView(); }, 30); return; }
@@ -158,6 +174,23 @@
     TELL.setCustom(CUSTOM.build(cz)); refreshAll(); pick = cz.player;
     history.replaceState(null, '', '#play'); show('play'); renderPick(); intro(cz.player);
   }
+  // ---- sticker book: every treasure card (a place) and every New Year custom, across all the tellings
+  prog.ny = prog.ny || {};
+  function renderStickers() {
+    let got = 0, all = 0;
+    const html = TELLINGS.map(t => {
+      const regs = t.data.regions, ny = NEWYEAR[t.id] && NEWYEAR[t.id].items || [], nyGot = prog.ny[t.id] || 0;
+      const places = regs.map(r => { all++; const on = prog.cards.includes(r.id); if (on) got++;
+        return '<div class="stk' + (on ? ' on' : '') + '">' + (on ? '<canvas data-scene="' + r.id + '" data-bg="' + (r.bg || r.id) + '" data-mech="' + (r.mech || r.id) + '" data-a=""></canvas><b>' + esc(r.name) + '</b><span>' + esc(r.place) + '</span>' : '<div class="q">?</div><b>A place</b><span>Find the treasure card on stage ' + (regs.indexOf(r) + 1) + '</span>') + '</div>'; }).join('');
+      const cust = ny.map((it, i) => { all++; const on = i < nyGot; if (on) got++;
+        return '<div class="stk cu' + (on ? ' on' : '') + '">' + (on ? '<div class="cuic">\u2728</div><b>' + esc(it[0]) + '</b><span>' + esc(it[1]) + '</span>' : '<div class="q">?</div><b>A New Year custom</b><span>Finish a race on this course to find it</span>') + '</div>'; }).join('');
+      return '<div class="stkset"><h2>' + esc(t.name) + (t.nostory ? ' <span class="small">(no story; play it in a Custom race)</span>' : '') + '</h2><div class="stkgrid">' + places + cust + '</div></div>';
+    }).join('');
+    $('#stk-list').innerHTML = html; $('#stk-count').textContent = got + ' of ' + all + ' stickers';
+    requestAnimationFrame(() => paintScenes($('#stk-list')));
+  }
+  // each finished race on a course reveals that telling's next New Year custom
+  function nextCustom(tid) { const ny = NEWYEAR[tid] && NEWYEAR[tid].items; if (!ny) return null; const n = prog.ny[tid] || 0; if (n >= ny.length) return null; prog.ny[tid] = n + 1; return ny[n]; }
   function renderTellings(need) {
     $('#tell-need').hidden = !need;
     const fest = festToday().map(t => t.id);
@@ -238,11 +271,11 @@
     root.querySelectorAll('canvas[data-scene]').forEach(cv => {
       const r = cv.getBoundingClientRect(); if (!r.width) return; const d = Math.min(2, devicePixelRatio || 1);
       cv.width = r.width * d; cv.height = r.height * d; const c = cv.getContext('2d'); const s = r.height / 400 * d; c.scale(s, s);
-      const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = regById(id), bg = rg ? (rg.bg || rg.id) : id, mech = rg ? (rg.mech || rg.id) : id;
+      const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = cv.dataset.bg ? null : regById(id), bg = cv.dataset.bg || (rg ? (rg.bg || rg.id) : id), mech = cv.dataset.mech || (rg ? (rg.mech || rg.id) : id);
       SCENE.sky(c, W, bg, bg, 0); SCENE.far(c, 900, W, bg, 1);
       if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else SCENE.ground(c, bg, 0, W, false);
       if (mech !== 'river' && mech !== 'peaks') SCENE.near(c, bg, 0, W, 1, 3);
-      PLUSH.draw(c, cv.dataset.a || ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id, W * .45, mech === 'river' ? 310 : 300, 1, {});
+      if (cv.dataset.a !== '') PLUSH.draw(c, cv.dataset.a || ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id, W * .45, mech === 'river' ? 310 : 300, 1, {});
     });
   }
 
@@ -351,10 +384,11 @@
       const lock = a.id === 'cat' && !catOpen() && !TELL.T.custom, dn = done(a.id);
       return '<button class="ch' + (pick === a.id ? ' sel' : '') + '" data-id="' + a.id + '"' + (lock ? ' disabled' : '') + ' id="ch-' + a.id + '">' + pc(a.id) +
         '<b>' + a.name + ' <span class="han">' + a.han + '</span></b><span>' + (lock ? 'Locked: finish the Rat\u2019s story' : esc(a.abN)) + '</span>' +
-        (dn ? '<i>Best: ' + GAME.ord(dn) + '</i>' : '') + '</button>';
+        (dn ? '<i>Best: ' + GAME.ord(dn) + '</i>' : '') + (lock ? '' : starHTML(starsOf(a.id))) + '</button>';
     }).join('');
     $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
     $('#mode-note').textContent = MODE_NOTE[mode];
+    { const tot = ALL.filter(a => a !== TELL.T.extra).reduce((n, a) => n + STAR.filter(([m]) => starsOf(a.id) & m).length, 0); const st = $('#star-total'); if (st) st.textContent = '\u2605 ' + tot + ' of ' + ALL.filter(a => a !== TELL.T.extra).length * 3 + ' stars in the ' + TELL.T.name; }
     $('#yang-pick').innerHTML = ANIMALS.some(a => a.id === 'goat') && TELL.T.yang !== false ? '<span>羊 can be a goat, a sheep or a ram. Race as the</span> ' + yangSeg() : '';
     paintPortraits($('#grid'));
   }
@@ -403,6 +437,7 @@
   function begin(id, flags) {
     $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
+    GAME.opts.ghost = ghosts[ghostKey(id)] || null;
     GAME.start({ id, mode, flags, el: elOf(id), canvas: $('#cv') }, { choice, end, power: meter, sprint: spMeter, stage });
     $('#pw-name').textContent = byId(id).abN; lastS = -1;
   }
@@ -426,14 +461,18 @@
   function end(r) {
     const a = byId(r.id), first = !done(r.id), wasCat = catOpen();
     prog.done[pk(r.id)] = Math.min(done(r.id) || 99, r.place);
-    r.cards.forEach(c => { if (!prog.cards.includes(c)) prog.cards.push(c); }); save();
+    const lp = TELL.T.fatePlace ? TELL.T.fatePlace[r.id] : ANIMALS.indexOf(a) + 1, beat = r.mode === 'legend' ? r.place < r.fate : r.place < lp;
+    const won = (r.place <= 3 ? 1 : 0) | (r.allItems ? 2 : 0) | (beat ? 4 : 0), oldStars = starsOf(r.id), newStars = won & ~oldStars;
+    prog.stars[pk(r.id)] = oldStars | won;
+    const newCustom = nextCustom(TELL.T.custom ? TELL.T.course : TELL.T.id), newCards = r.cards.filter(c => !prog.cards.includes(c));
+    const hadGhost = !!ghosts[ghostKey(r.id)], prevBest = hadGhost ? ghosts[ghostKey(r.id)].t : 0, newBest = saveGhost(r.id, r.time, r.trail);
     const lines = Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => '<p>' + esc(ENDINGS[f]) + '</p>').join('');
     const legendPlace = TELL.T.fatePlace ? TELL.T.fatePlace[r.id] : ANIMALS.indexOf(a) + 1;
     const fateLine = r.mode !== 'legend' ? '' : r.place < r.fate ? 'You defied fate! The legend says ' + GAME.ord(r.fate) + ', but you came ' + GAME.ord(r.place) + '.' : r.place === r.fate ? 'Fate held. You came ' + GAME.ord(r.place) + ', just as the legend says' + (r.tied ? ' (a tied place).' : '.') : 'Fate slipped away from you. The legend says ' + GAME.ord(r.fate) + (r.tied ? ' (tied).' : '.');
     const idleLine = r.acts < 4 && r.mode !== 'easy' ? 'You hardly pressed a key! Jump (Space), use your power (E) and sprint (F) to race faster.' : '';
     const cmp = idleLine ? idleLine : fateLine || r.id === 'cat' ? fateLine : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
     $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>You came ' + GAME.ord(r.place) + '!</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' ' + esc(TELL.T.envName ? TELL.T.envName : 'red envelopes') + ' · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
-      '<p><b>' + cmp + '</b></p><p>' + esc(a.end) + '</p>' + lines +
+      '<p><b>' + cmp + '</b></p>' + (newBest ? '<p class="unlock">New best time! ' + GAME.fmt(r.time) + ' (was ' + GAME.fmt(prevBest) + '). Your ghost will race it next time.</p>' : hadGhost ? '<p class="small">Your best on this course: ' + GAME.fmt(ghosts[ghostKey(r.id)].t) + '</p>' : '<p class="small">Next time, your ghost from this run will race with you.</p>') + (newCustom || newCards.length ? '<p class="unlock">New sticker' + (newCards.length + (newCustom ? 1 : 0) > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + [...newCards.map(id => esc(regById(id).name)), ...(newCustom ? [esc(newCustom[0])] : [])].join(', ') + '</p>' : '') + '<div class="starrow">' + STAR.map(([m, t]) => '<span class="' + (won & m ? 'on' : '') + (newStars & m ? ' new' : '') + '">\u2605 ' + t + (newStars & m ? ' <b>New!</b>' : '') + '</span>').join('') + '</div>' + (r.allItems ? '' : '<p class="small">Gifts and cards: ' + r.got + ' of ' + r.nItems + '</p>') + '<p>' + esc(a.end) + '</p>' + lines +
       (r.id === 'rat' && TELL.T.catBonus && !wasCat ? '<p class="unlock">You unlocked a bonus chapter: the Cat\u2019s story!</p>' : '') +
       (r.cards.length ? '<p class="small">Treasure cards: ' + r.cards.map(id => '<a href="#' + id + '">' + esc(regById(id).name) + '</a>').join(', ') + '</p>' : '') +
       '</div><ol class="rank">' + r.all.map(e => '<li' + (e.you ? ' class="you"' : e.asleep ? ' class="zz"' : '') + '><b>' + byId(e.id).name + '</b> ' + byId(e.id).han + (e.you ? ' (you)' : '') + '<span>' + (e.asleep ? (byId(e.id).outLabel || 'Fell asleep') : GAME.fmt(e.t)) + '</span></li>').join('') + '</ol></div>' +
@@ -511,6 +550,9 @@
   document.addEventListener('pointerdown', e => { if (paused && GAME.state && e.target.closest && e.target.closest('#stage canvas')) { paused = false; GAME.pause(false); } });
   addEventListener('pointerdown', () => AUDIO.init(), { once: true });
   // stage cards on/off, remembered between visits
+  const setGhost = on => { GAME.opts.ghostOn = on; try { localStorage.setItem('gr-ghost-on', on ? 'on' : 'off'); } catch (e) {} $$('.opt-ghost').forEach(c => { c.checked = on; }); };
+  try { setGhost(localStorage.getItem('gr-ghost-on') !== 'off'); } catch (e) { setGhost(true); }
+  document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-ghost')) setGhost(e.target.checked); });
   const setCards = on => { GAME.opts.cards = on; try { localStorage.setItem('gr-cards', on ? 'on' : 'off'); } catch (e) {} $$('.opt-cards').forEach(c => { c.checked = on; }); };
   try { setCards(localStorage.getItem('gr-cards') !== 'off'); } catch (e) { setCards(true); }
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-cards')) setCards(e.target.checked); });
