@@ -35,7 +35,7 @@
   async function pipe(u8, T) { const st = new Blob([u8]).stream().pipeThrough(new T('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
   function packProg() { // the parts worth keeping; recent daily results only
     const dk = Object.keys(prog.daily || {}).sort().slice(-14), daily = {}; dk.forEach(k => { daily[k] = prog.daily[k]; });
-    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily };
+    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily, m: MINI.data() };
   }
   async function encodeProg() {
     const raw = new TextEncoder().encode(JSON.stringify(packProg()));
@@ -56,8 +56,10 @@
     prog.looks = prog.looks || {}; for (const [k, v] of Object.entries(o.l || {})) prog.looks[k] = [...new Set([...(prog.looks[k] || []), ...v])];
     prog.look = Object.assign({}, o.k || {}, prog.look || {});
     prog.daily = prog.daily || {}; for (const [k, v] of Object.entries(o.y || {})) prog.daily[k] = Math.min(prog.daily[k] || 99, v);
+    MINI.merge(o.m);
   }
   let linkT = 0, saveCode = '';
+  MINI.onSave = () => saveLinkSoon();
   // Everything after # stays in the browser: it is never sent to the web host. So the save code (and an
   // invitation's name and animals) live there, after a '!': #play!s=CODE. The part before '!' is the page.
   const routeOf = () => location.hash.slice(1).split('!')[0];
@@ -122,6 +124,7 @@
   // ---- views
   function show(v) {
     NARRATE.stop();
+    MINI.stop();
     if (!$('#ov').hidden && (v !== 'play' || !(typeof GAME !== 'undefined' && GAME.state && !GAME.state.done))) $('#ov').hidden = true; // don't leave an intro or result open over another page
     $$('main > section').forEach(s => s.hidden = true);
     const el = $('#v-' + v); if (el) el.hidden = false;
@@ -137,6 +140,8 @@
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') setTimeout(() => { const e = document.getElementById('nostory'); e && e.scrollIntoView(); }, 30); return; }
     if (h === 'homescreen') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); show('privacy'); setTimeout(() => { const e = document.getElementById('homescreen'); e && e.scrollIntoView(); }, 30); return; }
     if (h === 'privacy') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); return show('privacy'); }
+    if (h === 'games') { show('games'); MINI.hub($('#mg')); return; }
+    if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); return; }
     if (h === 'invite') { renderInvite(); return show('invite'); }
     if (h === 'stickers') { renderStickers(); return show('stickers'); }
     if (h === 'custom') { TELL.clearCustom(); refreshAll(); renderCustom(); return show('custom'); }
@@ -306,7 +311,7 @@
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
     for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); try { history.replaceState(null, '', location.pathname + '#home'); } catch (e2) {} location.reload(); });
   // ---- back up and restore progress (everything is kept in this browser; there is no account)
-  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme'];
+  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme', 'gr-mini'];
   document.addEventListener('click', e => {
     if (e.target.id === 'bk-save') { const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const k of BK) { const v = localStorage.getItem(k); if (v != null) o.data[k] = v; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'great-race-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }

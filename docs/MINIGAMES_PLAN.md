@@ -1,0 +1,46 @@
+# Mini-games and other ways to play: plan
+
+All games live on the **Games** page (`#games`). Each runs in the browser, saves its best results on the
+device only (`gr-mini`, also packed into the save code), and follows the site's rules:
+labels for anything we invented ("In our game"), a source list, no outside requests, keyboard and touch
+controls, reduced motion respected, and the colour modes.
+
+## Phase 1: real games and customs (building now)
+
+| # | Game | Where it comes from | What the player does | Sources |
+|---|------|---------------------|----------------------|---------|
+| 1 | **Yunnori** (윷놀이) | Korea, played at Seollal | Throw four yut sticks (do, gae, geol, yut, mo, back-do), move four pieces round the 29-station board, take the corner shortcuts, stack your own pieces and capture the other side's. You against the computer or two players on one device. | Wikipedia: Yunnori; The Soul of Seoul: how to play yut nori |
+| 2 | **Shagai** (шагай) | Mongolia (ankle-bone games, also played across Central Asia) | Two games: the **Horse Race** (draw four shagai faces, every horse moves your horse one space, out and back) and **Four Shagai** (score sets of animals, first to 20). | Indiana University: Mongolian shagai games activity pack; Go Mongolia (gov.mn): ankle-bone games; Wikipedia: Shagai |
+| 3 | **Lantern riddles** (猜灯谜) | China, the Lantern Festival on the 15th day | Lanterns hang on a string; open one, solve its riddle, and it lights up. The riddles are written for this site in the style of lantern riddles, about the animals, the tellings and the New Year customs, and each answer links to the page that explains it. | Shanghai government: Lantern Festival customs; China Daily: Lantern Festival |
+| 4 | **New Year kitchen** | China, Vietnam, Korea, Mongolia, Kazakhstan | Pick a dish (jiaozi, bánh chưng, tteokguk, buuz, nauryz kozhe), put the steps in order, then cook it. Each step says what it means. | Per dish, listed on its card |
+| 5 | **Lion dance rhythm** (舞狮) | Southern China and Chinese communities worldwide | Play the drum, cymbals and gong in time while the lion dances, ending with "plucking the greens" (采青). | Roots.gov.sg (National Heritage Board): Lion dance; Wikipedia: Lion dance |
+
+## Phase 2: games from the stories
+
+Each is labelled with what the story says and what we added.
+
+6. **The raft** (Goat, Monkey and Rooster): gather logs, lash them, and steer across the river; a natural two-player game.
+7. **River crossing** (Rat and Ox): ride the Ox through the current and leap for the bank at the right moment.
+8. **Stepping stones** (Rabbit): a memory game: watch which stones are safe, then hop them in order.
+9. **Make the rain** (Dragon): fly through the clouds and water every dry field before time runs out.
+10. **The Cat's swim** (Vietnamese Cat): an endless swim through the river currents that gets faster.
+
+## Phase 3: other ways to play
+
+11. **Relay race**: a team of three animals that hand over at each stage.
+12. **Time trials**: race one stage at a time against your ghost.
+13. **Postcard maker**: arrange stickers and animals into a New Year card (builds on the invitation card).
+14. **Spot the difference**: two tellings side by side; find what changed.
+
+## Still open from earlier lists
+
+- Quiz cards after each stage, rival personalities, an accessibility mode, a classroom mode,
+  an interactive story mode.
+- Story choices that change the course (set aside for now).
+
+## Checks for every game
+
+- Plays to the end with keyboard only and with touch only.
+- Works in all four colour modes with readable contrast.
+- No outside requests; best results restore from a save code.
+- Facts on its card match the sources it lists.

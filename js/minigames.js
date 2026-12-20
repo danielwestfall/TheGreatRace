@@ -1,0 +1,619 @@
+// Mini-games from New Year traditions: Yunnori (Korea), Shagai (Mongolia), lantern riddles and the
+// lion dance (China), and a New Year kitchen (five dishes). Best results are kept on this device only.
+const MINI = (() => {
+  const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let data = {}; try { data = JSON.parse(localStorage.getItem('gr-mini') || '{}') || {}; } catch (e) {}
+  let hook = null, cur = null;
+  const keep = () => { try { localStorage.setItem('gr-mini', JSON.stringify(data)); } catch (e) {} hook && hook(); };
+  const rnd = n => Math.floor(Math.random() * n);
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const NAMES = { rat: 'Rat', ox: 'Ox', tiger: 'Tiger', rabbit: 'Rabbit', dragon: 'Dragon', snake: 'Snake', horse: 'Horse', goat: 'Goat', monkey: 'Monkey', rooster: 'Rooster', dog: 'Dog', pig: 'Pig' };
+  // small pictures of the plush animals, for game pieces
+  const PIC = {};
+  function pic(id) {
+    if (PIC[id]) return PIC[id];
+    try { const cv = document.createElement('canvas'); cv.width = cv.height = 96; PLUSH.portrait(cv, id); PIC[id] = cv.toDataURL(); } catch (e) { PIC[id] = ''; }
+    return PIC[id];
+  }
+
+  // ---- sound: drums, cymbals, gong and clicks, made live in the browser
+  let AC = null, OUT = null, NB = null;
+  function snd() {
+    if (typeof AUDIO !== 'undefined' && AUDIO.muted) return null;
+    if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); OUT = AC.createGain(); OUT.gain.value = .7; OUT.connect(AC.destination);
+      NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); }
+  function noise(a, t, type, f, q, peak, dec) { const s = a.createBufferSource(); s.buffer = NB; const fl = a.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = a.createGain(); env(g, t, .002, peak, dec); s.connect(fl); fl.connect(g); g.connect(OUT); s.start(t); s.stop(t + dec + .05); }
+  function tone(a, t, type, f0, f1, peak, dec) { const o = a.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dec * .6); const g = a.createGain(); env(g, t, .004, peak, dec); o.connect(g); g.connect(OUT); o.start(t); o.stop(t + dec + .05); }
+  function hit(kind, v = 1) {
+    const a = snd(); if (!a) return; const t = a.currentTime + .005;
+    if (kind === 'drum') { tone(a, t, 'sine', 170, 52, .9 * v, .42); noise(a, t, 'lowpass', 900, .7, .35 * v, .12); }
+    else if (kind === 'cym') { noise(a, t, 'highpass', 5200, .6, .32 * v, .5); noise(a, t, 'bandpass', 8200, 2, .18 * v, .28); }
+    else if (kind === 'gong') { [[1, .5], [2.02, .2], [2.76, .14], [3.9, .08]].forEach(([m, p]) => tone(a, t, 'sine', 92 * m, 0, p * v, 2.2)); noise(a, t, 'lowpass', 400, .5, .12 * v, .3); }
+    else if (kind === 'click') { tone(a, t, 'triangle', 1100, 700, .25 * v, .06); noise(a, t, 'bandpass', 2400, 3, .2 * v, .05); }
+    else if (kind === 'sticks') { for (let i = 0; i < 4; i++) { tone(a, t + i * .045 + Math.random() * .02, 'triangle', 900 + rnd(500), 500, .18, .07); } }
+    else if (kind === 'chime') { tone(a, t, 'sine', 880, 0, .22, .7); tone(a, t + .08, 'sine', 1320, 0, .16, .8); }
+    else if (kind === 'low') { tone(a, t, 'sine', 220, 160, .2, .25); }
+    else if (kind === 'tick') { tone(a, t, 'square', 1500, 0, .06, .04); }
+  }
+
+  // ---- the games list
+  const GAMES = [
+    { id: 'yut', name: 'Yunnori', han: '윷놀이', from: 'Korea · played at Seollal', pic: 'horse',
+      blurb: 'Throw four sticks, race four pieces round the board, take the shortcuts and send the other side home.',
+      about: ['Yunnori (also written yutnori) is a board game Korean families play at Seollal, the Lunar New Year. Two people or two teams throw four wooden sticks, flat on one side and round on the other.',
+        'The way the sticks land gives five scores, each named after an animal: do (pig) moves one step, gae (dog) two, geol (sheep) three, yut (cow) four and mo (horse) five. Yut and mo earn another throw.',
+        'The board has 29 stations: a square with two diagonals. A piece that stops on a corner or in the centre may take the shortcut. Pieces of the same side on the same station move together; landing on the other side\u2019s piece sends it back to the start and earns another throw. The first side to bring all four pieces home wins.',
+        'Many families play the back-do rule: one stick has a mark, and if only that stick lands flat side up, a piece moves one step back.'],
+      ours: 'In our game the sticks land flat side up a little more often than round side up, as real sticks tend to, and a piece is home as soon as it reaches the start corner again. House rules differ from family to family.',
+      src: [['Wikipedia: Yunnori', 'https://en.wikipedia.org/wiki/Yunnori'], ['The Soul of Seoul: How to play yut nori', 'https://thesoulofseoul.net/how-to-play-yut-nori-koreas-traditional-new-years-game/']] },
+    { id: 'shagai', name: 'Shagai', han: 'шагай', from: 'Mongolia · ankle-bone games', pic: 'camel',
+      blurb: 'Toss four shagai and race your horse out and back, or score sets of animals in Four Shagai.',
+      about: ['Shagai are the small ankle bones of sheep or goats. Mongolian families keep sets of them and play many games, especially at holidays such as Naadam and Tsagaan Sar. Similar games are played across Central Asia, including Kazakhstan (asyk) and Kyrgyzstan.',
+        'Each bone can land on four sides, and each side is named after an animal: horse (морь, mori), camel (тэмээ, temee), sheep (хонь, khoni) and goat (ямаа, yamaa).',
+        'Horse Race: each player tosses four shagai, and every horse moves their horse one space. At the end of the track the horse turns and comes back. The first home wins. Four Shagai: score a set of four (one of each animal is best) and race to 20 points.'],
+      ours: 'Our rules follow Indiana University\u2019s shagai activity pack, which plays with a deck of 16 shagai cards, four of each animal. Switch on \u201creal bones\u201d to toss bones with the odds measured in a study of real shagai, where horse and camel land far less often than sheep and goat. The track length is ours.',
+      src: [['Indiana University: Mongolian shagai games activity pack', 'https://accessglobal.indiana.edu/doc/curriculum-and-lesson-plans/iaunrc/lesson-plans/mongolian-shagai-games-activity-pack_a1b.pdf'], ['Go Mongolia (gov.mn): Ankle-bone games', 'https://gomongolia.gov.mn/en/posts/ankle-bone-games'], ['Wikipedia: Shagai', 'https://en.wikipedia.org/wiki/Shagai'], ['Journal of Mathematics Education (Sriwijaya University): probabilities of the shagai sides', 'https://jme.ejournal.unsri.ac.id/index.php/jme/article/download/3688/363/6947']] },
+    { id: 'riddles', name: 'Lantern riddles', han: '猜灯谜', from: 'China · the Lantern Festival', pic: 'rabbit',
+      blurb: 'Open a lantern, solve its riddle, and light up all twelve.',
+      about: ['The Lantern Festival falls on the fifteenth day of the first lunar month, the first full moon of the year, and closes the New Year holiday. People view lanterns, eat sweet rice balls (tangyuan or yuanxiao) and guess riddles hung beneath the lanterns.',
+        'Guessing lantern riddles (猜灯谜, cāi dēngmí) goes back at least to the Song dynasty. Hard riddles were nicknamed \u201clantern tigers\u201d, because they were as hard to catch as a tiger.'],
+      ours: 'Our riddles are written for this site, in the spirit of lantern riddles, about the animals, the tellings and New Year customs. Each answer links to the page that explains it.',
+      src: [['Shanghai government: The Lantern Festival', 'https://english.shanghai.gov.cn/en-KeyDatesAndCustoms/20260122/e6bf3e0801514c808f6b3d1545a88a3c.html'], ['Shanghai Daily: Why riddles can be as hard as catching a tiger', 'https://www.shine.cn/feature/art-culture/2502116218']] },
+    { id: 'kitchen', name: 'New Year kitchen', han: '年菜', from: 'China, Vietnam, Korea, Mongolia, Kazakhstan', pic: 'pig',
+      blurb: 'Put the steps of a New Year dish in order, then cook it and learn what each step means.',
+      about: ['Food is at the heart of every New Year in this game\u2019s tellings. Each dish here is made for the holiday, and each has its own meaning.'],
+      ours: 'The steps are simplified for the game. Every family has its own recipe.',
+      src: [] },
+    { id: 'lion', name: 'Lion dance', han: '舞狮', from: 'Southern China and Chinese communities worldwide', pic: 'tiger',
+      blurb: 'Play the drum, cymbals and gong in time, wake the lion, and help it pluck the greens.',
+      about: ['The lion dance is performed at the New Year and other festivals to bring good luck. There are two main styles, the Northern lion and the Southern lion. The Southern lion is also called 醒狮 (xǐngshī), the \u201cawakened lion\u201d.',
+        'The dancers follow the music: a big drum leads, with cymbals and a gong. The drummer and the dancers watch each other, and the rhythm tells the lion when to wake, explore, pounce or rest.',
+        'A favourite part is 采青 (cǎi qīng), \u201cplucking the greens\u201d: the lion reaches a hanging lettuce, often with a red envelope tied to it, \u201ceats\u201d it, and scatters the leaves as a blessing.'],
+      ours: 'Our drum patterns are made for the game, not copied from a lion dance troupe. Real lion dance music is learned from a teacher, and each troupe has its own.',
+      src: [['Roots.gov.sg (National Heritage Board, Singapore): Lion dance', 'https://www.roots.gov.sg/ich-landing/ich/lion-dance'], ['Wikipedia: Lion dance', 'https://en.wikipedia.org/wiki/Lion_dance'], ['Shaolin Wahnam: The percussion music of the lion dance', 'https://shaolin.org/video-clips-5/lion-dance/lion-01/lion01.html']] }
+  ];
+  const byId = id => GAMES.find(g => g.id === id);
+  function best(id) {
+    const d = data[id]; if (!d) return '';
+    if (id === 'yut') return d.w ? 'Won ' + d.w + ' of ' + d.p : 'Played ' + d.p;
+    if (id === 'shagai') return (d.w || 0) + (d.w === 1 ? ' win' : ' wins');
+    if (id === 'riddles') return 'Best: ' + (d.best || 0) + ' of 12 lit';
+    if (id === 'kitchen') return Object.keys(d).length + ' of 5 dishes cooked';
+    if (id === 'lion') return 'Best score ' + (d.best || 0);
+    return '';
+  }
+
+  function hubHTML() {
+    return '<div class="mg-cards">' + GAMES.map(g => '<a class="mg-card" href="#g-' + g.id + '"><img alt="" src="' + pic(g.pic) + '"><span class="mg-han" lang="' + (g.id === 'yut' ? 'ko' : g.id === 'shagai' ? 'mn' : 'zh') + '">' + esc(g.han) + '</span><b>' + esc(g.name) + '</b><span class="small">' + esc(g.from) + '</span><span>' + esc(g.blurb) + '</span>' + (best(g.id) ? '<span class="mg-best">' + esc(best(g.id)) + '</span>' : '') + '</a>').join('') + '</div>';
+  }
+  function hub(root) { stop(); root.innerHTML = '<div class="band"><div class="wrap"><h2>Pick a game</h2><p>Real games and customs from the places where the race is told. Your best results stay on this device.</p>' + hubHTML() + '</div></div>'; }
+  function aboutHTML(g, extra = []) {
+    const src = g.src.concat(extra);
+    return '<details class="mg-about"><summary>About ' + esc(g.name) + ' and where it comes from</summary>' + g.about.map(p => '<p>' + esc(p) + '</p>').join('') +
+      '<p class="note"><b>In our game:</b> ' + esc(g.ours) + '</p>' + (src.length ? '<h3>Sources</h3><ul class="small">' + src.map(([t, u]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + esc(t) + '</a></li>').join('') + '</ul>' : '') + '</details>';
+  }
+  function open(id, root) {
+    stop(); const g = byId(id); if (!g) return hub(root);
+    root.innerHTML = '<div class="band mg-wrap"><div class="wrap"><p><a href="#games">\u2190 All games</a></p><h2>' + esc(g.name) + ' <span class="mg-han" lang="' + (id === 'yut' ? 'ko' : id === 'shagai' ? 'mn' : 'zh') + '">' + esc(g.han) + '</span></h2><p class="small">' + esc(g.from) + '</p><div class="mg-body"></div><div class="mg-foot"></div></div></div>';
+    const body = root.querySelector('.mg-body'), foot = root.querySelector('.mg-foot');
+    foot.innerHTML = aboutHTML(g);
+    cur = ({ yut: yunnori, shagai, riddles, kitchen, lion })[id](body, g, foot) || null;
+  }
+  function stop() { if (cur && cur.stop) cur.stop(); cur = null; }
+  const say = (el, t) => { if (el) el.textContent = t; };
+
+  // =====================================================================
+  // Yunnori
+  function yunnori(root) {
+    const P = {}, L = 40, R = 400, step = 72, C = [220, 220];
+    for (let i = 0; i <= 20; i++) P[i] = i <= 5 ? [R, R - step * i] : i <= 10 ? [R - step * (i - 5), L] : i <= 15 ? [L, L + step * (i - 10)] : [L + step * (i - 15), R];
+    const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    P.a1 = lerp(P[5], C, 1 / 3); P.a2 = lerp(P[5], C, 2 / 3); P.C = C; P.a3 = lerp(C, P[15], 1 / 3); P.a4 = lerp(C, P[15], 2 / 3);
+    P.b1 = lerp(P[10], C, 1 / 3); P.b2 = lerp(P[10], C, 2 / 3); P.b3 = lerp(C, P[20], 1 / 3); P.b4 = lerp(C, P[20], 2 / 3); P.H = P[20];
+    const STN = [...Array(20).keys()].slice(1).concat(['a1', 'a2', 'C', 'a3', 'a4', 'b1', 'b2', 'b3', 'b4', 'H']);
+    const BIG = new Set([5, 10, 15, 'C', 'H']);
+    function nxt(pos, first, prev) {
+      if (pos === 0) return 1; if (pos === 'H') return 'OUT';
+      if (typeof pos === 'number') { if (first && pos === 5) return 'a1'; if (first && pos === 10) return 'b1'; return pos + 1 >= 20 ? 'OUT' : pos + 1; }
+      return { a1: 'a2', a2: 'C', a3: 'a4', a4: 15, b1: 'b2', b2: 'C', b3: 'b4', b4: 'OUT', C: first || prev === 'b2' ? 'b3' : 'a3' }[pos];
+    }
+    function walk(hist, n) {
+      const h = hist.slice(); let pos = h.length ? h[h.length - 1] : 0, sc = false;
+      for (let i = 0; i < n; i++) { const prev = h.length > 1 ? h[h.length - 2] : null, nx = nxt(pos, i === 0, prev); if (i === 0 && typeof nx === 'string' && typeof pos === 'number' && pos > 0) sc = true; if (i === 0 && pos === 'C') sc = true; if (nx === 'OUT') return { pos: 'OUT', hist: [], sc }; h.push(nx); pos = nx; }
+      return { pos, hist: h, sc };
+    }
+    function back(hist) { const h = hist.slice(); h.pop(); if (!h.length) h.push('H'); return { pos: h[h.length - 1], hist: h }; }
+    const dist = p => p === null ? 20 : p === 'OUT' ? 0 : typeof p === 'number' ? (p < 5 ? 16 - p : p === 5 ? 11 : p < 10 ? 16 - p : p === 10 ? 6 : 20 - p) : { a1: 10, a2: 9, C: 3, a3: 8, a4: 7, b1: 5, b2: 4, b3: 2, b4: 1, H: 1 }[p];
+    const TH = { 1: ['do', '도', 'pig', 'pig'], 2: ['gae', '개', 'dog', 'dog'], 3: ['geol', '걸', 'goat', 'sheep'], 4: ['yut', '윷', 'ox', 'cow'], 5: ['mo', '모', 'horse', 'horse'], '-1': ['back-do', '빽도', 'pig', 'pig'] };
+    const PF = .6; // a stick lands flat side up a little more often
+    const PROB = (() => { const b = k => [1, 4, 6, 4, 1][k] * PF ** k * (1 - PF) ** (4 - k); return { 5: b(0), 1: b(1) * .75, '-1': b(1) * .25, 2: b(2), 3: b(3), 4: b(4) }; })();
+    const ids = Object.keys(NAMES);
+    const S = { mode: 'ai', pick: ['rat', 'ox'], sides: null, turn: 0, phase: 'throw', q: [], sel: 0, over: false, sticks: [1, 0, 1, 0], log: '' };
+    let timer = 0;
+    root.innerHTML = '<div class="mg-setup"><div class="row"><span class="seg" role="group" aria-label="Opponent"><button data-m="ai" aria-pressed="true">Against the computer</button><button data-m="two" aria-pressed="false">Two players</button></span></div>' +
+      '<div class="row"><label>Your pieces <select id="yp0">' + ids.map(i => '<option value="' + i + '"' + (i === 'rat' ? ' selected' : '') + '>' + NAMES[i] + '</option>').join('') + '</select></label>' +
+      '<label><span id="yp1l">Computer\u2019s pieces</span> <select id="yp1">' + ids.map(i => '<option value="' + i + '"' + (i === 'ox' ? ' selected' : '') + '>' + NAMES[i] + '</option>').join('') + '</select></label>' +
+      '<button class="btn" id="ygo">Start</button></div></div><div class="yut" hidden><div class="yut-board"><svg viewBox="0 0 440 440" role="img" aria-label="The yunnori board"></svg></div><div class="yut-side">' +
+      '<div class="yut-turn" aria-live="polite"></div><div class="yut-sticks" aria-hidden="true"></div><p class="row"><button class="btn" id="ythrow">Throw the sticks</button> <span class="small">(Space)</span></p><div class="yut-q"></div><div class="yut-opts"></div><div class="yut-yards"></div><p class="small yut-log" aria-live="polite"></p><p class="row"><button class="btn ghost" id="yagain">New game</button></p></div></div>';
+    const $ = s => root.querySelector(s), svg = $('svg');
+    root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.mode = b.dataset.m; root.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#yp1l').textContent = S.mode === 'ai' ? 'Computer\u2019s pieces' : 'Player 2\u2019s pieces'; });
+    $('#ygo').onclick = start; $('#yagain').onclick = () => { clearTimeout(timer); $('.yut').hidden = true; $('.mg-setup').hidden = false; };
+    $('#ythrow').onclick = () => { if (human()) doThrow(); };
+    const key = e => { if (e.code === 'Space' && !$('.yut').hidden && human() && S.phase === 'throw' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); doThrow(); } };
+    document.addEventListener('keydown', key);
+    const human = () => !S.over && (S.mode === 'two' || S.turn === 0);
+    const sideName = i => S.mode === 'ai' ? (i === 0 ? 'You' : 'The computer') : 'Player ' + (i + 1);
+    function start() {
+      S.pick = [$('#yp0').value, $('#yp1').value]; if (S.pick[0] === S.pick[1]) S.pick[1] = S.pick[0] === 'ox' ? 'rat' : 'ox';
+      S.sides = [0, 1].map(() => ({ p: [0, 1, 2, 3].map(() => ({ pos: null, hist: [] })) }));
+      Object.assign(S, { turn: 0, phase: 'throw', q: [], sel: 0, over: false, log: 'Throw the sticks to start. Each new piece enters at the bottom-right corner and travels up the right side.' });
+      $('.mg-setup').hidden = true; $('.yut').hidden = false; render(); $('#ythrow').focus();
+    }
+    function roll() { const s = [0, 1, 2, 3].map(() => Math.random() < PF ? 1 : 0), n = s.reduce((a, b) => a + b, 0); S.sticks = s; return n === 0 ? 5 : n === 1 ? (s[0] ? -1 : 1) : n; }
+    function doThrow() {
+      if (S.phase !== 'throw' || S.over) return;
+      hit('sticks'); const v = roll(); S.q.push(v); const [nm, ko, , en] = TH[v];
+      if (v === 4 || v === 5) S.log = sideName(S.turn) + ' threw ' + nm + ' (' + en + ', ' + (v) + ' steps). Throw again!';
+      else { S.phase = 'move'; S.log = sideName(S.turn) + ' threw ' + nm + ' (' + en + (v > 0 ? ', ' + v + (v > 1 ? ' steps' : ' step') : ', one step back') + ').'; }
+      S.sel = 0; settle(); render(); if (human() && S.phase === 'move') setTimeout(() => { const b = $('.yut-opts button'); b && b.focus(); }, 0);
+    }
+    function options(side, v) {
+      const sd = S.sides[side], out = [], seen = new Set();
+      sd.p.forEach((p, i) => { if (p.pos === null || p.pos === 'OUT' || seen.has(String(p.pos))) return; seen.add(String(p.pos)); const r = v > 0 ? walk(p.hist, v) : back(p.hist); out.push({ i, from: p.pos, to: r.pos, r, n: sd.p.filter(q => q.pos === p.pos).length }); });
+      if (v > 0) { const i = sd.p.findIndex(p => p.pos === null); if (i >= 0) { const r = walk([], v); out.push({ i, from: null, to: r.pos, r, n: 1 }); } }
+      return out;
+    }
+    function settle() { // drop throws that cannot be used
+      while (S.phase === 'move' && S.q.length) {
+        const k = S.q.findIndex(v => options(S.turn, v).length); if (k >= 0) { if (!options(S.turn, S.q[S.sel]).length) S.sel = k; return; }
+        S.log += ' No piece can move' + (S.q.includes(-1) ? ' back' : '') + ', so the throw is lost.'; S.q = [];
+      }
+      if (S.phase === 'move' && !S.q.length) endTurn();
+    }
+    function apply(side, o, v) {
+      const sd = S.sides[side], en = S.sides[1 - side], group = o.from === null ? [sd.p[o.i]] : sd.p.filter(p => p.pos === o.from);
+      group.forEach(p => { p.pos = o.r.pos; p.hist = o.r.hist.slice(); });
+      let cap = 0; if (o.r.pos !== 'OUT') en.p.forEach(p => { if (p.pos !== null && p.pos !== 'OUT' && p.pos === o.r.pos) { p.pos = null; p.hist = []; cap++; } });
+      return { cap, home: o.r.pos === 'OUT' ? group.length : 0, stack: o.r.pos !== 'OUT' && sd.p.filter(p => p.pos === o.r.pos).length > group.length };
+    }
+    const where = p => p === null ? 'waiting' : p === 'OUT' ? 'home' : p === 'C' ? 'the centre' : p === 'H' ? 'the start corner' : typeof p === 'number' ? 'station ' + p : 'the shortcut';
+    function choose(o) {
+      const v = S.q[S.sel], res = apply(S.turn, o, v), nm = sideName(S.turn);
+      S.q.splice(S.sel, 1); S.sel = 0;
+      const what = o.from === null ? 'a new piece' : o.n > 1 ? o.n + ' stacked pieces' : 'a piece';
+      S.log = nm + ' moved ' + what + ' to ' + where(o.to) + (o.r.sc ? ', taking the shortcut' : '') + '.';
+      if (res.stack) S.log += ' The pieces are stacked and now move together.';
+      if (res.home) { S.log += ' ' + (res.home > 1 ? res.home + ' pieces are' : 'A piece is') + ' home!'; hit('chime'); } else hit('click');
+      if (res.cap) { S.log += ' It caught ' + (res.cap > 1 ? res.cap + ' pieces' : 'a piece') + ' and sent ' + (res.cap > 1 ? 'them' : 'it') + ' back to the start. Throw again!'; S.phase = 'throw'; hit('low'); }
+      if (S.sides[S.turn].p.every(p => p.pos === 'OUT')) { S.over = true; finish(); render(); return; }
+      if (S.phase === 'move') settle(); render();
+      if (human() && S.phase === 'move') setTimeout(() => { const b = $('.yut-opts button'); b && b.focus(); }, 0); else if (human()) $('#ythrow').focus();
+    }
+    function endTurn() { S.turn = 1 - S.turn; S.q = []; S.phase = 'throw'; S.sel = 0; if (S.mode === 'two') S.log += ' ' + sideName(S.turn) + '\u2019s turn.'; }
+    function finish() {
+      const w = S.turn; S.log = (S.mode === 'ai' ? (w === 0 ? 'You win! All four of your pieces are home.' : 'The computer wins this time.') : sideName(w) + ' wins!');
+      if (S.mode === 'ai') { data.yut = data.yut || { w: 0, p: 0 }; data.yut.p++; if (w === 0) data.yut.w++; keep(); }
+      hit('gong');
+    }
+    function score(side, o) {
+      const en = S.sides[1 - side];
+      let s = (dist(o.from) - dist(o.to)) * 3 * o.n;
+      if (o.to === 'OUT') s += 40 * o.n;
+      else {
+        const caught = en.p.filter(p => p.pos === o.to).length; s += caught * 60;
+        if (BIG.has(o.to) && o.to !== 'H') s += 10;
+        if (S.sides[side].p.some((p, i) => p.pos === o.to && !(o.from !== null && p.pos === o.from))) s += 5;
+        let risk = 0; en.p.forEach(p => { if (p.pos === 'OUT') return; for (const v of [1, 2, 3, 4, 5]) { const r = walk(p.hist, v); if (r.pos === o.to) risk += PROB[v]; } });
+        s -= risk * 30 * (o.n + 0.5);
+      }
+      return s + Math.random();
+    }
+    function ai() {
+      clearTimeout(timer); if (S.over || human()) return;
+      timer = setTimeout(() => {
+        if (S.over || human()) return;
+        if (S.phase === 'throw') doThrow();
+        else { let bestO = null, bv = 0, bs = -1e9; S.q.forEach((v, k) => options(S.turn, v).forEach(o => { const sc = score(S.turn, o) + (v < 0 ? -2 : 0); if (sc > bs) { bs = sc; bestO = o; bv = k; } })); if (bestO) { S.sel = bv; choose(bestO); } }
+        ai();
+      }, RM() ? 500 : 800);
+    }
+    function render() {
+      const col = ['#c8102e', '#1f5fb3'];
+      let g = '<rect x="20" y="20" width="400" height="400" rx="22" class="yut-cloth"/><path d="M40 40H400V400H40Z M400 40L40 400 M40 40L400 400" class="yut-line"/>';
+      STN.forEach(s => { if (s === 'H') return; const [x, y] = P[s]; g += '<circle cx="' + x + '" cy="' + y + '" r="' + (BIG.has(s) ? 17 : 10) + '" class="yut-st' + (BIG.has(s) ? ' big' : '') + '"/>'; });
+      g += '<circle cx="400" cy="400" r="17" class="yut-st big home"/><text x="400" y="434" text-anchor="middle" class="yut-lbl">Start · home</text>';
+      const opts = !S.over && S.phase === 'move' && S.q.length ? options(S.turn, S.q[S.sel]) : [];
+      if (human()) opts.forEach((o, k) => { if (o.to === 'OUT') return; const [x, y] = P[o.to]; g += '<circle cx="' + x + '" cy="' + y + '" r="22" class="yut-dest" data-o="' + k + '"><title>Move here</title></circle>'; });
+      if (S.sides) S.sides.forEach((sd, si) => { const seen = {}; sd.p.forEach(p => { if (p.pos === null || p.pos === 'OUT') return; const k = String(p.pos); seen[k] = (seen[k] || 0) + 1; });
+        Object.entries(seen).forEach(([k, n]) => { const pos = isNaN(k) ? k : +k, [x, y] = P[pos], dx = si ? 6 : -6;
+          g += '<g class="yut-pc"><circle cx="' + (x + dx) + '" cy="' + (y - 4) + '" r="19" fill="#fff" stroke="' + col[si] + '" stroke-width="4"/><image href="' + pic(S.pick[si]) + '" x="' + (x + dx - 17) + '" y="' + (y - 21) + '" width="34" height="34"/>' + (n > 1 ? '<circle cx="' + (x + dx + 15) + '" cy="' + (y - 18) + '" r="10" fill="' + col[si] + '"/><text x="' + (x + dx + 15) + '" y="' + (y - 14) + '" text-anchor="middle" class="yut-n">' + n + '</text>' : '') + '</g>'; }); });
+      svg.innerHTML = g;
+      svg.querySelectorAll('.yut-dest').forEach(c => c.onclick = () => choose(opts[+c.dataset.o]));
+      $('.yut-sticks').innerHTML = S.sticks.map((f, i) => '<i class="' + (f ? 'flat' : 'round') + '">' + (f && i === 0 ? '\u2715' : '') + '</i>').join('');
+      $('.yut-turn').innerHTML = S.over ? '<b>Game over</b>' : '<b class="pc' + S.turn + '">' + esc(sideName(S.turn)) + '</b> ' + (S.phase === 'throw' ? (S.turn === 0 || S.mode === 'two' ? '\u2014 throw the sticks' : 'is throwing\u2026') : '\u2014 ' + (human() ? 'choose a move' : 'is moving\u2026'));
+      $('#ythrow').disabled = !human() || S.phase !== 'throw';
+      $('.yut-q').innerHTML = S.q.length ? '<p class="small">Throws to use' + (S.q.length > 1 ? ' (pick one)' : '') + ':</p><div class="row">' + S.q.map((v, k) => { const [nm, ko, a, en] = TH[v]; return '<button class="yut-chip" data-k="' + k + '" aria-pressed="' + (k === S.sel) + '"' + (human() ? '' : ' disabled') + '><img alt="" src="' + pic(a) + '"><b>' + nm + '</b> <span lang="ko">' + ko + '</span> <span class="small">' + en + ' \u00b7 ' + (v > 0 ? v : '\u22121') + '</span></button>'; }).join('') + '</div>' : '';
+      root.querySelectorAll('.yut-chip').forEach(b => b.onclick = () => { S.sel = +b.dataset.k; render(); });
+      $('.yut-opts').innerHTML = human() && opts.length ? '<div class="row">' + opts.map((o, k) => '<button class="btn ghost small-btn" data-o="' + k + '">' + (o.from === null ? 'New piece' : (o.n > 1 ? o.n + ' pieces' : 'Piece') + ' on ' + where(o.from)) + ' \u2192 ' + where(o.to) + (o.r.sc ? ' (shortcut)' : '') + '</button>').join('') + '</div>' : '';
+      root.querySelectorAll('.yut-opts [data-o]').forEach(b => b.onclick = () => choose(opts[+b.dataset.o]));
+      if (S.sides) $('.yut-yards').innerHTML = S.sides.map((sd, si) => '<p><b class="pc' + si + '">' + esc(sideName(si)) + '</b> (' + NAMES[S.pick[si]] + '): ' + sd.p.filter(p => p.pos === null).length + ' waiting, ' + sd.p.filter(p => p.pos === 'OUT').length + ' home</p>').join('');
+      say($('.yut-log'), S.log);
+      if (!human() && !S.over) ai();
+    }
+    return { stop() { clearTimeout(timer); document.removeEventListener('keydown', key); } };
+  }
+
+  // =====================================================================
+  // Shagai
+  function shagai(root) {
+    const F = { horse: ['Horse', 'морь', 'mori'], camel: ['Camel', 'тэмээ', 'temee'], sheep: ['Sheep', 'хонь', 'khoni'], goat: ['Goat', 'ямаа', 'yamaa'] }, FK = Object.keys(F);
+    const ODDS = { horse: .12, camel: .13, sheep: .39, goat: .36 }, LEN = 7;
+    const COL = ['#c8102e', '#1f5fb3', '#2e7d32', '#b26a00'], NM = ['You', 'Blue', 'Green', 'Gold'];
+    const S = { mode: 'race', real: false, n: 2, pl: [], turn: 0, faces: ['horse', 'camel', 'sheep', 'goat'], over: true, log: '', tally: { horse: 0, camel: 0, sheep: 0, goat: 0 } };
+    let timer = 0;
+    root.innerHTML = '<div class="row"><span class="seg" role="group" aria-label="Game"><button data-g="race" aria-pressed="true">Horse Race</button><button data-g="four" aria-pressed="false">Four Shagai</button></span>' +
+      '<label>Players <select id="sn"><option value="2">You and 1 more</option><option value="3">You and 2 more</option><option value="4">You and 3 more</option></select></label>' +
+      '<label class="chk"><input type="checkbox" id="sreal"> Real bones (real odds)</label><button class="btn" id="sgo">Start</button></div>' +
+      '<div class="sh-bones" aria-hidden="true"></div><p class="sh-faces" aria-live="polite"></p><canvas class="sh-track" width="900" height="260" role="img" aria-label="The race track"></canvas><div class="sh-scores"></div>' +
+      '<p class="row"><button class="btn" id="stoss" disabled>Toss the shagai</button> <span class="small">(Space)</span></p><p class="small sh-log" aria-live="polite"></p><p class="small sh-tally"></p>';
+    const $ = s => root.querySelector(s), cv = $('.sh-track'), c = cv.getContext('2d');
+    root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.mode = b.dataset.g; root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); cv.hidden = S.mode !== 'race'; render(); });
+    $('#sgo').onclick = () => { clearTimeout(timer); S.n = +$('#sn').value; S.real = $('#sreal').checked; S.pl = [...Array(S.n)].map((_, i) => ({ name: NM[i], col: COL[i], pos: 0, score: 0 })); S.turn = 0; S.over = false; S.log = 'Your turn: toss the shagai.'; render(); $('#stoss').focus(); };
+    $('#stoss').onclick = () => { if (!S.over && S.turn === 0) toss(); };
+    const key = e => { if (e.code === 'Space' && !S.over && S.turn === 0 && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); toss(); } };
+    document.addEventListener('keydown', key);
+    function draw4() {
+      if (S.real) return [0, 1, 2, 3].map(() => { let r = Math.random(); for (const k of FK) { r -= ODDS[k]; if (r <= 0) return k; } return 'goat'; });
+      return shuffle(FK.flatMap(k => [k, k, k, k])).slice(0, 4);
+    }
+    function scoreFour(f) {
+      const n = FK.map(k => f.filter(x => x === k).length).sort((a, b) => b - a);
+      if (n[0] === 1) return [8, 'one of each animal']; if (n[0] === 4) return [4, 'all four the same']; if (n[0] === 3) return [3, 'three the same'];
+      if (n[0] === 2 && n[1] === 2) return [2, 'two pairs']; return [1, 'one pair'];
+    }
+    function toss() {
+      if (S.over) return; hit('sticks'); const f = draw4(), p = S.pl[S.turn]; S.faces = f; f.forEach(k => S.tally[k]++);
+      const who = S.turn === 0 ? 'You' : p.name;
+      if (S.mode === 'race') {
+        const h = f.filter(x => x === 'horse').length; p.pos = Math.min(2 * LEN, p.pos + h);
+        S.log = who + (h ? ' tossed ' + h + (h > 1 ? ' horses' : ' horse') + ' and moved ' + h + (h > 1 ? ' spaces.' : ' space.') : ' tossed no horses, so ' + (S.turn ? 'it stays' : 'you stay') + ' put.');
+        if (h === 4) S.log += ' Four horses: the luckiest toss of all!';
+        if (p.pos >= LEN && p.pos - h < LEN) S.log += ' ' + (S.turn ? 'Its' : 'Your') + ' horse turns for home.';
+        if (p.pos >= 2 * LEN) return win(p);
+      } else {
+        const [pt, why] = scoreFour(f); p.score += pt; S.log = who + ' scored ' + pt + (pt > 1 ? ' points' : ' point') + ' for ' + why + '.';
+        if (p.score >= 20) return win(p);
+      }
+      S.turn = (S.turn + 1) % S.n; if (S.turn === 0) S.log += ' Your turn.';
+      render(); if (S.turn !== 0) { timer = setTimeout(toss, RM() ? 600 : 900); }
+    }
+    function win(p) {
+      S.over = true; S.log += ' ' + (p === S.pl[0] ? 'You win!' : p.name + ' wins this time.');
+      if (p === S.pl[0]) { data.shagai = data.shagai || { w: 0 }; data.shagai.w++; keep(); hit('chime'); } else hit('low');
+      render();
+    }
+    function bone(k) {
+      const b = document.createElement('canvas'); b.width = 120; b.height = 90; const g = b.getContext('2d');
+      g.fillStyle = '#efe2c6'; g.strokeStyle = '#6b5233'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(20, 45); g.bezierCurveTo(16, 16, 50, 10, 62, 20); g.bezierCurveTo(78, 8, 106, 18, 102, 44); g.bezierCurveTo(106, 72, 78, 82, 62, 72); g.bezierCurveTo(46, 84, 16, 76, 20, 45); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = '#8a6c45'; g.fillStyle = '#d9c7a3'; g.lineWidth = 2.5;
+      if (k === 'horse') { g.fillStyle = '#fff8e8'; g.beginPath(); g.ellipse(58, 40, 28, 16, -.1, 0, 7); g.fill(); g.beginPath(); g.arc(60, 46, 26, 3.6, 5.9); g.stroke(); }
+      if (k === 'camel') { g.beginPath(); g.moveTo(34, 52); g.quadraticCurveTo(48, 28, 60, 46); g.quadraticCurveTo(72, 28, 88, 52); g.stroke(); }
+      if (k === 'sheep') { g.beginPath(); g.moveTo(32, 36); g.bezierCurveTo(52, 22, 54, 64, 90, 50); g.stroke(); g.beginPath(); g.moveTo(36, 56); g.lineTo(84, 34); g.stroke(); }
+      if (k === 'goat') { g.beginPath(); g.ellipse(60, 46, 22, 13, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#b9a37c'; g.beginPath(); g.ellipse(60, 47, 11, 6, 0, 0, 7); g.fill(); }
+      return b;
+    }
+    function render() {
+      const box = $('.sh-bones'); box.innerHTML = '';
+      S.faces.forEach(k => { const d = document.createElement('div'); d.className = 'sh-bone' + (k === 'horse' && S.mode === 'race' ? ' hi' : ''); d.appendChild(bone(k)); const im = new Image(); im.alt = ''; im.src = pic(k); d.appendChild(im); d.insertAdjacentHTML('beforeend', '<b>' + F[k][0] + '</b><span lang="mn">' + F[k][1] + '</span>'); box.appendChild(d); });
+      say($('.sh-faces'), 'The shagai landed: ' + S.faces.map(k => F[k][0].toLowerCase()).join(', ') + '.');
+      $('#stoss').disabled = S.over || S.turn !== 0;
+      $('.sh-scores').innerHTML = S.pl.length ? '<p>' + S.pl.map((p, i) => '<b class="pc' + i + '">' + p.name + '</b>: ' + (S.mode === 'race' ? (p.pos >= 2 * LEN ? 'home' : p.pos < LEN ? p.pos + ' of ' + LEN + ' out' : (p.pos - LEN) + ' of ' + LEN + ' back') : p.score + ' points') + (i === S.turn && !S.over ? ' \u25c0' : '')).join(' \u00b7 ') + '</p>' : '<p class="small">Choose a game and press Start.</p>';
+      say($('.sh-log'), S.log);
+      const t = FK.reduce((a, k) => a + S.tally[k], 0);
+      $('.sh-tally').textContent = t ? 'Every toss so far: ' + FK.map(k => F[k][0] + ' ' + Math.round(100 * S.tally[k] / t) + '%').join(', ') + ' (' + t + ' faces). ' + (S.real ? 'Real bones land on sheep and goat most often.' : 'A deck of 16 gives each animal the same chance.') : '';
+      drawTrack();
+    }
+    function drawTrack() {
+      if (S.mode !== 'race') return; const W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
+      const n = Math.max(2, S.pl.length || 2), lh = H / n, x0 = 70, dx = (W - 140) / LEN;
+      for (let i = 0; i < n; i++) {
+        const y = i * lh; c.fillStyle = i % 2 ? '#eadcc0' : '#f3e8d2'; c.fillRect(0, y, W, lh);
+        for (let k = 0; k <= LEN; k++) { c.fillStyle = '#c9b48d'; c.beginPath(); c.ellipse(x0 + k * dx, y + lh - 14, 10, 6, 0, 0, 7); c.fill(); }
+        c.fillStyle = '#6b5233'; c.font = '600 13px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText(k0(i), 8, y + 18);
+        const p = S.pl[i]; if (!p) continue;
+        const k = p.pos <= LEN ? p.pos : 2 * LEN - p.pos, x = x0 + k * dx;
+        c.save(); c.translate(x, y + lh - 12); const s = Math.min(.8, lh / 120); c.scale(s, s); PLUSH.draw(c, 'horse', 0, 0, 0, { flip: p.pos > LEN }); c.restore();
+        c.fillStyle = p.col; c.beginPath(); c.arc(x, y + 12, 7, 0, 7); c.fill();
+      }
+      c.fillStyle = '#6b5233'; c.textAlign = 'center'; c.font = '600 12px Fredoka, sans-serif'; c.fillText('Start', x0, H - 2); c.fillText('Turn', x0 + LEN * dx, H - 2);
+    }
+    const k0 = i => (S.pl[i] ? S.pl[i].name : '');
+    cv.hidden = false; render();
+    return { stop() { clearTimeout(timer); document.removeEventListener('keydown', key); } };
+  }
+
+  // =====================================================================
+  // Lantern riddles
+  const RIDDLES = [
+    ['I rode across the river on a kind friend\u2019s back, then jumped down to finish first.', ['The Rat', 'The Ox', 'The Cat'], 0, 'In most tellings the Rat rides on the Ox and leaps ahead at the end.', '#rat'],
+    ['Strong and gentle, I carried a small passenger the whole way, and came second.', ['The Ox', 'The Horse', 'The Dog'], 0, 'The Ox is the second animal of the cycle.', '#ox'],
+    ['I could have won, but I stopped to bring rain to thirsty fields.', ['The Dragon', 'The Snake', 'The Tiger'], 0, 'In the Chinese telling, the Dragon stops to help people and arrives fifth.', '#dragon'],
+    ['Too small to swim, I hopped across on stones and a floating log.', ['The Rabbit', 'The Monkey', 'The Rooster'], 0, 'The Rabbit crossed the river by hopping and floating.', '#rabbit'],
+    ['I hid, coiled on a hoof, and gave my rider a fright at the finish.', ['The Snake', 'The Rat', 'The Goat'], 0, 'The Snake surprised the Horse just before the line, so the Snake is sixth and the Horse seventh.', '#snake'],
+    ['Three of us crossed the river together on a raft.', ['The Goat, Monkey and Rooster', 'The Rat, Ox and Tiger', 'The Dog, Pig and Horse'], 0, 'Many Chinese tellings say the Goat, Monkey and Rooster helped each other across.', '#goat'],
+    ['In Vietnam I take the Rabbit\u2019s place in the twelve.', ['The Cat', 'The Water Buffalo', 'The Mouse'], 0, 'The Vietnamese cycle has the Cat instead of the Rabbit.', '#tellings'],
+    ['In Vietnam I take the Ox\u2019s place, and I work in the rice fields.', ['The Water Buffalo', 'The Elephant', 'The Camel'], 0, 'The Vietnamese cycle has the Water Buffalo instead of the Ox.', '#tellings'],
+    ['In Japan I run in the Pig\u2019s place.', ['The Wild Boar', 'The Bear', 'The Cat'], 0, 'The Japanese cycle has the wild boar (inoshishi).', '#tellings'],
+    ['In the Kazakh telling I watched for the first light from a tall friend, and saw the sun first.', ['The Mouse', 'The Camel', 'The Snow Leopard'], 0, 'In the Kazakh telling the Mouse climbs up high and sees the sunrise before the Camel.', '#tellings'],
+    ['Kazakh children know me in the Tiger\u2019s place: a cat of the high mountains.', ['The Snow Leopard', 'The Lion', 'The Lynx'], 0, 'The Kazakh cycle has the snow leopard (barys).', '#tellings'],
+    ['Red outside and lucky inside, elders hand me to children at New Year.', ['A red envelope', 'A lantern', 'A firecracker'], 0, 'Red envelopes are hongbao in China, lì xì in Vietnam; in Korea the gift money is sebaetdon.', '#newyear'],
+    ['Round white slices in a clear soup: eat me and you are a year older.', ['Tteokguk', 'Tangyuan', 'Buuz'], 0, 'Koreans eat tteokguk on the morning of Seollal.', '#ny-ko'],
+    ['Square and green, wrapped in leaves and boiled through the night for Tết.', ['Bánh chưng', 'Niangao', 'Khapse'], 0, 'Families in northern Vietnam wrap and boil bánh chưng for many hours.', '#ny-vn'],
+    ['On New Year\u2019s Eve in Japan I am rung one hundred and eight times.', ['A temple bell', 'A gong', 'A drum'], 0, 'Joya no kane: Buddhist temples ring their bells 108 times.', '#ny-jp'],
+    ['Seven good things go into my pot each spring in Kazakhstan.', ['Nauryz kozhe', 'Guthuk', 'Tteokguk'], 0, 'Nauryz kozhe is made with seven ingredients for seven blessings.', '#ny-kz'],
+    ['At Tsagaan Sar, younger people greet their elders by holding up my arms at the elbows.', ['Zolgokh', 'Sebae', 'Hatsum\u014dde'], 0, 'Zolgokh is the Mongolian New Year greeting.', '#ny-mn'],
+    ['Wood, fire, earth, metal and water: five of us feed and check each other.', ['The five elements', 'The five senses', 'The five seasons'], 0, 'The five elements, 五行 (wǔxíng), pair with the animals.', '#home'],
+    ['Twelve animals and five elements: count my years and I come round again.', ['Sixty years', 'Twelve years', 'One hundred years'], 0, 'Twelve animals and five elements make a 60-year cycle.', '#home'],
+    ['Sweet and round, I am eaten under the first full moon of the year.', ['Tangyuan', 'Jiaozi', 'Mochi'], 0, 'Sweet rice balls are eaten at the Lantern Festival.', '#ny-cn'],
+    ['I am tied up high with a red envelope; the lion jumps to eat me and scatters my leaves.', ['The lettuce greens', 'A paper lantern', 'A plum branch'], 0, '采青, plucking the greens, is a favourite part of the lion dance.', '#g-lion'],
+    ['Pig, dog, sheep, cow and horse: my four sticks fall to name us.', ['Yunnori', 'Shagai', 'Mahjong'], 0, 'The yunnori throws are named after five animals.', '#g-yut'],
+    ['Horse, camel, sheep and goat: I am a small bone that lands on one of them.', ['A shagai', 'A domino', 'A die'], 0, 'Shagai are ankle bones used for Mongolian games.', '#g-shagai'],
+    ['I slept, I was not woken, and I have chased the winner ever since.', ['The Cat', 'The Dog', 'The Pig'], 0, 'In many tellings the Cat misses the race, which is said to be why cats chase rats.', '#tellings']
+  ];
+  function riddles(root) {
+    let set = [], lit = new Set(), tries = {}, open = -1;
+    root.innerHTML = '<p>Twelve lanterns hang tonight. Open one to read its riddle. Light all twelve!</p><div class="lan-row" role="list"></div><div class="lan-q" aria-live="polite"></div><p class="row"><span class="lan-count"></span><button class="btn ghost" id="lnew">New lanterns</button></p>';
+    const $ = s => root.querySelector(s);
+    $('#lnew').onclick = () => { deal(); };
+    function deal() { set = shuffle(RIDDLES.map((r, i) => i)).slice(0, 12).map(i => ({ r: RIDDLES[i], order: shuffle([0, 1, 2]) })); lit = new Set(); tries = {}; open = -1; draw(); }
+    const LSVG = (on, i) => '<svg viewBox="0 0 60 92" aria-hidden="true"><line x1="30" y1="0" x2="30" y2="10" stroke="currentColor" stroke-width="2"/><rect x="20" y="10" width="20" height="7" rx="2" fill="#d4a017"/><ellipse cx="30" cy="44" rx="26" ry="27" fill="' + (on ? '#e8202f' : '#7a2430') + '"/>' +
+      '<path d="M30 17V71M14 22Q4 44 14 66M46 22Q56 44 46 66" stroke="' + (on ? '#ff9a7a' : '#5a1a22') + '" stroke-width="2" fill="none"/>' + (on ? '<ellipse cx="30" cy="44" rx="12" ry="16" fill="#ffd34a" opacity=".55"/>' : '') + '<text x="30" y="50" text-anchor="middle" font-size="16" fill="' + (on ? '#fff3b0' : '#e8b7a8') + '">' + (on ? '福' : i + 1) + '</text><rect x="20" y="70" width="20" height="6" rx="2" fill="#d4a017"/><path d="M26 76v14M30 76v16M34 76v14" stroke="#d4a017" stroke-width="2"/></svg>';
+    function draw() {
+      $('.lan-row').innerHTML = set.map((s, i) => '<button role="listitem" class="lan' + (lit.has(i) ? ' on' : '') + (open === i ? ' open' : '') + '" data-i="' + i + '" aria-label="Lantern ' + (i + 1) + (lit.has(i) ? ', solved' : '') + '">' + LSVG(lit.has(i), i) + '</button>').join('');
+      root.querySelectorAll('.lan').forEach(b => b.onclick = () => { open = +b.dataset.i; draw(); const f = root.querySelector('.lan-q button'); f && f.focus(); });
+      $('.lan-count').textContent = lit.size + ' of 12 lanterns lit';
+      if (open < 0) { $('.lan-q').innerHTML = '<p class="small">Choose a lantern.</p>'; return; }
+      const { r, order } = set[open];
+      if (lit.has(open)) { $('.lan-q').innerHTML = '<div class="lan-card ok"><p class="lan-text">' + esc(r[0]) + '</p><p><b>' + esc(r[1][r[2]]) + '.</b> ' + esc(r[3]) + ' <a href="' + r[4] + '">Find out more</a></p>' + (lit.size === 12 ? '<p class="lan-all">All twelve lanterns are lit! 元宵节快乐 (Yuánxiāo jié kuàilè): Happy Lantern Festival!</p>' : '') + '</div>'; return; }
+      $('.lan-q').innerHTML = '<div class="lan-card"><p class="kicker">Lantern ' + (open + 1) + '</p><p class="lan-text">' + esc(r[0]) + '</p><div class="row">' + order.map(k => '<button class="btn ghost" data-k="' + k + '">' + esc(r[1][k]) + '</button>').join('') + '</div>' + (tries[open] ? '<p class="small">Not that one. Try again!</p>' : '') + '</div>';
+      root.querySelectorAll('.lan-q [data-k]').forEach(b => b.onclick = () => {
+        if (+b.dataset.k === r[2]) { lit.add(open); hit('chime'); data.riddles = data.riddles || { best: 0 }; if (lit.size > data.riddles.best) { data.riddles.best = lit.size; keep(); } }
+        else { tries[open] = (tries[open] || 0) + 1; hit('low'); const el = root.querySelector('.lan[data-i="' + open + '"]'); el && el.classList.add('sway'); }
+        draw(); const f = root.querySelector('.lan-q a, .lan-q button'); f && f.focus();
+      });
+    }
+    deal();
+    return { stop() {} };
+  }
+
+  // =====================================================================
+  // New Year kitchen
+  const DISHES = [
+    { id: 'jiaozi', name: 'Jiaozi', local: '饺子', where: 'China · Spring Festival', meaning: 'In northern China, families fold dumplings together on New Year\u2019s Eve. Their shape is said to look like old silver ingots, a wish for a prosperous year, and some families hide a coin inside one for luck.',
+      steps: [['Mix the filling', 'Minced pork with chopped cabbage or Chinese leek is a favourite in the north.'], ['Make the dough', 'Flour and water, kneaded and left to rest.'], ['Roll the wrappers', 'Small, thin rounds, a little thicker in the middle.'], ['Fill and fold', 'Pinch the edges shut. Many families fold them into the shape of silver ingots.'], ['Boil the dumplings', 'Cook them in a big pot of boiling water until they float.'], ['Share them on New Year\u2019s Eve', 'The whole family eats together at the reunion dinner.']],
+      src: [['Wikipedia: Jiaozi', 'https://en.wikipedia.org/wiki/Jiaozi'], ['Asia for Educators (Columbia): The Lunar New Year', 'https://afe.easia.columbia.edu/special/china_general_lunar.htm']] },
+    { id: 'banhchung', name: 'Bánh chưng', local: 'bánh chưng', where: 'Vietnam · Tết', meaning: 'The square cake stands for the earth, in the old legend of Prince Lang Liêu, who made it for his father the king. Families sit up together around the pot while it boils.',
+      steps: [['Soak the rice and beans', 'Glutinous rice soaks overnight; mung beans soak for a couple of hours.'], ['Season the pork', 'Pork belly with salt, pepper and shallots.'], ['Line the mould with leaves', 'Clean lá dong leaves go into a square wooden mould.'], ['Fill in layers', 'Rice, then mung beans, then pork, then mung beans, then rice.'], ['Fold and tie', 'Fold the leaves over and tie the cake with bamboo strings.'], ['Boil it for hours', 'Eight to twelve hours, adding water as it boils away.'], ['Press, cool and offer', 'Press out the water and place cakes on the ancestors\u2019 altar before eating.']],
+      src: [['Wikipedia: Bánh chưng', 'https://en.wikipedia.org/wiki/B%C3%A1nh_ch%C6%B0ng'], ['Saigoneer: Learn to wrap bánh chưng in one of Hanoi\u2019s oldest villages', 'https://saigoneer.com/saigon-food-culture/25395-this-t%E1%BA%BFt,-learn-to-wrap-b%C3%A1nh-ch%C6%B0ng-in-one-of-hanoi-s-oldest-villages']] },
+    { id: 'tteokguk', name: 'Tteokguk', local: '떡국', where: 'Korea · Seollal', meaning: 'The white rice cakes and clear broth stand for a clean, fresh start, and the round slices for good fortune. People say a bowl on Seollal morning makes you a year older.',
+      steps: [['Simmer the broth', 'Beef in water for a clear broth (some families use anchovy and kelp).'], ['Soak the rice cakes', 'Long white garaetteok, sliced into thin ovals.'], ['Make the egg garnish', 'Fry the yolks and whites into thin sheets and slice them into strips.'], ['Boil the rice cakes', 'Add them to the boiling broth until they are soft.'], ['Serve and garnish', 'Top each bowl with egg, beef, green onion and strips of gim (seaweed).'], ['Eat it on Seollal morning', 'After charye and sebae, the family shares the soup.']],
+      src: [['Korea.net: Seollal and tteokguk', 'https://www.korea.net/NewsFocus/Culture/view?articleId=132527'], ['Wikipedia: Tteokguk', 'https://en.wikipedia.org/wiki/Tteokguk']] },
+    { id: 'buuz', name: 'Buuz', local: 'бууз', where: 'Mongolia · Tsagaan Sar', meaning: 'Families make hundreds, even more than a thousand, so that every visiting relative and guest is welcomed with a steaming plate.',
+      steps: [['Mince the meat', 'Mutton or beef with onion, garlic and salt.'], ['Make the dough', 'A firm dough of flour and water.'], ['Roll small circles', 'One for each dumpling.'], ['Fill and pleat', 'Fold the dough round the meat in pleats, leaving a small opening at the top.'], ['Freeze them outside', 'Weeks ahead, trays are left out in the winter cold to freeze.'], ['Steam for the guests', 'Steam them as visitors arrive, and eat them by hand.']],
+      src: [['Wikipedia: Buuz', 'https://en.wikipedia.org/wiki/Buuz'], ['World Vision: Recipe for buuz, Mongolian dumplings', 'https://www.worldvision.org/blog/recipe-buuz-traditional-mongolian-dumplings']] },
+    { id: 'kozhe', name: 'Nauryz kozhe', local: 'наурыз көже', where: 'Kazakhstan · Nauryz', meaning: 'Made with seven ingredients, each standing for a blessing hoped for in the new year, such as health, strength and wisdom.',
+      steps: [['Soak the grains', 'Wheat or rice, soaked in water.'], ['Boil the grains', 'Cook them until they are soft.'], ['Cook the meat', 'Lamb or beef, cooked separately.'], ['Simmer together', 'Add the meat to the grains and simmer until thick.'], ['Add the milk', 'Stir in milk and the last of the seven ingredients.'], ['Share it hot', 'Serve family, friends and neighbours; elders are served first.']],
+      src: [['e-history.kz: Nauryz kozhe, a spring dish', 'https://e-history.kz/en/news/show/339074']] }
+  ];
+  function kitchen(root, g, foot) {
+    root.innerHTML = '<p>Choose a dish to make.</p><div class="kit-dishes"></div><div class="kit-work"></div>';
+    const $ = s => root.querySelector(s);
+    $('.kit-dishes').innerHTML = DISHES.map(d => '<button class="kit-d" data-d="' + d.id + '"><canvas width="120" height="80" data-dish="' + d.id + '" aria-hidden="true"></canvas><b>' + esc(d.name) + '</b><span class="small">' + esc(d.where) + '</span>' + (data.kitchen && data.kitchen[d.id] ? '<span class="mg-best">Cooked \u2713</span>' : '') + '</button>').join('');
+    root.querySelectorAll('canvas[data-dish]').forEach(cv => dish(cv.getContext('2d'), cv.dataset.dish, 120, 80, 1));
+    root.querySelectorAll('.kit-d').forEach(b => b.onclick = () => make(DISHES.find(d => d.id === b.dataset.d)));
+    function make(d) {
+      foot.innerHTML = aboutHTML(g, d.src);
+      const n = d.steps.length; let pool = shuffle(d.steps.map((s, i) => i)); if (pool.every((v, i) => v === i)) pool.reverse();
+      let placed = [], locked = new Set(), checks = 0;
+      const w = $('.kit-work');
+      function draw(msg) {
+        w.innerHTML = '<div class="kit-card"><h3>' + esc(d.name) + ' <span>' + esc(d.local) + '</span></h3><p class="small">' + esc(d.where) + '</p><p>Tap the steps in the order you would do them.</p>' +
+          '<ol class="kit-slots">' + [...Array(n)].map((_, i) => { const s = placed[i]; return '<li>' + (s === undefined ? '<span class="kit-empty">Step ' + (i + 1) + '</span>' : '<button class="kit-step' + (locked.has(i) ? ' ok' : '') + '" data-back="' + i + '"' + (locked.has(i) ? ' disabled' : '') + '><b>' + esc(d.steps[s][0]) + '</b>' + (locked.has(i) ? '<span class="small">' + esc(d.steps[s][1]) + '</span>' : '') + '</button>') + '</li>'; }).join('') + '</ol>' +
+          '<div class="kit-pool">' + pool.map(s => '<button class="kit-step" data-s="' + s + '"><b>' + esc(d.steps[s][0]) + '</b></button>').join('') + '</div>' +
+          '<p class="row">' + (placed.length === n && locked.size < n ? '<button class="btn" id="kcheck">Check my order</button>' : '') + '<button class="btn ghost" id="kback">Choose another dish</button></p><p class="kit-msg" aria-live="polite">' + (msg || '') + '</p></div>';
+        w.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = +b.dataset.s; pool = pool.filter(x => x !== s); placed.push(s); hit('click'); draw(); const f = w.querySelector('[data-s]') || w.querySelector('#kcheck'); f && f.focus(); });
+        w.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { const i = +b.dataset.back; pool = pool.concat(placed.splice(i)); draw(); const f = w.querySelector('[data-s]'); f && f.focus(); });
+        const ck = w.querySelector('#kcheck'); if (ck) ck.onclick = check;
+        w.querySelector('#kback').onclick = () => { w.innerHTML = ''; foot.innerHTML = aboutHTML(g); $('.kit-dishes').scrollIntoView({ block: 'nearest' }); };
+      }
+      function check() {
+        checks++; let i = 0; while (i < n && placed[i] === i) i++;
+        if (i === n) return cook();
+        pool = shuffle(pool.concat(placed.slice(i))); placed = placed.slice(0, i); locked = new Set([...Array(i).keys()]);
+        hit('low'); draw(i ? 'The first ' + (i > 1 ? i + ' steps are' : 'step is') + ' right. The rest are back in the pile: try again.' : 'The first step is not right yet. The steps are back in the pile: try again.');
+      }
+      function cook() {
+        hit('chime'); data.kitchen = data.kitchen || {}; const first = !data.kitchen[d.id]; data.kitchen[d.id] = Math.min(data.kitchen[d.id] || 99, checks); keep();
+        w.innerHTML = '<div class="kit-card done"><canvas width="360" height="220" aria-hidden="true"></canvas><h3>Your ' + esc(d.name) + ' is ready!</h3><p>' + esc(d.meaning) + '</p><ol>' + d.steps.map(s => '<li><b>' + esc(s[0]) + '.</b> ' + esc(s[1]) + '</li>').join('') + '</ol><p class="small">' + (checks === 1 ? 'Every step right first time!' : 'Done in ' + checks + ' tries.') + (first ? ' A new dish for your recipe book.' : '') + '</p><p class="row"><button class="btn" id="kback2">Make another dish</button> <a class="btn ghost" href="#newyear">New Year customs</a></p></div>';
+        const cv = w.querySelector('canvas'), cc = cv.getContext('2d'); let t0 = performance.now(), raf = 0;
+        const loop = now => { const t = (now - t0) / 1000; cc.clearRect(0, 0, 360, 220); dish(cc, d.id, 360, 220, 1, t); if (!RM() && t < 6 && document.body.contains(cv)) raf = requestAnimationFrame(loop); };
+        raf = requestAnimationFrame(loop);
+        w.querySelector('#kback2').onclick = () => { cancelAnimationFrame(raf); w.innerHTML = ''; kitchen(root, g, foot); };
+        w.querySelector('h3').setAttribute('tabindex', '-1'); w.querySelector('h3').focus();
+      }
+      draw(); w.scrollIntoView({ block: 'nearest' }); const f = w.querySelector('[data-s]'); f && f.focus();
+    }
+    return { stop() {} };
+  }
+  // simple drawings of each dish; t animates steam
+  function dish(c, id, W, H, k, t = 0) {
+    const s = Math.min(W / 120, H / 80); c.save(); c.scale(s, s);
+    const steam = () => { c.strokeStyle = 'rgba(160,160,160,.55)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { const x = 44 + i * 16, ph = t * 2 + i; c.beginPath(); c.moveTo(x, 30); c.bezierCurveTo(x - 5, 22 - Math.sin(ph) * 2, x + 5, 16, x, 8 - (t * 3 % 4)); c.stroke(); } };
+    const plate = (col) => { c.fillStyle = col || '#f5f0e6'; c.beginPath(); c.ellipse(60, 58, 50, 14, 0, 0, 7); c.fill(); c.strokeStyle = '#c9b48d'; c.lineWidth = 1.5; c.stroke(); };
+    const bowl = (soup) => { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(60, 40, 40, 11, 0, 0, 7); c.fill(); c.fillStyle = soup; c.beginPath(); c.ellipse(60, 40, 35, 8, 0, 0, 7); c.fill(); c.fillStyle = '#e8e2d4'; c.beginPath(); c.moveTo(20, 40); c.quadraticCurveTo(24, 70, 60, 70); c.quadraticCurveTo(96, 70, 100, 40); c.quadraticCurveTo(60, 52, 20, 40); c.fill(); c.strokeStyle = '#2e5aa8'; c.lineWidth = 2; c.beginPath(); c.moveTo(26, 52); c.quadraticCurveTo(60, 66, 94, 52); c.stroke(); };
+    if (id === 'jiaozi' || id === 'buuz') {
+      plate(); for (let i = 0; i < 5; i++) { const x = 30 + i * 15, y = 52 - (i % 2) * 6; c.fillStyle = '#fbf6ea'; c.strokeStyle = '#cdbb98'; c.lineWidth = 1.2; c.beginPath();
+        if (id === 'jiaozi') { c.moveTo(x - 9, y + 4); c.quadraticCurveTo(x, y - 12, x + 9, y + 4); c.quadraticCurveTo(x, y + 8, x - 9, y + 4); }
+        else { c.ellipse(x, y, 8, 7, 0, 0, 7); }
+        c.fill(); c.stroke(); if (id === 'buuz') { c.fillStyle = '#9a6a42'; c.beginPath(); c.arc(x, y - 5, 2, 0, 7); c.fill(); } }
+      steam();
+    } else if (id === 'banhchung') {
+      plate(); c.fillStyle = '#3f8a3a'; c.fillRect(38, 22, 44, 34); c.strokeStyle = '#2a5e27'; c.lineWidth = 2; c.strokeRect(38, 22, 44, 34);
+      c.strokeStyle = '#d9c38c'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(52, 22); c.lineTo(52, 56); c.moveTo(68, 22); c.lineTo(68, 56); c.moveTo(38, 33); c.lineTo(82, 33); c.moveTo(38, 45); c.lineTo(82, 45); c.stroke();
+    } else if (id === 'tteokguk') {
+      bowl('#f3eddc'); for (let i = 0; i < 6; i++) { c.fillStyle = '#fff'; c.strokeStyle = '#ddd'; c.beginPath(); c.ellipse(42 + i * 7, 39 + (i % 2) * 3, 6, 3.4, .3, 0, 7); c.fill(); c.stroke(); }
+      c.fillStyle = '#f2c230'; c.fillRect(52, 35, 14, 2); c.fillStyle = '#fff6cf'; c.fillRect(56, 41, 12, 2); c.fillStyle = '#2e3b2a'; c.fillRect(64, 36, 8, 2); c.fillStyle = '#5aa64a'; c.fillRect(46, 37, 6, 2); steam();
+    } else if (id === 'kozhe') {
+      bowl('#efe6cf'); c.fillStyle = '#c99a5a'; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(40 + i * 5, 38 + (i % 3), 1.6, 0, 7); c.fill(); } c.fillStyle = '#8a5a3a'; c.beginPath(); c.arc(62, 39, 3.5, 0, 7); c.fill(); c.beginPath(); c.arc(72, 41, 3, 0, 7); c.fill(); steam();
+    }
+    c.restore();
+  }
+
+  // =====================================================================
+  // Lion dance rhythm
+  function lion(root) {
+    const LANES = [['cym', 'Cymbals', '钹', 'F'], ['drum', 'Drum', '鼓', 'J'], ['gong', 'Gong', '锣', 'G']];
+    const KEYS = { KeyF: 0, KeyJ: 1, Space: 1, KeyG: 2, KeyD: 0, KeyK: 1, KeyH: 2 };
+    root.innerHTML = '<div class="row"><span class="seg" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Hard</button></span><button class="btn" id="lgo">Start the dance</button></div>' +
+      '<p class="small">Hit each beat as it reaches the circle. Keys: <kbd>F</kbd> cymbals, <kbd>J</kbd> or <kbd>Space</kbd> drum, <kbd>G</kbd> gong, or tap the buttons.</p>' +
+      '<canvas class="lion-cv" width="960" height="460" role="img" aria-label="A lion dance. The lion wakes, explores and plucks the greens as you play."></canvas>' +
+      '<div class="lion-pads">' + LANES.map((l, i) => '<button class="lion-pad p' + i + '" data-l="' + i + '"><b lang="zh">' + l[2] + '</b>' + l[1] + ' <kbd>' + l[3] + '</kbd></button>').join('') + '</div><p class="lion-msg" aria-live="polite"></p>';
+    const $ = s => root.querySelector(s), cv = $('canvas'), c = cv.getContext('2d');
+    let diff = 0, S = null, raf = 0;
+    root.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diff = +b.dataset.d; root.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    $('#lgo').onclick = start;
+    root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(+b.dataset.l); }));
+    root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); press(+b.dataset.l); } }));
+    const key = e => { if (e.repeat || !(e.code in KEYS) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('lion-pad')) return; if (!S || S.done) return; e.preventDefault(); press(KEYS[e.code]); };
+    document.addEventListener('keydown', key);
+    const now = () => performance.now() / 1000;
+    function chart() {
+      // three parts: waking (slow), exploring, plucking the greens (fast); patterns made for this game
+      const parts = [{ bpm: 92, bars: 4, name: 'The lion wakes' }, { bpm: 108, bars: 6, name: 'The lion explores' }, { bpm: 124, bars: 6, name: 'Plucking the greens' }];
+      const notes = [], marks = []; let t = 0;
+      parts.forEach((p, pi) => { const b = 60 / p.bpm; marks.push([t, p.name]);
+        for (let bar = 0; bar < p.bars; bar++) {
+          const T = t + bar * 4 * b, add = (beat, lane) => notes.push({ t: T + beat * b, lane });
+          if (bar === 0 || (pi === 2 && bar % 2 === 0)) add(0, 2);
+          if (pi === 0) { add(0, 1); add(2, 1); if (bar % 2) { add(3, 1); add(3.5, 1); } if (diff) { add(1, 0); add(3, 0); } }
+          if (pi === 1) { add(0, 1); add(1, 1); add(2, 1); add(3, 1); if (diff) { add(0, 0); add(2, 0); } if (diff === 2) { add(1.5, 1); add(3.5, 1); } else if (bar % 2) add(3.5, 1); }
+          if (pi === 2) { add(0, 1); add(1, 1); add(1.5, 1); add(2, 1); add(3, 1); add(3.5, 1); if (diff) { add(0, 0); add(1, 0); add(2, 0); add(3, 0); } if (diff === 2) { add(.5, 1); add(2.5, 1); } }
+        }
+        t += p.bars * 4 * b; });
+      notes.push({ t: t, lane: 2, end: 1 });
+      if (diff === 0) { for (let i = notes.length - 1; i > 0; i--) if (notes[i].lane === 1 && notes[i].t - notes[i - 1].t < .3 && notes[i - 1].lane === 1 && (notes[i].t * 2 % 1)) notes.splice(i, 1); }
+      notes.sort((a, b) => a.t - b.t || a.lane - b.lane);
+      return { notes, marks, len: t + 2.5 };
+    }
+    function start() {
+      snd(); cancelAnimationFrame(raf); const ch = chart(); const lead = 2.4;
+      S = { notes: ch.notes.map(n => Object.assign({}, n, { t: n.t + lead })), marks: ch.marks.map(([t, n]) => [t + lead, n]), len: ch.len + lead, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 0, part: '' };
+      say($('.lion-msg'), 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; root.querySelector('.lion-pad.p1').focus();
+      raf = requestAnimationFrame(loop);
+    }
+    function press(l) {
+      if (!S || S.done) return; const t = now() - S.t0; hit(LANES[l][0]);
+      let bestN = null, bd = 1; for (const n of S.notes) { if (n.hit || n.missed || n.lane !== l) continue; const d = Math.abs(n.t - t); if (d < bd) { bd = d; bestN = n; } if (n.t - t > .3) break; }
+      if (bestN && bd < .15) { bestN.hit = true; const p = bd < .065; S.hits++; if (p) S.perfect++; S.combo++; S.maxc = Math.max(S.maxc, S.combo); S.score += (p ? 100 : 60) * (1 + Math.min(S.combo, 40) / 20); S.energy = Math.min(1, S.energy + (p ? .03 : .018)); S.fx.push({ l, t, txt: p ? 'Perfect' : 'Good' });
+        if (l === 1) S.mouth = 1; if (l === 0) S.shake = 1; if (l === 2) S.shake = 1.6; }
+      else { S.combo = 0; S.fx.push({ l, t, txt: '' }); }
+    }
+    function loop() {
+      if (!S) return; const t = now() - S.t0;
+      if (t < 2.4) { const k = Math.floor(t / .6); if (k > S.ticks && k < 4) { S.ticks = k; hit('tick'); } }
+      for (const n of S.notes) { if (!n.hit && !n.missed && t - n.t > .16) { n.missed = true; S.miss++; S.combo = 0; S.energy = Math.max(0, S.energy - .045); } }
+      for (const [mt, nm] of S.marks) if (t >= mt && S.part !== nm && t < mt + .1) { S.part = nm; say($('.lion-msg'), nm); }
+      S.mouth *= .88; S.shake *= .9;
+      drawScene(t);
+      if (t > S.len && !S.done) finish();
+      if (!S.done || t < S.len + 4) raf = requestAnimationFrame(loop);
+    }
+    function finish() {
+      S.done = true; const tot = S.notes.length, acc = Math.round(100 * S.hits / tot), ok = acc >= 60 && S.energy >= .45;
+      S.win = ok; S.score = Math.round(S.score);
+      data.lion = data.lion || { best: 0 }; const nb = S.score > data.lion.best; if (nb) { data.lion.best = S.score; keep(); }
+      say($('.lion-msg'), (ok ? 'The lion plucked the greens and scattered the leaves for good luck! ' : 'The lion is tired and goes home to rest. Keep the beat steady to help it reach the greens. ') + 'Score ' + S.score + (nb ? ' (a new best!)' : '') + ', ' + acc + '% of beats, longest streak ' + S.maxc + '.');
+      hit(ok ? 'gong' : 'low');
+    }
+    function drawScene(t) {
+      const W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a1020'); g.addColorStop(1, '#7a1c24'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      // lanterns along the top
+      for (let i = 0; i < 9; i++) { const x = 60 + i * 105, y = 26 + Math.sin(t * 1.5 + i) * (RM() ? 0 : 3); c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(x, y, 18, 15, 0, 0, 7); c.fill(); c.fillStyle = '#ffd34a'; c.fillRect(x - 6, y - 17, 12, 4); c.fillRect(x - 6, y + 13, 12, 4); }
+      // the greens, hung from a pole on the right
+      const fin = S.done ? Math.min(1, (t - S.len) / 2.5) : 0, gx = 800, gy = 150;
+      c.strokeStyle = '#d4a017'; c.lineWidth = 4; c.beginPath(); c.moveTo(gx, 40); c.lineTo(gx, gy - 28); c.stroke();
+      if (!(S.done && S.win && fin > .6)) { c.fillStyle = '#5bb04a'; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(gx + Math.cos(i * 1.3) * 12, gy - 10 + Math.sin(i * 1.3) * 8, 18, 12, i, 0, 7); c.fill(); } c.fillStyle = '#d4101e'; c.fillRect(gx - 9, gy + 4, 18, 26); c.fillStyle = '#ffd34a'; c.font = '14px serif'; c.textAlign = 'center'; c.fillText('福', gx, gy + 22); }
+      else for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, r = 40 + (fin - .6) * 260; c.fillStyle = '#5bb04a'; c.beginPath(); c.ellipse(gx - 60 + Math.cos(a) * r, gy + 40 + Math.sin(a) * r * .6 + (fin - .6) * 120, 10, 6, a, 0, 7); c.fill(); }
+      // the lion: moves toward the greens as its energy rises
+      const e = S.energy, bob = RM() ? 0 : Math.sin(t * 6) * 4 * (.4 + e);
+      let lx = 230 + e * 330, ly = 188 - e * 20 + bob;
+      if (S.done && S.win) { lx += (gx - 64 - lx) * Math.min(1, fin * 2); ly -= Math.sin(Math.min(1, fin * 1.5) * Math.PI) * 50; }
+      if (S.done && !S.win) { lx -= fin * 120; ly += fin * 10; }
+      drawLion(c, lx, ly, .72, { mouth: Math.max(S.mouth, S.done && S.win && fin > .4 && fin < .7 ? 1 : 0), blink: (t % 3.7) < .12 || e < .15, tilt: (RM() ? 0 : Math.sin(t * 3) * .05 * (.3 + e)) + S.shake * .08 * Math.sin(t * 40), sleepy: t < 2.4 });
+      // lanes
+      const top = 300, lh = 50, hx = 110, SPD = 330;
+      LANES.forEach((l, i) => { const y = top + i * lh; c.fillStyle = i % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.18)'; c.fillRect(0, y, W, lh); c.fillStyle = '#ffe9b0'; c.font = '600 14px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText(l[2] + ' ' + l[1], 8, y + 30); });
+      LANES.forEach((l, i) => { const y = top + i * lh + lh / 2; c.strokeStyle = '#ffd34a'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, 19, 0, 7); c.stroke(); });
+      for (const n of S.notes) { if (n.hit) continue; const x = hx + (n.t - t) * SPD; if (x < hx - 40 || x > W + 30) continue; const y = top + n.lane * lh + lh / 2;
+        c.globalAlpha = n.missed ? .3 : 1; c.fillStyle = ['#f2c230', '#e8202f', '#c07a2a'][n.lane]; c.beginPath(); c.arc(x, y, n.lane === 2 ? 17 : 14, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; }
+      S.fx = S.fx.filter(f => t - f.t < .5); S.fx.forEach(f => { const y = top + f.l * lh + lh / 2, k = (t - f.t) / .5; c.strokeStyle = 'rgba(255,233,176,' + (1 - k) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, 19 + k * 16, 0, 7); c.stroke(); if (f.txt) { c.fillStyle = 'rgba(255,255,255,' + (1 - k) + ')'; c.font = '600 15px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(f.txt, hx + 60, y - 10 - k * 10); } });
+      // hud
+      c.fillStyle = '#fff'; c.font = '600 18px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText('Score ' + Math.round(S.score), 16, 76); c.fillText('Streak ' + S.combo, 16, 100);
+      c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(16, 112, 200, 12); c.fillStyle = '#ffd34a'; c.fillRect(16, 112, 200 * e, 12); c.fillStyle = '#fff'; c.font = '600 13px Fredoka, sans-serif'; c.fillText('Lion\u2019s energy', 16, 142);
+      if (t < 2.4) { c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 48px Fredoka, sans-serif'; c.fillText(String(4 - Math.max(1, Math.ceil(t / .6))), W / 2, 150); }
+      if (S.part && !S.done) { c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.font = '600 18px Fredoka, sans-serif'; c.fillText(S.part, W / 2, 285); }
+    }
+    function drawLion(c, x, y, s, st) {
+      c.save(); c.translate(x, y); c.scale(-s, s); // faces right, toward the greens
+      // cloth body behind the head
+      c.fillStyle = '#c8102e'; c.beginPath(); c.moveTo(20, -40); c.bezierCurveTo(120, -70, 200, -30, 230, 20); c.lineTo(210, 70); c.bezierCurveTo(150, 50, 80, 60, 20, 60); c.closePath(); c.fill();
+      c.fillStyle = '#ffd34a'; for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(60 + i * 26, -20 + j * 24 + (i % 2) * 6, 5, 0, 7); c.fill(); }
+      c.fillStyle = '#fff'; for (let i = 0; i < 10; i++) { c.beginPath(); c.arc(40 + i * 18, 64 - Math.sin(i) * 3, 9, 0, 7); c.fill(); }
+      c.fillStyle = '#f5f0e6'; c.beginPath(); c.ellipse(232, 22, 16, 26, .5, 0, 7); c.fill();
+      // dancers' legs
+      c.fillStyle = '#c8102e'; [[30, 60], [70, 60], [160, 62], [200, 62]].forEach(([lx, ly], i) => { const k = RM() ? 0 : Math.sin(performance.now() / 160 + i) * 4; c.fillRect(lx - 9, ly, 18, 46 + k); c.fillStyle = '#fff'; c.fillRect(lx - 11, ly + 40 + k, 22, 8); c.fillStyle = '#c8102e'; });
+      c.rotate(st.tilt || 0);
+      // head
+      c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(-10, -30, 78, 66, 0, 0, 7); c.fill();
+      c.strokeStyle = '#ffd34a'; c.lineWidth = 6; c.stroke();
+      c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(-74 + i * 16, -82 + Math.abs(i - 4) * 3, 10, 0, 7); c.fill(); } // brow fur
+      c.fillStyle = '#ffd34a'; c.beginPath(); c.moveTo(-16, -96); c.quadraticCurveTo(-10, -128, 0, -100); c.closePath(); c.fill(); // horn
+      c.fillStyle = '#d9e3ea'; c.beginPath(); c.arc(-10, -64, 11, 0, 7); c.fill(); c.strokeStyle = '#ffd34a'; c.lineWidth = 3; c.stroke(); // mirror
+      // eyes
+      [-44, 22].forEach(ex => { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, -36, 17, 15, 0, 0, 7); c.fill(); c.strokeStyle = '#1a1a1a'; c.lineWidth = 2; c.stroke();
+        if (st.blink || st.sleepy) { c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(ex, -38, 18, 16, 0, Math.PI, 0); c.fill(); c.fillRect(ex - 18, -40, 36, 6); }
+        else { c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(ex + 4, -34, 7, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + 6, -37, 2.2, 0, 7); c.fill(); } });
+      // nose
+      c.fillStyle = '#ffd34a'; c.beginPath(); c.ellipse(-12, -8, 22, 12, 0, 0, 7); c.fill();
+      // mouth and jaw
+      const m = (st.mouth || 0) * 22;
+      c.fillStyle = '#5a0a12'; c.beginPath(); c.ellipse(-12, 14 + m * .3, 46, 8 + m * .6, 0, 0, 7); c.fill();
+      c.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(-48 + i * 14, 8); c.lineTo(-42 + i * 14, 16); c.lineTo(-36 + i * 14, 8); c.fill(); }
+      c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(-12, 26 + m, 48, 14, 0, 0, 7); c.fill(); c.strokeStyle = '#ffd34a'; c.lineWidth = 4; c.stroke();
+      c.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(-44 + i * 13, 44 + m + (i % 2) * 5, 9, 0, 7); c.fill(); } // beard
+      // ears
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(-84, -52, 14, 0, 7); c.fill(); c.beginPath(); c.arc(62, -54, 14, 0, 7); c.fill();
+      c.restore();
+    }
+    // draw a still lion before the start
+    S = { notes: [], marks: [], len: 0, t0: now(), score: 0, combo: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: true, win: false, part: '' };
+    drawScene(-1); S = null;
+    return { state: () => S, stop() { cancelAnimationFrame(raf); S = null; document.removeEventListener('keydown', key); } };
+  }
+
+  return { hub, open, stop, GAMES, current: () => cur, data: () => data, merge(o) { if (!o) return; for (const [k, v] of Object.entries(o)) { const d = data[k];
+    if (!d) { data[k] = v; continue; }
+    if (k === 'yut') { if ((v.p || 0) > (d.p || 0)) data[k] = v; }
+    else if (k === 'kitchen') for (const [a, b] of Object.entries(v)) d[a] = Math.min(d[a] || 99, b);
+    else if (k === 'shagai') d.w = Math.max(d.w || 0, v.w || 0);
+    else d.best = Math.max(d.best || 0, v.best || 0); }
+    try { localStorage.setItem('gr-mini', JSON.stringify(data)); } catch (e) {} },
+    set onSave(f) { hook = f; } };
+})();
