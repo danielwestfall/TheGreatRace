@@ -26,7 +26,49 @@
     return !!old;
   }
   const starHTML = (b, big) => '<span class="stars' + (big ? ' big' : '') + '" aria-label="' + STAR.filter(([m]) => b & m).length + ' of 3 stars">' + STAR.map(([m, t]) => '<i class="' + (b & m ? 'on' : '') + '" title="' + t + '">\u2605</i>').join('') + '</span>';
-  const save = () => { try { localStorage.setItem('gr-progress', JSON.stringify(prog)); } catch (e) {} };
+  const save = () => { try { localStorage.setItem('gr-progress', JSON.stringify(prog)); } catch (e) {} saveLinkSoon(); };
+  // ---- save links: progress packed into the page address (?s=...), so a bookmark keeps it. Nothing is sent anywhere.
+  const b64u = u8 => { let s = ''; for (const b of u8) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64u = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, ch => ch.charCodeAt(0)); };
+  async function pipe(u8, T) { const st = new Blob([u8]).stream().pipeThrough(new T('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
+  function packProg() { // the parts worth keeping; recent daily results only
+    const dk = Object.keys(prog.daily || {}).sort().slice(-14), daily = {}; dk.forEach(k => { daily[k] = prog.daily[k]; });
+    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily };
+  }
+  async function encodeProg() {
+    const raw = new TextEncoder().encode(JSON.stringify(packProg()));
+    if (typeof CompressionStream !== 'undefined') try { return 'z' + b64u(await pipe(raw, CompressionStream)); } catch (e) {}
+    return 'j' + b64u(raw);
+  }
+  async function decodeProg(code) {
+    const kind = code[0], u8 = unb64u(code.slice(1));
+    const raw = kind === 'z' ? await pipe(u8, DecompressionStream) : u8;
+    const o = JSON.parse(new TextDecoder().decode(raw)); if (!o || o.v !== 1) throw new Error('unknown save');
+    return o;
+  }
+  function mergeProg(o) { // keep the best of both: nothing already earned here is lost
+    for (const [k, v] of Object.entries(o.d || {})) prog.done[k] = Math.min(prog.done[k] || 99, v);
+    for (const [k, v] of Object.entries(o.s || {})) prog.stars[k] = (prog.stars[k] || 0) | v;
+    for (const c of o.c || []) if (!prog.cards.includes(c)) prog.cards.push(c);
+    prog.ny = prog.ny || {}; for (const [k, v] of Object.entries(o.n || {})) prog.ny[k] = Math.max(prog.ny[k] || 0, v);
+    prog.looks = prog.looks || {}; for (const [k, v] of Object.entries(o.l || {})) prog.looks[k] = [...new Set([...(prog.looks[k] || []), ...v])];
+    prog.look = Object.assign({}, o.k || {}, prog.look || {});
+    prog.daily = prog.daily || {}; for (const [k, v] of Object.entries(o.y || {})) prog.daily[k] = Math.min(prog.daily[k] || 99, v);
+  }
+  let linkT = 0, saveCode = '';
+  function saveLinkSoon() { clearTimeout(linkT); linkT = setTimeout(updateSaveLink, 300); }
+  async function updateSaveLink() {
+    try { saveCode = await encodeProg(); } catch (e) { return; }
+    const q = new URLSearchParams(location.search); q.set('s', saveCode);
+    try { history.replaceState(history.state, '', location.pathname + '?' + q.toString() + location.hash); } catch (e) {}
+    const el = document.getElementById('save-link'); if (el) el.value = saveUrl();
+  }
+  const saveUrl = () => INVITE.SITE_URL + '?s=' + saveCode + '#home';
+  async function loadSaveFromUrl() {
+    const code = new URLSearchParams(location.search).get('s'); if (!code) return updateSaveLink();
+    try { const o = await decodeProg(code); mergeProg(o); try { localStorage.setItem('gr-progress', JSON.stringify(prog)); } catch (e) {} if (typeof route === 'function') route(); } catch (e) { /* an old or damaged link: keep what is here */ }
+    updateSaveLink();
+  }
   // Progress is kept per telling (the Chinese telling keeps the old keys so earlier progress stays).
   const pk = id => TELL.T.custom ? 'custom:' + id : TELL.T.id === 'cn' ? id : TELL.T.id + ':' + id;
   const done = id => prog.done[pk(id)];
@@ -240,6 +282,8 @@
     const home = $('#v-home'); home && home.prepend(box); paintPortraits(box);
   }
   setTimeout(inviteGreeting, 0);
+  setTimeout(loadSaveFromUrl, 0);
+  document.addEventListener('click', e => { if (e.target.id === 'save-copy') { const u = saveUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { e.target.textContent = 'Copied!'; setTimeout(() => { e.target.textContent = 'Copy my save link'; }, 1600); }).catch(() => prompt('Copy your save link:', u)); } });
   // red-envelope support button (shown only when a tip page is set in js/invite.js)
   { const S = INVITE.SUPPORT, el = $('#support'); if (el && S.url) { el.hidden = false; el.innerHTML = '<a class="hongbao" href="' + esc(S.url) + '" target="_blank" rel="noopener"><span class="env" aria-hidden="true">\u798f</span>' + esc(S.label) + '</a> <span class="small">' + esc(S.note) + '</span>'; } }
   // ---- back up and restore progress (everything is kept in this browser; there is no account)
@@ -265,6 +309,7 @@
         return '<div class="stk cu' + (on ? ' on' : '') + '">' + (on ? '<div class="cuic">\u2728</div><b>' + esc(it[0]) + '</b><span>' + esc(it[1]) + '</span>' : '<div class="q">?</div><b>A New Year custom</b><span>Finish a race on this course to find it</span>') + '</div>'; }).join('');
       return '<div class="stkset"><h2>' + esc(t.name) + (t.nostory ? ' <span class="small">(no story; play it in a Custom race)</span>' : '') + '</h2><div class="stkgrid">' + places + cust + '</div></div>';
     }).join('');
+    { const sl = $('#save-link'); if (sl && saveCode) sl.value = saveUrl(); }
     $('#stk-list').innerHTML = html; $('#stk-count').textContent = got + ' of ' + all + ' stickers';
     requestAnimationFrame(() => paintScenes($('#stk-list')));
   }

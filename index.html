@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=X6b27ff69">
+<link rel="stylesheet" href="css/style.css?v=X6b280295">
 </head>
 <body>
 <header class="top">
@@ -221,7 +221,10 @@
       <div class="wrap">
         <h1>Sticker book</h1>
         <p>Every treasure card you find in a race becomes a place sticker, and every race you finish on a course reveals one of that place's New Year customs. <b id="stk-count"></b></p>
-        <p class="small">Your stickers, stars, ghosts and charms are kept in this browser, with no sign-in. To move them to another device, or keep them safe, <button class="btn ghost sm-btn" id="bk-save" type="button">Save my progress to a file</button> and later <button class="btn ghost sm-btn" id="bk-load" type="button">Load a progress file</button><input type="file" id="bk-file" accept=".json,application/json" hidden></p>
+        <div class="savebox"><h2>Keep your progress</h2>
+          <p>There is no sign-in. Your stars, best places, stickers and charms are packed into the page address, which updates after every race, so <b>bookmark this page</b> to keep them. To carry on with another device, copy your save link and open it there. Nothing is sent to any server.</p>
+          <p class="row"><input id="save-link" readonly aria-label="Your save link" onclick="this.select()"> <button class="btn sm-btn" id="save-copy" type="button">Copy my save link</button></p>
+          <p class="small">Ghosts (recordings of your best runs) stay on each device; they are too big for a link. You can also <button class="btn ghost sm-btn" id="bk-save" type="button">save everything to a file</button>, ghosts included, and <button class="btn ghost sm-btn" id="bk-load" type="button">load a file</button>.<input type="file" id="bk-file" accept=".json,application/json" hidden></p></div>
       </div>
     </div>
     <div class="wrap" id="stk-list"></div>
@@ -258,19 +261,19 @@
     <p class="small"><a href="#invite">Invite a friend</a> · <a href="#stickers">Back up your progress</a></p>
   </div>
 </footer>
-<script src="js/lny.js?v=X6b27ff69"></script>
-<script src="js/yang.js?v=X6b27ff69"></script>
-<script src="js/data.js?v=X6b27ff69"></script>
-<script src="js/tellings.js?v=X6b27ff69"></script>
-<script src="js/invite.js?v=X6b27ff69"></script>
-<script src="js/custom.js?v=X6b27ff69"></script>
-<script src="js/assets.js?v=X6b27ff69"></script>
-<script src="js/plush.js?v=X6b27ff69"></script>
-<script src="js/scenes.js?v=X6b27ff69"></script>
-<script src="js/audio.js?v=X6b27ff69"></script>
-<script src="js/game.js?v=X6b27ff69"></script>
-<script src="js/story.js?v=X6b27ff69"></script>
-<script src="js/narrate.js?v=X6b27ff69"></script>
-<script src="js/site.js?v=X6b27ff69"></script>
+<script src="js/lny.js?v=X6b280295"></script>
+<script src="js/yang.js?v=X6b280295"></script>
+<script src="js/data.js?v=X6b280295"></script>
+<script src="js/tellings.js?v=X6b280295"></script>
+<script src="js/invite.js?v=X6b280295"></script>
+<script src="js/custom.js?v=X6b280295"></script>
+<script src="js/assets.js?v=X6b280295"></script>
+<script src="js/plush.js?v=X6b280295"></script>
+<script src="js/scenes.js?v=X6b280295"></script>
+<script src="js/audio.js?v=X6b280295"></script>
+<script src="js/game.js?v=X6b280295"></script>
+<script src="js/story.js?v=X6b280295"></script>
+<script src="js/narrate.js?v=X6b280295"></script>
+<script src="js/site.js?v=X6b280295"></script>
 </body>
 </html>

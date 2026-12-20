@@ -320,3 +320,6 @@ html[data-home-tell=vn] .wlab b,html[data-home-tell=ko] .wlab b,html[data-home-t
 .support{margin:10px 0}
 .hongbao{display:inline-flex;align-items:center;gap:8px;background:#c8102e;color:#ffe08a!important;border:2px solid #f2c230;border-radius:12px;padding:6px 14px;font-weight:700;text-decoration:none}
 .hongbao .env{display:inline-grid;place-items:center;width:26px;height:34px;background:#e0262e;border:2px solid #f2c230;border-radius:4px;font-family:"Ma Shan Zheng",serif;color:#ffe08a}
+.savebox{background:rgba(255,250,240,.96);color:#3a2416;border-radius:16px;padding:12px 18px;margin-top:14px}
+.savebox h2{margin:0 0 4px;font-size:1.2em}
+#save-link{flex:1;min-width:220px;font:inherit;font-size:.85em;padding:7px 10px;border-radius:10px;border:2px solid #e8d2b2;background:#fff;color:#3a2416}
