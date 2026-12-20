@@ -15,7 +15,8 @@ const SCENE = (() => {
     jpFuji: ['#f2c39a', '#fff4dc'], jpBamboo: ['#c9e4bc', '#f6f6e0'], jpRiver: ['#b8dae6', '#fff0dc'], jpAlps: ['#c9d8ee', '#fdeee6'], jpShirakawa: ['#c4d4ea', '#f8ece8'], jpHall: ['#f4ae66', '#ffeec0'],
     koJeju: ['#a9d4e6', '#fff2dc'], koBamboo: ['#c6e2c0', '#f6f6e0'], koHan: ['#b4d6e6', '#ffeedc'], koSeorak: ['#d0d4ea', '#ffe8dc'], koHanok: ['#f0b48a', '#fff0d6'], koPalace: ['#f2aa66', '#ffecc0'],
     kzSteppe: ['#f4a98a', '#ffe8c0'], kzCharyn: ['#b8d4ea', '#ffeedc'], kzIli: ['#a8d0e4', '#fff0d4'], kzTianshan: ['#bcd0ec', '#f6ecec'], kzAul: ['#a8d4ec', '#f6f4dc'], kzRidge: ['#e98a7a', '#ffd89a'],
-    thPlains: ['#f6b07a', '#fff0cc'], thTeak: ['#cfe0b0', '#f8f2d8'], thRiver: ['#a8d6e6', '#fff0d0'], thDoi: ['#c8d8e8', '#f6f0e4'], thSukhothai: ['#f4a27a', '#ffe8c0'], thHall: ['#f4a860', '#ffeab0']
+    thPlains: ['#f6b07a', '#fff0cc'], thTeak: ['#cfe0b0', '#f8f2d8'], thRiver: ['#a8d6e6', '#fff0d0'], thDoi: ['#c8d8e8', '#f6f0e4'], thSukhothai: ['#f4a27a', '#ffe8c0'], thHall: ['#f4a860', '#ffeab0'],
+    lnFields: ['#f2b88a', '#fff2d4'], lnMekong: ['#b0d4e2', '#fff0d8'], lnSuthep: ['#c4d8e8', '#f8f0e0'], lnCity: ['#f2a07a', '#ffe6c0']
   };
   // ground: lip on top of the path, soil, soil stripe
   const GROUND = {
@@ -25,7 +26,8 @@ const SCENE = (() => {
     jpFuji: ['#8cbf4a', '#8a6a48', '#765a3c'], jpBamboo: ['#7ab04c', '#7a5a3c', '#664a30'], jpRiver: ['#9cb85a', '#8a7058', '#76604b'], jpAlps: ['#c4beb4', '#958f86', '#807a72'], jpShirakawa: ['#fbfcff', '#9a8a7a', '#857565'], jpHall: ['#ece6d8', '#b8321e', '#962616'],
     koJeju: ['#8cbf4a', '#3e3a3a', '#2e2a2a'], koBamboo: ['#7ab04c', '#7a5a3c', '#664a30'], koHan: ['#9cb85a', '#8a7058', '#76604b'], koSeorak: ['#c8bfb4', '#9a8f84', '#857a70'], koHanok: ['#d8d0c0', '#9a8a78', '#857565'], koPalace: ['#ece4d0', '#2f7a5a', '#245f46'],
     kzSteppe: ['#d4bc5c', '#a8804e', '#916c40'], kzCharyn: ['#de9460', '#a8563a', '#8f4730'], kzIli: ['#cdbc7a', '#a88a5a', '#90744a'], kzTianshan: ['#fbfcff', '#8a8078', '#766c64'], kzAul: ['#8cbf4a', '#8a6a48', '#765a3c'], kzRidge: ['#dcc46a', '#9a6a3a', '#84582e'],
-    thPlains: ['#9cc84a', '#9a6a40', '#845a36'], thTeak: ['#8aae4a', '#8a5e3a', '#744e30'], thRiver: ['#a8b85a', '#8f7257', '#7a604a'], thDoi: ['#7aac5a', '#806a54', '#6c5846'], thSukhothai: ['#d8c8a8', '#a8684a', '#90583c'], thHall: ['#f4e2b0', '#b8202e', '#951826']
+    thPlains: ['#9cc84a', '#9a6a40', '#845a36'], thTeak: ['#8aae4a', '#8a5e3a', '#744e30'], thRiver: ['#a8b85a', '#8f7257', '#7a604a'], thDoi: ['#7aac5a', '#806a54', '#6c5846'], thSukhothai: ['#d8c8a8', '#a8684a', '#90583c'], thHall: ['#f4e2b0', '#b8202e', '#951826'],
+    lnFields: ['#9cc84a', '#9a6a40', '#845a36'], lnMekong: ['#b0b45a', '#8f7257', '#7a604a'], lnSuthep: ['#7aac5a', '#806a54', '#6c5846'], lnCity: ['#d8c4a0', '#9a5a3a', '#844a30']
   };
 
   function sky(c, W, rid, nid, k) {
@@ -811,6 +813,67 @@ const SCENE = (() => {
       cloudBank(c, camX, W, .36, 296, 'rgba(255,250,240,.95)', 18);
     }
   });
+  // ---- Lanna (northern Thailand)
+  function lannaHouse(c, x, base, s, wood, roof) { // a teak house on stilts with crossed kalae boards on the gable
+    c.fillStyle = wood; for (const dx of [-16, 0, 16]) c.fillRect(x + dx * s - 1.5 * s, base - 12 * s, 3 * s, 12 * s);
+    c.fillRect(x - 20 * s, base - 30 * s, 40 * s, 18 * s);
+    c.fillStyle = roof; c.beginPath(); c.moveTo(x - 26 * s, base - 28 * s); c.lineTo(x, base - 48 * s); c.lineTo(x + 26 * s, base - 28 * s); c.closePath(); c.fill();
+    c.strokeStyle = roof; c.lineWidth = 2.4 * s; c.beginPath(); c.moveTo(x - 6 * s, base - 54 * s); c.lineTo(x + 3 * s, base - 46 * s); c.moveTo(x + 6 * s, base - 54 * s); c.lineTo(x - 3 * s, base - 46 * s); c.stroke(); // kalae
+  }
+  function lannaViharn(c, x, base, s, roof, wall, gold) { // a Lanna temple hall: low, sweeping roofs stepping down in layers
+    c.fillStyle = wall; c.fillRect(x - 34 * s, base - 22 * s, 68 * s, 22 * s);
+    for (let k = 2; k >= 0; k--) { const w = (54 + k * 14) * s, y = base - 22 * s - (2 - k) * 9 * s; c.fillStyle = k % 2 ? gold : roof;
+      c.beginPath(); c.moveTo(x - w / 2 - 8 * s, y + 6 * s); c.lineTo(x - w * .22, y - 12 * s); c.lineTo(x + w * .22, y - 12 * s); c.lineTo(x + w / 2 + 8 * s, y + 6 * s); c.closePath(); c.fill(); }
+    c.fillStyle = gold; c.beginPath(); c.moveTo(x - 10 * s, base - 22 * s); c.lineTo(x, base - 34 * s); c.lineTo(x + 10 * s, base - 22 * s); c.fill();
+    c.fillStyle = mix(wall, '#000000', .35); c.fillRect(x - 5 * s, base - 16 * s, 10 * s, 16 * s);
+  }
+  function tung(c, x, base, s, col, t) { c.strokeStyle = '#6a4a2a'; c.lineWidth = 1.6 * s; c.beginPath(); c.moveTo(x, base); c.lineTo(x, base - 50 * s); c.stroke();
+    const sw = Math.sin(t * 2 + x) * 3 * s; c.fillStyle = col; c.beginPath(); c.moveTo(x, base - 48 * s); c.lineTo(x + 8 * s + sw, base - 48 * s); c.lineTo(x + 8 * s + sw * 1.4, base - 18 * s); c.lineTo(x + 4 * s + sw * 1.2, base - 22 * s); c.lineTo(x + sw, base - 18 * s); c.closePath(); c.fill(); }
+  function sandChedi(c, x, base, s, t) { c.fillStyle = '#e8d8b0'; c.beginPath(); c.moveTo(x - 12 * s, base); c.lineTo(x, base - 22 * s); c.lineTo(x + 12 * s, base); c.closePath(); c.fill();
+    for (const [dx, col] of [[-6, '#e0306a'], [0, '#ffd24a'], [6, '#3a9adf']]) tung(c, x + dx * s, base - 8 * s, .5 * s, col, t); }
+  Object.assign(FAR, {
+    lnFields(c, camX, W, t) {
+      const H = (col, d) => haze('lnFields', col, d);
+      sun(c, W * .76, 120, 28, '#fff3d0', 'rgba(255,220,160,.6)');
+      ridge(c, camX, W, .03, 210, 90, H('#8a96b0', .5), 2, false);
+      ridge(c, camX, W, .07, 236, 50, H('#6a9a6a', .4), 5, false);
+      { const x = W * .3 - camX * .008; bellChedi(c, x, 196 - 40 * ridgeY(camX * .03 + W * .3, 2, false) + 30, .6, H('#e8c050', .4), H('#e8c050', .4)); } // Doi Suthep's gold chedi far away
+      c.fillStyle = H('#a6cc5a', .3); c.fillRect(0, 246, W, 70);
+      c.strokeStyle = H('#8ab048', .25); c.lineWidth = 2; for (let y = 256; y < 300; y += 10) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      each(camX, W, .2, 300, (x, i) => { if (hash(i + 2) < .7) lannaHouse(c, x, 272, 1, H('#8a5a32', .2), H('#6a3a22', .2)); });
+      each(camX, W, .34, 40, (x, i) => { c.strokeStyle = H('#7fb84a', .1); c.lineWidth = 1.6; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(x + k * 3, 302); c.lineTo(x + k * 3 + (k - 2) * 2, 290); c.stroke(); } });
+    },
+    lnMekong(c, camX, W, t) {
+      const H = (col, d) => haze('lnMekong', col, d);
+      sun(c, W * .3, 120, 26, '#fff7e4', 'rgba(255,236,200,.6)');
+      ridge(c, camX, W, .03, 224, 70, H('#8aa0b4', .5), 3, false); // the hills of Laos and Myanmar across the water
+      ridge(c, camX, W, .07, 248, 34, H('#6a9a74', .4), 6, false);
+      c.fillStyle = H('#b8a878', .3); c.fillRect(0, 256, W, 44); // the wide brown Mekong
+      c.fillStyle = 'rgba(255,255,255,.35)'; each(camX, W, .2, 90, x => c.fillRect(x, 268 + (x % 3) * 6, 26, 2));
+      each(camX, W, .14, 900, (x) => { bellChedi(c, x + 200, 256, 1, H('#a8907a', .35), H('#c8a850', .35)); }); // the old brick chedis of Chiang Saen
+      each(camX, W, .24, 560, (x, i) => { if (hash(i + 6) < .7) longTail(c, x, 284 + Math.sin(t + i) * 1.5, 1, H('#7a4a2a', .15), t); });
+    },
+    lnSuthep(c, camX, W, t) {
+      const H = (col, d) => haze('lnSuthep', col, d);
+      sun(c, W * .3, 90, 22, '#fffaf0', 'rgba(255,240,230,.6)');
+      ridge(c, camX, W, .03, 210, 110, H('#7a9a8a', .45), 4, false);
+      { const x = W * .6 - camX * .01; bellChedi(c, x, 150, 1.1, H('#f2c040', .2), H('#f2c040', .2)); c.fillStyle = H('#c8322a', .3); c.fillRect(x - 40, 150, 80, 6); } // the golden chedi of Wat Phra That Doi Suthep
+      cloudBank(c, camX, W, .08, 236, 'rgba(255,255,255,.9)', 22);
+      ridge(c, camX, W, .14, 262, 50, H('#4f8a4a', .3), 7, false);
+      cloudBank(c, camX, W, .2, 272, 'rgba(255,255,255,.92)', 24);
+      each(camX, W, .3, 46, (x, i) => { c.fillStyle = H('#3f7a3a', .15); c.beginPath(); c.arc(x, 290, 16 + hash(i) * 8, 0, 7); c.fill(); });
+    },
+    lnCity(c, camX, W, t) {
+      const H = (col, d) => haze('lnCity', col, d);
+      sun(c, W * .7, 150, 30, '#fff0c8', 'rgba(255,220,160,.6)');
+      ridge(c, camX, W, .03, 200, 80, H('#8a8aa8', .5), 4, false);
+      each(camX, W, .1, 190, (x, i) => lannaViharn(c, x, 246, .8, H('#8a3a2a', .4), H('#f0e4d0', .4), H('#d8a838', .4)));
+      c.fillStyle = H('#7fa8b0', .3); c.fillRect(0, 248, W, 12); // the old city moat
+      c.fillStyle = H('#b8603a', .3); each(camX, W, .14, 120, x => { c.fillRect(x, 238, 90, 12); for (let k = 0; k < 6; k++) c.fillRect(x + k * 16, 232, 9, 6); }); // the old brick city wall
+      each(camX, W, .3, 240, (x, i) => { if (hash(i + 4) < .6) lannaViharn(c, x, 292, 1.2, H('#7a2a1a', .12), H('#f4ead8', .12), H('#e0b040', .12)); else sandChedi(c, x, 296, 1.4, t); });
+      each(camX, W, .44, 70, (x, i) => tung(c, x, 304, 1.2, ['#e0306a', '#ffd24a', '#3a9adf', '#3ab86a'][i & 3], t));
+    }
+  });
   // Painted parallax layers from assets/manifest.json, each covering the full 400-unit height and tiling sideways.
   function layers(c, camX, W, b) {
     for (const l of b.layers) {
@@ -845,7 +908,7 @@ const SCENE = (() => {
       return;
     }
     c.fillStyle = soil; c.fillRect(x0, GY, x1 - x0, 110);
-    if (rid === 'wall' || rid === 'vnHoiAn' || rid === 'koHanok' || rid === 'thSukhothai') { // stone walkway: mortar lines in brick courses
+    if (rid === 'wall' || rid === 'vnHoiAn' || rid === 'koHanok' || rid === 'thSukhothai' || rid === 'lnCity') { // stone walkway: mortar lines in brick courses
       c.strokeStyle = 'rgba(80,60,50,.35)'; c.lineWidth = 1;
       for (let y = GY + 22, r = 0; y < 400; y += 16, r++) { c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); for (let x = Math.ceil(x0 / 40) * 40 + (r % 2) * 20; x < x1; x += 40) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 16); c.stroke(); } }
     } else {

@@ -391,6 +391,59 @@ const TH_MOMENTS = Object.fromEntries(Object.entries(CN.moments).map(([k, v]) =>
 const TH_CHOICES = { ox: CN.choices.ox, dog: CN.choices.dog, naga: CN.choices.dragon && Object.assign({}, CN.choices.dragon, { q: thx(CN.choices.dragon.q) }),
   pig: { r: 1, f: .45, q: 'Someone is cooking sticky rice and mango by the path. Stop for a snack?', a: [{ t: 'Yum, sticky rice!', flag: 'feast', pause: 2, boost: 6 }, { t: 'Keep running', flag: 'noFeast' }] } };
 
+// Birth-year relic temples (phra that pracham pi koet): a Lanna and Thai Buddhist belief that each year's animal
+// has its own relic stupa to visit. Source: thailand.go.th "Temples of the year of birth"; Doi Tung for the Elephant year.
+const TH_TEMPLES = { rat: 'Phra That Si Chom Thong, Chiang Mai', ox: 'Phra That Lampang Luang, Lampang', tiger: 'Phra That Cho Hae, Phrae', rabbit: 'Phra That Chae Haeng, Nan',
+  naga: 'Wat Phra Sing, Chiang Mai', snake: 'the great stupa at Bodh Gaya, India (or its copy at Wat Analayo Thipphayaram, Phayao)', horse: 'the Shwedagon Pagoda, Myanmar (or its copy in Tak Province)',
+  goat: 'Phra That Doi Suthep, Chiang Mai', monkey: 'Phra That Phanom, Nakhon Phanom', rooster: 'Phra That Hariphunchai, Lamphun',
+  dog: 'Phra Ket Kaeo Chulamani in the Tavatimsa heaven (or Wat Ket Karam, Chiang Mai)', pig: 'Phra That Doi Tung, Chiang Rai', elephant: 'Phra That Doi Tung, Chiang Rai' };
+
+// ---------- Lanna telling: northern Thailand, where the Elephant takes the Pig's place ----------
+const LN_ANIMALS = TH_ANIMALS.map(a => {
+  if (a.id !== 'pig') return clone(a, { friends: a.friends.map(f => f === 'pig' ? 'elephant' : f) });
+  return clone(a, { id: 'elephant', name: 'Elephant', han: 'ช้าง', py: 'Chang', traits: ['Gentle', 'Wise', 'Strong'], land: .95, water: 1.0, jump: .85, ab: 'charge', abN: 'Elephant stride', abD: 'Stride ahead on your great strong legs at extra speed.',
+    friends: ['rabbit', 'goat'],
+    legend: 'In northern Thailand the twelfth year belongs to the Elephant. In our story the gentle Elephant stopped to bathe in the cool river, as elephants love to do, and came twelfth.',
+    other: 'In the Chinese and Thai cycles the twelfth animal is the Pig. In the old Lanna kingdom of northern Thailand it is often the Elephant.',
+    fact: 'The elephant is Thailand\u2019s national animal. Elephants worked for centuries in the northern forests, and Thailand celebrates National Elephant Day on March 13.',
+    intro: 'You are the biggest animal in the race, and the gentlest. You do not need to rush: your long legs cover the ground. But that river does look cool...',
+    end: 'In northern Thailand, the twelfth year belongs to the Elephant.' });
+});
+const LN_REGIONS = [
+  { id: 'ln-fields', mech: 'terraces', bg: 'lnFields', name: 'Rice fields of the Chiang Mai valley', place: 'Chiang Mai', len: 2600,
+    fact: 'Lanna farmers kept their rice in raised wooden barns, and the tops of old Lanna houses are crossed by carved V-shaped boards called kalae.',
+    about: 'Green rice fields fill the wide valley of the Ping River around Chiang Mai, the old capital of the Lanna kingdom, with forested mountains all around.' },
+  { id: 'ln-forest', mech: 'bamboo', bg: 'thTeak', name: 'A hill forest', place: 'Chiang Rai', len: 2600,
+    fact: 'For centuries elephants worked in northern Thailand\u2019s forests, carrying teak logs down to the rivers.',
+    about: 'Teak and bamboo cover the steep hills of the north, where mist hangs in the valleys every morning.' },
+  { id: 'ln-mekong', mech: 'river', bg: 'lnMekong', name: 'The Mekong at the Golden Triangle', place: 'Chiang Saen, Chiang Rai', len: 3600,
+    fact: 'At the Golden Triangle, the Ruak River meets the Mekong, where Thailand, Laos and Myanmar meet.',
+    about: 'The wide brown Mekong flows past the old Lanna city of Chiang Saen on its long way from the mountains of Tibet to the sea in Vietnam.' },
+  { id: 'ln-suthep', mech: 'peaks', bg: 'lnSuthep', name: 'Doi Suthep', place: 'Chiang Mai', len: 2800,
+    fact: 'Wat Phra That Doi Suthep\u2019s golden chedi shines on the mountain above Chiang Mai. A long stairway guarded by naga rails climbs up to it. It is the birth-year temple for the Goat.',
+    about: 'Forested Doi Suthep rises right behind the city of Chiang Mai. On a clear day you can see the whole valley from its temple.' },
+  { id: 'ln-city', mech: 'town', bg: 'lnCity', name: 'The old city of Chiang Mai', place: 'Chiang Mai', len: 2600,
+    fact: 'Chiang Mai was founded in 1296 as the capital of Lanna. Its old city is still surrounded by a square moat. At Songkran, people build little sand chedis at temples and decorate them with paper flags called tung.',
+    about: 'Lanna temples have low, sweeping roofs in layers, carved gables and gilded doors. Wat Phra Sing, in the old city, is the birth-year temple for the Naga.' },
+  { id: 'ln-hall', mech: 'palace', bg: 'thHall', name: 'The golden hall in the clouds', place: 'Above Doi Tung, Chiang Rai', len: 2200,
+    fact: 'Phra That Doi Tung, on a mountain in Chiang Rai, is the birth-year temple for the twelfth year: the Pig, or in Lanna, the Elephant.',
+    about: 'In this telling Ngek Sian Hongte\u2019s golden hall floats in the clouds above the mountains of the far north.' }
+];
+const LN_STORY = {
+  'ln-fields': { all: 'At dawn Ngek Sian Hongte, the Jade Emperor, called out: the first twelve animals to reach his golden hall will each give their name to a year. Off they went across the rice fields of the Chiang Mai valley!',
+    rat: TH_STORY['th-plains'].rat, ox: TH_STORY['th-plains'].ox, naga: TH_STORY['th-plains'].naga, elephant: 'You are big and strong, and in no hurry. Your long legs carry you along.' },
+  'ln-forest': { all: 'The path winds through the misty hill forests of Chiang Rai, where elephants once carried teak logs.' },
+  'ln-mekong': { all: 'Now comes the hardest part: the wide Mekong River. Every animal must find its own way across.',
+    rat: TH_STORY['th-river'].rat.replace('this river', 'the Mekong'), ox: TH_STORY['th-river'].ox, tiger: TH_STORY['th-river'].tiger, rabbit: TH_STORY['th-river'].rabbit, naga: TH_STORY['th-river'].naga,
+    goat: TH_STORY['th-river'].goat, dog: TH_STORY['th-river'].dog, elephant: 'The water is cool, and you love a bath. Just a quick splash and a spray with your trunk...' },
+  'ln-suthep': { all: 'The trail climbs Doi Suthep, past the golden chedi on the mountain. Mind the gaps!', horse: TH_STORY['th-doi'].horse, snake: TH_STORY['th-doi'].snake },
+  'ln-city': { all: 'The race rushes through the old city of Chiang Mai, past Lanna temples and sand chedis decorated with paper flags. The golden hall is close!' },
+  'ln-hall': { all: TH_STORY['th-hall'].all, rat: TH_STORY['th-hall'].rat, snake: TH_STORY['th-hall'].snake }
+};
+const LN_MOMENTS = Object.fromEntries(Object.entries(TH_MOMENTS).filter(([k]) => k !== 'pig').concat([['elephant', [{ r: 2, f: .5, dur: 4, say: 'Bath time!' }]]]));
+const LN_CHOICES = { ox: TH_CHOICES.ox, dog: TH_CHOICES.dog, naga: TH_CHOICES.naga,
+  elephant: { r: 2, f: .4, q: 'The river is cool and you love a bath. Stop for a quick splash?', a: [{ t: 'Splash!', flag: 'splash', pause: 2, boost: 6 }, { t: 'Keep going', flag: 'noSplash' }] } };
+
 // ---------- the tellings ----------
 const TELLINGS = [
   { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
@@ -447,21 +500,27 @@ const TELLINGS = [
     lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Naga', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'], names: ['ชวด Chuat', 'ฉลู Chalu', 'ขาล Khan', 'เถาะ Tho', 'มะโรง Marong', 'มะเส็ง Maseng', 'มะเมีย Mamia', 'มะแม Mamae', 'วอก Wok', 'ระกา Raka', 'จอ Cho', 'กุน Kun'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'naga', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'], country: 'Thailand', hub: 'สิบสองนักษัตร', hubLatin: 1,
     start: () => md(4, 13), fest: y => [new Date(y, 3, 13), new Date(y, 3, 15)], deco: 'th',
-    data: { animals: TH_ANIMALS, regions: TH_REGIONS, story: TH_STORY, moments: TH_MOMENTS, choices: TH_CHOICES, cat: null }, ratHost: 'ox', catBonus: false,
+    data: { animals: TH_ANIMALS, regions: TH_REGIONS, story: TH_STORY, moments: TH_MOMENTS, choices: TH_CHOICES, cat: null }, ratHost: 'ox', catBonus: false, temples: TH_TEMPLES,
     gateStyle: 'th', gateLabel: 'วิมาน', latin: true, envName: 'พวงมาลัย', startLabel: 'เริ่ม · Start', yang: false,
     lead: 'Long ago Ngek Sian Hongte, the Jade Emperor, called every animal to a race. The first twelve to reach his golden hall would each give their name to a year. Play as any of them, race through real places in Thailand, and find out how the zodiac came to be.',
     stagesP: 'The race runs from the rice fields of Ayutthaya, through a teak forest and across the Chao Phraya, over Doi Inthanon and through Sukhothai, to a golden hall in the clouds.',
     minute: ['The clever Rat rode across the river on the Ox’s back and leapt off to come first. The Tiger fought the current, the Rabbit hopped on stones, and the Naga, a great serpent of the waters, stopped to bring rain for the rice farmers. The Snake hid on the Horse’s hoof, the Goat, Monkey and Rooster shared a raft, the Dog stopped to play, and the Pig stopped for sticky rice.', 'Thailand took its animals from the Chinese cycle, but gave the years their own names: Chuat, Chalu, Khan, Tho, Marong, Maseng, Mamia, Mamae, Wok, Raka, Cho and Kun.'],
     places: 'Stages: rice fields of the central plains, a teak forest, the Chao Phraya River, Doi Inthanon, the old city of Sukhothai, and a golden hall in the clouds.' },
 
-  { id: 'tai', name: 'Lanna and Dai telling', native: 'ล้านนา · 傣', festival: 'Pi Mai Mueang and the Water-Splashing Festival', greet: ['', 'Happy New Year'],
-    frame: 'The Lanna people of northern Thailand and the Dai people of Yunnan, China, place the Elephant where the Pig stands in the Chinese zodiac.',
-    where: 'Northern Thailand (the old Lanna kingdom, around Chiang Mai and Chiang Rai) and the Dai people of Xishuangbanna in Yunnan, China.',
-    starts: 'The April new year, around April 13 to 16.', elements: 'none', check: 'Confirm the Lanna and Dai names and whether the Dai fifth animal is a Dragon or Naga.',
-    lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Naga', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Elephant'],
+  { id: 'tai', ready: true, name: 'Lanna telling', native: 'ล้านนา', festival: 'Pi Mai Mueang', greet: ['สุขสันต์ปีใหม่เมือง', 'Pi Mai Mueang: Happy Lanna New Year'],
+    frame: 'In the old Lanna kingdom of northern Thailand, the twelve years are the Thai animals, but the Elephant often takes the Pig’s place. Every year’s animal also has its own birth-year temple to visit.',
+    where: 'Northern Thailand: the old Lanna kingdom around Chiang Mai, Chiang Rai, Lamphun and Lampang. The related Tai Lue and Dai peoples of Laos, Myanmar and Yunnan share many Lanna traditions.',
+    starts: 'Pi Mai Mueang, the Lanna new year at Songkran. The new year day (wan thaloeng sok) falls around April 15 or 16.', elements: 'none', approx: true,
+    check: 'Whether the Dai of Xishuangbanna also use the Elephant year needs confirming before adding a separate Dai telling.',
+    lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Naga', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Elephant'], names: ['ชวด Chuat', 'ฉลู Chalu', 'ขาล Khan', 'เถาะ Tho', 'มะโรง Marong', 'มะเส็ง Maseng', 'มะเมีย Mamia', 'มะแม Mamae', 'วอก Wok', 'ระกา Raka', 'จอ Cho', 'ช้าง Chang'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'naga', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'elephant'],
-    start: () => md(4, 13), fest: y => [new Date(y, 3, 13), new Date(y, 3, 16)], deco: 'th', country: 'northern Thailand and Yunnan', hub: 'สิบสองนักษัตร', hubLatin: 1,
-    places: 'Planned stages: Chiang Mai\u2019s old city, a hill forest, the Mekong, Doi Suthep, Xishuangbanna\u2019s tea hills, and a golden hall in the clouds.' },
+    start: () => md(4, 16), fest: y => [new Date(y, 3, 13), new Date(y, 3, 16)], deco: 'tai', country: 'northern Thailand', hub: 'สิบสองนักษัตร', hubLatin: 1,
+    data: { animals: LN_ANIMALS, regions: LN_REGIONS, story: LN_STORY, moments: LN_MOMENTS, choices: LN_CHOICES, cat: null }, ratHost: 'ox', catBonus: false, temples: TH_TEMPLES,
+    gateStyle: 'th', gateLabel: 'วิมาน', latin: true, envName: 'ตุง', startLabel: 'เริ่ม · Start', yang: false,
+    lead: 'Long ago Ngek Sian Hongte, the Jade Emperor, called every animal to a race. The first twelve to reach his golden hall would each give their name to a year. Play as any of them, race through northern Thailand, and find your birth-year temple.',
+    stagesP: 'The race runs from the rice fields of the Chiang Mai valley, through the hill forests and across the Mekong, up Doi Suthep and through old Chiang Mai, to a golden hall above Doi Tung.',
+    minute: ['The race is told in northern Thailand much as in the rest of Thailand: the Rat rode the Ox and leapt off to come first, the Naga stopped to bring rain, and the Snake hid on the Horse’s hoof. But in Lanna the twelfth year often belongs to the gentle Elephant instead of the Pig.', 'Lanna people believe each year’s animal has its own birth-year temple, such as Phra That Doi Suthep for the Goat and Phra That Doi Tung for the Elephant, and many visit theirs at the new year.'],
+    places: 'Stages: rice fields of the Chiang Mai valley, a hill forest, the Mekong, Doi Suthep, the old city of Chiang Mai, and a golden hall above Doi Tung.' },
   { id: 'bo', name: 'Tibetan telling', native: 'བོད', festival: 'Losar', greet: ['', 'Losar Tashi Delek: Happy New Year'],
     frame: 'At the end of the year a god calls the animals. The Cat is a day late, so the god sends it away to wash its face, and the Cat has been washing its face ever since.',
     where: 'Tibet, Bhutan, Ladakh, Sikkim and the Himalayan communities of Nepal and India, and Tibetan Buddhists worldwide.',

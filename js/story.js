@@ -193,6 +193,17 @@ const STORYMODE = (() => {
     text: thx(sc.text),
     cast: sc.cast && sc.cast.map(m => Object.assign({}, m, m.id === 'dragon' ? { id: 'naga', y: m.y === 'air' ? (TH_BG[sc.bg] === 'thRiver' ? 'swim' : '') : m.y } : {}, m.say ? { say: [m.say[0], thx(m.say[1])] } : {}))
   }));
+  // The Lanna telling: the Thai race in northern Thailand, with the Elephant in the Pig's place.
+  const LN_BG = { thHall: 'thHall', thPlains: 'lnFields', thTeak: 'thTeak', thRiver: 'lnMekong', thDoi: 'lnSuthep', thSukhothai: 'lnCity' };
+  const LN_TXT = [[/through the rice fields of the central plains/g, 'through the rice fields of the Chiang Mai valley'], [/In the teak forests of the north/g, 'In the hill forests of Chiang Rai'],
+    [/the Chao Phraya River/g, 'the Mekong'], [/The Chao Phraya River/g, 'The Mekong'], [/Over the misty peaks of Doi Inthanon/g, 'Up the slopes of Doi Suthep'], [/Through the old city of Sukhothai/g, 'Through the old city of Chiang Mai'],
+    [/Through Sukhothai/g, 'Through Chiang Mai'], [/Pig/g, 'Elephant']];
+  const lnx = t => LN_TXT.reduce((a, [x, y]) => a.replace(x, y), t);
+  const SCENES_TAI = SCENES_TH.filter(sc => !/The hungry Pig/.test(sc.ch)).map(sc => Object.assign({}, sc, {
+    bg: LN_BG[sc.bg] || sc.bg, ch: lnx(sc.ch), text: lnx(sc.text)
+      .replace('Last of all, full of sticky rice and very sleepy, came the Elephant.', 'Last of all, still dripping from a bath in the river, came the gentle Elephant.'),
+    cast: sc.cast && sc.cast.map(m => Object.assign({}, m, m.id === 'pig' ? { id: 'elephant' } : {}, m.say ? { say: [m.say[0], lnx(m.say[1])] } : {}))
+  }));
   // The Kazakh telling: who will see the sunrise first? The race east across the country is this game's own addition.
   const KZ12 = ['rat', 'ox', 'leopard', 'rabbit', 'snail', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'boar'];
   const SCENES_KZ = [
@@ -230,7 +241,7 @@ const STORYMODE = (() => {
       text: 'And the Camel? It had been so busy being proud that it was left without a year. Even so, Kazakhs honour the Camel, and another legend says it became a sacred animal.',
       cast: [{ id: 'camel', k: [[0, .2], [1, .5]], say: [.5, 'Oh dear...'] }] }
   ];
-  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : SCENES);
+  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : SCENES);
 
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
@@ -377,5 +388,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

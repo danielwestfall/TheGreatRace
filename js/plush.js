@@ -29,7 +29,9 @@ const PLUSH = (() => {
     leopard:{ c:'#e6e1d6', c2:'#fbf8f1', bw:21, bh:12, hr:15, leg:8, ear:'round', tail:'thick', rosettes:1, s:1.05 },
     snail:  { c:'#d9b48a', c2:'#f2dcb8', shell:'#c8742e', s:1 },
     hen:    { c:'#c98a4a', c2:'#e0262e', s:.88 },
-    camel:  { c:'#c9a06a', c2:'#ead2a8', s:1.25 }
+    camel:  { c:'#c9a06a', c2:'#ead2a8', s:1.25 },
+    // Lanna telling: the Asian Elephant, in the Pig's place
+    elephant:{ c:'#8f949e', c2:'#c8ccd4', s:1.25 }
   };
   const SEAM = 'rgba(60,30,20,.35)';
   const OUTLINE = '#2a1712';
@@ -39,7 +41,7 @@ const PLUSH = (() => {
   P.vcat = P.cat;
   // Element looks: a soft glow behind the toy, a little badge, and something drifting around it.
   const EL_LOOK = { Wood: { c: '#4fae4a', han: '木' }, Fire: { c: '#ff5a2a', han: '火' }, Earth: { c: '#c8923a', han: '土' }, Metal: { c: '#e8c45a', han: '金' }, Water: { c: '#3a8ad8', han: '水' } };
-  const hgt = p => (p.hr ? p.leg + p.bh * 2 + p.hr : p === P.camel ? 80 : 40) * p.s;
+  const hgt = p => (p.hr ? p.leg + p.bh * 2 + p.hr : p === P.camel ? 80 : p === P.elephant ? 64 : 40) * p.s;
   function aura(c, el, p, t, flip) {
     const L = EL_LOOK[el], h = hgt(p), cy = -h * .55, R = h * .85 + 10;
     const g = c.createRadialGradient(0, cy, R * .2, 0, cy, R); g.addColorStop(0, L.c + '55'); g.addColorStop(1, L.c + '00');
@@ -343,6 +345,31 @@ const PLUSH = (() => {
     knot(c, nx + 2, ny + 8);
   }
 
+  // The Asian Elephant: a big round body, a domed head with smaller ears, a swinging trunk and short tusks.
+  function elephant(c, p, t, st) {
+    const ph = st.run ? t * 10 : 0, sw = Math.sin(ph) * .4, bob = st.run ? -Math.abs(Math.sin(ph)) * 2 : 0;
+    const L = 16, by = -L - 18 + bob, dark = mix(p.c, '#000000', .2), lw = 10;
+    c.strokeStyle = p.c; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-28, by - 4); c.quadraticCurveTo(-34, by + 4, -33, by + 12); c.stroke(); ell(c, -33, by + 14, 2.5, 3.5, '#4a4a52');
+    if (!st.swim) { leg(c, -16, by + 8, L + 6, lw * .9, dark, -sw); leg(c, 14, by + 8, L + 6, lw * .9, dark, sw); }
+    ell(c, 0, by, 30, 20, soft(c, 0, by, 30, p.c));
+    ell(c, 2, by + 9, 20, 8, mix(p.c2, p.c, .4));
+    seam(c, [-26, by + 2, 0, by - 8, 24, by + 2]);
+    // a red and gold saddle cloth, as on elephants in Lanna festivals
+    c.fillStyle = '#c8102e'; c.beginPath(); c.moveTo(-14, by - 18); c.lineTo(10, by - 19); c.lineTo(12, by + 2); c.lineTo(-16, by + 2); c.closePath(); c.fill();
+    c.fillStyle = '#ffd24a'; c.fillRect(-16, by - 1, 28, 3); for (let i = 0; i < 4; i++) ell(c, -12 + i * 7, by - 9, 1.6, 1.6, '#ffd24a');
+    if (!st.swim) for (const [lx, a] of [[-20, sw], [12, -sw]]) { leg(c, lx, by + 10, L + 6, lw, p.c, a); }
+    const hx = 30, hy = by - 8 + bob * .3;
+    ell(c, hx - 8, hy + 2, 10, 13, mix(p.c, '#000000', .1)); ell(c, hx - 8, hy + 2, 6.5, 9, '#d8a0a8'); // ear
+    ell(c, hx, hy, 15, 14, soft(c, hx, hy, 15, p.c)); ell(c, hx + 1, hy - 12, 9, 5, p.c); // domed head
+    const tw = Math.sin(t * 3) * 4;
+    c.strokeStyle = p.c; c.lineWidth = 8; c.beginPath(); c.moveTo(hx + 10, hy + 4); c.bezierCurveTo(hx + 18, hy + 10, hx + 20, hy + 22, hx + 16 + tw, hy + 30); c.stroke(); // trunk
+    c.lineWidth = 5.5; c.beginPath(); c.moveTo(hx + 16 + tw, hy + 30); c.lineTo(hx + 19 + tw, hy + 33); c.stroke();
+    c.strokeStyle = 'rgba(60,60,70,.35)'; c.lineWidth = 1; for (let k = 1; k < 6; k++) { const y = hy + 6 + k * 4.4; c.beginPath(); c.moveTo(hx + 13 + k * .9, y); c.lineTo(hx + 19 + k * .6, y + 1); c.stroke(); }
+    c.strokeStyle = '#fff6e6'; c.lineWidth = 3; c.beginPath(); c.moveTo(hx + 9, hy + 10); c.quadraticCurveTo(hx + 14, hy + 16, hx + 19, hy + 14); c.stroke(); // tusk
+    eye(c, hx + 5, hy - 2, 2.6, st.blink); cheek(c, hx + 6, hy + 6, 3);
+    knot(c, hx - 12, hy + 14);
+  }
+
   function draw(c, id, x, y, t, st = {}) {
     const vid = id === 'goat' && typeof YANG !== 'undefined' && (typeof TELL === 'undefined' || TELL.T.yang !== false) ? YANG.form : id;
     const ext = typeof ASSETS !== 'undefined' && ASSETS.sprite(vid);
@@ -359,7 +386,7 @@ const PLUSH = (() => {
     oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, Wd + 2, Ht + 2);
     oc.setTransform(ps * sx, 0, 0, ps * sy, BX * ps, BT * ps);
     const v = PSEL(id);
-    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'naga') dragon(oc, p, t, st, true); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else quad(oc, p, id, t, st);
+    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'naga') dragon(oc, p, t, st, true); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else if (v === 'elephant') elephant(oc, p, t, st); else quad(oc, p, id, t, st);
     sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalCompositeOperation = 'copy'; sc.drawImage(OC, 0, 0);
     sc.globalCompositeOperation = 'source-in'; sc.fillStyle = OUTLINE; sc.fillRect(0, 0, Wd, Ht); sc.globalCompositeOperation = 'source-over';
     c.save(); c.translate(x, y);
@@ -371,12 +398,13 @@ const PLUSH = (() => {
     c.restore();
   }
   // Height of the animal's back above its feet, for riders.
-  const back = id => ({ ox: 40, buffalo: 40, horse: 4, dragon: 34, naga: 30, camel: 66, snail: 40 }[id] || 26) * (P[id] ? P[id].s : 1);
+  const back = id => ({ ox: 40, buffalo: 40, horse: 4, dragon: 34, naga: 30, camel: 66, snail: 40, elephant: 52 }[id] || 26) * (P[id] ? P[id].s : 1);
   function portrait(cv, id, el) {
     const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     cv.width = (r.width || 96) * d; cv.height = (r.height || 96) * d;
     const c = cv.getContext('2d'); c.scale(d * (r.width || 96) / 96, d * (r.height || 96) / 96);
     ell(c, 48, 82, 26, 5, 'rgba(0,0,0,.12)');
+    if (id === 'elephant') { c.translate(40, 86); c.scale(.7, .7); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
     if (id === 'camel') { c.translate(42, 86); c.scale(.72, .72); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
     if (id === 'dragon' || id === 'naga') { c.translate(50, 80); c.scale(.62, .62); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
     draw(c, id, 40, 82, 1.3, { run: false, el });

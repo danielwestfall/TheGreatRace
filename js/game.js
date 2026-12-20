@@ -1,7 +1,7 @@
 // The Great Race: a side-scrolling race through six regions of China.
 const GAME = (() => {
   const GY = SCENE.GY, WS = GY + 22, SWIM = WS + 12, G = 1500;
-  const TF = { sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8, naga:.98 };
+  const TF = { sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8, naga:.98, elephant:1.2 };
   const R = (a, b) => a + Math.random() * (b - a);
   const legend = () => ANIMALS.map(a => a.id); // the legend's finishing order for the current telling
   const mech = r => r.mech || r.id, bgOf = r => r.bg || r.id;
@@ -526,6 +526,10 @@ const GAME = (() => {
     if (it.kind === 'env' && TELL.T.id === 'jp') { // otoshidama: a small decorated paper envelope tied with a red and white cord
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#fff6ee'; c.strokeStyle = '#2a1712'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.stroke();
       c.fillStyle = '#f4a0b8'; c.beginPath(); c.arc(-2, 5, 3, 0, 7); c.arc(3, 2, 2.5, 0, 7); c.fill(); c.fillStyle = '#d2141e'; c.fillRect(-8, -4, 16, 3); c.restore(); }
+    else if (it.kind === 'env' && TELL.T.id === 'tai') { // tung: a paper flag like those placed on sand chedis at Lanna new year
+      c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(-6, -13); c.lineTo(-6, 14); c.stroke();
+      c.fillStyle = '#e0306a'; c.beginPath(); c.moveTo(-6, -12); c.lineTo(7, -12); c.lineTo(7, 8); c.lineTo(.5, 4); c.lineTo(-6, 8); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#ffd24a'; c.fillRect(-4, -8, 9, 3); c.fillRect(-4, -2, 9, 3); c.restore(); }
     else if (it.kind === 'env' && TELL.T.id === 'th') { // phuang malai: a garland of jasmine and marigold, given to elders at Songkran
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1;
       c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(0, 0, 9, 12, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f2a03a'; c.beginPath(); c.ellipse(0, 0, 4.5, 7, 0, 0, 7); c.fill();

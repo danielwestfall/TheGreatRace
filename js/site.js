@@ -176,6 +176,7 @@
         '<div><h3>Its hours</h3><p class="big">' + a.hours + '</p><p>Each animal also rules two hours of the day.</p></div>' +
         '<div><h3>Best friends</h3><p class="big">' + fr + '</p><p>Animals four places apart are said to get along best.</p></div>') +
       '<div><h3>Said to be</h3><p class="big">' + a.traits.join(', ') + '</p></div>' +
+      (T.temples && T.temples[a.id] ? '<div><h3>Birth-year temple</h3><p class="big">' + esc(T.temples[a.id]) + '</p><p>People born in this year visit its relic temple to make merit, often at the new year.</p></div>' : '') +
       (extra ? '' : '<div><h3>Special move in the game</h3><p class="big">' + esc(a.abN) + '</p><p>' + esc(a.abD) + '</p></div>') +
       '</div></div>' +
       (cat ? '' : '<div class="band alt"><div class="wrap"><h2>Years of the ' + a.name + '</h2><ul class="years">' +
@@ -225,7 +226,7 @@
     const main = T.elements === 'none' ? '<div class="result">' + pc(a.id, 'mid') + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + ' · in the ' + esc(T.name) + '</p>' +
       '<h2>You are ' + an(a.short || a.name) + ' <span class="han">' + a.han + '</span></h2>' +
       '<p>Your year began at ' + esc(T.festival) + ' on ' + MON[zl.m - 1] + ' ' + zl.d + ', ' + me.zy + '. ' + (before ? 'Your birthday comes before ' + esc(T.festival) + ' in ' + y + ', so you belong to the year before.' : '') + '</p>' +
-      '<p class="lead">' + esc(a.legend) + '</p><p>The ' + a.name + ' is said to be ' + a.traits.join(', ').toLowerCase() + '. ' + esc(a.fact) + '</p>' + mushel +
+      '<p class="lead">' + esc(a.legend) + '</p><p>The ' + a.name + ' is said to be ' + a.traits.join(', ').toLowerCase() + '. ' + esc(a.fact) + '</p>' + mushel + (T.temples && T.temples[a.id] ? '<p class="small"><b>Your birth-year temple:</b> ' + esc(T.temples[a.id]) + '.</p>' : '') +
       '<p class="small">This telling does not use the five elements, so you race with a bonus power you choose.</p>' +
       '<p class="row"><a class="btn" href="#play" data-go="' + a.id + '">Race as the ' + a.name + '</a> <a class="btn ghost" href="#' + a.id + '">About the ' + a.name + '</a></p></div></div>' : '';
     out.innerHTML = main ? main + '<h3 class="others-h">Your animal in every telling</h3><p class="small">Each telling starts its year on its own day, so a birthday near a new year can belong to different years. Tellings that do not use the five elements show only the animal.</p>' + OTHERS() : '<div class="result">' + pc(a.id, 'mid', el) + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + ' · in the ' + esc(T.name) + '</p>' +
