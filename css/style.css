@@ -229,3 +229,5 @@ html[data-fest=bo] header.top::after{content:"";display:block;height:24px;backgr
 html[data-telling=bo] .han{font-family:"Noto Serif Tibetan","Noto Sans Tibetan","Microsoft Himalaya","Jomolhari",serif;font-weight:400}
 /* Tsagaan Sar: blue khadag scarves and white */
 html[data-fest=mn] header.top::after{content:"";display:block;height:14px;background:repeating-linear-gradient(90deg,#4a9ae8 0 40px,#ffffff 40px 48px,#f2c418 48px 56px,#ffffff 56px 64px)}
+/* Tamu Lhosar: prayer flags over a red and gold band */
+html[data-fest=tamu] header.top::after{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#2a6ad8 0 14px,#ffffff 14px 28px,#d8282a 28px 42px,#2fa04a 42px 56px,#f2c418 56px 70px)}

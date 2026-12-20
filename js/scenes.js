@@ -18,7 +18,8 @@ const SCENE = (() => {
     thPlains: ['#f6b07a', '#fff0cc'], thTeak: ['#cfe0b0', '#f8f2d8'], thRiver: ['#a8d6e6', '#fff0d0'], thDoi: ['#c8d8e8', '#f6f0e4'], thSukhothai: ['#f4a27a', '#ffe8c0'], thHall: ['#f4a860', '#ffeab0'],
     lnFields: ['#f2b88a', '#fff2d4'], lnMekong: ['#b0d4e2', '#fff0d8'], lnSuthep: ['#c4d8e8', '#f8f0e0'], lnCity: ['#f2a07a', '#ffe6c0'],
     boBarley: ['#8ec4ee', '#fdf2dc'], boRhodo: ['#c8dcc0', '#f8f2e0'], boRiver: ['#94c4ec', '#fbf0dc'], boPeaks: ['#9cc0ec', '#f4f0f4'], boVillage: ['#9ccaee', '#fcf2e0'], boPalace: ['#f4b070', '#ffeec8'],
-    mnSteppe: ['#f4a98a', '#ffeccc'], mnGobi: ['#a8d0ec', '#fff0d8'], mnOrkhon: ['#a8d4ec', '#f6f4dc'], mnAltai: ['#bcd0ec', '#f6ecec'], mnCamp: ['#a8d4ec', '#f6f4dc'], mnHill: ['#e98a7a', '#ffd89a']
+    mnSteppe: ['#f4a98a', '#ffeccc'], mnGobi: ['#a8d0ec', '#fff0d8'], mnOrkhon: ['#a8d4ec', '#f6f4dc'], mnAltai: ['#bcd0ec', '#f6ecec'], mnCamp: ['#a8d4ec', '#f6f4dc'], mnHill: ['#e98a7a', '#ffd89a'],
+    tmTerraces: ['#9ccaee', '#fdf2dc'], tmRiver: ['#a8d0e8', '#f8f0e0'], tmPeaks: ['#9cc0ec', '#f6f0ec'], tmVillage: ['#a8cce8', '#fbf0e0'], tmHall: ['#2a2a5a', '#e88a5a']
   };
   // ground: lip on top of the path, soil, soil stripe
   const GROUND = {
@@ -31,7 +32,8 @@ const SCENE = (() => {
     thPlains: ['#9cc84a', '#9a6a40', '#845a36'], thTeak: ['#8aae4a', '#8a5e3a', '#744e30'], thRiver: ['#a8b85a', '#8f7257', '#7a604a'], thDoi: ['#7aac5a', '#806a54', '#6c5846'], thSukhothai: ['#d8c8a8', '#a8684a', '#90583c'], thHall: ['#f4e2b0', '#b8202e', '#951826'],
     lnFields: ['#9cc84a', '#9a6a40', '#845a36'], lnMekong: ['#b0b45a', '#8f7257', '#7a604a'], lnSuthep: ['#7aac5a', '#806a54', '#6c5846'], lnCity: ['#d8c4a0', '#9a5a3a', '#844a30'],
     boBarley: ['#d8b85a', '#9a7a52', '#846846'], boRhodo: ['#7aa84a', '#7a5a3c', '#664a30'], boRiver: ['#b8b07a', '#8f7a60', '#7a6650'], boPeaks: ['#d4ccc0', '#9a9086', '#857b72'], boVillage: ['#d8cbb4', '#9a8268', '#846e56'], boPalace: ['#f4ead8', '#8a2a2a', '#702020'],
-    mnSteppe: ['#9cc84a', '#8a6a48', '#765a3c'], mnGobi: ['#e0a86a', '#b8683a', '#9a5430'], mnOrkhon: ['#8cbf4a', '#8a6a48', '#765a3c'], mnAltai: ['#fbfcff', '#8a8078', '#766c64'], mnCamp: ['#8cbf4a', '#8a6a48', '#765a3c'], mnHill: ['#a8c858', '#8a6a3a', '#74582e']
+    mnSteppe: ['#9cc84a', '#8a6a48', '#765a3c'], mnGobi: ['#e0a86a', '#b8683a', '#9a5430'], mnOrkhon: ['#8cbf4a', '#8a6a48', '#765a3c'], mnAltai: ['#fbfcff', '#8a8078', '#766c64'], mnCamp: ['#8cbf4a', '#8a6a48', '#765a3c'], mnHill: ['#a8c858', '#8a6a3a', '#74582e'],
+    tmTerraces: ['#8cbf4a', '#9a6a40', '#845a36'], tmRiver: ['#9cb85a', '#8a7058', '#76604b'], tmPeaks: ['#b8b4ac', '#8e8a84', '#7a766f'], tmVillage: ['#b8b0a4', '#7a7068', '#665c56'], tmHall: ['#c8b898', '#6a4a30', '#583c26']
   };
 
   function sky(c, W, rid, nid, k) {
@@ -1037,6 +1039,77 @@ const SCENE = (() => {
       each(camX, W, .3, 520, (x, i) => { if (hash(i + 2) < .5) ovoo(c, x, 296, 1.2, t); });
     }
   });
+  // ---- The Gurung hills of Nepal
+  function slateHouse(c, x, base, s, stone, slate, wood) { // a Gurung stone house with a grey slate roof and a wooden verandah
+    c.fillStyle = stone; c.fillRect(x - 22 * s, base - 22 * s, 44 * s, 22 * s);
+    c.fillStyle = slate; c.beginPath(); c.moveTo(x - 27 * s, base - 21 * s); c.lineTo(x - 14 * s, base - 34 * s); c.lineTo(x + 14 * s, base - 34 * s); c.lineTo(x + 27 * s, base - 21 * s); c.closePath(); c.fill();
+    c.fillStyle = wood; c.fillRect(x - 6 * s, base - 14 * s, 8 * s, 14 * s); c.fillRect(x + 8 * s, base - 16 * s, 8 * s, 6 * s);
+    c.strokeStyle = mix(stone, '#000000', .2); c.lineWidth = 1 * s; for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(x - 22 * s, base - k * 5.5 * s); c.lineTo(x + 22 * s, base - k * 5.5 * s); c.stroke(); }
+  }
+  function fishtail(c, x, base, s, rock, snow) { // Machhapuchhre: a tall, sharp double-pointed peak
+    c.fillStyle = rock; c.beginPath(); c.moveTo(x - 120 * s, base + 30); c.lineTo(x - 10 * s, base - 170 * s); c.lineTo(x + 4 * s, base - 150 * s); c.lineTo(x + 16 * s, base - 176 * s); c.lineTo(x + 120 * s, base + 30); c.closePath(); c.fill();
+    c.fillStyle = snow; c.beginPath(); c.moveTo(x - 34 * s, base - 120 * s); c.lineTo(x - 10 * s, base - 170 * s); c.lineTo(x + 4 * s, base - 150 * s); c.lineTo(x + 16 * s, base - 176 * s); c.lineTo(x + 44 * s, base - 116 * s); c.lineTo(x + 14 * s, base - 128 * s); c.lineTo(x - 4 * s, base - 112 * s); c.closePath(); c.fill();
+  }
+  function swingBridge(c, x0, x1, y, sag, t) { c.strokeStyle = 'rgba(70,60,50,.7)'; c.lineWidth = 1.6; for (const dy of [0, -10]) { c.beginPath(); c.moveTo(x0, y + dy); c.quadraticCurveTo((x0 + x1) / 2, y + dy + sag, x1, y + dy); c.stroke(); }
+    prayerFlags(c, x0, y - 12, x1, y - 12, sag, t, .8); }
+  function ghatuFire(c, x, base, t) { const g = c.createRadialGradient(x, base - 20, 4, x, base - 20, 90); g.addColorStop(0, 'rgba(255,200,90,.7)'); g.addColorStop(1, 'rgba(255,160,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, base - 20, 90, 0, 7); c.fill();
+    for (let i = 0; i < 5; i++) { const h = 22 + Math.sin(t * 9 + i) * 6; c.fillStyle = i % 2 ? '#ffcc3a' : '#ff6a2a'; c.beginPath(); c.moveTo(x - 10 + i * 5, base); c.quadraticCurveTo(x - 12 + i * 5, base - h * .6, x - 8 + i * 5, base - h); c.quadraticCurveTo(x - 4 + i * 5, base - h * .5, x - 2 + i * 5, base); c.fill(); } }
+  Object.assign(FAR, {
+    tmTerraces(c, camX, W, t) {
+      const H = (col, d) => haze('tmTerraces', col, d);
+      sun(c, W * .76, 100, 26, '#fffaf0', 'rgba(255,250,230,.6)');
+      each(camX, W, .02, 150, (x, i) => snowPeak(c, x, 190, 200 + hash(i) * 60, 100 + hash(i + 1) * 40, H('#8a96b4', .45), H('#6e7a98', .45), H('#ffffff', .1)));
+      for (let k = 0; k < 5; k++) { const y = 214 + k * 17; ridge(c, camX, W, .05 + k * .04, y, 22 - k * 2, H(['#6a9a5a', '#7aaa58', '#86b456', '#92be54', '#9cc852'][k], .4 - k * .06), 3 + k, false, H('#c8e098', .3)); } // terraces climbing the hillside
+      each(camX, W, .14, 260, (x, i) => { if (hash(i + 3) < .6) slateHouse(c, x, 262 - hash(i) * 14, .8, H('#c8beb0', .3), H('#5a5e66', .3), H('#7a4a2a', .3)); });
+    },
+    tmRiver(c, camX, W, t) {
+      const H = (col, d) => haze('tmRiver', col, d);
+      sun(c, W * .3, 110, 24, '#fffaf0', 'rgba(255,250,230,.6)');
+      ridge(c, camX, W, .03, 210, 120, H('#5f8a6a', .45), 3, true); // steep green gorge walls
+      ridge(c, camX, W, .08, 246, 60, H('#4f7a5a', .35), 6, true);
+      each(camX, W, .1, 700, (x) => swingBridge(c, x - 120, x + 160, 232, 30, t));
+      c.fillStyle = H('#9cc8d8', .3); c.fillRect(0, 262, W, 34);
+      c.fillStyle = 'rgba(255,255,255,.6)'; each(camX, W, .22, 60, (x, i) => { c.beginPath(); c.ellipse(x, 270 + (i % 3) * 7, 14, 2.5, 0, 0, 7); c.fill(); }); // white water
+    },
+    tmPeaks(c, camX, W, t) {
+      const H = (col, d) => haze('tmPeaks', col, d);
+      sun(c, W * .28, 80, 22, '#fffaf0', 'rgba(255,250,240,.6)');
+      each(camX, W, .03, 150, (x, i) => snowPeak(c, x, 220, 220 + hash(i) * 50, 120 + hash(i + 1) * 40, H('#8a96b4', .4), H('#6e7a98', .4), H('#ffffff', .1))); // the Annapurna range
+      fishtail(c, W * .6 - camX * .008, 236, 1, H('#7a86a4', .3), '#ffffff'); // Machhapuchhre, always in view
+      cloudBank(c, camX, W, .1, 250, 'rgba(255,255,255,.9)', 22);
+      ridge(c, camX, W, .16, 270, 40, H('#5a8a4a', .25), 7, false);
+      cloudBank(c, camX, W, .24, 286, 'rgba(255,255,255,.92)', 26);
+    },
+    tmVillage(c, camX, W, t) {
+      const H = (col, d) => haze('tmVillage', col, d);
+      sun(c, W * .7, 100, 26, '#fffaf0', 'rgba(255,250,230,.6)');
+      fishtail(c, W * .32 - camX * .008, 200, .8, H('#7a86a4', .35), '#ffffff');
+      each(camX, W, .03, 160, (x, i) => snowPeak(c, x, 206, 200 + hash(i) * 50, 90 + hash(i + 1) * 30, H('#8a96b4', .45), H('#6e7a98', .45), H('#ffffff', .1)));
+      ridge(c, camX, W, .07, 240, 40, H('#6a9a5a', .4), 4, false);
+      each(camX, W, .12, 90, (x, i) => slateHouse(c, x, 252 - (i % 3) * 8, .75, H('#c8beb0', .35), H('#5a5e66', .35), H('#7a4a2a', .35)));
+      each(camX, W, .3, 120, (x, i) => slateHouse(c, x, 296, 1.25, H('#d0c6b8', .12), H('#4f535a', .12), H('#6a3a22', .12)));
+      each(camX, W, .3, 360, (x, i) => { if (hash(i + 4) < .6) prayerFlags(c, x, 238, x + 200, 244, 18, t); });
+    },
+    tmHall(c, camX, W, t) { // night before Lhosar: stars, a big fire, people's lanterns
+      const H = (col, d) => haze('tmHall', col, d);
+      c.fillStyle = '#ffffff'; for (let i = 0; i < 60; i++) { const x = (hash(i) * W * 1.5 - camX * .01) % W, y = hash(i + 9) * 180; c.globalAlpha = .4 + .5 * Math.abs(Math.sin(t * 2 + i)); c.fillRect(x, y, 1.6, 1.6); } c.globalAlpha = 1;
+      c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(W * .2, 70, 16, 0, 7); c.fill();
+      each(camX, W, .03, 160, (x, i) => snowPeak(c, x, 220, 220 + hash(i) * 50, 110 + hash(i + 1) * 40, H('#4a4a7a', .2), H('#3a3a66', .2), H('#c8c8e8', .2)));
+      ridge(c, camX, W, .08, 252, 30, H('#3a4a4a', .2), 6, false);
+      each(camX, W, .14, 120, (x, i) => slateHouse(c, x, 262, .8, H('#8a8078', .2), H('#3a3e46', .2), H('#e8a040', .1)));
+      each(camX, W, .24, 600, (x) => ghatuFire(c, x, 296, t));
+    }
+  });
+  // The Lhosar finish: a stone gateway hung with prayer flags, with a fire and a banner.
+  function lhosarGate(c, f, t) {
+    ghatuFire(c, f + 260, GY, t);
+    c.fillStyle = '#b8ae9e'; c.strokeStyle = INK; c.lineWidth = 2.5;
+    for (const dx of [-10, 180]) { c.beginPath(); c.rect(f + dx, GY - 160, 30, 160); c.fill(); c.stroke(); c.strokeStyle = 'rgba(60,50,40,.4)'; c.lineWidth = 1; for (let y = GY - 150; y < GY; y += 14) { c.beginPath(); c.moveTo(f + dx, y); c.lineTo(f + dx + 30, y); c.stroke(); } c.strokeStyle = INK; c.lineWidth = 2.5; }
+    c.fillStyle = '#5a5e66'; c.beginPath(); c.moveTo(f - 30, GY - 160); c.lineTo(f + 30, GY - 196); c.lineTo(f + 180, GY - 196); c.lineTo(f + 240, GY - 160); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#c8102e'; c.fillRect(f + 40, GY - 150, 130, 30); c.strokeRect(f + 40, GY - 150, 130, 30);
+    c.fillStyle = '#ffe08a'; c.font = '700 17px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('Tamu Lhosar', f + 105, GY - 129); c.textAlign = 'start';
+    prayerFlags(c, f - 10, GY - 196, f + 210, GY - 196, 34, t, 1.1);
+  }
   // The Tibetan palace gate at the finish: white walls leaning in, a dark red band, gold roof ornaments. The god is never drawn.
   function tibGate(c, f, t) {
     for (let i = 0; i < 9; i++) cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
@@ -1084,7 +1157,7 @@ const SCENE = (() => {
       return;
     }
     c.fillStyle = soil; c.fillRect(x0, GY, x1 - x0, 110);
-    if (rid === 'wall' || rid === 'vnHoiAn' || rid === 'koHanok' || rid === 'thSukhothai' || rid === 'lnCity' || rid === 'boVillage') { // stone walkway: mortar lines in brick courses
+    if (rid === 'wall' || rid === 'vnHoiAn' || rid === 'koHanok' || rid === 'thSukhothai' || rid === 'lnCity' || rid === 'boVillage' || rid === 'tmVillage' || rid === 'tmHall') { // stone walkway: mortar lines in brick courses
       c.strokeStyle = 'rgba(80,60,50,.35)'; c.lineWidth = 1;
       for (let y = GY + 22, r = 0; y < 400; y += 16, r++) { c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); for (let x = Math.ceil(x0 / 40) * 40 + (r % 2) * 20; x < x1; x += 40) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 16); c.stroke(); } }
     } else {
@@ -1135,5 +1208,5 @@ const SCENE = (() => {
     emperor(c, f + 105, GY - 20);
     if (style !== 'th') for (const dx of [0, 216]) lantern(c, f + dx + 8, GY - 160, 1.2, t);
   }
-  return { sky, far, near, ground, edge, lantern, roof, cloud, GY, hash, INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, prayerFlags, pagoda, panda };
+  return { sky, far, near, ground, edge, lantern, roof, cloud, GY, hash, INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, prayerFlags, pagoda, panda };
 })();

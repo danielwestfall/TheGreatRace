@@ -277,6 +277,33 @@ const STORYMODE = (() => {
       text: 'And the Camel? Mongolian herders say that is why camels love to roll in the ashes thrown out of the ger: they are still trying to shake off that clever mouse!',
       cast: [{ id: 'camel', k: [[0, .2], [1, .55]], say: [.5, 'Where is that mouse?'] }] }
   ];
+  // The Tamu telling: the lhokhor and Tamu Lhosar. No race legend is told; the race is the game's own idea, and the pages say so.
+  const TM12 = ['garuda', 'snake', 'horse', 'sheep', 'monkey', 'bird', 'dog', 'deer', 'rat', 'ox', 'tiger', 'tcat'];
+  const SCENES_TAMU = [
+    { bg: 'tmVillage', ch: 'The lhokhor', cam: [0, 60],
+      text: 'In the hills of Nepal, below the Annapurna mountains, the Tamu people, also called the Gurung, count time in a twelve-year cycle, the lhokhor. Each year is a lho, and each lho has an animal.' },
+    { bg: 'tmTerraces', ch: 'Twelve lho', cam: [0, 0], recap: 1,
+      text: 'The twelve lho are the Garuda, Snake, Horse, Sheep, Monkey, Bird, Dog, Deer, Mouse, Cow, Tiger and Cat. The Garuda is a great bird, often described as an eagle.',
+      cast: TM12.map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]] })) },
+    { bg: 'tmVillage', ch: 'The 15th of Poush', cam: [60, 140],
+      text: 'Every year on the 15th day of the Nepali month of Poush, around December 30, the Tamu celebrate Tamu Lhosar, and a new lho begins.' },
+    { bg: 'tmHall', ch: 'Midnight', cam: [0, 60],
+      text: 'On the night before Lhosar, young people and priests stay up around the fire, singing and dancing. At midnight they say goodbye to the old lho and welcome the new one.' },
+    { bg: 'tmVillage', ch: 'Blessings and sel roti', cam: [140, 220],
+      text: 'On Lhosar day people dress in their finest clothes. Elders give blessings to the young, families share sel roti and other food, and there are Ghatu and Sorathi songs and dances.' },
+    { bg: 'tmTerraces', ch: 'In our game', cam: [0, 400],
+      text: 'The Tamu tradition does not tell a story of a race. But in this game, the twelve lho animals race through the Gurung hills to welcome the new year.',
+      cast: [{ id: 'horse', k: [[0, .0], [1, .84]] }, { id: 'deer', y: 'hop', k: [[0, -.12], [1, .72]] }, { id: 'tcat', k: [[0, -.24], [1, .62]] }, { id: 'sheep', k: [[0, -.36], [1, .5]] }, { id: 'ox', k: [[0, -.5], [1, .38]] }] },
+    { bg: 'tmRiver', ch: 'In our game', cam: [0, 380],
+      text: 'They cross the roaring Marsyangdi River below its swinging bridges...',
+      fx: [{ swirl: .5 }], cast: [{ id: 'ox', y: 'swim', k: [[0, .1], [1, .7]] }, { id: 'rat', ride: 'ox', k: [] }, { id: 'dog', y: 'swim', k: [[0, -.05], [1, .58]] }, { id: 'snake', y: 'swim', k: [[0, -.2], [1, .46]] }, { id: 'garuda', y: 'air', k: [[0, -.3], [1, .9]] }] },
+    { bg: 'tmPeaks', ch: 'In our game', cam: [0, 380],
+      text: '...and climb below the Annapurna range, where the sacred peak of Machhapuchhre, the "Fishtail", points at the sky.',
+      cast: [{ id: 'tiger', k: [[0, .0], [1, .82]] }, { id: 'monkey', k: [[0, -.14], [1, .68]] }, { id: 'bird', k: [[0, -.28], [1, .54]] }] },
+    { bg: 'tmHall', ch: 'Welcome, new lho!', gate: .7, lhosar: 1, cam: [0, 60],
+      text: 'At midnight they reach the fire, just in time to say goodbye to the old lho and welcome the new one. Happy Tamu Lhosar!',
+      cast: TM12.map((id, i) => ({ id, y: id === 'garuda' ? 'air' : '', k: [[0, -.2 - i * .05], [.8, .04 + i * .05]] })) }
+  ];
   // The Kazakh telling: who will see the sunrise first? The race east across the country is this game's own addition.
   const KZ12 = ['rat', 'ox', 'leopard', 'rabbit', 'snail', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'boar'];
   const SCENES_KZ = [
@@ -314,7 +341,7 @@ const STORYMODE = (() => {
       text: 'And the Camel? It had been so busy being proud that it was left without a year. Even so, Kazakhs honour the Camel, and another legend says it became a sacred animal.',
       cast: [{ id: 'camel', k: [[0, .2], [1, .5]], say: [.5, 'Oh dear...'] }] }
   ];
-  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : TELL.id === 'bo' ? SCENES_BO : TELL.id === 'mn' ? SCENES_MN : SCENES);
+  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : TELL.id === 'bo' ? SCENES_BO : TELL.id === 'mn' ? SCENES_MN : TELL.id === 'tamu' ? SCENES_TAMU : SCENES);
 
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
@@ -355,7 +382,7 @@ const STORYMODE = (() => {
     else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang' || sc.bg === 'jpAlps' || sc.bg === 'koSeorak') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
     else SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, false);
     if (sc.sun != null) SCENE.sunrise(c, camX + sc.sun * W - 60, now);
-    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else if (sc.tib) SCENE.tibGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
+    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else if (sc.tib) SCENE.tibGate(c, camX + sc.gate * W - 105, now); else if (sc.lhosar) SCENE.lhosarGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
     for (const sx of sc.stones || []) { const x = camX + sx * W; c.fillStyle = '#a49e94'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 30, GY + 6, 60, 40, 12); c.fill(); c.stroke(); }
     for (const f of sc.fx || []) if (f.basket) basket(camX + f.basket * W, GY);
     c.restore();
@@ -461,5 +488,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : id === 'tamu' ? SCENES_TAMU : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

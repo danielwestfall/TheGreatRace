@@ -33,14 +33,17 @@ const PLUSH = (() => {
     bird:   { c:'#3a6ad0', c2:'#e8782a', s:.92 },
     camel:  { c:'#c9a06a', c2:'#ead2a8', s:1.25 },
     // Lanna telling: the Asian Elephant, in the Pig's place
-    elephant:{ c:'#8f949e', c2:'#c8ccd4', s:1.25 }
+    elephant:{ c:'#8f949e', c2:'#c8ccd4', s:1.25 },
+    // Tamu telling: the Garuda (drawn as a great golden eagle) and the Deer (a barking deer, with short antlers)
+    garuda: { c:'#a8642a', c2:'#f2c24a', s:1.15 },
+    deer:   { c:'#c07a3e', c2:'#f6dcb4', bw:18, bh:11, hr:13, leg:12, ear:'point', tail:'puff', horn:'deer', muz:'long', s:.95 }
   };
   const SEAM = 'rgba(60,30,20,.35)';
   const OUTLINE = '#2a1712';
   const mk = () => { const e = document.createElement('canvas'); e.width = 300; e.height = 260; return e; };
   const OC = mk(), SC = mk(), oc = OC.getContext('2d'), sc = SC.getContext('2d');
   const PSEL = id => id; // which drawing routine an id uses
-  P.vcat = P.cat;
+  P.vcat = P.cat; P.tcat = P.cat;
   // Element looks: a soft glow behind the toy, a little badge, and something drifting around it.
   const EL_LOOK = { Wood: { c: '#4fae4a', han: '木' }, Fire: { c: '#ff5a2a', han: '火' }, Earth: { c: '#c8923a', han: '土' }, Metal: { c: '#e8c45a', han: '金' }, Water: { c: '#3a8ad8', han: '水' } };
   const hgt = p => (p.hr ? p.leg + p.bh * 2 + p.hr : p === P.camel ? 80 : p === P.elephant ? 64 : 40) * p.s;
@@ -143,6 +146,8 @@ const PLUSH = (() => {
     if (p.horn === 'ox') { c.strokeStyle = '#f5ead2'; c.lineWidth = 4.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(hx - r * .5, hy - r * .7); c.quadraticCurveTo(hx - r * 1.1, hy - r * 1.2, hx - r * .7, hy - r * 1.55); c.moveTo(hx + r * .3, hy - r * .8); c.quadraticCurveTo(hx + r * .9, hy - r * 1.3, hx + r * .5, hy - r * 1.65); c.stroke(); }
     if (p.horn === 'buffalo') { // wide crescent horns that sweep back
       c.lineCap = 'round'; for (const [col, w, dx] of [['#b9b0a0', 5.5, .25], ['#e8e0cf', 6, 0]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(hx - r * (.1 + dx), hy - r * .72); c.quadraticCurveTo(hx - r * (1.5 + dx), hy - r * 1.35, hx - r * (1.75 + dx), hy - r * .35); c.stroke(); } }
+    if (p.horn === 'deer') { c.strokeStyle = '#e8d2a8'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath();
+      for (const dx of [-.35, .2]) { c.moveTo(hx + r * dx, hy - r * .75); c.quadraticCurveTo(hx + r * (dx - .25), hy - r * 1.4, hx + r * (dx - .05), hy - r * 1.75); c.moveTo(hx + r * (dx - .12), hy - r * 1.25); c.lineTo(hx + r * (dx + .2), hy - r * 1.45); } c.stroke(); }
     if (p.horn === 'goat') { c.strokeStyle = '#c9b48a'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.arc(hx - r * .5, hy - r * .55, r * .5, Math.PI * 1.1, Math.PI * 1.85); c.stroke(); }
     if (p.mane) { c.fillStyle = p.mane; for (let i = 0; i < 4; i++) ell(c, hx - r * .7 - i * 3, hy - r * .55 + i * 5, 5, 6, p.mane); }
     // head
@@ -352,6 +357,27 @@ const PLUSH = (() => {
     knot(c, nx + 2, ny + 8);
   }
 
+  // The Garuda of the Tamu cycle, drawn as a great golden eagle with spread wings (not as the Hindu-Buddhist deity).
+  function garuda(c, p, t, st) {
+    const fl = st.run ? Math.sin(t * 10) : Math.sin(t * 2) * .3, by = -30;
+    c.strokeStyle = '#f0b429'; c.lineWidth = 3.4; c.lineCap = 'round'; for (const s2 of [1, -1]) { c.beginPath(); c.moveTo(-2 + s2 * 4, by + 12); c.lineTo(-2 + s2 * 4, 0); c.stroke(); c.beginPath(); c.moveTo(-2 + s2 * 4, 0); c.lineTo(3 + s2 * 4, 1); c.stroke(); }
+    // far wing
+    c.fillStyle = mix(p.c, '#000000', .25); c.beginPath(); c.moveTo(-4, by - 4); c.quadraticCurveTo(-26, by - 30 - fl * 10, -46, by - 22 - fl * 14); c.lineTo(-38, by - 12 - fl * 8); c.lineTo(-44, by - 6 - fl * 6); c.lineTo(-30, by - 2); c.closePath(); c.fill();
+    // tail
+    c.fillStyle = '#7a4a22'; c.beginPath(); c.moveTo(-14, by + 4); c.lineTo(-30, by + 14); c.lineTo(-26, by + 18); c.lineTo(-10, by + 8); c.fill();
+    ell(c, 0, by, 17, 14, soft(c, 0, by, 17, p.c));
+    ell(c, 3, by + 4, 10, 8, mix(p.c2, p.c, .4));
+    for (let i = 0; i < 4; i++) { c.strokeStyle = 'rgba(70,40,20,.4)'; c.lineWidth = 1; c.beginPath(); c.arc(-4 + i * 4, by + 2 + (i % 2) * 3, 2.4, .3, 2.8); c.stroke(); }
+    // near wing, golden-edged
+    c.fillStyle = p.c; c.beginPath(); c.moveTo(-2, by - 6); c.quadraticCurveTo(-16, by - 38 - fl * 12, -40, by - 36 - fl * 16); c.lineTo(-30, by - 26 - fl * 10); c.lineTo(-38, by - 20 - fl * 9); c.lineTo(-26, by - 14 - fl * 5); c.lineTo(-30, by - 8); c.lineTo(-10, by + 2); c.closePath(); c.fill();
+    c.strokeStyle = p.c2; c.lineWidth = 2; c.beginPath(); c.moveTo(-2, by - 6); c.quadraticCurveTo(-16, by - 38 - fl * 12, -40, by - 36 - fl * 16); c.stroke();
+    const hx = 12, hy = by - 14;
+    ell(c, hx, hy, 10, 9.5, soft(c, hx, hy, 10, '#f4ead4')); // pale head, like a Himalayan eagle
+    c.fillStyle = '#f2c24a'; c.beginPath(); c.moveTo(hx + 7, hy - 2); c.quadraticCurveTo(hx + 18, hy - 2, hx + 16, hy + 7); c.lineTo(hx + 12, hy + 4); c.lineTo(hx + 7, hy + 4); c.closePath(); c.fill(); // hooked beak
+    c.strokeStyle = '#7a4a22'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(hx - 2, hy - 7); c.lineTo(hx + 7, hy - 5); c.stroke(); // brow
+    eye(c, hx + 3, hy - 2, 2.5, st.blink); cheek(c, hx + 2, hy + 4, 2.6);
+    knot(c, hx - 8, hy + 12);
+  }
   // The Asian Elephant: a big round body, a domed head with smaller ears, a swinging trunk and short tusks.
   function elephant(c, p, t, st) {
     const ph = st.run ? t * 10 : 0, sw = Math.sin(ph) * .4, bob = st.run ? -Math.abs(Math.sin(ph)) * 2 : 0;
@@ -393,7 +419,7 @@ const PLUSH = (() => {
     oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, Wd + 2, Ht + 2);
     oc.setTransform(ps * sx, 0, 0, ps * sy, BX * ps, BT * ps);
     const v = PSEL(id);
-    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'naga') dragon(oc, p, t, st, true); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'bird') rooster(oc, p, t, st, false, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else if (v === 'elephant') elephant(oc, p, t, st); else quad(oc, p, id, t, st);
+    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'naga') dragon(oc, p, t, st, true); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'bird') rooster(oc, p, t, st, false, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else if (v === 'elephant') elephant(oc, p, t, st); else if (v === 'garuda') garuda(oc, p, t, st); else quad(oc, p, id, t, st);
     sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalCompositeOperation = 'copy'; sc.drawImage(OC, 0, 0);
     sc.globalCompositeOperation = 'source-in'; sc.fillStyle = OUTLINE; sc.fillRect(0, 0, Wd, Ht); sc.globalCompositeOperation = 'source-over';
     c.save(); c.translate(x, y);

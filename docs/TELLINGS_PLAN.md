@@ -15,7 +15,7 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 | Tibetan | ready | Hare, Bird; Iron for Metal; male and female years; the Cat must wash its face | Losar (needs a date table) | Losar |
 | Mongolian | ready | Cow, Hen; the Camel and the Mouse | Tsagaan Sar (needs a date table) | Tsagaan Sar |
 | Kazakh | ready | Snow Leopard, Snail, Hen, Boar; "who sees the sunrise first" | Nauryz, March 22 | Nauryz, March 21–23 |
-| Tamu (Gurung) | planned | Garuda, Deer, Cat, Bird | Tamu Lhosar, 15 Poush (~Dec 30) | Tamu Lhosar |
+| Tamu (Gurung) | ready | Garuda, Deer, Cat, Bird | Tamu Lhosar, 15 Poush (~Dec 30) | Tamu Lhosar |
 | The Buddha's gathering | planned | A different frame: the Buddha's farewell, not a race | Calendar of the teller | — |
 
 ## What each telling needs before it can be ready
@@ -79,7 +79,8 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 5. ~~Lanna~~ done (northern Thailand): the Elephant takes the Pig's place (thailex.info; Doi Tung is the Elephant/Pig year temple). Each animal page in the Thai and Lanna tellings shows its birth-year relic temple (thailand.go.th list). The Dai telling is not made yet: the Water-Splashing Festival is confirmed as the Dai new year, but I could not confirm that the Dai use the Elephant year, so the Lanna telling only says the Dai share many Lanna traditions. Lanna year names (e.g. yi for the Tiger) are not used yet, as I could not confirm a full list.
 6. ~~Tibetan~~ done. Story from "Why Cat Is Not in the Twelve-Year Cycle" (Bu bzhi, Qinghai Popular Literature 4, 1986, Tibetan and Himalayan Library): a god, New Year greetings, the Mouse's fib, the Mouse hidden on the Ox, the gatekeeper and the Cat washing its face. Losar is computed with the Phugpa formulas from S. Janson, "Tibetan Calendar Mathematics", and matches his Table 1. Elements are wood, fire, earth, iron and water, male or female. New Bird sprite (a Himalayan monal). The journey across the Himalaya is the game's own addition and is labelled "in our story". The Japanese and Tibetan Snakes no longer ride the Horse's hoof, which is from the Chinese telling.
 7. ~~Mongolian~~ done. The Camel and the Mouse (h2g2; Eternal Landscapes; Open Book Publishers ch. 5): whoever sees the first light wins the first year; the Camel faces east from a hill, the Mouse rides on its hump facing west and sees the light on the mountain tops; herders say camels roll in the ashes to shake off the mouse. Tsagaan Sar is computed with the Mongolian (New Genden) constants from Janson (Appendix A.3), which reproduce his Table 9 exactly, including 2025 (1 March, a day after Losar). The race across Mongolia is labelled as the game's own addition.
-8. Tamu (Gurung) — next.
+8. ~~Tamu (Gurung)~~ done, as a festival telling. Sources (Wikipedia; Kathmandu Post 2019/2024/2025; eKantipur 2024; collegenp 2025) agree on the twelve lho and their order, on Tamu Lhosar at 15 Poush with the new lho at midnight, and on the customs (fire and dancing the night before, elders' blessings, sel roti, Ghatu and Sorathi). None of them tells a race or a story of how the animals were chosen, so the game says plainly that the race is its own idea. The Tamu names of the lho conflict between sources (e.g. Chyu is the Mouse in one and the Bird in another), so they are not shown. Still to check with a Tamu cultural organisation: the lho names, and how the Garuda should be drawn (here, a great golden eagle, not the deity). New sprites: `garuda`, `deer`, `tcat`.
+9. The Buddha's gathering — next.
 4. Thai, then Lanna and Dai.
 5. Tamu, after cultural review.
 6. Tibetan and Mongolian, after date tables are added.

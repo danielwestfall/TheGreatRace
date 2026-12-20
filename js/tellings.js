@@ -609,6 +609,67 @@ const MN_STORY = {
   'mn-hill': { all: 'The sky is turning pink. One last dash up the hill of first light!', rat: 'The Camel has stopped to stare at the east. Turn around, and look west at the mountain tops!' }
 };
 
+// ---------- Tamu (Gurung) telling: the lhokhor ----------
+// Sources: Wikipedia "Tamu Lhosar"; Kathmandu Post (Lhosar 2019, 2024, 2025); eKantipur (2024); collegenp.com (2025).
+// No widely told Tamu story of a race was found, so this telling teaches the lho cycle and Tamu Lhosar and says plainly
+// that the race is the game's own idea. The Tamu names of the lho differ between sources, so they are not shown yet.
+const TM_FACT = {
+  rat: 'The Tamu year that began on Poush 15 in December 2019 was the year of the Mouse.',
+  ox: 'Gurung farmers keep cattle, buffalo and sheep on the steep hillsides, and take their flocks up to high pastures in summer.',
+  tiger: 'Bengal tigers live in Nepal\u2019s lowland national parks, Chitwan and Bardia.',
+  dragon: 'In the Tamu cycle the fifth lho is the Garuda, a great bird. It is often described as an eagle or vulture.',
+  snake: 'The lho that began in December 2024 was the year of the Snake.',
+  horse: 'The lho that began in December 2025 was the year of the Horse.',
+  goat: 'Sheep are the eighth lho. Gurung herders once moved great flocks of sheep between the hills and high pastures, and wove their wool into blankets.',
+  monkey: 'Rhesus macaques and grey langurs live in the forests of Nepal\u2019s hills.',
+  rooster: 'Nepal\u2019s national bird is the Danphe, the Himalayan monal, which this game uses to draw the Bird lho.',
+  dog: 'Herders\u2019 dogs guard Gurung flocks on the high pastures.',
+  pig: 'In the Tamu cycle the twelfth animal of the Chinese order, the Pig, is the Deer. Small barking deer live in Nepal\u2019s hill forests.' };
+const TM_SWAP = { rabbit: 'tcat', dragon: 'garuda', rooster: 'bird', pig: 'deer', goat: 'sheep' };
+const TM_ANIMALS = CN.animals.map((a, i) => {
+  const nm = { rat: 'Mouse', ox: 'Cow', rabbit: 'Cat', dragon: 'Garuda', goat: 'Sheep', rooster: 'Bird', pig: 'Deer' }[a.id] || a.name;
+  const o = { han: '', py: 'lho', name: nm, friends: a.friends.map(f => TM_SWAP[f] || f), fact: TM_FACT[a.id],
+    legend: 'The ' + nm + ' is one of the twelve lho of the Tamu cycle. A new lho begins every year at Tamu Lhosar, on the 15th of Poush.',
+    other: 'The Tamu tradition does not tell a race. In this game the twelve lho animals race to welcome the new year.',
+    intro: 'In our game, the twelve lho animals race through the Gurung homeland below the Annapurna mountains, to welcome the new lho at Tamu Lhosar.',
+    end: 'The ' + nm + ' is one of the twelve lho of the Tamu cycle.' };
+  if (a.id === 'snake') Object.assign(o, { ab: 'swim', abN: 'Slither', abD: 'Slither through the water at top speed.' });
+  if (a.id === 'rabbit') return clone(CN.cat, Object.assign(o, { id: 'tcat', traits: ['Independent', 'Curious', 'Quick'], el: a.el, yy: a.yy, hours: a.hours }));
+  if (a.id === 'dragon') return clone(a, Object.assign(o, { id: 'garuda', traits: ['Noble', 'Strong', 'Far-sighted'], ab: 'fly', abN: 'Soar', abD: 'Spread your great wings and soar over everything in your way.' }));
+  if (a.id === 'goat') return clone(a, Object.assign(o, { id: 'sheep', ab: 'charge', abN: 'Steady trot', abD: 'Trot steadily ahead at extra speed.', get legend() { return 'The Sheep is one of the twelve lho of the Tamu cycle. A new lho begins every year at Tamu Lhosar, on the 15th of Poush.'; }, get fact() { return TM_FACT.goat; }, get end() { return 'The Sheep is one of the twelve lho of the Tamu cycle.'; } }));
+  if (a.id === 'rooster') return clone(a, Object.assign(o, { id: 'bird', ab: 'fly', abN: 'Flutter', abD: 'Flap your wings and flutter over trouble for a moment.' }));
+  if (a.id === 'pig') return clone(a, Object.assign(o, { id: 'deer', traits: ['Gentle', 'Alert', 'Swift'], land: 1.05, jump: 1.15, ab: 'leap', abN: 'Bound', abD: 'Bound high over trouble in one great leap.' }));
+  return clone(a, o);
+});
+const TM_REGIONS = [
+  { id: 'tm-terraces', mech: 'terraces', bg: 'tmTerraces', name: 'Terraced hills of Lamjung', place: 'Lamjung', len: 2600,
+    fact: 'Many Gurung villages stand high on the terraced hillsides of Lamjung and Kaski, where farmers grow rice, millet and maize.',
+    about: 'Hundreds of narrow terraces climb the steep green hills, with the snowy Himalaya rising above them.' },
+  { id: 'tm-rhodo', mech: 'bamboo', bg: 'boRhodo', name: 'A rhododendron forest', place: 'Ghorepani, Myagdi', len: 2600,
+    fact: 'The rhododendron, lali gurans, is Nepal\u2019s national flower. In spring whole hillsides of forest turn red.',
+    about: 'Trails through mossy rhododendron forests link the Gurung villages of the Annapurna foothills.' },
+  { id: 'tm-river', mech: 'river', bg: 'tmRiver', name: 'The Marsyangdi River', place: 'Lamjung', len: 3600,
+    fact: 'The Marsyangdi River roars down from the mountains of Manang through deep gorges, crossed by long swinging suspension bridges.',
+    about: 'Its name is said to mean "raging river". Footbridges hung with prayer flags cross the valley.' },
+  { id: 'tm-peaks', mech: 'peaks', bg: 'tmPeaks', name: 'Below the Annapurna range', place: 'Kaski', len: 2800,
+    fact: 'Annapurna I, at 8,091 metres, was the first mountain over 8,000 metres ever climbed, in 1950. Nearby Machhapuchhre, the "Fishtail", is sacred and closed to climbers.',
+    about: 'The Annapurna range towers over the Gurung hills, with the pointed peak of Machhapuchhre in front.' },
+  { id: 'tm-village', mech: 'town', bg: 'tmVillage', name: 'The stone village of Ghandruk', place: 'Kaski', len: 2600,
+    fact: 'Ghandruk is a large Gurung village of stone houses with slate roofs, looking straight up at Annapurna South and Machhapuchhre.',
+    about: 'Stone-paved paths wind between the houses, past prayer wheels and fields of millet.' },
+  { id: 'tm-hall', mech: 'palace', bg: 'tmHall', name: 'The Lhosar celebration', place: 'A village square on the 15th of Poush', len: 2200,
+    fact: 'At Tamu Lhosar, people wear their finest clothes, elders give blessings to the young, families share sel roti and other food, and everyone dances and sings Ghatu and Sorathi songs.',
+    about: 'On the night before Lhosar, young people and priests stay up by the fire, singing and dancing, and at midnight they say goodbye to the old lho and welcome the new one.' }
+];
+const TM_STORY = {
+  'tm-terraces': { all: 'In our game, the twelve lho animals race through the Gurung hills to welcome the new year at Tamu Lhosar. Off they go across the terraced hills of Lamjung!' },
+  'tm-rhodo': { all: 'The trail winds through a forest of red rhododendrons, Nepal\u2019s national flower.' },
+  'tm-river': { all: 'Now the roaring Marsyangdi River. Every animal must find its own way across.', rat: 'You cannot swim this river alone. The Cow is wading in. Maybe it will let you ride?' },
+  'tm-peaks': { all: 'The path climbs below the snowy Annapurna range and the pointed peak of Machhapuchhre. Mind the gaps!' },
+  'tm-village': { all: 'Through the stone village of Ghandruk! Somewhere, someone is frying sel roti for Lhosar.' },
+  'tm-hall': { all: 'Midnight is coming, and the fire is lit. One last dash to welcome the new lho!' }
+};
+
 // ---------- the tellings ----------
 const TELLINGS = [
   { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
@@ -728,15 +789,20 @@ const TELLINGS = [
     minute: ['The animals agreed that whoever saw the sunrise first would begin the count of years. The proud Camel was sure it would win, because it was the tallest. But the clever Mouse climbed up onto the Camel’s head and saw the sun first. The other animals saw it in turn, and the Camel was left without a year.', 'Another Kazakh legend tells of a khan who drove the animals into the Ili River: the first twelve to swim across gave their names to the years.'],
     places: 'Stages: the golden steppe at dawn, Charyn Canyon, the Ili River, the Tian Shan mountains, a yurt camp, and the sunrise ridge.' },
 
-  { id: 'tamu', name: 'Tamu (Gurung) telling', native: 'तमु', festival: 'Tamu Lhosar', greet: ['तो ल्होसार्बे आशिमलाँ', 'Happy Tamu Lhosar'],
-    frame: 'The Tamu cycle of twelve lho has its own animals: the Garuda, a great mythical bird, stands where the Dragon is in the Chinese zodiac, the Deer where the Pig is, and the Cat where the Rabbit is.',
+  { id: 'tamu', ready: true, name: 'Tamu (Gurung) telling', native: 'तमु', festival: 'Tamu Lhosar', greet: ['तमु ल्होसारको शुभकामना', 'Best wishes for Tamu Lhosar'],
+    frame: 'The Tamu (Gurung) people count time in a twelve-year cycle, the lhokhor. Its lho include the Garuda, a great bird, where the Chinese zodiac has the Dragon, the Deer where it has the Pig, and the Cat where it has the Rabbit. The Tamu tradition does not tell a race: in this game, the race is our own idea.',
     where: 'The Tamu (Gurung) people of Nepal, and Tamu communities in India, Bhutan and around the world.',
-    starts: 'Tamu Lhosar, on the 15th day of the Nepali month of Poush, around December 30. The new lho begins at midnight.', elements: 'none',
-    check: 'Confirm the Tamu names of each lho with a Tamu cultural organisation before showing them.',
+    starts: 'Tamu Lhosar, on the 15th day of the Nepali month of Poush, which falls around December 30. The new lho begins at midnight.', elements: 'none', approx: true,
+    check: 'The Tamu names of the lho differ between published sources, so they are not shown until a Tamu cultural organisation (such as Tamu Hyula Chhonj Dhi) can confirm them, along with how the Garuda should be drawn.',
     lineup: ['Mouse', 'Cow', 'Tiger', 'Cat', 'Garuda', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Bird', 'Dog', 'Deer'],
-    sprites: ['rat', 'ox', 'tiger', 'cat', 'garuda', 'snake', 'horse', 'sheep', 'monkey', 'bird', 'dog', 'deer'],
-    start: () => md(12, 30), prevYear: true, fest: y => [new Date(y, 11, 29), new Date(y, 11, 31)], deco: 'tamu', country: 'Nepal', hub: 'Lhokhor', hubLatin: 1,
-    places: 'Planned stages: terraced hills of Lamjung, a rhododendron forest, the Marsyangdi River, the Annapurna range, the stone village of Ghandruk, and a hall in the clouds.' },
+    sprites: ['rat', 'ox', 'tiger', 'tcat', 'garuda', 'snake', 'horse', 'sheep', 'monkey', 'bird', 'dog', 'deer'],
+    start: () => md(12, 30), prevYear: true, fest: y => [new Date(y, 11, 29), new Date(y, 11, 31)], deco: 'tamu', country: 'the Gurung hills of Nepal', hub: 'Lhokhor', hubLatin: 1,
+    data: { animals: TM_ANIMALS, regions: TM_REGIONS, story: TM_STORY, moments: {}, choices: {}, cat: null }, ratHost: 'ox', catBonus: false,
+    snakeHoof: false, gate: 'tamu', envName: 'sel roti', latin: true, startLabel: 'Start', yang: false,
+    lead: 'The Tamu (Gurung) people of Nepal welcome a new lho, a year of the twelve-year cycle, at Tamu Lhosar. Play as any of the twelve lho animals and race through the Gurung hills to welcome the new year.',
+    stagesP: 'In our game the race runs from the terraced hills of Lamjung, through a rhododendron forest and across the Marsyangdi, below the Annapurna range and through Ghandruk, to the Lhosar celebration.',
+    minute: ['The Tamu count time in a lhokhor of twelve lho: the Garuda, Snake, Horse, Sheep, Monkey, Bird, Dog, Deer, Mouse, Cow, Tiger and Cat. Each year at Tamu Lhosar, on the 15th of Poush, they say goodbye to the old lho at midnight and welcome the new one.', 'The tradition does not tell a race. In this game the twelve lho animals race through the Gurung homeland below the Annapurna mountains to welcome the new year.'],
+    places: 'Stages: the terraced hills of Lamjung, a rhododendron forest, the Marsyangdi River, below the Annapurna range, the stone village of Ghandruk, and the Lhosar celebration.' },
   { id: 'buddha', name: 'The Buddha\u2019s gathering', native: '', festival: '', greet: ['', ''],
     frame: 'The Buddha calls all the animals to him before he leaves the world, and only twelve come to say goodbye. He names a year after each, in the order they arrive. Some tellings make it his birthday or a New Year feast.',
     where: 'Told across many Buddhist countries, including China, Japan, Korea and Vietnam. It is a different story frame, not a separate calendar.',

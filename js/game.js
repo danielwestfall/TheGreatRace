@@ -1,7 +1,7 @@
 // The Great Race: a side-scrolling race through six regions of China.
 const GAME = (() => {
   const GY = SCENE.GY, WS = GY + 22, SWIM = WS + 12, G = 1500;
-  const TF = { sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8, naga:.98, elephant:1.2 };
+  const TF = { sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8, naga:.98, elephant:1.2, garuda:.98, deer:1.2, tcat:1.0 };
   const R = (a, b) => a + Math.random() * (b - a);
   const legend = () => ANIMALS.map(a => a.id); // the legend's finishing order for the current telling
   const mech = r => r.mech || r.id, bgOf = r => r.bg || r.id;
@@ -9,6 +9,7 @@ const GAME = (() => {
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {};
   let S = null; // the race state
 
+  const FLY = id => id === 'dragon' || id === 'garuda'; // these rivals fly over the river and gaps
   function byId(id) { const X = TELL.T.extra; return id === 'cat' ? CAT : X && id === X.id ? X : ANIMALS.find(a => a.id === id); }
 
   function build() {
@@ -76,7 +77,7 @@ const GAME = (() => {
     if (TELL.T.extra) field.push(TELL.T.extra.id); // the Kazakh Camel races too, but is left without a year
     const rivals = field.map((id, i) => {
       const a = byId(id), ms = (MOMENTS[id] || []).map(m => ({ ...m, x: L.regs[m.r].x0 + L.regs[m.r].len * m.f, done: false }));
-      const T0 = landLen / (170 * a.land) + waterLen / (id === 'dragon' ? 170 * a.land : 110 * a.water), pz = ms.reduce((s, m) => s + m.dur, 0);
+      const T0 = landLen / (170 * a.land) + waterLen / (FLY(id) ? 170 * a.land : 110 * a.water), pz = ms.reduce((s, m) => s + m.dur, 0);
       const target = Tref * TF[id] * pace * R(.98, 1.02);
       return { id, a, x: 50 - i * 16, y: GY, k: T0 / Math.max(10, target - pz), pause: 0, say: '', sayT: 0, ms, fin: 0, seed: Math.random() * 6, host: null, mode: 'free' };
     });
@@ -317,7 +318,7 @@ const GAME = (() => {
     if (r.pause > 0) { r.pause -= dt; r.y = rivalY(r, L); return; }
     for (const m of r.ms) if (!m.done && r.x >= m.x) { m.done = true; r.pause = m.dur; say(r, m.say, Math.max(2.4, m.dur)); if (m.forever) { r.asleep = true; r.nap = !m.stand; r.stand = !!m.stand; return; } if (r.id === 'cat') r.nap = true; }
     if (r.nap && r.pause <= 0 && !r.asleep) r.nap = false;
-    const v = r.mode === 'dash' ? 380 : S.mode === 'legend' ? fateSpeed(r, L) : (inWater(L, r.x) && r.id !== 'dragon' ? 110 * r.a.water : 170 * r.a.land) * r.k * (1 + .05 * Math.sin(S.t * .9 + r.seed));
+    const v = r.mode === 'dash' ? 380 : S.mode === 'legend' ? fateSpeed(r, L) : (inWater(L, r.x) && !FLY(r.id) ? 110 * r.a.water : 170 * r.a.land) * r.k * (1 + .05 * Math.sin(S.t * .9 + r.seed));
     r.x += v * dt; r.y = rivalY(r, L);
     if (r.x >= L.fin) r.fin = S.raceT;
   }
@@ -325,7 +326,7 @@ const GAME = (() => {
   // defends its place; you get past with well-timed powers and sprints, and the more items you collect
   // the weaker fate's hold becomes. A rival just behind shadows you and slips past if you stumble.
   function fateSpeed(r, L) {
-    const p = S.p, pn = (inWater(L, r.x) && r.id !== 'dragon') ? 110 * S.A.water : 170 * S.A.land;
+    const p = S.p, pn = (inWater(L, r.x) && !FLY(r.id)) ? 110 * S.A.water : 170 * S.A.land;
     if (p.fin) return pn * 1.1;
     const iP = S.order.indexOf('you'), iR = S.order.indexOf(r.id), want = (iP - iR) * 40, g = r.x - p.x;
     let v = pn * (1 + Math.max(-.4, Math.min(.4, (want - g) / 300)));
@@ -350,7 +351,7 @@ const GAME = (() => {
     }
   }
   function rivalY(r, L) {
-    if (r.id === 'dragon') return GY - 34 + Math.sin(S.t * 2 + r.seed) * 6;
+    if (FLY(r.id)) return GY - 34 + Math.sin(S.t * 2 + r.seed) * 6;
     if (inWater(L, r.x)) return ['goat', 'monkey', 'rooster'].includes(r.id) ? WS - 2 : SWIM;
     const g = L.gaps.find(g => r.x > g.x0 - 30 && r.x < g.x1 + 30);
     if (g) return GY - 46 * Math.sin(Math.PI * (r.x - g.x0 + 30) / (g.x1 - g.x0 + 60));
@@ -415,7 +416,7 @@ const GAME = (() => {
     const runners = S.rivals.filter(r => r.x > x0 - 60 && r.x < x1 + 60);
     for (const r of runners) {
       if (r.mode === 'ride' || r.mode === 'hoof') continue;
-      const inw = inWater(L, r.x) && r.y > WS - 3 && r.id !== 'dragon';
+      const inw = inWater(L, r.x) && r.y > WS - 3 && !FLY(r.id);
       drawRunner(r.id, r.x, r.y, r.pause <= 0 && !r.fin && !r.asleep, inw && r.y !== WS - 2, r.id, r, .92, (r.nap || r.asleep) && !r.stand ? { sleep: 1 } : undefined);
     }
     const ps = { run: p.ground && p.pause <= 0 && p.sleepT <= 0 && !p.fin || p.ride, air: !p.ground && !p.ride, vy: p.vy };
@@ -448,7 +449,7 @@ const GAME = (() => {
     if (who === S.p && S.p.gust) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(x, y - 26, 30 + i * 8, 10 + i * 3, 0, S.t * 7 + i * 2, S.t * 7 + i * 2 + 3.6); c.stroke(); } }
     if (who === S.p && (S.p.flyT > 0 || S.p.sprT > 0)) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x - 40 - i * 14, y - 20 + i * 8); c.lineTo(x - 70 - i * 14, y - 20 + i * 8); c.stroke(); } }
     c.restore();
-    S.labels.push({ x: x + 6, y: y - (id === 'dragon' ? 64 : id === 'camel' ? 112 : id === 'ox' || id === 'horse' ? 70 : 54), txt: who === S.p ? 'You' : byId(id).name, you: who === S.p });
+    S.labels.push({ x: x + 6, y: y - (FLY(id) ? 64 : id === 'camel' ? 112 : id === 'ox' || id === 'horse' ? 70 : 54), txt: who === S.p ? 'You' : byId(id).name, you: who === S.p });
   }
   function bubble(x, y, txt) {
     c.font = '600 14px Fredoka, sans-serif'; const w = c.measureText(txt).width + 18;
@@ -526,6 +527,10 @@ const GAME = (() => {
     if (it.kind === 'env' && TELL.T.id === 'jp') { // otoshidama: a small decorated paper envelope tied with a red and white cord
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#fff6ee'; c.strokeStyle = '#2a1712'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.stroke();
       c.fillStyle = '#f4a0b8'; c.beginPath(); c.arc(-2, 5, 3, 0, 7); c.arc(3, 2, 2.5, 0, 7); c.fill(); c.fillStyle = '#d2141e'; c.fillRect(-8, -4, 16, 3); c.restore(); }
+    else if (it.kind === 'env' && TELL.T.id === 'tamu') { // sel roti: a ring of sweet fried rice bread, made for festivals
+      c.save(); c.translate(it.x, y); c.rotate(t * .5 + it.x); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1; c.fillStyle = '#c8782a';
+      c.beginPath(); c.arc(0, 0, 11, 0, 7); c.arc(0, 0, 5, 0, 7, true); c.fill('evenodd'); c.beginPath(); c.arc(0, 0, 11, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, 5, 0, 7); c.stroke();
+      c.strokeStyle = 'rgba(255,220,150,.7)'; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 8, 3.6, 5); c.stroke(); c.restore(); }
     else if (it.kind === 'env' && (TELL.T.id === 'bo' || TELL.T.id === 'mn')) { // a khata (Tibet, white) or khadag (Mongolia, blue): a silk scarf offered at the new year
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1; c.fillStyle = TELL.T.id === 'mn' ? '#4a9ae8' : '#fffdf6';
       c.beginPath(); c.moveTo(-9, -12); c.quadraticCurveTo(0, -4, 9, -12); c.lineTo(7, 12); c.lineTo(3, 9); c.lineTo(0, 13); c.lineTo(-3, 9); c.lineTo(-7, 12); c.closePath(); c.fill(); c.stroke();
@@ -567,6 +572,7 @@ const GAME = (() => {
       if (TELL.T.gate === 'shrine') { SCENE.shrineGate(c, f, t); return; }
       if (TELL.T.gate === 'sun') { SCENE.sunrise(c, f, t); return; }
       if (TELL.T.gate === 'bo') { SCENE.tibGate(c, f, t); return; }
+      if (TELL.T.gate === 'tamu') { SCENE.lhosarGate(c, f, t); return; }
       if (TELL.T.gateStyle) { SCENE.heavenGate(c, f, t, TELL.T.gateLabel, TELL.T.latin, TELL.T.gateStyle); return; }
       for (let i = 0; i < 9; i++) SCENE.cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
       c.fillStyle = '#b3001b'; for (const dx of [-10, 50, 150, 210]) c.fillRect(f + dx, GY - 190, 16, 190);
