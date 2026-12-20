@@ -1052,11 +1052,11 @@ const TELLINGS = [
 
 // ---------- choosing a telling ----------
 const TELL = (() => {
-  let cur = null;
+  let cur = null, custom = null; // custom: a one-off telling built for a custom race
   try { const v = localStorage.getItem('gr-tell'); if (TELLINGS.some(t => t.id === v && t.ready)) cur = v; } catch (e) {}
   const subs = [];
   function apply(id) {
-    const T = TELLINGS.find(t => t.id === id) || TELLINGS[0], d = T.data;
+    const T = typeof id === 'object' ? id : TELLINGS.find(t => t.id === id) || TELLINGS[0], d = T.data;
     // Refill the shared lists in place (rather than replacing them), so every file keeps seeing the same objects.
     const fill = (arr, src) => arr.splice(0, arr.length, ...src);
     const refill = (obj, src) => { for (const k of Object.keys(obj)) delete obj[k]; Object.assign(obj, src); };
@@ -1065,7 +1065,9 @@ const TELL = (() => {
   }
   apply(cur || 'cn');
   return {
-    get id() { return cur; }, get T() { return TELLINGS.find(t => t.id === (cur || 'cn')); }, get chosen() { return !!cur; },
+    get id() { return cur; }, get T() { return custom || TELLINGS.find(t => t.id === (cur || 'cn')); }, get isCustom() { return !!custom; },
+    setCustom(T) { custom = T; apply(T); },
+    clearCustom() { if (!custom) return; custom = null; apply(cur || 'cn'); subs.forEach(f => f(cur)); }, get chosen() { return !!cur; },
     set(id) { if (!TELLINGS.some(t => t.id === id && t.ready)) return; cur = id; try { localStorage.setItem('gr-tell', id); } catch (e) {} apply(id); subs.forEach(f => f(id)); },
     on(f) { subs.push(f); },
     // The zodiac year a date falls in, for a telling, and its slot (0 = Rat/Mouse ... 11 = Pig).

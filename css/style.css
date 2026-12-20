@@ -273,3 +273,13 @@ html[data-home-tell=vn] .wlab b,html[data-home-tell=ko] .wlab b,html[data-home-t
 @keyframes nowglow{50%{box-shadow:0 0 0 4px #ffd24a,0 0 0 7px #c8102e,0 0 26px 10px rgba(255,210,74,.95)}}
 .wheel{margin-bottom:30px}
 @media (max-width:560px){.wheel{width:84%}.wlab{font-size:10px;padding:1px 5px}.hub span{font-size:10px}}
+.czsteps{display:grid;gap:18px;margin:16px 0}
+.czstep{background:rgba(255,250,240,.96);color:#3a2416;border-radius:16px;padding:14px 18px}
+.czstep h2{margin:0 0 8px;font-size:1.2em}
+.czgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.cz{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;border:2px solid #f0dcc0;background:#fff;cursor:pointer;font:inherit;color:#3a2416}
+.cz .pt{width:64px;height:64px}
+.cz b{font-size:.92em}.cztags{font-size:.7em;color:#7a5a40;line-height:1.2;text-align:center}
+.cz.sel{border-color:#c8102e;background:#fff1e0;box-shadow:0 0 0 2px #ffd24a inset}
+.czinfo{margin-top:10px;font-size:.92em}.czinfo ul{margin:4px 0 0 18px;padding:0}
+#cz-course{font:inherit;padding:6px 10px;border-radius:8px;max-width:100%}

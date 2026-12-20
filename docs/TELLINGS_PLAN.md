@@ -124,3 +124,10 @@ A telling is playable only if we found a story of how the animals were chosen: C
 None of the stories says where the race took place, so every stage list, stage card and the Places page say that the stages are real places in the region where the telling is told.
 
 The New Year page (`#newyear`, data in `NEWYEAR` in js/tellings.js) introduces each festival beyond the story: when it falls, the greeting, and four to six customs, each with sources.
+
+
+## Custom race, balance and first light (December 2026)
+
+- **Custom race** (`#custom`, js/custom.js): any of the 27 animals from any version, the Thai, Lanna, Dai and Tamu animals included, on any telling's course. Each animal lists the versions it appears in and its place there. In Legendary each animal takes its place from one of its versions at random; animals with the same place tie (competition ranking: 1, 1, 3 ...). The Tamu cycle starts with the Eagle, so Tamu places are shifted by four (Eagle 1st ... Cat 12th). The Chinese Cat, which missed the race, and the Camel, which has no year, have no place and come last.
+- **Balance:** Easy regroups the pack around you (half ahead, half behind) instead of behind you, and rivals are a little faster (pace 1.1). In Legendary, rivals defending a place have short random lapses (more often the more you defy fate), a pass made during a lapse sticks, and passes made while you are falling or stunned do not change fate. An idle player now finishes mid-pack on Easy, near last on Normal, and at about the legend place in Legendary; a skilled player climbs in all of them. Players who hardly press a key are told how to race faster instead of "Exactly like the legend!".
+- **First light** (Kazakh and Mongolian tellings, and custom races on their courses): on the last stage the sun rises on a timer a little before the fastest animal could reach the top. When the first ray lands, everyone still racing is placed by how far up the ridge they are and how high they are, so jumping at the right moment, or riding on a taller animal's back as the Mouse rides the Camel, wins.

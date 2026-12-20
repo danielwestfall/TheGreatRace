@@ -5,7 +5,7 @@ const GAME = (() => {
   const R = (a, b) => a + Math.random() * (b - a);
   const legend = () => ANIMALS.map(a => a.id); // the legend's finishing order for the current telling
   const mech = r => r.mech || r.id, bgOf = r => r.bg || r.id;
-  const PACE = { easy: 1.2, normal: 1.0, legend: 1.0 };
+  const PACE = { easy: 1.1, normal: 1.0, legend: 1.0 };
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {};
   let S = null; // the race state
 
@@ -82,13 +82,13 @@ const GAME = (() => {
       return { id, a, x: 50 - i * 16, y: GY, k: T0 / Math.max(10, target - pz), pause: 0, say: '', sayT: 0, ms, fin: 0, seed: Math.random() * 6, host: null, mode: 'free' };
     });
     const cat = rivals.find(r => r.id === 'cat');
-    if (cat && TELL.T.id === 'cn') { // Chinese telling: naps at two or three random spots; the last one lasts forever
+    if (cat && TELL.T.id === 'cn' && !TELL.T.custom) { // Chinese telling: naps at two or three random spots; the last one lasts forever
       const n = 2 + (Math.random() * 2 | 0), spots = Array.from({ length: n }, () => R(.12, .9) * L.fin).sort((a, b) => a - b);
       cat.ms = spots.map((x, i) => ({ x, done: false, dur: i === n - 1 ? 0 : R(4, 7), say: i === n - 1 ? 'Zzz... just a little nap...' : 'Zzz...', forever: i === n - 1 }));
     }
     const camel = rivals.find(r => r.id === 'camel');
-    if (camel) camel.out = true; // never counted in the places
-    if (camel) camel.ms = [{ x: L.fin - 120, done: false, dur: 0, say: 'I am the tallest! I will see the sun first...', forever: true, stand: true }];
+    if (camel && !TELL.T.custom) camel.out = true; // never counted in the places (in a custom race the Camel races like everyone else)
+    if (camel && !TELL.T.custom) camel.ms = [{ x: L.fin - 120, done: false, dur: 0, say: 'I am the tallest! I will see the sun first...', forever: true, stand: true }];
     const find = id => id === o.id ? 'player' : rivals.find(r => r.id === id);
     for (const r of rivals) {
       const host = TELL.T.ratHost || 'ox';
@@ -96,15 +96,15 @@ const GAME = (() => {
       if (r.id === 'snake' && TELL.T.snakeHoof !== false) { const h = find('horse'); if (h) { r.host = h; r.mode = 'hoof'; } }
     }
     // Legendary: everyone's place in the legend. You start at your own and must defy fate to move up.
-    const order = legend().map(id => id === o.id ? 'you' : id); if (o.id === 'cat') order.push('you'); if (catCame) order.push('cat');
+    const order = legend().map(id => id === o.id ? 'you' : id); if (o.id === 'cat' && !order.includes('you')) order.push('you'); if (catCame) order.push('cat');
     const nItems = L.items.length;
-    S = { o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' ? 10 : 0, spr: 1, sprT: 0 },
+    S = { o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: TELL.T.fatePlace ? TELL.T.fatePlace[o.id] : order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' && !TELL.T.custom ? 10 : 0, spr: 1, sprT: 0 },
       reg: 0, story: null, toast: '', toastT: 0, parts: [], env: 0, cards: [], labels: [], events: {}, flags: o.flags, choiceDone: {}, done: false };
     if (mode === 'legend') { // line up in legend order around you, ahead or behind
       const iP = order.indexOf('you');
       for (const r of rivals) { const iR = order.indexOf(r.id); if (r.mode === 'free') r.x = 60 + (iP - iR) * 22; r.side = iR < iP ? 1 : -1; }
     }
-    if (o.id === 'cat') say(S.p, 'Zzz...', 10);
+    if (o.id === 'cat' && !TELL.T.custom) say(S.p, 'Zzz...', 10);
   }
 
   function say(who, txt, dur = 2.6) { who.say = txt; who.sayT = dur; }
@@ -116,6 +116,7 @@ const GAME = (() => {
     if (!S || S.phase !== 'race' || S.paused) return; const p = S.p;
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
     if (p.ride) { if (!S.rideHint) { S.rideHint = 1; toast('Your ride jumps for you. Press E (or the power button) to leap off.', 2.4); } return; } // only E leaps off, so tapping jump never throws a young player off
+    S.acts = (S.acts || 0) + 1;
     if (p.ground) { p.vy = -(p.surf === 'water' && !p.raftT ? 460 : 545) * S.A.jump; p.ground = false; p.jumps = 1; AUDIO.fx('jump'); if (p.surf === 'water') AUDIO.fx('splash'); }
     else if (['rabbit', 'cat', 'vcat', 'tcat', 'rooster', 'hen', 'bird'].includes(S.o.id) && p.jumps < 2 && p.flyT <= 0) { p.vy = -(['rooster', 'hen', 'bird'].includes(S.o.id) ? 380 : 470); p.jumps = 2; AUDIO.fx('jump'); }
   }
@@ -123,7 +124,7 @@ const GAME = (() => {
     if (!S || S.phase !== 'race' || S.paused) return; const p = S.p, A = S.A;
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
     if (p.ride) { dismount(); return; }
-    if (p.cd > 0) return;
+    if (p.cd > 0) return; S.acts = (S.acts || 0) + 1;
     p.cd = 8; AUDIO.fx('power');
     const near = S.rivals.find(r => r.id === A.abT);
     if (A.ab === 'ride') {
@@ -144,7 +145,7 @@ const GAME = (() => {
     if (p.sleepT > 0 || p.pause > 0 || p.fin || p.ride || p.gust) return;
     if (placeOf(p) === 1) { toast('You are in the lead! Sprint is for catching up.', 1.8); return; }
     if (p.spr < 1) return;
-    const e = EP[S.el]; p.spr = 0; p.sprT = e.t; AUDIO.fx('sprint'); puff(p.x - 10, p.y - 20, 12, e.fx[0], -60);
+    S.acts = (S.acts || 0) + 1; const e = EP[S.el]; p.spr = 0; p.sprT = e.t; AUDIO.fx('sprint'); puff(p.x - 10, p.y - 20, 12, e.fx[0], -60);
     if (S.el === 'Wood') { p.vy = -700 * S.A.jump; p.ground = false; p.leap = true; p.jumps = 2; }
   }
   const SPRINT_RECHARGE = 14;
@@ -168,6 +169,8 @@ const GAME = (() => {
     // region change
     const ri = regAt(L, p.x);
     if (ri > S.reg) { S.reg = ri; const rg = L.regs[ri]; AUDIO.play(ASSETS.music(rg.bg) ? rg.bg : rg.mech); stageBreak(ri); return; }
+    if (TELL.T.gate === 'sun' && S.reg === L.regs.length - 1 && !p.fin) firstLight(L, p);
+    if (S.lightT > 0) S.lightT -= dt;
     // choices
     const ch = CHOICES[S.o.id];
     if (ch && !S.choiceDone[S.o.id] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
@@ -193,13 +196,13 @@ const GAME = (() => {
   function resume() {
     if (!S || S.phase !== 'stage') return;
     if (S.mode === 'easy' && S.reg > 0) { // everyone lines up together again
-      S.rivals.forEach((r, i) => { if (r.mode === 'ride' || r.mode === 'hoof') return; r.x = S.p.x - 14 - (i % 6) * 13; r.fin = 0; r.pause = 0; r.y = GY; });
+      S.rivals.forEach((r, i) => { if (r.mode === 'ride' || r.mode === 'hoof') return; r.x = S.p.x + (i % 2 ? 1 : -1) * (16 + (i >> 1) * 15); r.fin = 0; r.pause = 0; r.y = GY; });
     }
     S.phase = 'count'; S.count = 3.4;
   }
 
   function hint(id, rid) {
-    if (rid === 'palace' && TELL.T.gate === 'sun') return id === 'rat' ? 'Tip: ride the Camel up the ridge. It will stop to stare at the sky, so dash for the sun!' : 'Tip: jump the boulders and race to the top of the ridge!';
+    if (rid === 'palace' && TELL.T.gate === 'sun') return id === 'rat' ? 'Tip: this race ends at first light, not at the top. Ride high on the Camel\u2019s back to see the sun first!' : 'Tip: this race ends at first light, not at the top! Be as far up the ridge as you can, and jump just as the first ray lands.';
     if (rid === 'terraces') return id === 'snake' && TELL.T.snakeHoof !== false ? 'Tip: get close to the Horse and use your power to coil around its hoof.' : id === 'cat' ? 'Tip: once you wake up, run! You can jump twice.' : 'Tip: jump anything with a red ! above it. Press F to sprint.';
     if (rid === 'bamboo') return 'Tip: green leaf springs bounce you high. Bamboo stumps trip you up.';
     if (rid === 'river') {
@@ -294,7 +297,7 @@ const GAME = (() => {
     }
     for (const s of L.springs) if (!s.hit && p.ground && p.x > s.x && p.x < s.x + s.w) { s.hit = true; p.vy = -720; p.ground = false; p.boostT = 1; p.jumps = 1; AUDIO.fx('jump'); }
     checkItems(p);
-    if (p.x >= L.fin) { p.fin = S.raceT; AUDIO.fx('finish'); for (let i = 0; i < 40; i++) S.parts.push({ x: p.x + R(-80, 80), y: GY - 150, vx: R(-120, 120), vy: R(-200, 50), life: R(1, 2), col: ['#e0262e', '#ffcc3a', '#ff7a3a'][i % 3], r: R(2, 4) }); }
+    if (p.x >= L.fin && !p.fin) { p.fin = S.raceT; AUDIO.fx('finish'); for (let i = 0; i < 40; i++) S.parts.push({ x: p.x + R(-80, 80), y: GY - 150, vx: R(-120, 120), vy: R(-200, 50), life: R(1, 2), col: ['#e0262e', '#ffcc3a', '#ff7a3a'][i % 3], r: R(2, 4) }); }
   }
   function checkItems(p) {
     for (const it of S.L.items) {
@@ -332,21 +335,28 @@ const GAME = (() => {
     let v = pn * (1 + Math.max(-.4, Math.min(.4, (want - g) / 300)));
     const d = S.defy * S.defy, cur = p.vx || pn; // fate weakens slowly at first, then quickly once you have most of the items
     const hold = Math.max((p.avg || pn) * (1.3 - .45 * d), cur * (1.06 - .4 * d));
-    if (want > 0 && g > -14 && g < 260) v = Math.max(v, hold);
-    if (r.fight > 0 && g < 0 && g > -160) v = Math.max(v, hold * .97); // just passed: it fights to get its place back
+    if (!r.lapseAt) r.lapseAt = S.t + R(6, 11);
+    if (S.t > r.lapseAt) { r.lapseEnd = S.t + 2 + 1.5 * d; r.lapseAt = S.t + R(7, 12) * (1 - .45 * d); if (want > 0 && g > -14 && g < 260) say(r, ['Huff, puff...', 'Phew!', 'Need a breath...'][Math.random() * 3 | 0], 1.2); }
+    const lapse = S.t < (r.lapseEnd || 0); // a moment of tiredness: your chance to slip past
+    if (lapse && want > 0 && g > -14 && g < 260) v = Math.min(v, pn * (.72 - .15 * d));
+    else if (want > 0 && g > -14 && g < 260) v = Math.max(v, hold);
+    if (r.fight > 0 && g < 0 && g > -160 && !lapse) v = Math.max(v, hold * .97); // just passed: it fights to get its place back
     if (want < 0 && g < 14 && g > -100) v = Math.min(v, pn * .97);
-    if (p.pause > 0 && want < 0 && g > -220) v = Math.min(v, pn * .25); // story pauses (like the Dragon's rain) are fate too
+    if (p.pause > 0 && want < 0 && g > -220) v = Math.min(v, pn * .25);
+    if (p.gust && want < 0 && g > -300) v = Math.min(v, pn * .35); // the kind wind that lifts you after a fall holds the others back too // story pauses (like the Dragon's rain) are fate too
     return v * (1 + .03 * Math.sin(S.t * .9 + r.seed));
   }
   // Keep the fate order in step with who has actually passed whom.
   function updateFate() {
     const p = S.p; S.defy = Math.min(1, S.got / Math.max(1, S.nItems) * .85 + Math.min(5, S.good) * .03);
+    if (p.gust || p.stunT > 0) S.lastFall = S.t; // a fall or a bump: passes made now don't change fate
     for (const r of S.rivals) {
       if (r.mode === 'ride' || r.mode === 'hoof' || r.fin || p.fin) continue;
       const side = r.x > p.x + 4 ? 1 : r.x < p.x - 4 ? -1 : r.side; if (side === r.side) continue; r.side = side; // only an actual pass counts
       const iP = S.order.indexOf('you'), iR = S.order.indexOf(r.id);
+      if (side > 0 && iR > iP && S.t - (S.lastFall ?? -9) < 2.5) continue; // it slipped by while you were down: fate gives you a chance to catch up
       if (side > 0 && iR > iP) { S.order.splice(iP, 1); S.order.splice(S.order.indexOf(r.id) + 1, 0, 'you'); }
-      if (side < 0 && iR < iP) r.fight = 3;
+      if (side < 0 && iR < iP) r.fight = S.t < (r.lapseEnd || 0) + .6 ? 0 : 3; // a pass made while it was tired sticks
       if (side < 0 && iR < iP) { S.order.splice(iP, 1); S.order.splice(S.order.indexOf(r.id), 0, 'you'); }
     }
   }
@@ -357,12 +367,32 @@ const GAME = (() => {
     if (g) return GY - 46 * Math.sin(Math.PI * (r.x - g.x0 + 30) / (g.x1 - g.x0 + 60));
     return GY;
   }
+  // Kazakh and Mongolian tellings: the race is won by whoever sees the sun first. On the last stage the sun
+  // rises on a timer, a little before the fastest animal could reach the top. When the first ray lands, everyone
+  // still racing is placed by how far up the ridge they are, and how high: jumping, or riding on a taller
+  // animal's back (as the Mouse rides the Camel), lifts you into the light.
+  function firstLight(L, p) {
+    const live = S.rivals.filter(r => !r.out && !r.asleep);
+    if (!S.light) {
+      const lead = Math.max(p.x, ...live.map(r => r.x));
+      S.light = { t: S.raceT + Math.max(9, (L.fin - 60 - lead) / 185) };
+      toast('The race ends at first light! Whoever is highest when the first ray of sun lands sees it first. Climb, and jump just as it lands!', 3.6);
+    }
+    if (S.light.done || S.raceT < S.light.t) return;
+    S.light.done = true; S.lightT = 1.8;
+    const score = (x, y) => x + Math.max(0, GY - y) * 3;
+    const ents = [{ me: true, s: score(p.x, p.y) }, ...live.filter(r => !r.fin).map(r => ({ r, s: score(r.x, r.y) }))].sort((a, b) => b.s - a.s);
+    ents.forEach((e, i) => { const t = S.raceT + i * .05; if (e.me) p.fin = t; else e.r.fin = t; });
+    const top = ents[0], early = live.filter(r => r.fin && r.fin < S.raceT - .01).length;
+    toast(early ? 'First light! The sun rises over the ridge.' : top.me ? 'First light! You see the sun first!' : 'First light! The ' + top.r.a.name + ' sees the sun first!', 3);
+    AUDIO.fx('finish'); for (let i = 0; i < 50; i++) S.parts.push({ x: p.x + R(-300, 300), y: GY - R(80, 220), vx: R(-60, 60), vy: R(-120, 20), life: R(1, 2), col: ['#ffe08a', '#ffcc3a', '#fff6c8'][i % 3], r: R(2, 4) });
+  }
   function finish() {
     S.done = true;
     const all = [{ id: S.o.id, t: S.p.fin, you: true }, ...S.rivals.filter(r => !r.asleep && !r.out).map(r => ({ id: r.id, t: r.fin }))].sort((a, b) => a.t - b.t);
     S.rivals.filter(r => r.asleep || r.out).forEach(r => all.push({ id: r.id, t: 0, asleep: true }));
     const place = all.findIndex(e => e.you) + 1;
-    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: legend().indexOf(S.o.id) < 0 ? 13 : legend().indexOf(S.o.id) + 1 };
+    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: S.fate, acts: S.acts || 0, tied: !!(TELL.T.ties && TELL.T.ties(S.o.id)) };
     setTimeout(() => { if (S === R0) ui.end(res); }, 1400); // skip if the race was left in the meantime
   }
 
@@ -615,6 +645,12 @@ const GAME = (() => {
   }
   function hud(L, p) {
     c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    if (S.light && !S.light.done) { // countdown to first light
+      const left = Math.max(0, S.light.t - S.raceT), urgent = left < 3.5;
+      c.save(); c.textAlign = 'center'; c.fillStyle = urgent ? 'rgba(200,16,46,.85)' : 'rgba(40,20,10,.55)'; c.beginPath(); c.roundRect(W / 2 - 120, 44, 240, 34, 17); c.fill();
+      c.fillStyle = '#ffe08a'; c.font = '700 ' + (urgent ? 19 : 17) + 'px Fredoka, sans-serif'; c.fillText('\u2600 First light in ' + left.toFixed(1) + ' s' + (urgent ? ': jump!' : ''), W / 2, 67); c.restore();
+    }
+    if (S.lightT > 0) { c.fillStyle = 'rgba(255,236,170,' + (S.lightT / 1.8 * .55).toFixed(3) + ')'; c.fillRect(0, 0, W, 400); }
     // route strip
     const x0 = 16, w = W - 32, y = 12, total = L.fin;
     c.fillStyle = 'rgba(40,20,10,.45)'; c.beginPath(); c.roundRect(x0 - 6, y - 4, w + 12, 26, 13); c.fill();
@@ -629,7 +665,7 @@ const GAME = (() => {
     c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   ' + (TELL.T.envName || '红包') + ' ' + S.env + '   ' + cardGlyph() + ' ' + S.cards.length + '/6';
     c.strokeText(tm, 16, 84); c.fillText(tm, 16, 84);
     if (S.mode === 'legend') { // fate and how far you've gone in defying it
-      const f = S.fate; c.font = '600 14px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; const tx = 'Legend: ' + ord(f) + '   Defy fate';
+      const f = S.fate; c.font = '600 14px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; const tx = 'Legend: ' + ord(f) + (TELL.T.ties && TELL.T.ties(S.o.id) ? ' (tied)' : '') + '   Defy fate';
       c.strokeText(tx, 16, 106); c.fillText(tx, 16, 106); const bx = 16 + c.measureText(tx).width + 8;
       c.fillStyle = 'rgba(40,20,10,.5)'; c.beginPath(); c.roundRect(bx, 96, 90, 12, 6); c.fill(); c.fillStyle = '#f2b822'; c.beginPath(); c.roundRect(bx, 96, Math.max(6, 90 * S.defy), 12, 6); c.fill(); }
     if (S.phase === 'count' && S.reg >= 0) { const r = L.regs[S.reg]; c.textAlign = 'center'; c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 4; const tt = 'Stage ' + (S.reg + 1) + ': ' + r.name; c.strokeText(tt, W / 2, 130); c.fillText(tt, W / 2, 130); c.textAlign = 'start'; }

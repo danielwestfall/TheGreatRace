@@ -9,7 +9,7 @@
   try { prog = Object.assign(prog, JSON.parse(localStorage.getItem('gr-progress') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('gr-progress', JSON.stringify(prog)); } catch (e) {} };
   // Progress is kept per telling (the Chinese telling keeps the old keys so earlier progress stays).
-  const pk = id => TELL.T.id === 'cn' ? id : TELL.T.id + ':' + id;
+  const pk = id => TELL.T.custom ? 'custom:' + id : TELL.T.id === 'cn' ? id : TELL.T.id + ':' + id;
   const done = id => prog.done[pk(id)];
   const catOpen = () => !!prog.done.rat;
 
@@ -56,7 +56,7 @@
     $$('main > section').forEach(s => s.hidden = true);
     const el = $('#v-' + v); if (el) el.hidden = false;
     $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v || (v === 'home' && a.getAttribute('href') === '#')));
-    if (v !== 'play') { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; }
+    if (v !== 'play') { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); } }
     if (STORYMODE.state) { STORYMODE.stop(); $('#watch').hidden = true; $('#pick').hidden = false; }
     paintPortraits(el || document);
     window.scrollTo(0, 0);
@@ -65,6 +65,7 @@
     const h = location.hash.slice(1);
     if (!h) return show('home');
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') setTimeout(() => { const e = document.getElementById('nostory'); e && e.scrollIntoView(); }, 30); return; }
+    if (h === 'custom') { TELL.clearCustom(); refreshAll(); renderCustom(); return show('custom'); }
     if (h === 'newyear' || h.startsWith('ny-')) { renderNewYear(); show('newyear'); if (h !== 'newyear') setTimeout(() => { const e = document.getElementById(h); e && e.scrollIntoView(); }, 30); return; }
     if (h === 'sources' || h.startsWith('src-')) { renderSources(); show('sources'); if (h !== 'sources') setTimeout(() => { const e = document.getElementById(h); e && e.scrollIntoView(); }, 30); return; }
     if ((h === 'watch' || h === 'play') && !TELL.chosen && homeT().ready) TELL.set(homeT().id); // the telling shown on the home page counts as chosen
@@ -117,6 +118,45 @@
         '<p class="small srcs"><b>Sources:</b> ' + n.src.map(([l, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + '</a>').join(' · ') + '</p>' +
         (t.ready ? '<p class="row"><button class="btn sm-btn" data-tell-go="' + t.id + '">Play the ' + esc(t.name) + '</button></p>' : '') + '</div>';
     }).join('') + '<div class="nyblock">' + fbHTML('New Year customs') + '</div>';
+  }
+  // ---- custom race
+  const short = T => T.name.replace(/ telling$/, '').replace(/^The /, '');
+  const cz = { player: null, rivals: [], course: 'cn' };
+  const CZ_PLACES = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
+  function czRandom() { const ids = CUSTOM.list().map(e => e.id).filter(id => id !== cz.player); for (let i = ids.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; } cz.rivals = ids.slice(0, 11); }
+  // one animal for each of the twelve places, drawn from any version (so the rivals make a full cycle)
+  function czLegend() {
+    const P = CUSTOM.pool(), byPos = {};
+    for (const e of Object.values(P)) for (const f of e.from) if (f.pos) (byPos[f.pos] = byPos[f.pos] || new Set()).add(e.id);
+    const mine = new Set(P[cz.player].from.map(f => f.pos).filter(Boolean));
+    cz.rivals = [];
+    for (let p = 1; p <= 12; p++) { if (mine.has(p) && cz.rivals.length + 1 >= 12) continue; const opts = [...(byPos[p] || [])].filter(id => id !== cz.player && !cz.rivals.includes(id)); if (opts.length) cz.rivals.push(opts[Math.random() * opts.length | 0]); }
+    cz.rivals = cz.rivals.slice(0, 11);
+  }
+  function czCard(e, on, kind) {
+    const tags = [...new Set(e.from.map(f => f.tn + (f.nostory ? '*' : '')))];
+    return '<button type="button" class="cz' + (on ? ' sel' : '') + '" data-cz="' + kind + '" data-id="' + e.id + '" title="' + esc(CUSTOM.versions(e.id).join('\n')) + '" aria-pressed="' + on + '">' + pc(e.id) + '<b>' + esc(e.a.name) + '</b><span class="cztags">' + esc(tags.length > 4 ? tags.slice(0, 3).join(', ') + ' +' + (tags.length - 3) : tags.join(', ')) + '</span></button>';
+  }
+  function renderCustom() {
+    const L = CUSTOM.list();
+    if (!cz.player) { cz.player = pick && CUSTOM.pool()[pick] ? pick : 'rat'; czRandom(); }
+    $('#cz-you').innerHTML = L.map(e => czCard(e, e.id === cz.player, 'you')).join('');
+    const me = CUSTOM.pool()[cz.player];
+    $('#cz-info').innerHTML = '<b>' + esc(me.a.name) + '</b> appears in ' + me.from.length + (me.from.length === 1 ? ' version' : ' versions') + ':<ul>' + CUSTOM.versions(cz.player).map(v => '<li>' + esc(v) + '</li>').join('') + '</ul><p class="small">* We have no story for this version, only its calendar.</p>';
+    $('#cz-riv').innerHTML = L.filter(e => e.id !== cz.player).map(e => czCard(e, cz.rivals.includes(e.id), 'riv')).join('');
+    $('#cz-count').textContent = '(' + cz.rivals.length + ' of 11)';
+    $('#cz-course').innerHTML = TELLINGS.map(t => '<option value="' + t.id + '"' + (t.id === cz.course ? ' selected' : '') + '>' + esc(short(t)) + ': ' + esc(t.country || '') + '</option>').join('');
+    const C = TELLINGS.find(t => t.id === cz.course);
+    $('#cz-course-p').textContent = C.data.regions.map(r => r.name).join(' \u2192 ') + '.';
+    $$('#cz-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+    $('#cz-mode-note').textContent = mode === 'legend' ? 'Legendary: each animal takes its place from one of its versions, chosen at random. Animals with the same place tie, and you must defy fate to finish higher.' : MODE_NOTE[mode];
+    $('#cz-go').disabled = !cz.rivals.length;
+    paintPortraits($('#v-custom'));
+  }
+  function czStart() {
+    if (!cz.rivals.length) return;
+    TELL.setCustom(CUSTOM.build(cz)); refreshAll(); pick = cz.player;
+    history.replaceState(null, '', '#play'); show('play'); renderPick(); intro(cz.player);
   }
   function renderTellings(need) {
     $('#tell-need').hidden = !need;
@@ -308,7 +348,7 @@
   };
   function renderPick() {
     $('#grid').innerHTML = ALL.filter(a => a !== TELL.T.extra).map((a, i) => {
-      const lock = a.id === 'cat' && !catOpen(), dn = done(a.id);
+      const lock = a.id === 'cat' && !catOpen() && !TELL.T.custom, dn = done(a.id);
       return '<button class="ch' + (pick === a.id ? ' sel' : '') + '" data-id="' + a.id + '"' + (lock ? ' disabled' : '') + ' id="ch-' + a.id + '">' + pc(a.id) +
         '<b>' + a.name + ' <span class="han">' + a.han + '</span></b><span>' + (lock ? 'Locked: finish the Rat\u2019s story' : esc(a.abN)) + '</span>' +
         (dn ? '<i>Best: ' + GAME.ord(dn) + '</i>' : '') + '</button>';
@@ -387,9 +427,10 @@
     prog.done[pk(r.id)] = Math.min(done(r.id) || 99, r.place);
     r.cards.forEach(c => { if (!prog.cards.includes(c)) prog.cards.push(c); }); save();
     const lines = Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => '<p>' + esc(ENDINGS[f]) + '</p>').join('');
-    const legendPlace = ANIMALS.indexOf(a) + 1;
-    const fateLine = r.mode !== 'legend' ? '' : r.place < r.fate ? 'You defied fate! The legend says ' + GAME.ord(r.fate) + ', but you came ' + GAME.ord(r.place) + '.' : r.place === r.fate ? 'Fate held. You came ' + GAME.ord(r.place) + ', just as the legend says.' : 'Fate slipped away from you. The legend says ' + GAME.ord(r.fate) + '.';
-    const cmp = fateLine || r.id === 'cat' ? fateLine : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
+    const legendPlace = TELL.T.fatePlace ? TELL.T.fatePlace[r.id] : ANIMALS.indexOf(a) + 1;
+    const fateLine = r.mode !== 'legend' ? '' : r.place < r.fate ? 'You defied fate! The legend says ' + GAME.ord(r.fate) + ', but you came ' + GAME.ord(r.place) + '.' : r.place === r.fate ? 'Fate held. You came ' + GAME.ord(r.place) + ', just as the legend says' + (r.tied ? ' (a tied place).' : '.') : 'Fate slipped away from you. The legend says ' + GAME.ord(r.fate) + (r.tied ? ' (tied).' : '.');
+    const idleLine = r.acts < 4 && r.mode !== 'easy' ? 'You hardly pressed a key! Jump (Space), use your power (E) and sprint (F) to race faster.' : '';
+    const cmp = idleLine ? idleLine : fateLine || r.id === 'cat' ? fateLine : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
     $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>You came ' + GAME.ord(r.place) + '!</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' ' + esc(TELL.T.envName ? TELL.T.envName : 'red envelopes') + ' · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
       '<p><b>' + cmp + '</b></p><p>' + esc(a.end) + '</p>' + lines +
       (r.id === 'rat' && TELL.T.catBonus && !wasCat ? '<p class="unlock">You unlocked a bonus chapter: the Cat\u2019s story!</p>' : '') +
@@ -399,6 +440,7 @@
     $('#ov').hidden = false; paintPortraits($('#ov'));
     const rp = () => NARRATE.say(nk(r.id + '-end'), 'You came ' + GAME.ord(r.place) + '! ' + a.end + ' ' + Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => ENDINGS[f]).join(' ')); bindNar(rp); rp();
     $('#again').onclick = () => intro(r.id);
+    if (TELL.T.custom) { const ff = TELL.T.fateFrom[r.id]; $('#ov .two-t > div').insertAdjacentHTML('beforeend', '<p class="small">Custom race on the ' + esc(short(TELLINGS.find(t => t.id === TELL.T.course))) + ' course. Your place in the legend came from the ' + esc(ff.tn) + (ff.pos ? ' version (' + GAME.ord(ff.pos) + ')' : ' version, where the ' + esc(ff.name) + ' has no place') + (TELL.T.ties(r.id) ? ', tied with another animal' : '') + '.</p><p class="row"><a class="btn ghost" href="#custom">Change the custom race</a></p>'); }
     $('#other').onclick = () => { NARRATE.stop(); GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); };
   }
 
@@ -409,6 +451,15 @@
     const go = e.target.closest('[data-go]'); if (go) { pick = go.dataset.go; if (go.dataset.el) setElFor(pick, go.dataset.el); setTimeout(() => intro(pick), 30); }
     const ch = e.target.closest('.ch'); if (ch && !ch.disabled) { pick = ch.dataset.id; renderPick(); intro(pick); }
     const m = e.target.closest('#mode button'); if (m) { mode = m.dataset.m; renderPick(); }
+    const cm = e.target.closest('#cz-mode button'); if (cm) { mode = cm.dataset.m; renderCustom(); }
+    const cb = e.target.closest('[data-cz]'); if (cb) { const id = cb.dataset.id;
+      if (cb.dataset.cz === 'you') { cz.player = id; cz.rivals = cz.rivals.filter(x => x !== id); if (!cz.rivals.length) czRandom(); }
+      else if (cz.rivals.includes(id)) cz.rivals = cz.rivals.filter(x => x !== id); else if (cz.rivals.length < 11) cz.rivals.push(id);
+      renderCustom(); }
+    if (e.target.closest('#cz-rand')) { czRandom(); renderCustom(); }
+    if (e.target.closest('#cz-legend')) { czLegend(); renderCustom(); }
+    if (e.target.closest('#cz-clear')) { cz.rivals = []; renderCustom(); }
+    if (e.target.closest('#cz-go')) czStart();
     const yb = e.target.closest('[data-yang]'); if (yb) YANG.set(yb.dataset.yang);
     const tb = e.target.closest('[data-tell]'); if (tb) { TELL.set(tb.dataset.tell); const go = needTell || 'play'; needTell = ''; location.hash = go; if (location.hash === '#' + go) route(); }
     const tg = e.target.closest('[data-tell-go]'); if (tg) { TELL.set(tg.dataset.tellGo); location.hash = 'play'; }
@@ -439,7 +490,7 @@
   $('#pw').addEventListener('pointerdown', e => { e.preventDefault(); GAME.power(); });
   $('#sp').addEventListener('pointerdown', e => { e.preventDefault(); GAME.sprint(); });
   $('#cv').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
-  $('#quit').addEventListener('click', () => { GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); });
+  $('#quit').addEventListener('click', () => { if (TELL.isCustom) { GAME.stop(); $('#ov').hidden = true; location.hash = 'custom'; return; } GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); });
   const mute = $('#mute'); const setM = () => { mute.textContent = AUDIO.muted ? 'Sound off' : 'Sound on'; mute.setAttribute('aria-pressed', !AUDIO.muted); };
   mute.addEventListener('click', () => { AUDIO.setMuted(!AUDIO.muted); setM(); }); setM();
   let paused = false;
@@ -459,6 +510,7 @@
   document.addEventListener('pointerdown', e => { if (paused && GAME.state && e.target.closest && e.target.closest('#stage canvas')) { paused = false; GAME.pause(false); } });
   addEventListener('pointerdown', () => AUDIO.init(), { once: true });
   addEventListener('hashchange', route);
+  document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } });
   let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);
 
   const boot = d => { if (d && ['easy', 'normal', 'legend'].includes(d.mode)) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };
