@@ -78,7 +78,7 @@ const PLUSH = (() => {
   }
   function cheek(c, x, y, r) { ell(c, x, y, r, r * .7, 'rgba(255,110,120,.35)'); }
   function knot(c, x, y) { // little red Chinese knot charm with a gold tassel
-    if (typeof TELL !== 'undefined' && TELL.id === 'bo') { // a little gold endless knot, one of the eight auspicious symbols
+    if (typeof TELL !== 'undefined' && (TELL.id === 'bo' || TELL.id === 'mn')) { // a little gold endless knot, one of the eight auspicious symbols
       c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.strokeStyle = '#e8b830'; c.lineWidth = 1.4; c.strokeRect(-3.4, -3.4, 6.8, 6.8); c.beginPath(); c.moveTo(-3.4, 0); c.lineTo(3.4, 0); c.moveTo(0, -3.4); c.lineTo(0, 3.4); c.stroke(); c.restore();
       c.strokeStyle = '#d8282a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 5); c.lineTo(x, y + 9); c.stroke(); return; }
     if (typeof TELL !== 'undefined' && TELL.id === 'kz') { // a tumar: a small triangular Kazakh amulet with a tassel

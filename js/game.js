@@ -212,8 +212,8 @@ const GAME = (() => {
       return 'Tip: swim around the whirlpools.';
     }
     if (rid === 'peaks') return 'Tip: jump at the very edge of each cliff.';
-    if (rid === 'wall') return TELL.T.id === 'jp' || TELL.T.id === 'kz' ? 'Tip: snow drifts and piles of firewood slow you down. Jump them.' : 'Tip: snow drifts and fallen bricks slow you down. Jump them.';
-    if (rid === 'town') return TELL.T.id === 'kz' ? 'Tip: jump the hay bales and puddles between the yurts.' : TELL.T.id === 'ko' ? 'Tip: jump the onggi jars and puddles in the village lanes.' : 'Tip: jump the baskets and puddles in the lantern-lit streets.';
+    if (rid === 'wall') return TELL.T.id === 'jp' || TELL.T.id === 'kz' || TELL.T.herd ? 'Tip: snow drifts and piles of firewood slow you down. Jump them.' : 'Tip: snow drifts and fallen bricks slow you down. Jump them.';
+    if (rid === 'town') return TELL.T.id === 'kz' || TELL.T.herd ? 'Tip: jump the hay bales and puddles between the ' + (TELL.T.id === 'mn' ? 'gers.' : 'yurts.') : TELL.T.id === 'ko' ? 'Tip: jump the onggi jars and puddles in the village lanes.' : 'Tip: jump the baskets and puddles in the lantern-lit streets.';
     return 'Tip: save a sprint for the last stretch!';
   }
 
@@ -464,7 +464,7 @@ const GAME = (() => {
       c.fillStyle = '#7b6e8a'; c.beginPath(); c.moveTo(x - 3, GY); c.lineTo(x, GY - h * .7); c.lineTo(x + w * .32, GY - h - 3); c.lineTo(x + w * .78, GY - h); c.lineTo(x + w + 3, GY - h * .45); c.lineTo(x + w + 3, GY); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#a99cb8'; c.beginPath(); c.moveTo(x + 3, GY - h * .68); c.lineTo(x + w * .33, GY - h); c.lineTo(x + w * .55, GY - h * .6); c.lineTo(x + w * .22, GY - h * .4); c.closePath(); c.fill();
     }
-    if (o.kind === 'brick' && (TELL.T.id === 'jp' || TELL.T.id === 'kz')) { // a stack of firewood beside a farmhouse
+    if (o.kind === 'brick' && (TELL.T.id === 'jp' || TELL.T.id === 'kz' || TELL.T.herd)) { // a stack of firewood beside a farmhouse
       for (const [dy, dx] of [[0, 0], [-9, 4], [-18, 8]]) { c.fillStyle = '#9a6a3a'; c.beginPath(); c.roundRect(x - 2 + dx, GY - 9 + dy, w + 4 - dx * 2, 9, 4); c.fill(); c.stroke(); c.fillStyle = '#e2b77a'; c.beginPath(); c.arc(x + 3 + dx, GY - 4.5 + dy, 3, 0, 7); c.fill(); }
       c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(x + w / 2, GY - h - 1, w / 2 - 4, 3.5, 0, Math.PI, 0); c.fill();
     } else if (o.kind === 'brick') {
@@ -476,7 +476,7 @@ const GAME = (() => {
       c.fillStyle = '#d8eeb0'; c.beginPath(); c.ellipse(x + w / 2, GY - h + 2, w / 2, 4, .18, 0, 7); c.fill(); c.stroke();
       c.strokeStyle = '#2f6a1e'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 2, GY - h * .45); c.lineTo(x + w - 2, GY - h * .45 + 2); c.stroke();
     }
-    if (o.kind === 'basket' && TELL.T.id === 'kz') { // a round bale of hay for the herds
+    if (o.kind === 'basket' && (TELL.T.id === 'kz' || TELL.T.herd)) { // a round bale of hay for the herds
       c.fillStyle = '#e2bc5a'; c.beginPath(); c.roundRect(x, GY - h, w, h, 8); c.fill(); c.stroke();
       c.strokeStyle = 'rgba(140,100,30,.6)'; c.lineWidth = 1.2; for (let i = 5; i < w - 2; i += 5) { c.beginPath(); c.moveTo(x + i, GY - h + 3); c.lineTo(x + i + 2, GY - 3); c.stroke(); }
       c.strokeStyle = '#c8102e'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, GY - h * .5); c.lineTo(x + w, GY - h * .5); c.stroke();
@@ -526,8 +526,8 @@ const GAME = (() => {
     if (it.kind === 'env' && TELL.T.id === 'jp') { // otoshidama: a small decorated paper envelope tied with a red and white cord
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#fff6ee'; c.strokeStyle = '#2a1712'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.stroke();
       c.fillStyle = '#f4a0b8'; c.beginPath(); c.arc(-2, 5, 3, 0, 7); c.arc(3, 2, 2.5, 0, 7); c.fill(); c.fillStyle = '#d2141e'; c.fillRect(-8, -4, 16, 3); c.restore(); }
-    else if (it.kind === 'env' && TELL.T.id === 'bo') { // a khata: a white silk scarf offered at Losar
-      c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1; c.fillStyle = '#fffdf6';
+    else if (it.kind === 'env' && (TELL.T.id === 'bo' || TELL.T.id === 'mn')) { // a khata (Tibet, white) or khadag (Mongolia, blue): a silk scarf offered at the new year
+      c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1; c.fillStyle = TELL.T.id === 'mn' ? '#4a9ae8' : '#fffdf6';
       c.beginPath(); c.moveTo(-9, -12); c.quadraticCurveTo(0, -4, 9, -12); c.lineTo(7, 12); c.lineTo(3, 9); c.lineTo(0, 13); c.lineTo(-3, 9); c.lineTo(-7, 12); c.closePath(); c.fill(); c.stroke();
       c.strokeStyle = 'rgba(200,180,140,.8)'; c.beginPath(); c.moveTo(-5, -4); c.lineTo(-4, 8); c.moveTo(5, -4); c.lineTo(4, 8); c.stroke(); c.restore(); }
     else if (it.kind === 'env' && TELL.T.id === 'tai') { // tung: a paper flag like those placed on sand chedis at Lanna new year

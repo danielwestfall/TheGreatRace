@@ -526,6 +526,89 @@ const BO_CHOICES = {
   rat: { r: 0, f: 0, q: 'Your friend the Cat has forgotten which day the New Year greeting is. It asks you. What will you tell it?',
     a: [{ t: 'The truth: the first day', flag: 'toldTruth' }, { t: 'A fib: the second day', flag: 'toldFib' }] } };
 
+// ---------- Mongolian telling (Tsagaan Sar) ----------
+// Tsagaan Sar by the Mongolian (New Genden) calendar: same method as Phugpa with the constants in Janson, Appendix A.3
+// (epoch 1747, beta* = 10, leap months at ix 46/47). Checked against his Table 9, including the years it differs from Losar.
+// The story: the Camel and the Mouse (h2g2 "Mongolian Legends"; Eternal Landscapes "The Camel Versus The Mouse"; Open Book Publishers, "Humans, Dogs, and Other Beings", ch. 5).
+const NEWGENDEN = (() => {
+  const m1 = 167025 / 5656, s1 = 65 / 804, a1 = 253 / 3528, frac = x => x - Math.floor(x);
+  const m0 = 2359237 + 55 / 60 + 13 / 3600 + 3 / 21600 + 31 / 1447200 + 394 / 1023170400, s0 = 397 / 402, a0 = 1523 / 1764;
+  const tab = (T, half) => x => { const P = 2 * half; x = ((x % P) + P) % P; let sg = 1; if (x >= half) { x -= half; sg = -1; } if (x > half / 2) x = half - x;
+    const i = Math.floor(x), f = x - i; return sg * (T[i] + (i + 1 < T.length ? (T[i + 1] - T[i]) * f : 0)); };
+  const moonTab = tab([0, 5, 10, 15, 19, 22, 24, 25], 14), sunTab = tab([0, 6, 10, 11], 6);
+  const trueJD = (d, n) => n * m1 + d * m1 / 30 + m0 + moonTab(28 * frac(n * a1 + d / 28 + a0)) / 60 - sunTab(12 * frac(n * s1 + d * s1 / 30 + s0 - .25)) / 60;
+  const jdToMD = J => { const a = J + 32044, b = Math.floor((4 * a + 3) / 146097), c = a - Math.floor(146097 * b / 4), d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * d / 4), m = Math.floor((5 * e + 2) / 153);
+    return md(m + 3 - 12 * Math.floor(m / 10), e - Math.floor((153 * m + 2) / 5) + 1); };
+  const cache = {};
+  return { newYear: Y => cache[Y] || (cache[Y] = jdToMD(Math.floor(trueJD(30, Math.floor((67 * (12 * (Y - 1 - 1747) + 9) + 29) / 65))) + 1)) };
+})();
+const MN_NAMES = { rat: ['хулгана', 'khulgana'], ox: ['үхэр', 'ükher'], tiger: ['бар', 'bar'], rabbit: ['туулай', 'tuulai'], dragon: ['луу', 'luu'], snake: ['могой', 'mogoi'],
+  horse: ['морь', 'mori'], goat: ['хонь', 'khoni'], monkey: ['бич', 'bich'], rooster: ['тахиа', 'takhia'], dog: ['нохой', 'nokhoi'], pig: ['гахай', 'gakhai'] };
+const MN_FACT = {
+  rat: 'Khulgana, the Mouse, begins every twelve-year cycle.',
+  ox: 'Mongolian herders keep the "five snouts" (tavan khoshuu mal): horses, cattle and yaks, camels, sheep and goats.',
+  tiger: 'Bar means tiger. Wild tigers no longer live in Mongolia, but the tiger is still the third animal of the cycle.',
+  rabbit: 'The tolai hare, which lives on the Mongolian steppe, takes its name from tuulai, the Mongolian word for hare.',
+  dragon: 'Luu means dragon. In Mongolian belief, dragons in the sky bring thunder and rain.',
+  snake: 'Mogoi means snake.',
+  horse: 'Mongolia has more horses than people. Children learn to ride almost as soon as they can walk, and race horses at the Naadam festival.',
+  goat: 'Sheep are the most numerous of all Mongolia\u2019s herd animals.',
+  monkey: 'Bich means monkey. Monkeys do not live wild in Mongolia: the Monkey is one of the animals the cycle shares with its neighbours.',
+  rooster: 'Takhia means chicken. In Mongolia the tenth animal is the Hen.',
+  dog: 'Big, shaggy bankhar dogs guard Mongolian herders\u2019 flocks from wolves.',
+  pig: 'Gakhai means pig.' };
+const MN_ANIMALS = CN.animals.map((a, i) => {
+  const [mn, lat] = MN_NAMES[a.id], nm = { rat: 'Mouse', ox: 'Cow', rabbit: 'Hare', goat: 'Sheep', rooster: 'Hen' }[a.id] || a.name;
+  const o = { han: mn, py: lat, friends: a.friends.map(f => ({ goat: 'sheep', rooster: 'hen' }[f] || f)), fact: MN_FACT[a.id], name: nm,
+    legend: 'The ' + nm + ' is the ' + KZ_SEEN[i] + ' animal of the Mongolian twelve-year cycle.',
+    end: 'The ' + nm + ' is the ' + KZ_SEEN[i] + ' animal of the Mongolian cycle.',
+    intro: 'In our game, all the animals race across Mongolia to the hill of first light, to watch the Mouse and the Camel\u2019s contest. Can you get there first?',
+    other: 'The Mongolian tale is about the first year only, which the Mouse won from the Camel. It does not tell how the other animals got their places.' };
+  if (a.id === 'rat') Object.assign(o, { abT: 'camel', abN: 'Climb aboard', abD: 'Press the power button when the Camel is close to climb up onto its hump.',
+    legend: 'The Mouse and the Camel both wanted the first year. They agreed that whoever saw the first light of the morning would win. The Mouse climbed onto the Camel\u2019s hump and faced west, and saw the sunlight on the mountain tops first.',
+    other: 'In the Kazakh telling the Mouse climbs onto the Camel\u2019s head. In the Chinese telling the Rat rides across a river on the Ox.',
+    intro: 'You and the Camel both want the first year. Whoever sees the first light of morning wins. The Camel is huge... but maybe you can use that?',
+    end: 'In the Mongolian tale, the clever Mouse faced west and saw the first light on the mountain tops.' });
+  if (a.id === 'snake') Object.assign(o, { ab: 'swim', abN: 'Slither', abD: 'Slither through the water at top speed.' });
+  if (a.id === 'goat') return clone(a, Object.assign(o, { id: 'sheep', ab: 'charge', abN: 'Steady trot', abD: 'Trot steadily ahead at extra speed.', get legend() { return o.legend.replace('{N}', 'Sheep'); }, get fact() { return MN_FACT.goat; }, get end() { return o.end; } }));
+  if (a.id === 'rooster') return clone(a, Object.assign(o, { id: 'hen', ab: 'fly', abN: 'Flutter', abD: 'Flap your wings and flutter over trouble for a moment.' }));
+  return clone(a, o);
+});
+const MN_CAMEL = Object.assign({}, KZ_CAMEL, { han: '\u0442\u044d\u043c\u044d\u044d', py: 'temee',
+  legend: 'The proud Camel climbed a high hill and faced east to see the sunrise first, sure that it would win because it was so tall. But the Mouse, riding on its hump and facing west, saw the first light on the mountain tops. The Camel lost the first year.',
+  other: 'Mongolian herders say that camels roll in the ashes thrown out of the ger to try to shake off that clever mouse.',
+  fact: 'The Gobi Desert is home to the wild Bactrian camel, one of the rarest large animals in the world.',
+  end: 'In the Mongolian tale, the Camel lost the first year to the Mouse.' });
+const MN_REGIONS = [
+  { id: 'mn-steppe', mech: 'terraces', bg: 'mnSteppe', name: 'The steppe at dawn', place: 'Central Mongolia', len: 2600,
+    fact: 'Mongolia has some of the largest unspoilt grasslands in the world. Many herders still move their gers with the seasons.',
+    about: 'Rolling green steppe stretches to the horizon, dotted with white gers and grazing horses. Stone cairns called ovoo stand on the hilltops, wrapped in blue silk scarves.' },
+  { id: 'mn-gobi', mech: 'peaks', bg: 'mnGobi', name: 'The Flaming Cliffs', place: 'Bayanzag, Gobi Desert', len: 2800,
+    fact: 'In 1923 explorers found the first dinosaur eggs known to science at the Flaming Cliffs (Bayanzag) in the Gobi.',
+    about: 'Red sandstone cliffs glow orange in the evening sun. Further south, the great sand dunes of Khongoryn Els are said to sing in the wind.' },
+  { id: 'mn-orkhon', mech: 'river', bg: 'mnOrkhon', name: 'The Orkhon River', place: 'Orkhon Valley', len: 3600,
+    fact: 'The Orkhon Valley was the heart of great steppe empires, and the old Mongol capital Karakorum stood there. It is a UNESCO World Heritage Site.',
+    about: 'The Orkhon River winds through a wide green valley, and further up it tumbles over the Orkhon Waterfall.' },
+  { id: 'mn-altai', mech: 'wall', bg: 'mnAltai', name: 'The Altai mountains', place: 'Bayan-\u00d6lgii', len: 2600,
+    fact: 'In the Altai mountains of western Mongolia, Kazakh eagle hunters train golden eagles to hunt foxes.',
+    about: 'The snowy Altai mountains rise in Mongolia\u2019s far west, with larch forests and glaciers.' },
+  { id: 'mn-camp', mech: 'town', bg: 'mnCamp', name: 'A ger camp', place: 'The summer pastures', len: 2600,
+    fact: 'A ger\u2019s door traditionally faces south. Inside, the stove stands in the middle, under the round roof crown (toono).',
+    about: 'Herding families set up their felt gers by a stream on the summer pasture, with painted orange doors and their horses tied up outside.' },
+  { id: 'mn-hill', mech: 'palace', bg: 'mnHill', name: 'The hill of first light', place: 'The steppe, at sunrise', len: 2200,
+    fact: 'Tsagaan Sar, the "White Month", begins the year. Families make piles of buuz dumplings and visit their elders, offering them a blue silk scarf (khadag).',
+    about: 'In the tale the Camel climbed a high hill and faced east, waiting for the sun. The Mouse, on its hump, faced the other way.' }
+];
+const MN_STORY = {
+  'mn-steppe': { all: 'In our game, every animal races across Mongolia to the hill of first light, where the Mouse and the Camel will hold their contest. Off they go across the steppe!',
+    rat: 'The Camel is so tall. If you could ride on its hump... The Camel strides past. Stay close!' },
+  'mn-gobi': { all: 'The way crosses the Gobi Desert, past the red Flaming Cliffs, where dinosaur eggs were found. Mind the gaps!' },
+  'mn-orkhon': { all: 'Now the wide Orkhon River. Every animal must find its own way across.', rat: 'You cannot swim this river alone. The Camel is wading in. Climb aboard!' },
+  'mn-altai': { all: 'The trail climbs into the snowy Altai mountains. Snow drifts lie across the path!' },
+  'mn-camp': { all: 'The race hurries through a ger camp on the summer pasture. Someone is steaming buuz dumplings! The hill is close!' },
+  'mn-hill': { all: 'The sky is turning pink. One last dash up the hill of first light!', rat: 'The Camel has stopped to stare at the east. Turn around, and look west at the mountain tops!' }
+};
+
 // ---------- the tellings ----------
 const TELLINGS = [
   { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
@@ -617,12 +700,19 @@ const TELLINGS = [
     stagesP: 'In our story the race runs from the barley fields of Lhasa, through a rhododendron forest and across the Yarlung Tsangpo, over the high Himalaya and through a Ladakhi village, to the god\u2019s palace in the clouds.',
     minute: ['A god told the animals that whoever wished him a happy New Year first would be king of the animals for a year. The Mouse told the Cat the wrong day, then hid on the slow Ox\u2019s back and jumped down first at the palace gate. The others came in turn: Tiger, Hare, Dragon, Snake, Horse, Sheep, Monkey, Bird, Dog and Pig.', 'And the Cat? It came a day late, and the gatekeeper sent it away to wash its face. It still hopes to be made king one day, so it washes its face carefully, day and night.'],
     places: 'Stages: barley fields near Lhasa, a rhododendron forest, the Yarlung Tsangpo, the high Himalaya, a Ladakhi village, and the god\u2019s palace in the clouds.' },
-  { id: 'mn', name: 'Mongolian telling', native: 'Монгол', festival: 'Tsagaan Sar', greet: ['Сар шинэдээ сайхан шинэлээрэй', 'Sar shinedee saikhan shineleerei: Happy New Month'],
-    frame: 'The cycle follows the Tibetan one, with the Cow and the Hen. Mongolian tales also tell of the Camel who lost its year to the Mouse.',
-    where: 'Mongolia, and Mongolic peoples such as the Buryats and Kalmyks.', starts: 'Tsagaan Sar, the lunar new year, which often falls near Losar.', elements: 'tibetan', check: 'Tsagaan Sar dates need a table.',
+  { id: 'mn', ready: true, name: 'Mongolian telling', native: 'Монгол', festival: 'Tsagaan Sar', greet: ['Сар шинэдээ сайхан шинэлээрэй', 'Sar shinedee saikhan shineleerei: Happy New Month'],
+    frame: 'The Camel and the Mouse both want the first year, and agree that whoever sees the first light of morning will win. The Camel faces east from a high hill, but the Mouse rides on its hump facing west, and sees the sunlight on the mountain tops first.',
+    where: 'Mongolia, and Mongolic peoples such as the Buryats and Kalmyks.',
+    starts: 'Tsagaan Sar, the "White Month", worked out here by the Mongolian calendar. It is usually the same day as Losar, but sometimes a day or a month apart.', elements: 'tibetan',
     lineup: ['Mouse', 'Cow', 'Tiger', 'Hare', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Hen', 'Dog', 'Pig'], names: ['хулгана', 'үхэр', 'бар', 'туулай', 'луу', 'могой', 'морь', 'хонь', 'бич', 'тахиа', 'нохой', 'гахай'],
-    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'pig'], start: y => lnyMD(y), approx: true, fest: null, deco: 'mn', country: 'Mongolia', hub: 'Арван хоёр жил', hubLatin: 1,
-    places: 'Planned stages: the open steppe, larch forest, the Orkhon River, the Altai mountains, a ger camp, and a hall in the clouds.' },
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'pig'],
+    start: y => NEWGENDEN.newYear(y), fest: y => { const s = NEWGENDEN.newYear(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 2)]; }, deco: 'mn', country: 'Mongolia', hub: 'Арван хоёр жил', hubLatin: 1,
+    data: { animals: MN_ANIMALS, regions: MN_REGIONS, story: MN_STORY, moments: {}, choices: {}, cat: null }, ratHost: 'camel', catBonus: false, extra: MN_CAMEL,
+    snakeHoof: false, gate: 'sun', envName: 'khadag', latin: true, startLabel: 'Эхлэл · Start', yang: false, herd: true,
+    lead: 'The Camel and the Mouse both want the first year of the cycle. Whoever sees the first light of morning will win. Play as any of the animals, race across Mongolia to the hill of first light, and see who wins.',
+    stagesP: 'In our game the race runs from the steppe, past the Flaming Cliffs of the Gobi and across the Orkhon River, over the Altai and through a ger camp, to the hill of first light.',
+    minute: ['The Camel and the Mouse both wanted the first year, so they agreed that whoever saw the first light of morning would win. The proud Camel climbed a high hill and faced east. The little Mouse climbed onto its hump and faced west, towards the mountains. When the sun rose, its first rays lit the mountain tops, and the Mouse saw them first!', 'Mongolian herders say that is why camels roll in the ashes thrown out of the ger: they are still trying to shake off that clever mouse.'],
+    places: 'Stages: the steppe at dawn, the Flaming Cliffs of the Gobi, the Orkhon River, the Altai mountains, a ger camp, and the hill of first light.' },
   { id: 'kz', ready: true, name: 'Kazakh telling', native: 'Қазақ', festival: 'Nauryz', greet: ['Наурыз құтты болсын!', 'Nauryz qutty bolsyn: Blessed Nauryz!'],
     frame: 'The animals agree that whoever sees the sunrise first will begin the cycle. The proud Camel is sure it will win because it is so tall, but the clever Mouse climbs onto its hump and sees the sun first. The Camel is left without a year.',
     where: 'Kazakhstan, where the 12-year cycle is called mushel, and related Turkic calendars across Central Asia.',

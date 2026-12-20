@@ -227,3 +227,5 @@ html[data-telling=tai] .han{font-family:"Noto Sans Thai","Leelawadee UI",Tahoma,
 /* Losar: a line of lungta prayer flags */
 html[data-fest=bo] header.top::after{content:"";display:block;height:24px;background-repeat:repeat-x;background-size:80px 24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'%3E%3Cpath d='M0 2H80' stroke='%236a5a4a'/%3E%3Crect x='2' y='2' width='13' height='18' fill='%232a6ad8'/%3E%3Crect x='18' y='2' width='13' height='18' fill='%23fff'/%3E%3Crect x='34' y='2' width='13' height='18' fill='%23d8282a'/%3E%3Crect x='50' y='2' width='13' height='18' fill='%232fa04a'/%3E%3Crect x='66' y='2' width='13' height='18' fill='%23f2c418'/%3E%3C/svg%3E")}
 html[data-telling=bo] .han{font-family:"Noto Serif Tibetan","Noto Sans Tibetan","Microsoft Himalaya","Jomolhari",serif;font-weight:400}
+/* Tsagaan Sar: blue khadag scarves and white */
+html[data-fest=mn] header.top::after{content:"";display:block;height:14px;background:repeating-linear-gradient(90deg,#4a9ae8 0 40px,#ffffff 40px 48px,#f2c418 48px 56px,#ffffff 56px 64px)}

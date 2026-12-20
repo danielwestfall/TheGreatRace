@@ -17,7 +17,8 @@ const SCENE = (() => {
     kzSteppe: ['#f4a98a', '#ffe8c0'], kzCharyn: ['#b8d4ea', '#ffeedc'], kzIli: ['#a8d0e4', '#fff0d4'], kzTianshan: ['#bcd0ec', '#f6ecec'], kzAul: ['#a8d4ec', '#f6f4dc'], kzRidge: ['#e98a7a', '#ffd89a'],
     thPlains: ['#f6b07a', '#fff0cc'], thTeak: ['#cfe0b0', '#f8f2d8'], thRiver: ['#a8d6e6', '#fff0d0'], thDoi: ['#c8d8e8', '#f6f0e4'], thSukhothai: ['#f4a27a', '#ffe8c0'], thHall: ['#f4a860', '#ffeab0'],
     lnFields: ['#f2b88a', '#fff2d4'], lnMekong: ['#b0d4e2', '#fff0d8'], lnSuthep: ['#c4d8e8', '#f8f0e0'], lnCity: ['#f2a07a', '#ffe6c0'],
-    boBarley: ['#8ec4ee', '#fdf2dc'], boRhodo: ['#c8dcc0', '#f8f2e0'], boRiver: ['#94c4ec', '#fbf0dc'], boPeaks: ['#9cc0ec', '#f4f0f4'], boVillage: ['#9ccaee', '#fcf2e0'], boPalace: ['#f4b070', '#ffeec8']
+    boBarley: ['#8ec4ee', '#fdf2dc'], boRhodo: ['#c8dcc0', '#f8f2e0'], boRiver: ['#94c4ec', '#fbf0dc'], boPeaks: ['#9cc0ec', '#f4f0f4'], boVillage: ['#9ccaee', '#fcf2e0'], boPalace: ['#f4b070', '#ffeec8'],
+    mnSteppe: ['#f4a98a', '#ffeccc'], mnGobi: ['#a8d0ec', '#fff0d8'], mnOrkhon: ['#a8d4ec', '#f6f4dc'], mnAltai: ['#bcd0ec', '#f6ecec'], mnCamp: ['#a8d4ec', '#f6f4dc'], mnHill: ['#e98a7a', '#ffd89a']
   };
   // ground: lip on top of the path, soil, soil stripe
   const GROUND = {
@@ -29,7 +30,8 @@ const SCENE = (() => {
     kzSteppe: ['#d4bc5c', '#a8804e', '#916c40'], kzCharyn: ['#de9460', '#a8563a', '#8f4730'], kzIli: ['#cdbc7a', '#a88a5a', '#90744a'], kzTianshan: ['#fbfcff', '#8a8078', '#766c64'], kzAul: ['#8cbf4a', '#8a6a48', '#765a3c'], kzRidge: ['#dcc46a', '#9a6a3a', '#84582e'],
     thPlains: ['#9cc84a', '#9a6a40', '#845a36'], thTeak: ['#8aae4a', '#8a5e3a', '#744e30'], thRiver: ['#a8b85a', '#8f7257', '#7a604a'], thDoi: ['#7aac5a', '#806a54', '#6c5846'], thSukhothai: ['#d8c8a8', '#a8684a', '#90583c'], thHall: ['#f4e2b0', '#b8202e', '#951826'],
     lnFields: ['#9cc84a', '#9a6a40', '#845a36'], lnMekong: ['#b0b45a', '#8f7257', '#7a604a'], lnSuthep: ['#7aac5a', '#806a54', '#6c5846'], lnCity: ['#d8c4a0', '#9a5a3a', '#844a30'],
-    boBarley: ['#d8b85a', '#9a7a52', '#846846'], boRhodo: ['#7aa84a', '#7a5a3c', '#664a30'], boRiver: ['#b8b07a', '#8f7a60', '#7a6650'], boPeaks: ['#d4ccc0', '#9a9086', '#857b72'], boVillage: ['#d8cbb4', '#9a8268', '#846e56'], boPalace: ['#f4ead8', '#8a2a2a', '#702020']
+    boBarley: ['#d8b85a', '#9a7a52', '#846846'], boRhodo: ['#7aa84a', '#7a5a3c', '#664a30'], boRiver: ['#b8b07a', '#8f7a60', '#7a6650'], boPeaks: ['#d4ccc0', '#9a9086', '#857b72'], boVillage: ['#d8cbb4', '#9a8268', '#846e56'], boPalace: ['#f4ead8', '#8a2a2a', '#702020'],
+    mnSteppe: ['#9cc84a', '#8a6a48', '#765a3c'], mnGobi: ['#e0a86a', '#b8683a', '#9a5430'], mnOrkhon: ['#8cbf4a', '#8a6a48', '#765a3c'], mnAltai: ['#fbfcff', '#8a8078', '#766c64'], mnCamp: ['#8cbf4a', '#8a6a48', '#765a3c'], mnHill: ['#a8c858', '#8a6a3a', '#74582e']
   };
 
   function sky(c, W, rid, nid, k) {
@@ -969,6 +971,70 @@ const SCENE = (() => {
       for (let i = 0; i < 4; i++) flatCloud(c, ((i * 280 - camX * .06) % (W + 340) + W + 340) % (W + 340) - 170, 110 + (i % 2) * 40, 140, H('#ffd9a8', .2), 'rgba(255,248,230,.7)');
       mistBand(c, W, 252, 20, 'rgba(255,236,200,.75)');
       cloudBank(c, camX, W, .36, 296, 'rgba(255,250,240,.95)', 18);
+    }
+  });
+  // ---- Mongolia
+  function ger(c, x, base, s, t, smoke) { yurt(c, x, base, s, '#faf6ec', '#3a6ac0', '#e8782a', smoke, t); }
+  function ovoo(c, x, base, s, t) { cairn(c, x, base, 1.6 * s, '#8a8078'); c.strokeStyle = '#6a5a4a'; c.lineWidth = 2 * s; c.beginPath(); c.moveTo(x, base - 26 * s); c.lineTo(x, base - 44 * s); c.stroke();
+    c.fillStyle = '#4a9ae8'; const w = Math.sin(t * 3 + x) * 2 * s; c.beginPath(); c.moveTo(x, base - 42 * s); c.lineTo(x + 12 * s + w, base - 38 * s); c.lineTo(x + 10 * s + w, base - 34 * s); c.lineTo(x, base - 36 * s); c.closePath(); c.fill(); }
+  function dune(c, x, base, w, h, col, shade) { c.fillStyle = col; c.beginPath(); c.moveTo(x - w / 2, base); c.quadraticCurveTo(x - w * .1, base - h * 1.2, x + w * .08, base - h); c.quadraticCurveTo(x + w * .25, base - h * .7, x + w / 2, base); c.closePath(); c.fill();
+    c.fillStyle = shade; c.beginPath(); c.moveTo(x + w * .08, base - h); c.quadraticCurveTo(x + w * .25, base - h * .7, x + w / 2, base); c.lineTo(x + w * .1, base); c.closePath(); c.fill(); }
+  Object.assign(FAR, {
+    mnSteppe(c, camX, W, t) {
+      const H = (col, d) => haze('mnSteppe', col, d);
+      sun(c, W * .82, 236, 34, '#fff1c8', 'rgba(255,214,150,.75)');
+      ridge(c, camX, W, .04, 240, 40, H('#9a9aa8', .45), 2, false);
+      ridge(c, camX, W, .08, 250, 26, H('#8ab05a', .4), 5, false);
+      each(camX, W, .1, 600, (x, i) => { if (hash(i + 2) < .6) ovoo(c, x, 248, .8, t); });
+      c.fillStyle = H('#a8cc5a', .3); c.fillRect(0, 254, W, 60);
+      each(camX, W, .16, 380, (x, i) => { if (hash(i + 3) < .7) ger(c, x, 268, .7, t, hash(i) < .5); });
+      horseHerd(c, camX, W, .22, 282, H('#6a4a2e', .2), 300, t);
+      featherGrass(c, camX, W, .4, 302, 'rgba(240,250,220,.8)', 12, t);
+    },
+    mnGobi(c, camX, W, t) {
+      const H = (col, d) => haze('mnGobi', col, d);
+      sun(c, W * .7, 110, 28, '#fff6dc', 'rgba(255,232,190,.6)');
+      each(camX, W, .03, 260, (x, i) => dune(c, x, 232, 420, 60 + hash(i) * 40, H('#e8c080', .45), H('#d0a468', .45))); // the singing dunes of Khongoryn Els
+      each(camX, W, .12, 170, (x, i) => castleRock(c, x, 264, 120 + hash(i + 3) * 60, 70 + hash(i + 4) * 50, H('#d8683a', .25), H('#b04e2a', .25), H('#f4a070', .2))); // the Flaming Cliffs
+      c.fillStyle = H('#e0b070', .2); c.fillRect(0, 266, W, 40);
+      each(camX, W, .3, 340, (x, i) => { if (hash(i + 5) < .5) { c.fillStyle = H('#8a7a5a', .15); for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x + k * 9, 296 - Math.abs(k - 2) * 3, 6, 0, 7); c.fill(); } } }); // saxaul shrubs
+    },
+    mnOrkhon(c, camX, W, t) {
+      const H = (col, d) => haze('mnOrkhon', col, d);
+      sun(c, W * .3, 110, 26, '#fff7e4', 'rgba(255,236,200,.6)');
+      ridge(c, camX, W, .04, 220, 70, H('#7a9a7a', .45), 3, false);
+      each(camX, W, .08, 30, (x, i) => { if (hash(i + 1) < .4) larch(c, x, 236 - hash(i) * 10, .5, H('#3a6a4a', .4)); });
+      ridge(c, camX, W, .1, 250, 30, H('#8ab85a', .35), 6, false);
+      c.fillStyle = H('#7ab0d0', .3); c.fillRect(0, 258, W, 38);
+      c.fillStyle = 'rgba(255,255,255,.45)'; each(camX, W, .2, 90, x => c.fillRect(x, 270 + (x % 3) * 6, 26, 2));
+      each(camX, W, .22, 420, (x, i) => { if (hash(i + 4) < .6) ger(c, x, 256, .55, t); });
+    },
+    mnAltai(c, camX, W, t) {
+      const H = (col, d) => haze('mnAltai', col, d);
+      sun(c, W * .3, 90, 22, '#fffaf0', 'rgba(255,240,230,.6)');
+      each(camX, W, .04, 110, (x, i) => snowPeak(c, x, 234, 170 + hash(i) * 60, 110 + hash(i + 1) * 60, H('#8a96b4', .4), H('#6e7a98', .4), H('#ffffff', .1)));
+      each(camX, W, .14, 18, (x, i) => larch(c, x, 266, .7 + hash(i) * .25, H('#4a6a3a', .35)));
+      mistBand(c, W, 262, 14, 'rgba(250,250,255,.7)');
+      each(camX, W, .26, 26, (x, i) => larch(c, x, 298, 1 + hash(i + 3) * .4, H('#3a5a2e', .15)));
+    },
+    mnCamp(c, camX, W, t) {
+      const H = (col, d) => haze('mnCamp', col, d);
+      sun(c, W * .72, 120, 28, '#fff6dc', 'rgba(255,236,190,.6)');
+      ridge(c, camX, W, .04, 230, 60, H('#8a9a8a', .45), 3, false);
+      ridge(c, camX, W, .07, 250, 30, H('#7aaa5a', .4), 4, false);
+      c.fillStyle = H('#8cc05a', .3); c.fillRect(0, 254, W, 60);
+      each(camX, W, .14, 240, (x, i) => { if (hash(i + 4) < .7) ger(c, x, 266, .75, t); });
+      each(camX, W, .3, 200, (x, i) => { if (hash(i + 6) < .75) ger(c, x, 298, 1.2, t, hash(i) < .5); else ovoo(c, x, 298, 1, t); });
+    },
+    mnHill(c, camX, W, t) {
+      const H = (col, d) => haze('mnHill', col, d);
+      beams(c, W, 'rgba(255,236,190,.3)');
+      sun(c, W * .74, 246, 54, '#fff0b8', 'rgba(255,200,120,.75)');
+      for (let i = 0; i < 4; i++) flatCloud(c, ((i * 290 - camX * .04) % (W + 340) + W + 340) % (W + 340) - 170, 70 + (i % 2) * 46, 150, H('#f6a890', .2), 'rgba(255,230,200,.7)');
+      each(camX, W, .03, 180, (x, i) => snowPeak(c, x, 248, 160, 50 + hash(i) * 30, H('#a87a8a', .45), H('#8a6a7a', .45), H('#ffd8a0', .2))); // the mountain tops, lit first by the sun
+      c.fillStyle = H('#b0c860', .3); c.fillRect(0, 254, W, 60);
+      featherGrass(c, camX, W, .24, 276, 'rgba(255,240,200,.85)', 14, t);
+      each(camX, W, .3, 520, (x, i) => { if (hash(i + 2) < .5) ovoo(c, x, 296, 1.2, t); });
     }
   });
   // The Tibetan palace gate at the finish: white walls leaning in, a dark red band, gold roof ornaments. The god is never drawn.

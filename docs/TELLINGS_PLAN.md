@@ -13,7 +13,7 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 | Thai | ready | Naga for Dragon | Songkran, April 13 (traditionally the 1st day of the 5th lunar month) | Songkran |
 | Lanna | ready | Elephant for Pig | April new year | Pi Mai Mueang / Water-Splashing Festival |
 | Tibetan | ready | Hare, Bird; Iron for Metal; male and female years; the Cat must wash its face | Losar (needs a date table) | Losar |
-| Mongolian | planned | Cow, Hen; the Camel and the Mouse | Tsagaan Sar (needs a date table) | Tsagaan Sar |
+| Mongolian | ready | Cow, Hen; the Camel and the Mouse | Tsagaan Sar (needs a date table) | Tsagaan Sar |
 | Kazakh | ready | Snow Leopard, Snail, Hen, Boar; "who sees the sunrise first" | Nauryz, March 22 | Nauryz, March 21–23 |
 | Tamu (Gurung) | planned | Garuda, Deer, Cat, Bird | Tamu Lhosar, 15 Poush (~Dec 30) | Tamu Lhosar |
 | The Buddha's gathering | planned | A different frame: the Buddha's farewell, not a race | Calendar of the teller | — |
@@ -78,7 +78,8 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 4. ~~Thai~~ done: Thailand took its animals from the Chinese cycle, and Thai books tell the same race, held by Ngek Sian Hongte (the Jade Emperor). The game says so plainly, uses the Thai year names (Chuat ... Kun, probably from old Khmer), puts the Naga (the big snake of Marong year, giver of rain) in the Dragon's place, and keeps the Goat. Stages: Ayutthaya's rice plains · a teak forest near Lampang · the Chao Phraya · Doi Inthanon · Sukhothai · a golden hall with a Thai roof. Collectibles are jasmine garlands (phuang malai). Rat-and-Cat pages are left out.
 5. ~~Lanna~~ done (northern Thailand): the Elephant takes the Pig's place (thailex.info; Doi Tung is the Elephant/Pig year temple). Each animal page in the Thai and Lanna tellings shows its birth-year relic temple (thailand.go.th list). The Dai telling is not made yet: the Water-Splashing Festival is confirmed as the Dai new year, but I could not confirm that the Dai use the Elephant year, so the Lanna telling only says the Dai share many Lanna traditions. Lanna year names (e.g. yi for the Tiger) are not used yet, as I could not confirm a full list.
 6. ~~Tibetan~~ done. Story from "Why Cat Is Not in the Twelve-Year Cycle" (Bu bzhi, Qinghai Popular Literature 4, 1986, Tibetan and Himalayan Library): a god, New Year greetings, the Mouse's fib, the Mouse hidden on the Ox, the gatekeeper and the Cat washing its face. Losar is computed with the Phugpa formulas from S. Janson, "Tibetan Calendar Mathematics", and matches his Table 1. Elements are wood, fire, earth, iron and water, male or female. New Bird sprite (a Himalayan monal). The journey across the Himalaya is the game's own addition and is labelled "in our story". The Japanese and Tibetan Snakes no longer ride the Horse's hoof, which is from the Chinese telling.
-7. Mongolian — next.
+7. ~~Mongolian~~ done. The Camel and the Mouse (h2g2; Eternal Landscapes; Open Book Publishers ch. 5): whoever sees the first light wins the first year; the Camel faces east from a hill, the Mouse rides on its hump facing west and sees the light on the mountain tops; herders say camels roll in the ashes to shake off the mouse. Tsagaan Sar is computed with the Mongolian (New Genden) constants from Janson (Appendix A.3), which reproduce his Table 9 exactly, including 2025 (1 March, a day after Losar). The race across Mongolia is labelled as the game's own addition.
+8. Tamu (Gurung) — next.
 4. Thai, then Lanna and Dai.
 5. Tamu, after cultural review.
 6. Tibetan and Mongolian, after date tables are added.

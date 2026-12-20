@@ -246,6 +246,37 @@ const STORYMODE = (() => {
       text: 'The Cat arrived on the second day. "You don\u2019t even know the day!" said the gatekeeper. "Go away, and come back when you have washed your face!" The Cat still hopes to be made king one day, so it washes its face carefully, all day and all night.',
       cast: [{ id: 'cat', k: [[0, -.15], [.45, .6], [.6, .6], [1, .3]], say: [.5, 'Oh no! A day late!'] }] }
   ];
+  // The Mongolian telling: the Camel and the Mouse. Some tellings say the Buddha was giving out the years; he is never drawn.
+  const MN12 = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'pig'];
+  const SCENES_MN = [
+    { bg: 'mnSteppe', ch: 'Who will be first?', cam: [0, 40],
+      text: 'Long ago, when the years of the twelve-year cycle were being given their animals, the first place was still empty. Both the Camel and the Mouse wanted it.',
+      cast: [{ id: 'camel', k: [[0, .62]], say: [.2, 'It should be mine!'] }, { id: 'rat', k: [[0, .4]], say: [.55, 'No, mine!'] }] },
+    { bg: 'mnSteppe', ch: 'The contest', cam: [40, 60],
+      text: 'They argued and argued, until at last they agreed on a contest: whoever saw the first light of the morning sun would win the first year.',
+      cast: [{ id: 'camel', k: [[0, .62]] }, { id: 'rat', k: [[0, .4]], say: [.4, 'It\u2019s a deal!'] }] },
+    { bg: 'mnGobi', ch: 'Everyone comes to watch', cam: [0, 400],
+      text: 'In our game, all the other animals hurry across Mongolia to watch, past the red Flaming Cliffs of the Gobi.',
+      cast: [{ id: 'horse', k: [[0, .0], [1, .82]] }, { id: 'tiger', k: [[0, -.12], [1, .7]] }, { id: 'rabbit', y: 'hop', k: [[0, -.24], [1, .6]] }, { id: 'dragon', y: 'air', k: [[0, -.36], [1, .5]] }, { id: 'sheep', k: [[0, -.5], [1, .4]] }] },
+    { bg: 'mnOrkhon', ch: 'Everyone comes to watch', cam: [0, 380],
+      text: 'They cross the wide Orkhon River, and pass a ger camp where families are steaming buuz dumplings for Tsagaan Sar.',
+      cast: [{ id: 'ox', y: 'swim', k: [[0, .1], [1, .7]] }, { id: 'dog', y: 'swim', k: [[0, -.05], [1, .58]] }, { id: 'snake', y: 'swim', k: [[0, -.2], [1, .46]] }] },
+    { bg: 'mnHill', ch: 'The tall Camel', sun: .82, cam: [0, 60],
+      text: 'The night before, the proud Camel climbed a high hill and faced east, where the sun would rise. "I am the tallest animal of all. I will surely see it first!"',
+      cast: [{ id: 'camel', k: [[0, .5]], say: [.4, 'I will see it first!'] }] },
+    { bg: 'mnHill', ch: 'Facing west', sun: .82, cam: [60, 60],
+      text: 'The tiny Mouse quietly climbed up onto the Camel\u2019s hump. But instead of facing east, it sat facing west, towards the tall mountains.',
+      cast: [{ id: 'camel', k: [[0, .5]] }, { id: 'rat', ride: 'camel', k: [], flip: true, say: [.5, 'Hmm...'] }] },
+    { bg: 'mnHill', ch: 'First light', sun: .82, cam: [60, 90],
+      text: 'When the sun came up, its very first rays lit the tops of the western mountains. "I see the light!" squeaked the Mouse. The Mouse had seen it first, and won the first year!',
+      fx: [{ beams: 1 }], cast: [{ id: 'camel', k: [[0, .5]], say: [.7, 'What?!'] }, { id: 'rat', ride: 'camel', k: [], flip: true, say: [.3, 'I see the light!'], n: [.5, 1] }] },
+    { bg: 'mnHill', ch: 'The twelve years', sun: .5, cam: [120, 120], recap: 1,
+      text: 'So the Mouse leads the twelve years of the cycle: Mouse, Cow, Tiger, Hare, Dragon, Snake, Horse, Sheep, Monkey, Hen, Dog and Pig.',
+      cast: MN12.map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]], y: id === 'dragon' ? 'air' : '' })) },
+    { bg: 'mnCamp', ch: 'And the Camel?', cam: [0, 120],
+      text: 'And the Camel? Mongolian herders say that is why camels love to roll in the ashes thrown out of the ger: they are still trying to shake off that clever mouse!',
+      cast: [{ id: 'camel', k: [[0, .2], [1, .55]], say: [.5, 'Where is that mouse?'] }] }
+  ];
   // The Kazakh telling: who will see the sunrise first? The race east across the country is this game's own addition.
   const KZ12 = ['rat', 'ox', 'leopard', 'rabbit', 'snail', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'boar'];
   const SCENES_KZ = [
@@ -283,7 +314,7 @@ const STORYMODE = (() => {
       text: 'And the Camel? It had been so busy being proud that it was left without a year. Even so, Kazakhs honour the Camel, and another legend says it became a sacred animal.',
       cast: [{ id: 'camel', k: [[0, .2], [1, .5]], say: [.5, 'Oh dear...'] }] }
   ];
-  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : TELL.id === 'bo' ? SCENES_BO : SCENES);
+  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : TELL.id === 'bo' ? SCENES_BO : TELL.id === 'mn' ? SCENES_MN : SCENES);
 
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
@@ -430,5 +461,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();
