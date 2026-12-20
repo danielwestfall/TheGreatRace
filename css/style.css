@@ -323,3 +323,6 @@ html[data-home-tell=vn] .wlab b,html[data-home-tell=ko] .wlab b,html[data-home-t
 .savebox{background:rgba(255,250,240,.96);color:#3a2416;border-radius:16px;padding:12px 18px;margin-top:14px}
 .savebox h2{margin:0 0 4px;font-size:1.2em}
 #save-link{flex:1;min-width:220px;font:inherit;font-size:.85em;padding:7px 10px;border-radius:10px;border:2px solid #e8d2b2;background:#fff;color:#3a2416}
+.prose{max-width:820px;padding:10px 20px 50px;line-height:1.6}
+.prose h2{margin:26px 0 6px}.prose li{margin:4px 0}
+.prose code{background:#f3e6d2;padding:1px 6px;border-radius:6px;font-size:.9em;word-break:break-all}

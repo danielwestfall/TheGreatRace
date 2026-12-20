@@ -2,7 +2,7 @@
 // The same card drawing makes the site's social-media preview image (assets/og.png).
 const INVITE = (() => {
   // Where the public site lives (GitHub Pages). Invitation links and share previews point here.
-  const SITE_URL = 'https://danielwestfall.github.io/TheGreatRace/';
+  const SITE_URL = 'https://greatzodiacrace.com/';
   // Support the site: a red envelope (hongbao) button. Set url to a tip page (for example Ko-fi, Buy Me a Coffee,
   // GitHub Sponsors or Liberapay) to show it; while it is empty, no button appears.
   const SUPPORT = { url: '', label: 'Give the site a red envelope', note: 'A little lucky money helps pay for new tellings, art and fixes.' };
@@ -43,7 +43,7 @@ const INVITE = (() => {
   // The invitation link: the site with the sender's name and animals, so the site can greet the friend.
   function link(o) {
     const q = new URLSearchParams(); if (o.from) q.set('from', o.from.slice(0, 40)); if (o.animals && o.animals.length) q.set('a', o.animals.slice(0, 3).join(','));
-    return SITE_URL + (q.toString() ? '?' + q.toString() : '') + '#home';
+    return SITE_URL + '#home' + (q.toString() ? '!' + q.toString() : ''); // after #, so it never reaches the web host
   }
   return { draw, link, W, H, SITE_URL, SUPPORT };
 })();

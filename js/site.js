@@ -56,16 +56,23 @@
     prog.daily = prog.daily || {}; for (const [k, v] of Object.entries(o.y || {})) prog.daily[k] = Math.min(prog.daily[k] || 99, v);
   }
   let linkT = 0, saveCode = '';
+  // Everything after # stays in the browser: it is never sent to the web host. So the save code (and an
+  // invitation's name and animals) live there, after a '!': #play!s=CODE. The part before '!' is the page.
+  const routeOf = () => location.hash.slice(1).split('!')[0];
+  const hashParams = () => new URLSearchParams(location.hash.split('!')[1] || '');
+  function withCode() { if (!saveCode) return; const want = '#' + routeOf() + '!s=' + saveCode; if (location.hash !== want) try { history.replaceState(history.state, '', location.pathname + (FEST_Q ? '?fest=' + FEST_Q : '') + want); } catch (e) {} }
+  const FEST_Q = new URLSearchParams(location.search).get('fest') || '';
+  const INV0 = hashParams(); // an invitation's name and animals, read before the save code takes their place
   function saveLinkSoon() { clearTimeout(linkT); linkT = setTimeout(updateSaveLink, 300); }
   async function updateSaveLink() {
     try { saveCode = await encodeProg(); } catch (e) { return; }
-    const q = new URLSearchParams(location.search); q.set('s', saveCode);
-    try { history.replaceState(history.state, '', location.pathname + '?' + q.toString() + location.hash); } catch (e) {}
+    withCode();
     const el = document.getElementById('save-link'); if (el) el.value = saveUrl();
   }
-  const saveUrl = () => INVITE.SITE_URL + '?s=' + saveCode + '#home';
+  const saveUrl = () => INVITE.SITE_URL + '#home!s=' + saveCode;
   async function loadSaveFromUrl() {
-    const code = new URLSearchParams(location.search).get('s'); if (!code) return updateSaveLink();
+    const code = hashParams().get('s') || new URLSearchParams(location.search).get('s'); // (older links had it after ?)
+    if (!code) return updateSaveLink();
     try { const o = await decodeProg(code); mergeProg(o); try { localStorage.setItem('gr-progress', JSON.stringify(prog)); } catch (e) {} if (typeof route === 'function') route(); } catch (e) { /* an old or damaged link: keep what is here */ }
     updateSaveLink();
   }
@@ -123,9 +130,10 @@
     window.scrollTo(0, 0);
   }
   function route() {
-    const h = location.hash.slice(1);
+    const h = routeOf(); setTimeout(withCode, 0);
     if (!h) return show('home');
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') setTimeout(() => { const e = document.getElementById('nostory'); e && e.scrollIntoView(); }, 30); return; }
+    if (h === 'privacy') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); return show('privacy'); }
     if (h === 'invite') { renderInvite(); return show('invite'); }
     if (h === 'stickers') { renderStickers(); return show('stickers'); }
     if (h === 'custom') { TELL.clearCustom(); refreshAll(); renderCustom(); return show('custom'); }
@@ -275,7 +283,7 @@
   document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.inv-form')) drawInvite(); });
   // A friend arriving from an invitation link is greeted on the home page.
   function inviteGreeting() {
-    const q = new URLSearchParams(location.search), from = (q.get('from') || '').slice(0, 40), ids = (q.get('a') || '').split(',').filter(id => CUSTOM.pool()[id]).slice(0, 3);
+    const hp = INV0, qq = new URLSearchParams(location.search), q = hp.get('from') || hp.get('a') ? hp : qq, from = (q.get('from') || '').slice(0, 40), ids = (q.get('a') || '').split(',').filter(id => CUSTOM.pool()[id]).slice(0, 3);
     if (!from && !ids.length) return;
     const box = document.createElement('div'); box.className = 'invited wrap';
     box.innerHTML = '<p>' + ids.map(id => pc(id)).join('') + '<b>' + (from ? esc(from) + ' invited you to The Great Race!' : 'You\u2019re invited to The Great Race!') + '</b> ' + (ids.length ? 'Their animals: ' + ids.map(id => esc(CUSTOM.pool()[id].a.name)).join(', ') + '. ' : '') + '<a class="btn sm-btn" href="#play">Start racing</a> <a class="btn ghost sm-btn" href="#finder">Find your animal</a></p>';
@@ -286,6 +294,9 @@
   document.addEventListener('click', e => { if (e.target.id === 'save-copy') { const u = saveUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { e.target.textContent = 'Copied!'; setTimeout(() => { e.target.textContent = 'Copy my save link'; }, 1600); }).catch(() => prompt('Copy your save link:', u)); } });
   // red-envelope support button (shown only when a tip page is set in js/invite.js)
   { const S = INVITE.SUPPORT, el = $('#support'); if (el && S.url) { el.hidden = false; el.innerHTML = '<a class="hongbao" href="' + esc(S.url) + '" target="_blank" rel="noopener"><span class="env" aria-hidden="true">\u798f</span>' + esc(S.label) + '</a> <span class="small">' + esc(S.note) + '</span>'; } }
+  // delete everything this game keeps on this device
+  document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
+    for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); try { history.replaceState(null, '', location.pathname + '#home'); } catch (e2) {} location.reload(); });
   // ---- back up and restore progress (everything is kept in this browser; there is no account)
   const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang'];
   document.addEventListener('click', e => {
@@ -557,7 +568,7 @@
     $('#w-pause').textContent = 'Pause';
     STORYMODE.start($('#scv'), { scene: (i, n) => { $('#watch-text').textContent = 'Page ' + (i + 1) + ' of ' + n; }, end: storyEnd });
   }
-  function leaveWatch() { STORYMODE.stop(); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (location.hash === '#watch') history.replaceState(null, '', '#play'); renderPick(); }
+  function leaveWatch() { STORYMODE.stop(); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); renderPick(); }
   function storyEnd() {
     $('#ov').innerHTML = '<div class="book"><h2>The end</h2><p>' + (TELL.T.id === 'cn' ? 'That is the legend of the Great Race and the twelve animals of the Chinese zodiac.' : 'That is the ' + esc(TELL.T.name) + ' of the twelve animals.' + (TELL.T.id === 'buddha' ? '' : ' The race is told our way, and the Sources page says which parts come from the tradition.')) + '</p><p class="row"><button class="btn" id="s-play">Play the race</button> <button class="btn ghost" id="s-again">Watch again</button> <a class="btn ghost" href="#finder">Find your animal</a></p></div>';
     $('#ov').hidden = false; $('#s-play').focus();
@@ -650,7 +661,7 @@
   // Switching goat / sheep / ram redraws every page that shows its name or picture, in place.
   TELL.on(() => { refreshAll(); if (pick && !byId(pick)) { pick = null; if (!(window.GAME && GAME.state && !GAME.state.done)) $('#ov').hidden = true; } prog.picked = TELL.id; homeIdx = Math.max(0, HT.findIndex(t => t.id === TELL.id)); renderHome(); paintPortraits(); paintScenes(); });
   YANG.on(f => {
-    const h = location.hash.slice(1);
+    const h = routeOf();
     renderHome();
     if (h === 'goat') renderAnimal(byId('goat'));
     if (h === 'play' && !$('#pick').hidden) renderPick();
@@ -701,11 +712,11 @@
   document.addEventListener('pointerdown', e => { if (paused && GAME.state && e.target.closest && e.target.closest('#stage canvas')) { paused = false; GAME.pause(false); } });
   addEventListener('pointerdown', () => AUDIO.init(), { once: true });
   // stage cards on/off, remembered between visits
-  const setGhost = on => { GAME.opts.ghostOn = on; try { localStorage.setItem('gr-ghost-on', on ? 'on' : 'off'); } catch (e) {} $$('.opt-ghost').forEach(c => { c.checked = on; }); };
-  try { setGhost(localStorage.getItem('gr-ghost-on') !== 'off'); } catch (e) { setGhost(true); }
+  const setGhost = (on, keep = true) => { GAME.opts.ghostOn = on; if (keep) try { localStorage.setItem('gr-ghost-on', on ? 'on' : 'off'); } catch (e) {} $$('.opt-ghost').forEach(c => { c.checked = on; }); };
+  try { setGhost(localStorage.getItem('gr-ghost-on') !== 'off', false); } catch (e) { setGhost(true, false); }
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-ghost')) setGhost(e.target.checked); });
-  const setCards = on => { GAME.opts.cards = on; try { localStorage.setItem('gr-cards', on ? 'on' : 'off'); } catch (e) {} $$('.opt-cards').forEach(c => { c.checked = on; }); };
-  try { setCards(localStorage.getItem('gr-cards') !== 'off'); } catch (e) { setCards(true); }
+  const setCards = (on, keep = true) => { GAME.opts.cards = on; if (keep) try { localStorage.setItem('gr-cards', on ? 'on' : 'off'); } catch (e) {} $$('.opt-cards').forEach(c => { c.checked = on; }); };
+  try { setCards(localStorage.getItem('gr-cards') !== 'off', false); } catch (e) { setCards(true, false); }
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-cards')) setCards(e.target.checked); });
   document.addEventListener('click', e => { if (e.target.id === 'cards-off') { setCards(false); const c = $('#cont'); c && c.click(); } });
   addEventListener('hashchange', route);
