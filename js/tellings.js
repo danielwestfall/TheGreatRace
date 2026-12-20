@@ -755,7 +755,7 @@ const DAI_STORY = {
 
 // ---------- Sources, footnotes and open questions for every telling ----------
 // Shown on the Sources page, telling cards and animal pages. Readers can suggest corrections and sources.
-const FEEDBACK = { email: '', issues: 'https://github.com/danielwestfall/TheGreatRace/issues/new' };
+const FEEDBACK = { email: 'Dwwestfall@protonmail.com', issues: 'https://github.com/danielwestfall/TheGreatRace/issues/new' };
 const SOURCES = {
   cn: { src: [['Asia for Educators, Columbia University: The Chinese Zodiac Cycle', 'https://afe.easia.columbia.edu/special/china_general_zodiac.htm'], ['South China Morning Post: How the 12 Chinese zodiac animals were chosen', 'https://www.scmp.com/lifestyle/chinese-zodiac/article/3295998/how-12-chinese-zodiac-animals-were-chosen-and-put-order-and-why-theres-no-cat']],
     gaps: ['There are many versions of the race. Details such as how the Cat lost its place, or why the Dragon was late, differ between tellings.'] },
