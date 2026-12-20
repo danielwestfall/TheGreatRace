@@ -197,7 +197,7 @@ html[data-telling=vn] .han{font-family:Fredoka,Nunito,sans-serif}
 html[data-fest=cn] header.top::after,html[data-fest=vn] header.top::after{content:"";display:block;height:34px;background-repeat:repeat-x;background-size:68px 34px}
 html[data-fest=cn] header.top::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 34'%3E%3Cpath d='M0 2Q34 14 68 2' stroke='%23f2b822' fill='none' stroke-width='1.5'/%3E%3Cline x1='34' y1='8' x2='34' y2='12' stroke='%23f2b822'/%3E%3Cellipse cx='34' cy='20' rx='9' ry='8' fill='%23e0262e'/%3E%3Crect x='30' y='11' width='8' height='2' fill='%23f2b822'/%3E%3Crect x='30' y='27' width='8' height='2' fill='%23f2b822'/%3E%3C/svg%3E")}
 html[data-fest=vn] header.top::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 34'%3E%3Cpath d='M0 6Q20 16 40 8T68 10' stroke='%236a3a2a' fill='none' stroke-width='2'/%3E%3Cg fill='%23f6d03a'%3E%3Ccircle cx='12' cy='11' r='4'/%3E%3Ccircle cx='46' cy='8' r='4'/%3E%3C/g%3E%3Cg fill='%23f4a0b8'%3E%3Ccircle cx='28' cy='13' r='4'/%3E%3Ccircle cx='60' cy='12' r='4'/%3E%3C/g%3E%3C/svg%3E")}
-.hub .lat{font:700 24px Fredoka,sans-serif}
+.hub .lat{font:700 clamp(15px,2vw,22px) Fredoka,Nunito,sans-serif;white-space:normal}
 .tell h2{color:var(--ink)}
 .tell .small,.other .small{color:#5a4a42}
 .tell .small b,.tell b{color:#2a1712}
@@ -205,3 +205,13 @@ html[data-fest=vn] header.top::after{background-image:url("data:image/svg+xml,%3
 html[data-fest=jp] header.top::after{content:"";display:block;height:34px;background-repeat:repeat-x;background-size:90px 34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 34'%3E%3Cpath d='M0 4Q45 16 90 4' stroke='%23d8c08a' fill='none' stroke-width='4'/%3E%3Cpath d='M30 10l3 6-3 4 3 6h-2l-3-6 3-4-3-6z' fill='%23fff'/%3E%3Cpath d='M60 10l3 6-3 4 3 6h-2l-3-6 3-4-3-6z' fill='%23fff'/%3E%3C/svg%3E")}
 html[data-telling=ko] .han{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",Nunito,sans-serif;font-weight:700}
 html[data-fest=ko] header.top::after{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#e0306a 0 24px,#f2b822 24px 48px,#3ab86a 48px 72px,#2a8ad8 72px 96px,#ffffff 96px 120px,#8a4ad8 120px 144px)}
+/* home: page through the tellings */
+.tnav{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tarrow{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:700 30px/1 Fredoka,sans-serif;cursor:pointer;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.tarrow:hover{background:var(--gold);color:#3a1a00}
+.tnav-mid{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.tnav-mid b{font:600 20px Fredoka,sans-serif;color:#ffe08a}
+.tdots{display:flex;gap:5px}.tdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}.tdots i.soon{background:rgba(255,255,255,.18)}.tdots i.on{background:#ffe08a;transform:scale(1.3)}
+.spoke .pt.miss{display:grid;place-items:center;color:#7a4a2a;font:700 clamp(16px,2.4vw,26px) Fredoka,sans-serif}
+html[data-home-tell=vn] .spoke b,html[data-home-tell=ko] .spoke b,html[data-home-tell=th] .spoke b,html[data-home-tell=tai] .spoke b,html[data-home-tell=kz] .spoke b,html[data-home-tell=mn] .spoke b,html[data-home-tell=bo] .spoke b{font-family:Nunito,sans-serif;font-weight:700}
+#nextyear .nat{color:#ffe08a}
