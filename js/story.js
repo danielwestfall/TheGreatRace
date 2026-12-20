@@ -184,7 +184,44 @@ const STORYMODE = (() => {
     text: KO_TXT.reduce((t, [a, b]) => t.replace(a, b), sc.text),
     cast: sc.cast && sc.cast.map(m => Object.assign({}, m, { id: m.id === 'goat' ? 'sheep' : m.id }))
   }));
-  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : SCENES);
+  // The Kazakh telling: who will see the sunrise first? The race east across the country is this game's own addition.
+  const KZ12 = ['rat', 'ox', 'leopard', 'rabbit', 'snail', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'boar'];
+  const SCENES_KZ = [
+    { bg: 'kzSteppe', ch: 'Who will lead the years?', cam: [0, 40],
+      text: 'Long ago, the animals could not agree who should lead the count of years. At last they decided: whoever saw the sunrise first would be first, and the others would follow in turn.',
+      cast: KZ12.map((id, i) => ({ id, k: [[0, .05 + i * .075]], say: i === 2 ? [.3, 'It should be me!'] : i === 6 ? [.55, 'No, me!'] : undefined })).concat([{ id: 'camel', k: [[0, .96]] }]) },
+    { bg: 'kzSteppe', ch: 'The proud Camel', cam: [40, 60],
+      text: 'The Camel laughed. "I am the tallest of all of you. I will surely see the sun first!" The tiny Mouse said nothing. It had an idea.',
+      cast: [{ id: 'camel', k: [[0, .6]], say: [.15, 'I am the tallest!'] }, { id: 'rat', k: [[0, .3]], say: [.6, 'Hmm...'] }] },
+    { bg: 'kzCharyn', ch: 'Before dawn', cam: [0, 420],
+      text: 'In our story, the animals hurry east in the dark before dawn to meet the sun, past the red towers of Charyn Canyon. The Mouse quietly climbs onto the Camel\u2019s back.',
+      cast: [{ id: 'camel', k: [[0, .1], [1, .8]] }, { id: 'rat', ride: 'camel', k: [], say: [.5, 'Shh...'] }, { id: 'leopard', k: [[0, -.1], [1, .66]] }, { id: 'horse', k: [[0, -.25], [1, .55]] }] },
+    { bg: 'kzIli', ch: 'The Ili River', cam: [0, 380],
+      text: 'They came to the wide Ili River. Kazakhs tell another legend about this river: a khan drove all the animals into the Ili, and the first twelve to swim across gave their names to the years.',
+      fx: [{ swirl: .5 }], cast: [{ id: 'camel', k: [[0, .1], [1, .75]] }, { id: 'rat', ride: 'camel', k: [] }, { id: 'dog', y: 'swim', k: [[0, -.1], [1, .6]], say: [.4, 'Splash!'] }, { id: 'snake', y: 'swim', k: [[0, -.2], [1, .5]] }, { id: 'ox', y: 'swim', k: [[0, -.3], [1, .42]] }] },
+    { bg: 'kzTianshan', ch: 'Into the mountains', cam: [0, 400],
+      text: 'Up through the snowy spruce forests of the Tian Shan they climbed. The Snow Leopard bounded from rock to rock, and the Snail crept on, slowly but steadily.',
+      fx: [{ snow: .5 }], cast: [{ id: 'leopard', y: 'hop', k: [[0, -.05], [1, .85]], say: [.3, 'Wheee!'] }, { id: 'rabbit', y: 'hop', k: [[0, -.2], [1, .7]] }, { id: 'snail', k: [[0, .2], [1, .4]], say: [.6, 'Slow and steady...'] }] },
+    { bg: 'kzAul', ch: 'The yurt camp', cam: [0, 420],
+      text: 'They hurried past a yurt camp on the summer pasture, where families were frying baursak, little golden puffs of dough, ready for the new year.',
+      cast: [{ id: 'horse', k: [[0, -.05], [1, .85]] }, { id: 'sheep', k: [[0, -.15], [1, .7]] }, { id: 'monkey', k: [[0, -.25], [1, .6]] }, { id: 'hen', k: [[0, -.35], [1, .5]] }, { id: 'boar', k: [[0, -.5], [1, .38]], say: [.6, 'Mmm, baursak!'] }] },
+    { bg: 'kzRidge', ch: 'Waiting for the sun', sun: .82, cam: [0, 60],
+      text: 'At last everyone stood on the ridge, facing east, waiting. The Camel stood tall and proud, staring at the sky.',
+      cast: [{ id: 'camel', k: [[0, .5]], say: [.3, 'Any moment now...'] }, { id: 'rat', ride: 'camel', k: [] }, { id: 'ox', k: [[0, .28]] }, { id: 'leopard', k: [[0, .16]] }, { id: 'horse', k: [[0, .04]] }] },
+    { bg: 'kzRidge', ch: 'Sunrise', sun: .82, cam: [60, 80],
+      text: 'But the clever Mouse had climbed right up onto the Camel\u2019s head. The very first ray of sunlight reached it before anyone else. "I see the sun!" squeaked the Mouse. The Mouse was first!',
+      cast: [{ id: 'camel', k: [[0, .46]], say: [.75, 'What?!'] }, { id: 'rat', ride: 'camel', until: .3, y: 'leap', k: [[.3, .5], [.6, .64]], say: [.35, 'I see the sun!'], n: [.6, 1] }] },
+    { bg: 'kzRidge', ch: 'One by one', sun: .82, cam: [80, 120],
+      text: 'Then, one by one, the others saw the sun: the Cow, the Snow Leopard, the Hare, the Snail, the Snake, the Horse, the Sheep, the Monkey, the Hen, the Dog and the Boar.',
+      cast: KZ12.slice(1).map((id, i) => ({ id, y: id === 'rabbit' ? 'hop' : '', k: [[i * .05, -.15], [.4 + i * .05, .7 - i * .055]] })) },
+    { bg: 'kzRidge', ch: 'The twelve years', sun: .5, cam: [120, 120], recap: 1,
+      text: 'So the twelve animals each gave their name to a year of the mushel, the 12-year cycle: Mouse, Cow, Snow Leopard, Hare, Snail, Snake, Horse, Sheep, Monkey, Hen, Dog and Boar.',
+      cast: KZ12.map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]] })) },
+    { bg: 'kzRidge', ch: 'And the Camel?', sun: .82, cam: [120, 160],
+      text: 'And the Camel? It had been so busy being proud that it was left without a year. Even so, Kazakhs honour the Camel, and another legend says it became a sacred animal.',
+      cast: [{ id: 'camel', k: [[0, .2], [1, .5]], say: [.5, 'Oh dear...'] }] }
+  ];
+  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : SCENES);
 
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
@@ -224,6 +261,7 @@ const STORYMODE = (() => {
     if (river) { const g = c.createLinearGradient(0, WS, 0, 400); g.addColorStop(0, '#4f9bc2'); g.addColorStop(1, '#1f5f86'); c.fillStyle = g; c.fillRect(camX, WS - 4, W, 120); }
     else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang' || sc.bg === 'jpAlps' || sc.bg === 'koSeorak') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
     else SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, false);
+    if (sc.sun != null) SCENE.sunrise(c, camX + sc.sun * W - 60, now);
     if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
     for (const sx of sc.stones || []) { const x = camX + sx * W; c.fillStyle = '#a49e94'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 30, GY + 6, 60, 40, 12); c.fill(); c.stroke(); }
     for (const f of sc.fx || []) if (f.basket) basket(camX + f.basket * W, GY);
@@ -285,7 +323,7 @@ const STORYMODE = (() => {
     for (const e of list) if (e.m.say && k >= e.m.say[0] && k < e.m.say[0] + .3) bubble(e.x, e.y - (e.m.id === 'ox' || e.m.id === 'horse' ? 74 : 60), e.m.say[1]);
     caption(sc, k);
   }
-  const byName = id => { const a = id === 'cat' ? CN.cat : ANIMALS.find(a => a.id === id); return a ? (a.short || a.name) : id; };
+  const byName = id => { const X = TELL.T.extra, a = id === 'cat' ? CN.cat : X && X.id === id ? X : ANIMALS.find(a => a.id === id); return a ? (a.short || a.name) : id; };
   function basket(x, y) { // a bamboo steamer full of dumplings
     c.fillStyle = '#d8b068'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; c.beginPath(); c.roundRect(x - 22, y - 18, 44, 18, 4); c.fill(); c.stroke();
     c.strokeStyle = 'rgba(120,80,30,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 22, y - 9); c.lineTo(x + 22, y - 9); c.stroke();
@@ -330,5 +368,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

@@ -14,7 +14,7 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 | Lanna and Dai | planned | Elephant for Pig | April new year | Pi Mai Mueang / Water-Splashing Festival |
 | Tibetan | planned | Hare, Bird; Iron for Metal; male and female years; the Cat must wash its face | Losar (needs a date table) | Losar |
 | Mongolian | planned | Cow, Hen; the Camel and the Mouse | Tsagaan Sar (needs a date table) | Tsagaan Sar |
-| Kazakh | planned | Snow Leopard, Snail, Hen, Boar; "who sees the sunrise first" | Nauryz, March 22 | Nauryz, March 21–23 |
+| Kazakh | ready | Snow Leopard, Snail, Hen, Boar; "who sees the sunrise first" | Nauryz, March 22 | Nauryz, March 21–23 |
 | Tamu (Gurung) | planned | Garuda, Deer, Cat, Bird | Tamu Lhosar, 15 Poush (~Dec 30) | Tamu Lhosar |
 | The Buddha's gathering | planned | A different frame: the Buddha's farewell, not a race | Calendar of the teller | — |
 
@@ -52,10 +52,12 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 - Mongolian: Cow and Hen. Mongolian and Kazakh tales share the Camel and Mouse story.
 - Needs: Losar and Tsagaan Sar date tables (they can be a month after Chinese New Year), and the birthday finder shows a caution until then.
 
-### Kazakh
-- Mouse, Cow, Snow leopard (barys), Hare, Snail (ulu), Snake, Horse, Sheep, Monkey, Hen, Dog, Boar. The cycle is called mushel.
-- Story: whoever sees the sunrise first begins the cycle. The proud Camel trusts its height; the Mouse climbs onto its hump and sees the sun first; the Camel is left without a year. This can be a short new race: a sunrise race across the steppe.
-- New sprites: `leopard`, `snail`, `hen`, `boar`, `camel`. Stages: the steppe at dawn · Charyn Canyon · an Altai river · the Tian Shan · a yurt camp · the sunrise ridge.
+### Kazakh (ready)
+- Mouse, Cow, Snow leopard (barys), Hare, Snail (ulu), Snake, Horse, Sheep, Monkey, Hen, Dog, Boar. The cycle is called mushel. Mushel ages (13, 25, 37, 49...) are shown on the animal pages and in the birthday finder.
+- Story ("How Animals Met the Sun"): whoever sees the sunrise first begins the count of years. The proud Camel trusts its height; the Mouse climbs onto the Camel's head (not its hump, per azh.kz) and sees the sun first; the others see it in turn; the Camel is left without a year. The Ili River stage mentions the second legend (a khan drives the animals into the Ili and the first twelve across name the years).
+- In the game the Camel races as a 13th animal, carries the Mouse, stops on the ridge to stare at the sky, and is never placed ("No year"). The race east across the country is the game's own addition, and story mode says so ("In our story...").
+- No five elements: the finder and intro say so, and the five powers are offered as "bonus powers".
+- Sprites: `leopard`, `snail`, `hen`, `camel` (Bactrian), with a triangular tumar amulet in place of the Chinese knot. Stages: the steppe at dawn · Charyn Canyon · the Ili River · the Tian Shan · a yurt camp (aul) · the sunrise ridge. Collectibles are baursak.
 - Year starts at Nauryz, March 22.
 
 ### Tamu (Gurung)
@@ -72,7 +74,8 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 
 1. ~~Japanese~~ done.
 2. ~~Korean~~ done.
-3. Kazakh, with the sunrise race (five new sprites) — next.
+3. ~~Kazakh~~ done.
+4. Thai — next.
 4. Thai, then Lanna and Dai.
 5. Tamu, after cultural review.
 6. Tibetan and Mongolian, after date tables are added.

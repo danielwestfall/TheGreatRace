@@ -22,7 +22,12 @@ const PLUSH = (() => {
     cat:    { c:'#e9a45c', c2:'#fff6ea', bw:16, bh:11, hr:15, leg:7, ear:'cat', tail:'stripe', stripes:1, nose:'#f08aa0', s:.9 },
     snake:  { c:'#5fb04a', c2:'#f3e27a', s:1 },
     dragon: { c:'#d8332a', c2:'#ffd24a', s:1.15 },
-    rooster:{ c:'#f4efe4', c2:'#e8542b', s:.95 }
+    rooster:{ c:'#f4efe4', c2:'#e8542b', s:.95 },
+    // Kazakh telling: the Snow Leopard (barys), the Snail (ulu), the Hen (tauyq) and the Bactrian Camel (tuye)
+    leopard:{ c:'#e6e1d6', c2:'#fbf8f1', bw:21, bh:12, hr:15, leg:8, ear:'round', tail:'thick', rosettes:1, s:1.05 },
+    snail:  { c:'#d9b48a', c2:'#f2dcb8', shell:'#c8742e', s:1 },
+    hen:    { c:'#c98a4a', c2:'#e0262e', s:.88 },
+    camel:  { c:'#c9a06a', c2:'#ead2a8', s:1.25 }
   };
   const SEAM = 'rgba(60,30,20,.35)';
   const OUTLINE = '#2a1712';
@@ -32,7 +37,7 @@ const PLUSH = (() => {
   P.vcat = P.cat;
   // Element looks: a soft glow behind the toy, a little badge, and something drifting around it.
   const EL_LOOK = { Wood: { c: '#4fae4a', han: '木' }, Fire: { c: '#ff5a2a', han: '火' }, Earth: { c: '#c8923a', han: '土' }, Metal: { c: '#e8c45a', han: '金' }, Water: { c: '#3a8ad8', han: '水' } };
-  const hgt = p => (p.hr ? p.leg + p.bh * 2 + p.hr : 40) * p.s;
+  const hgt = p => (p.hr ? p.leg + p.bh * 2 + p.hr : p === P.camel ? 80 : 40) * p.s;
   function aura(c, el, p, t, flip) {
     const L = EL_LOOK[el], h = hgt(p), cy = -h * .55, R = h * .85 + 10;
     const g = c.createRadialGradient(0, cy, R * .2, 0, cy, R); g.addColorStop(0, L.c + '55'); g.addColorStop(1, L.c + '00');
@@ -67,6 +72,9 @@ const PLUSH = (() => {
   }
   function cheek(c, x, y, r) { ell(c, x, y, r, r * .7, 'rgba(255,110,120,.35)'); }
   function knot(c, x, y) { // little red Chinese knot charm with a gold tassel
+    if (typeof TELL !== 'undefined' && TELL.id === 'kz') { // a tumar: a small triangular Kazakh amulet with a tassel
+      c.fillStyle = '#c8102e'; c.strokeStyle = '#ffcc3a'; c.lineWidth = .9; c.beginPath(); c.moveTo(x - 4.5, y - 2.5); c.lineTo(x + 4.5, y - 2.5); c.lineTo(x, y + 4); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = '#2a7ac8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x, y + 9); c.stroke(); return; }
     c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillStyle = '#d2141e'; c.fillRect(-3.2, -3.2, 6.4, 6.4);
     c.strokeStyle = '#ffcc3a'; c.lineWidth = .8; c.strokeRect(-1.6, -1.6, 3.2, 3.2); c.restore();
     c.strokeStyle = '#ffcc3a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x, y + 9); c.stroke();
@@ -88,6 +96,8 @@ const PLUSH = (() => {
     if (p.tail === 'tuft') { c.strokeStyle = p.c; c.lineWidth = 3; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx - 10, ty + 2, tx - 12, ty + 12); c.stroke(); ell(c, tx - 12, ty + 14, 4, 5, '#3a2416'); }
     if (p.tail === 'stripe') { c.strokeStyle = p.c; c.lineWidth = 6; c.beginPath(); c.moveTo(tx + 2, ty); c.quadraticCurveTo(tx - 16, ty - 4, tx - 18, ty - 20 + Math.sin(t * 5) * 3); c.stroke();
       c.strokeStyle = '#3a2416'; c.lineWidth = 6; c.setLineDash([3, 5]); c.stroke(); c.setLineDash([]); }
+    if (p.tail === 'thick') { const wv = Math.sin(t * 4) * 3; c.strokeStyle = p.c; c.lineWidth = 9; c.beginPath(); c.moveTo(tx + 3, ty); c.bezierCurveTo(tx - 20, ty + 4, tx - 30, ty - 6, tx - 28, ty - 24 + wv); c.stroke();
+      c.fillStyle = '#4a4440'; for (const [k, dx, dy] of [[.3, -11, 0], [.6, -22, -6], [.85, -28, -16]]) ell(c, tx + dx, ty + dy + wv * k, 2.6, 2.2, '#4a4440'); ell(c, tx - 28, ty - 24 + wv, 4.6, 4.6, '#4a4440'); }
     if (p.tail === 'puff') { ell(c, tx, ty - 2, 6, 6, soft(c, tx, ty - 2, 6, '#ffffff')); }
     if (p.tail === 'mane') { c.strokeStyle = p.mane; c.lineWidth = 7; c.beginPath(); c.moveTo(tx + 2, ty - 2); c.quadraticCurveTo(tx - 14, ty + Math.sin(t * 8) * 4, tx - 16, ty + 16); c.stroke(); }
     if (p.tail === 'curl') { c.strokeStyle = p.c; c.lineWidth = p.snout ? 2.5 : 4; c.beginPath(); c.arc(tx - 6, ty - 6, 6, .5, Math.PI * 1.9); c.stroke(); }
@@ -103,6 +113,7 @@ const PLUSH = (() => {
     if (p.wool) { const wr = p.bh * .46; for (let a = Math.PI * .92; a <= Math.PI * 2.09; a += Math.PI / 7) { const wx = Math.cos(a) * p.bw * .9, wy = by + Math.sin(a) * p.bh * .88; ell(c, wx, wy, wr, wr, soft(c, wx, wy, wr, p.c)); } }
     ell(c, p.bw * .2, by + p.bh * .35, p.bw * .55, p.bh * .5, mix(p.c2, p.c, .25));
     if (p.stripes) { c.strokeStyle = '#3a2416'; c.lineWidth = 2.6; c.lineCap = 'round'; for (let i = -2; i <= 1; i++) { c.beginPath(); c.moveTo(i * 7, by - p.bh * .95); c.quadraticCurveTo(i * 7 - 3, by - p.bh * .4, i * 7 + 1, by - p.bh * .1); c.stroke(); } }
+    if (p.rosettes) { c.strokeStyle = '#4a4440'; c.lineWidth = 1.6; for (const [dx, dy, r] of [[-.6, -.35, 3.4], [-.25, -.6, 3], [.1, -.4, 3.4], [.42, -.62, 2.6], [-.5, .1, 2.8], [.3, -.05, 2.4]]) { c.beginPath(); c.arc(p.bw * dx, by + p.bh * dy, r, .3, 5.6); c.stroke(); ell(c, p.bw * dx, by + p.bh * dy, 1, 1, '#4a4440'); } }
     if (p.spot) ell(c, -p.bw * .35, by - p.bh * .3, 6, 5, '#8a5a2e');
     if (p.bristle) { c.fillStyle = mix(p.c, '#000', .3); c.beginPath(); c.moveTo(-p.bw * .8, by - p.bh * .6); for (let i = 0; i <= 8; i++) { const xx = -p.bw * .8 + i * p.bw * .19; c.lineTo(xx, by - p.bh * (.95 + (i % 2) * .22)); } c.lineTo(p.bw * .7, by - p.bh * .6); c.closePath(); c.fill(); }
     seam(c, [-p.bw * .9, by + 2, 0, by - p.bh * .35, p.bw * .7, by + 3]);
@@ -137,6 +148,7 @@ const PLUSH = (() => {
         for (let i = 0; i < N; i++) { const k0 = i / N, k1 = (i + 1) / N; c.lineWidth = r * .42 * (1 - k0 * .6) * wk; c.beginPath();
           for (const k of [k0, k1]) { const a = -Math.PI * .45 - k * Math.PI * 1.75, R = r * .58 * (1 - k * .62); c[k === k0 ? 'moveTo' : 'lineTo'](cx + Math.cos(a) * R, cy + Math.sin(a) * R); } c.stroke(); } }
       c.strokeStyle = 'rgba(110,80,40,.45)'; c.lineWidth = .9; for (let k = .08; k < .8; k += .12) { const a = -Math.PI * .45 - k * Math.PI * 1.75, R = r * .58 * (1 - k * .62), w = r * .2 * (1 - k * .6); c.beginPath(); c.moveTo(cx + Math.cos(a) * (R - w), cy + Math.sin(a) * (R - w)); c.lineTo(cx + Math.cos(a) * (R + w), cy + Math.sin(a) * (R + w)); c.stroke(); } }
+    if (p.rosettes) for (const [dx, dy] of [[-.1, -.65], [.15, -.75], [-.35, -.4], [.05, -.48]]) ell(c, hx + r * dx, hy + r * dy, 1.5, 1.4, '#4a4440');
     if (p.face) ell(c, hx + r * .25, hy + r * .1, r * .7, r * .72, p.c2);
     if (p.ear === 'floppy') { ell(c, hx - r * .55, hy + r * .05, r * .32, r * .62, '#9a6232', .35); }
     // muzzle
@@ -233,23 +245,76 @@ const PLUSH = (() => {
     knot(c, nx0 - 4, ny0 + 9);
   }
 
-  function rooster(c, p, t, st) {
+  function rooster(c, p, t, st, hen) {
     const ph = st.run ? t * 16 : 0, bob = st.run ? -Math.abs(Math.sin(ph)) * 2 : 0;
     c.strokeStyle = '#f0b429'; c.lineWidth = 3; c.lineCap = 'round';
     for (const s of [1, -1]) { c.beginPath(); c.moveTo(-2 + s * 3, -12 + bob); c.lineTo(-2 + s * 3 + Math.sin(ph) * s * 5, 0); c.stroke(); }
-    const fan = ['#1f5a46', '#2b3f8a', '#c2412a', '#1f5a46'];
-    fan.forEach((f, i) => ell(c, -16, -30 + bob, 6, 16, f, -1.1 + i * .3));
+    const fan = hen ? ['#7a4a22', '#5a3418', '#7a4a22'] : ['#1f5a46', '#2b3f8a', '#c2412a', '#1f5a46'];
+    fan.forEach((f, i) => hen ? ell(c, -15, -26 + bob, 5, 9, f, -1.3 + i * .35) : ell(c, -16, -30 + bob, 6, 16, f, -1.1 + i * .3));
     const by = -24 + bob;
-    ell(c, 0, by, 16, 14, soft(c, 0, by, 16, '#f6c35a'));
-    ell(c, -2, by + 2, 10, 7, soft(c, -2, by + 2, 10, '#e8542b'), -.2);
+    ell(c, 0, by, 16, 14, soft(c, 0, by, 16, hen ? p.c : '#f6c35a'));
+    ell(c, -2, by + 2, 10, 7, soft(c, -2, by + 2, 10, hen ? '#8e5a2c' : '#e8542b'), -.2);
+    if (hen) { c.strokeStyle = 'rgba(90,50,20,.5)'; c.lineWidth = 1; for (const [dx, dy] of [[-8, -6], [-3, -9], [3, -7], [6, 4], [-10, 6]]) { c.beginPath(); c.arc(dx, by + dy, 2.2, .2, 2.9); c.stroke(); } }
     seam(c, [-12, by + 4, 0, by - 6, 12, by + 4]);
     const hx = 11, hy = by - 16;
-    ell(c, hx, hy, 11, 11, soft(c, hx, hy, 11, p.c));
-    for (let i = 0; i < 3; i++) ell(c, hx - 5 + i * 5, hy - 12, 4, 5, '#e0262e');
+    ell(c, hx, hy, 11, 11, soft(c, hx, hy, 11, hen ? mix(p.c, '#ffffff', .15) : p.c));
+    if (hen) for (let i = 0; i < 2; i++) ell(c, hx - 1 + i * 4, hy - 11, 3, 3.4, '#e0262e');
+    else for (let i = 0; i < 3; i++) ell(c, hx - 5 + i * 5, hy - 12, 4, 5, '#e0262e');
     c.fillStyle = '#f0b429'; c.beginPath(); c.moveTo(hx + 9, hy - 2); c.lineTo(hx + 17, hy + 1); c.lineTo(hx + 9, hy + 4); c.fill();
-    ell(c, hx + 8, hy + 8, 3, 4, '#e0262e');
+    ell(c, hx + 8, hy + 8, hen ? 2 : 3, hen ? 2.6 : 4, '#e0262e');
     eye(c, hx + 3, hy - 3, 2.4, st.blink); cheek(c, hx + 1, hy + 4, 3);
     knot(c, hx - 8, hy + 10);
+  }
+
+  // The Snail: a soft body that ripples along, eye stalks, and a big spiral shell.
+  function snail(c, p, t, st) {
+    const w = st.run ? t * 8 : t * 1.5, str = st.run ? Math.sin(w) * 2.5 : 0;
+    c.beginPath(); c.moveTo(-26, 0); c.quadraticCurveTo(-30, -9, -18, -10); c.lineTo(14 + str, -12); c.quadraticCurveTo(26 + str, -14, 28 + str, -4); c.quadraticCurveTo(28 + str, 0, 20, 0); c.closePath();
+    c.fillStyle = soft(c, 0, -6, 26, p.c); c.fill();
+    ell(c, 0, -2, 22, 2.4, mix(p.c, '#000', .12));
+    // eye stalks
+    c.strokeStyle = p.c; c.lineWidth = 3.2; c.lineCap = 'round';
+    for (const [bx, ex, ey] of [[20, 24, -30], [24, 32, -27]]) { const wb = Math.sin(t * 3 + bx) * 1.6; c.beginPath(); c.moveTo(bx + str, -11); c.quadraticCurveTo(bx + str + 1, -20, ex + str + wb, ey); c.stroke(); ell(c, ex + str + wb, ey, 3.2, 3.2, p.c); eye(c, ex + str + wb + .6, ey, 2, st.blink); }
+    c.strokeStyle = p.c; c.lineWidth = 2; c.beginPath(); c.moveTo(27 + str, -9); c.lineTo(31 + str, -6); c.stroke();
+    cheek(c, 22 + str, -6, 2.6);
+    // shell
+    const sx = -4, sy = -24, R = 18;
+    ell(c, sx, sy, R, R * .95, soft(c, sx, sy, R, p.shell));
+    c.strokeStyle = mix(p.shell, '#000', .3); c.lineWidth = 2.4; c.beginPath();
+    for (let k = 0; k <= 1; k += .02) { const a = -Math.PI / 2 + k * Math.PI * 3.6, rr = R * .82 * (1 - k * .85); c[k ? 'lineTo' : 'moveTo'](sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); } c.stroke();
+    c.strokeStyle = 'rgba(255,240,200,.6)'; c.lineWidth = 1.4; c.beginPath(); c.arc(sx - 4, sy - 6, R * .55, 3.6, 4.6); c.stroke();
+    knot(c, -4, -6);
+  }
+  // The Bactrian Camel of the Kazakh steppe: two humps, long legs, a long curved neck and shaggy wool.
+  function camel(c, p, t, st) {
+    const ph = st.run ? t * 11 : 0, sw = Math.sin(ph) * .45, bob = st.run ? -Math.abs(Math.sin(ph)) * 2 : 0;
+    const L = 30, by = -L - 12 + bob, dark = mix(p.c, '#000', .2), lw = 7;
+    // tail
+    c.strokeStyle = p.c; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(-26, by - 2); c.quadraticCurveTo(-32, by + 6, -31, by + 16); c.stroke(); ell(c, -31, by + 18, 3, 4, '#6a4a2a');
+    // far legs
+    leg(c, -14, by + 6, L, lw * .9, dark, -sw); leg(c, 16, by + 6, L, lw * .9, dark, sw);
+    // body and two humps
+    ell(c, 0, by, 28, 14, soft(c, 0, by, 28, p.c));
+    for (const hx of [-11, 9]) { ell(c, hx, by - 14, 10, 11, soft(c, hx, by - 14, 10, p.c)); ell(c, hx - 1, by - 23, 7, 4, '#9a7244'); }
+    ell(c, 3, by + 6, 18, 6, mix(p.c2, p.c, .3));
+    c.fillStyle = '#9a7244'; for (let i = 0; i < 6; i++) ell(c, -4 + i * 4, by + 12, 3, 4, '#9a7244'); // shaggy belly wool
+    seam(c, [-24, by + 2, 0, by - 4, 24, by + 2]);
+    // near legs, with knobbly knees and wide padded feet
+    for (const [lx, a] of [[-18, sw], [12, -sw]]) { leg(c, lx, by + 8, L, lw, p.c, a); }
+    // neck curving up and forward
+    const nx = 22, ny = by - 4, hx = 44, hy = by - 40 + bob * .5;
+    c.strokeStyle = p.c; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.moveTo(nx, ny); c.bezierCurveTo(nx + 16, ny - 2, hx - 14, hy + 22, hx - 4, hy + 4); c.stroke();
+    c.strokeStyle = '#9a7244'; c.lineWidth = 6; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(nx + 4, ny + 5); c.bezierCurveTo(nx + 16, ny + 4, hx - 16, hy + 26, hx - 8, hy + 10); c.stroke(); c.setLineDash([]);
+    // head
+    ell(c, hx - 6, hy - 6, 3, 5, mix(p.c, '#000', .15), -.3); // ear
+    ell(c, hx, hy, 11, 8.5, soft(c, hx, hy, 11, p.c));
+    ell(c, hx + 9, hy + 3, 7, 6, p.c2);
+    c.strokeStyle = '#5a3a2a'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(hx + 10, hy + 5); c.quadraticCurveTo(hx + 13, hy + 7, hx + 16, hy + 5); c.stroke();
+    ell(c, hx + 13, hy, 1.4, 1, '#5a3a2a');
+    ell(c, hx - 4, hy - 7, 6, 3, '#9a7244'); // forelock
+    eye(c, hx + 3, hy - 2, 2.5, st.blink); c.strokeStyle = '#3a2416'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx, hy - 5); c.lineTo(hx + 6, hy - 5.5); c.stroke();
+    cheek(c, hx + 4, hy + 4, 2.6);
+    knot(c, nx + 2, ny + 8);
   }
 
   function draw(c, id, x, y, t, st = {}) {
@@ -268,7 +333,7 @@ const PLUSH = (() => {
     oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, Wd + 2, Ht + 2);
     oc.setTransform(ps * sx, 0, 0, ps * sy, BX * ps, BT * ps);
     const v = PSEL(id);
-    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'rooster') rooster(oc, p, t, st); else quad(oc, p, id, t, st);
+    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else quad(oc, p, id, t, st);
     sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalCompositeOperation = 'copy'; sc.drawImage(OC, 0, 0);
     sc.globalCompositeOperation = 'source-in'; sc.fillStyle = OUTLINE; sc.fillRect(0, 0, Wd, Ht); sc.globalCompositeOperation = 'source-over';
     c.save(); c.translate(x, y);
@@ -280,12 +345,13 @@ const PLUSH = (() => {
     c.restore();
   }
   // Height of the animal's back above its feet, for riders.
-  const back = id => ({ ox: 40, buffalo: 40, horse: 4, dragon: 34 }[id] || 26) * (P[id] ? P[id].s : 1);
+  const back = id => ({ ox: 40, buffalo: 40, horse: 4, dragon: 34, camel: 66, snail: 40 }[id] || 26) * (P[id] ? P[id].s : 1);
   function portrait(cv, id, el) {
     const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     cv.width = (r.width || 96) * d; cv.height = (r.height || 96) * d;
     const c = cv.getContext('2d'); c.scale(d * (r.width || 96) / 96, d * (r.height || 96) / 96);
     ell(c, 48, 82, 26, 5, 'rgba(0,0,0,.12)');
+    if (id === 'camel') { c.translate(42, 86); c.scale(.72, .72); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
     if (id === 'dragon') { c.translate(50, 80); c.scale(.62, .62); draw(c, id, 0, 0, 1.3, { run: false, el }); return; }
     draw(c, id, 40, 82, 1.3, { run: false, el });
   }

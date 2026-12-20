@@ -215,3 +215,6 @@ html[data-fest=ko] header.top::after{content:"";display:block;height:12px;backgr
 .spoke .pt.miss{display:grid;place-items:center;color:#7a4a2a;font:700 clamp(16px,2.4vw,26px) Fredoka,sans-serif}
 html[data-home-tell=vn] .spoke b,html[data-home-tell=ko] .spoke b,html[data-home-tell=th] .spoke b,html[data-home-tell=tai] .spoke b,html[data-home-tell=kz] .spoke b,html[data-home-tell=mn] .spoke b,html[data-home-tell=bo] .spoke b{font-family:Nunito,sans-serif;font-weight:700}
 #nextyear .nat{color:#ffe08a}
+/* Nauryz: a band of ram's-horn (qoshqar müyiz) curls in Kazakh blue and gold */
+html[data-fest=kz] header.top::after{content:"";display:block;height:26px;background-repeat:repeat-x;background-size:52px 26px;background-color:#1f8ac0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 26'%3E%3Cpath d='M26 22V12M26 12c0-6-10-8-12-2s6 7 7 2M26 12c0-6 10-8 12-2s-6 7-7 2' stroke='%23ffd24a' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+html[data-telling=kz] .han{font-family:Nunito,"Segoe UI",sans-serif;font-weight:700}

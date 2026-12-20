@@ -227,6 +227,91 @@ const KO_MOMENTS = Object.fromEntries(Object.entries(CN.moments).map(([k, v]) =>
 const KO_CHOICES = { ox: CN.choices.ox, dragon: CN.choices.dragon, dog: CN.choices.dog,
   pig: { r: 1, f: .45, q: 'Someone has left a steaming basket of mandu dumplings by the path. Stop for a snack?', a: [{ t: 'Yum, mandu!', flag: 'feast', pause: 2, boost: 6 }, { t: 'Keep running', flag: 'noFeast' }] } };
 
+// ---------- Kazakh telling: the mushel, and the race to see the sunrise ----------
+// Sources: azh.kz "How Animals Met the Sun" and the mushel ages; e-history.kz on the mushel and the Ili River legend.
+const KZ_NAMES = { rat: ['тышқан', 'tyshqan'], ox: ['сиыр', 'siyr'], tiger: ['барыс', 'barys'], rabbit: ['қоян', 'qoyan'], dragon: ['ұлу', 'ulu'], snake: ['жылан', 'zhylan'],
+  horse: ['жылқы', 'zhylqy'], goat: ['қой', 'qoy'], monkey: ['мешін', 'meshin'], rooster: ['тауық', 'tauyq'], dog: ['ит', 'it'], pig: ['доңыз', 'doñyz'] };
+const KZ_SWAP = { tiger: 'leopard', dragon: 'snail', goat: 'sheep', rooster: 'hen', pig: 'boar' };
+const KZ_SEEN = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+const KZ_ANIMALS = CN.animals.map((a, i) => {
+  const [kk, lat] = KZ_NAMES[a.id], base = { han: kk, py: lat, friends: a.friends.map(f => KZ_SWAP[f] || f),
+    intro: 'The animals have agreed: whoever sees the sunrise first will begin the count of years. Race east across Kazakhstan to the ridge where the sun comes up!' };
+  const mk = o => { const nm = o.name || a.name, d = Object.assign({}, base);
+    if (!Object.getOwnPropertyDescriptor(o, 'legend')) d.legend = 'The ' + nm + ' was ' + KZ_SEEN[i] + ' to see the sun rise.';
+    if (!Object.getOwnPropertyDescriptor(o, 'end')) d.end = 'In the Kazakh legend, the ' + nm + ' saw the sun ' + KZ_SEEN[i] + '.';
+    return clone(a, Object.assign(d, o)); };
+  if (a.id === 'rat') return mk({ name: 'Mouse', abT: 'camel', abN: 'Climb aboard', abD: 'Press the power button when the Camel is close to climb up onto it.',
+    legend: 'The animals agreed that whoever saw the sunrise first would begin the count of years. The clever Mouse climbed up the tall Camel and stood on its head, and saw the first rays of the sun before anyone else.',
+    other: 'In the Chinese telling, the Rat rides across a river on the Ox\u2019s back and jumps off to win.',
+    fact: 'Tyshqan, the Mouse, begins every mushel, the 12-year cycle.',
+    intro: 'The animals are arguing about who should lead the years. The wise ones say: whoever sees the sunrise first will be first. You are tiny, and everyone is taller than you... but the Camel is the tallest of all.',
+    end: 'In the Kazakh legend, the Mouse climbed onto the Camel\u2019s head and saw the sun first.' });
+  if (a.id === 'ox') return mk({ name: 'Cow', other: 'In the Chinese telling the second animal is the Ox, which carries the Rat across the river.',
+    fact: 'Kazakh herders speak of t\u00f6rt t\u00fclik, the four kinds of livestock: horses, camels, cattle and sheep.' });
+  if (a.id === 'tiger') return mk({ id: 'leopard', name: 'Snow leopard', short: 'Leopard', traits: ['Brave', 'Graceful', 'Independent'], ab: 'leap', abN: 'Mountain leap', abD: 'Snow leopards are superb jumpers. Your power is a giant leap.',
+    other: 'In the Chinese telling the third animal is the Tiger. Barys can mean a snow leopard or another big cat.',
+    fact: 'Snow leopards live high in the Tian Shan and Altai mountains. A snow leopard appears on the coat of arms of Almaty.',
+    intro: 'You are at home on high, rocky ground. The sun will rise beyond the mountains, and you can leap further than anyone!' });
+  if (a.id === 'rabbit') return mk({ name: 'Hare', abN: 'Long leap', other: 'In the Chinese telling this is the Rabbit.', fact: 'Qoyan means hare. Wild hares are common on the Kazakh steppe.' });
+  if (a.id === 'dragon') return mk({ id: 'snail', name: 'Snail', traits: ['Patient', 'Steady', 'Careful'], land: .92, water: .7, jump: .85, ab: 'shell', abN: 'Shell slide', abD: 'Tuck into your shell and slide along, rolling straight over anything in your way.',
+    other: 'In the Chinese telling the fifth animal is the Dragon. Some scholars think the Snail came from the old Turkic name for the Dragon year, l\u016b, borrowed from the Chinese l\u00f3ng, which sounds like ulu.',
+    fact: 'Ulu means snail in Kazakh. The Snail is one of the animals that makes the Kazakh cycle different from the Chinese zodiac.',
+    intro: 'Everyone says you are too slow to see the sunrise. But you set off long before dawn, and you never stop.' });
+  if (a.id === 'snake') return mk({ ab: 'swim', abN: 'Slither', abD: 'Slither through the water at top speed.', other: 'In the Chinese telling, the Snake hides on the Horse\u2019s hoof.', fact: 'Zhylan means snake.' });
+  if (a.id === 'horse') return mk({ other: 'In the Chinese telling, a Snake hides on the Horse\u2019s hoof and gives it a fright.',
+    fact: 'The horse is at the heart of Kazakh life. The Botai people of northern Kazakhstan were among the first people anywhere to keep horses, more than 5,000 years ago.' });
+  if (a.id === 'goat') return mk({ id: 'sheep', name: 'Sheep', ab: 'charge', abN: 'Steady trot', abD: 'Trot steadily ahead at extra speed.',
+    get legend() { return 'The Sheep was eighth to see the sun rise.'; }, get end() { return 'In the Kazakh legend, the Sheep saw the sun eighth.'; },
+    other: 'In the Chinese telling the same character can mean a goat, sheep or ram. In Kazakhstan it is the Sheep (qoy).',
+    get fact() { return 'The qoshqar m\u00fcyiz, or ram\u2019s horn, is one of the best-loved patterns on Kazakh felt rugs and carpets.'; } });
+  if (a.id === 'monkey') return mk({ other: 'Monkeys do not live wild in Kazakhstan. The Monkey, meshin, is one of the animals the cycle shares with the Chinese zodiac.', fact: 'Meshin means monkey.' });
+  if (a.id === 'rooster') return mk({ id: 'hen', name: 'Hen', ab: 'fly', abN: 'Flutter', abD: 'Flap your wings and flutter over trouble for a moment.', other: 'In the Chinese telling the tenth animal is the Rooster.', fact: 'Tauyq means hen.' });
+  if (a.id === 'dog') return mk({ other: 'In the Chinese telling the Dog stops to splash in the river.', fact: 'The tazy, a swift sighthound, has been bred in Kazakhstan for centuries to hunt on the steppe.' });
+  if (a.id === 'pig') return mk({ id: 'boar', name: 'Boar', short: 'Boar', ab: 'charge', abN: 'Boar charge', abD: 'Charge straight ahead at extra speed.', traits: ['Brave', 'Determined', 'Honest'],
+    other: 'In the Chinese telling it is the Pig. In Japan, as here, it is the Wild Boar.', fact: 'Do\u00f1yz can mean a pig or a wild boar. Wild boar live in the reed beds along Kazakhstan\u2019s rivers.' });
+  return mk({});
+});
+// The Camel: the proud thirteenth animal, left without a year.
+const KZ_CAMEL = { id: 'camel', name: 'Camel', han: '\u0442\u04af\u0439\u0435', py: 't\u00fcye', el: '', yy: '', hours: '', friends: [], traits: ['Proud', 'Tall', 'Patient'],
+  land: 1.1, water: .85, jump: .9, ab: 'charge', abN: 'Long stride', abD: '', outLabel: 'No year',
+  legend: 'The proud Camel was sure it would see the sun first, because it was the tallest. It stood facing east and waited, but the Mouse was standing on its head and saw the sun first. The Camel was left without a year.',
+  other: 'Another Kazakh legend says each of the twelve animals later received a part of the Camel, so the Camel became a sacred animal.',
+  fact: 'Kazakhstan\u2019s camels are mostly Bactrian camels, with two humps, which can bear the steppe\u2019s freezing winters and hot summers.',
+  intro: '', end: 'In the Kazakh legend, the Camel was too proud, and was left without a year.' };
+const KZ_REGIONS = [
+  { id: 'kz-steppe', mech: 'terraces', bg: 'kzSteppe', name: 'The golden steppe at dawn', place: 'Central Kazakhstan', len: 2600,
+    fact: 'The Kazakh Steppe is one of the largest dry grasslands in the world. Wild tulips bloom across it in spring: tulips first grew wild in Central Asia.',
+    about: 'Silvery feather grass ripples in the wind for hundreds of kilometres. Herders have moved their horses, sheep and camels across the steppe for thousands of years, and old burial mounds called kurgans dot the plain.' },
+  { id: 'kz-charyn', mech: 'peaks', bg: 'kzCharyn', name: 'Charyn Canyon', place: 'Almaty Region', len: 2800,
+    fact: 'Charyn Canyon is about 150 kilometres long and up to 300 metres deep. In one part, the Valley of Castles, the red rocks look like towers.',
+    about: 'The Charyn River has cut a deep canyon into red sandstone. A rare grove of Sogdian ash trees, left over from the Ice Age, grows along the river.' },
+  { id: 'kz-ili', mech: 'river', bg: 'kzIli', name: 'The Ili River', place: 'Almaty Region', len: 3600,
+    fact: 'Another Kazakh legend says a khan drove all the animals into the Ili River, and the first twelve to swim across gave their names to the years: the Mouse came out first.',
+    about: 'The Ili flows from the Tian Shan mountains into Lake Balkhash. Near its banks in Altyn-Emel National Park stands the Singing Dune, a sand dune that hums in dry wind.' },
+  { id: 'kz-tianshan', mech: 'wall', bg: 'kzTianshan', name: 'The Tian Shan mountains', place: 'Above Almaty', len: 2600,
+    fact: 'Tall, narrow Tian Shan spruce trees grow on the slopes above Almaty. Their narrow shape helps heavy snow slide off.',
+    about: 'The Tian Shan, the "Heavenly Mountains", run along Kazakhstan\u2019s border with Kyrgyzstan and China. Big Almaty Lake, bright turquoise, lies high among them.' },
+  { id: 'kz-aul', mech: 'town', bg: 'kzAul', name: 'A yurt camp on the summer pasture', place: 'A jailau in the mountains', len: 2600,
+    fact: 'The round crown at the top of a yurt, the shangyraq, is on the emblem of Kazakhstan. A family can put a yurt up in about an hour.',
+    about: 'In summer, herders take their animals up to mountain pastures called jailau and live in felt yurts (kiyiz \u00fcy), decorated with bright patterned bands.' },
+  { id: 'kz-ridge', mech: 'palace', bg: 'kzRidge', name: 'The sunrise ridge', place: 'The eastern edge of the steppe', len: 2200,
+    fact: 'Nauryz, the Kazakh new year, falls at the spring equinox, when day and night are the same length. Families cook nauryz k\u00f6zhe, a soup made from seven ingredients.',
+    about: 'In the legend, the animals gathered and faced east to wait for the first light of the sun. Whoever saw it first would begin the years.' }
+];
+const KZ_STORY = {
+  'kz-steppe': { all: 'The animals have agreed: whoever sees the sunrise first will begin the count of years. Off they go, east across the steppe, before dawn!',
+    rat: 'Everyone is bigger than you. How will you ever see the sun first? Then the Camel strides past, tall as a tree...', snail: 'You are slow, so you set off in the dark, long before everyone else.' },
+  'kz-charyn': { all: 'The way east crosses Charyn Canyon. Its red rocks look like the towers of a castle. Mind the gaps!', leopard: 'Rocks and cliffs are your home. Leap!' },
+  'kz-ili': { all: 'Now comes the wide Ili River. Every animal must find its own way across.',
+    rat: 'You cannot swim this river alone. The Camel is wading in, holding its head high. Maybe you can climb aboard?', dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
+  'kz-tianshan': { all: 'The trail climbs through the snowy spruce forests of the Tian Shan. Snow drifts lie across the path!' },
+  'kz-aul': { all: 'The race rushes through a yurt camp on the summer pasture. Someone is frying baursak, little puffs of dough, for Nauryz. The ridge is close!' },
+  'kz-ridge': { all: 'The sky turns pink and gold. One last dash to the ridge! Who will see the sun first?',
+    rat: 'The Camel has stopped to stare at the sky. Climb up to its head and look east!' }
+};
+const KZ_MOMENTS = {};
+const KZ_CHOICES = {};
+
 // ---------- the tellings ----------
 const TELLINGS = [
   { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
@@ -307,14 +392,21 @@ const TELLINGS = [
     lineup: ['Mouse', 'Cow', 'Tiger', 'Hare', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Hen', 'Dog', 'Pig'], names: ['хулгана', 'үхэр', 'бар', 'туулай', 'луу', 'могой', 'морь', 'хонь', 'бич', 'тахиа', 'нохой', 'гахай'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'pig'], start: y => lnyMD(y), approx: true, fest: null, deco: 'mn', country: 'Mongolia', hub: 'Арван хоёр жил', hubLatin: 1,
     places: 'Planned stages: the open steppe, larch forest, the Orkhon River, the Altai mountains, a ger camp, and a hall in the clouds.' },
-  { id: 'kz', name: 'Kazakh telling', native: 'Қазақ', festival: 'Nauryz', greet: ['Наурыз құтты болсын!', 'Nauryz qutty bolsyn: Blessed Nauryz!'],
+  { id: 'kz', ready: true, name: 'Kazakh telling', native: 'Қазақ', festival: 'Nauryz', greet: ['Наурыз құтты болсын!', 'Nauryz qutty bolsyn: Blessed Nauryz!'],
     frame: 'The animals agree that whoever sees the sunrise first will begin the cycle. The proud Camel is sure it will win because it is so tall, but the clever Mouse climbs onto its hump and sees the sun first. The Camel is left without a year.',
     where: 'Kazakhstan, where the 12-year cycle is called mushel, and related Turkic calendars across Central Asia.',
     starts: 'Nauryz, the spring equinox new year, on March 22.', elements: 'none',
     lineup: ['Mouse', 'Cow', 'Snow leopard', 'Hare', 'Snail', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Hen', 'Dog', 'Boar'], names: ['тышқан', 'сиыр', 'барыс', 'қоян', 'ұлу', 'жылан', 'жылқы', 'қой', 'мешін', 'тауық', 'ит', 'доңыз'],
     sprites: ['rat', 'ox', 'leopard', 'rabbit', 'snail', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'boar'],
     start: () => md(3, 22), fest: y => [new Date(y, 2, 21), new Date(y, 2, 23)], deco: 'kz', country: 'Kazakhstan', hub: 'Мүшел', hubLatin: 1,
-    places: 'Planned stages: the golden steppe at dawn, the Charyn Canyon, a river of the Altai, the Tian Shan mountains, a yurt camp, and the sunrise ridge where the Mouse rides the Camel.' },
+    data: { animals: KZ_ANIMALS, regions: KZ_REGIONS, story: KZ_STORY, moments: KZ_MOMENTS, choices: KZ_CHOICES, cat: null }, ratHost: 'camel', catBonus: false, extra: KZ_CAMEL,
+    snakeHoof: false, gate: 'sun', envName: 'бауырсақ', envSay: 'baursak', latin: true, startLabel: 'Бастау · Start',
+    mushel: 'Ages 13, 25, 37, 49, 61 and 73, when your own animal year comes round, are called mushel jas. Tradition says to give a favourite piece of clothing to a friend or relative, wishing them safely through the year.',
+    lead: 'Long ago the animals agreed that whoever saw the sunrise first would begin the count of years. Play as any of them, race east through real places in Kazakhstan, and find out how the mushel came to be.',
+    stagesP: 'The race runs east from the golden steppe, through Charyn Canyon, across the Ili River and the Tian Shan, to the ridge where the sun comes up.',
+    minute: ['The animals agreed that whoever saw the sunrise first would begin the count of years. The proud Camel was sure it would win, because it was the tallest. But the clever Mouse climbed up onto the Camel’s head and saw the sun first. The other animals saw it in turn, and the Camel was left without a year.', 'Another Kazakh legend tells of a khan who drove the animals into the Ili River: the first twelve to swim across gave their names to the years.'],
+    places: 'Stages: the golden steppe at dawn, Charyn Canyon, the Ili River, the Tian Shan mountains, a yurt camp, and the sunrise ridge.' },
+
   { id: 'tamu', name: 'Tamu (Gurung) telling', native: 'तमु', festival: 'Tamu Lhosar', greet: ['तो ल्होसार्बे आशिमलाँ', 'Happy Tamu Lhosar'],
     frame: 'The Tamu cycle of twelve lho has its own animals: the Garuda, a great mythical bird, stands where the Dragon is in the Chinese zodiac, the Deer where the Pig is, and the Cat where the Rabbit is.',
     where: 'The Tamu (Gurung) people of Nepal, and Tamu communities in India, Bhutan and around the world.',
