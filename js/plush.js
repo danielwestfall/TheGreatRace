@@ -1,6 +1,6 @@
 // Plush-toy animals drawn on canvas. Each faces right with its feet at (0,0).
 const PLUSH = (() => {
-  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const hex = h => { if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
   const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   const P = {
     rat:    { c:'#9a97a6', c2:'#e4dfe8', bw:15, bh:11, hr:15, leg:5, ear:'mouse', tail:'thin', nose:'#f08aa0', s:.8 },
@@ -106,8 +106,11 @@ const PLUSH = (() => {
     const tx = -p.bw * .95, ty = by - p.bh * .2;
     if (p.tail === 'thin') { c.strokeStyle = '#f2a8b6'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx - 18, ty - 18 + Math.sin(t * 6) * 5, tx - 26, ty - 6); c.stroke(); }
     if (p.tail === 'tuft') { c.strokeStyle = p.c; c.lineWidth = 3; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx - 10, ty + 2, tx - 12, ty + 12); c.stroke(); ell(c, tx - 12, ty + 14, 4, 5, '#3a2416'); }
-    if (p.tail === 'stripe') { c.strokeStyle = p.c; c.lineWidth = 6; c.beginPath(); c.moveTo(tx + 2, ty); c.quadraticCurveTo(tx - 16, ty - 4, tx - 18, ty - 20 + Math.sin(t * 5) * 3); c.stroke();
-      c.strokeStyle = '#3a2416'; c.lineWidth = 6; c.setLineDash([3, 5]); c.stroke(); c.setLineDash([]); }
+    if (p.tail === 'stripe') { // an orange tail with separate dark bands (butt caps, so the bands don't merge) and a dark tip
+      const big = p.bw > 18, sw = big ? 6.5 : 5.5, ex = tx - 18, ey = ty - 20 + Math.sin(t * 5) * 3;
+      c.strokeStyle = p.c; c.lineWidth = sw; c.beginPath(); c.moveTo(tx + 2, ty); c.quadraticCurveTo(tx - 16, ty - 4, ex, ey); c.stroke();
+      c.lineCap = 'butt'; c.strokeStyle = big ? '#3a2416' : mix(p.c, '#3a2416', .55); c.lineWidth = sw; c.setLineDash([2.5, 5.5]); c.lineDashOffset = -4; c.stroke(); c.setLineDash([]); c.lineDashOffset = 0; c.lineCap = 'round';
+      if (big) ell(c, ex, ey, sw * .5, sw * .5, '#3a2416'); }
     if (p.tail === 'thick') { const wv = Math.sin(t * 4) * 3; c.strokeStyle = p.c; c.lineWidth = 9; c.beginPath(); c.moveTo(tx + 3, ty); c.bezierCurveTo(tx - 20, ty + 4, tx - 30, ty - 6, tx - 28, ty - 24 + wv); c.stroke();
       c.fillStyle = '#4a4440'; for (const [k, dx, dy] of [[.3, -11, 0], [.6, -22, -6], [.85, -28, -16]]) ell(c, tx + dx, ty + dy + wv * k, 2.6, 2.2, '#4a4440'); ell(c, tx - 28, ty - 24 + wv, 4.6, 4.6, '#4a4440'); }
     if (p.tail === 'puff') { ell(c, tx, ty - 2, 6, 6, soft(c, tx, ty - 2, 6, '#ffffff')); }

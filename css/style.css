@@ -243,3 +243,12 @@ html[data-fest=tamu] header.top::after{content:"";display:block;height:12px;back
 html[data-fest=dai] header.top::after{content:"";display:block;height:14px;background:repeating-radial-gradient(circle at 10px 7px,#4ab0e8 0 4px,transparent 5px 20px)}
 html[data-telling=tamu] .han,html[data-telling=dai] .han,html[data-telling=mn] .han{font-family:Nunito,"Segoe UI",sans-serif;font-weight:700}
 .foot a{color:#ffe08a}
+.nostory{grid-column:1/-1;color:#3a2416;margin:28px 0 6px;padding:16px 20px;border-radius:14px;background:#fff6e4;border:2px dashed #d8b47a}
+.nostory h2{margin:0 0 6px}
+.tell.soon{opacity:.92}
+/* On phones the wrapped header is tall, so it scrolls away instead of covering the race and story canvases */
+@media (max-width:760px){.top{position:static}}
+#stage,#watch{scroll-margin-top:70px}
+@media (max-width:760px){#stage,#watch{scroll-margin-top:0}}
+.placenote{margin-top:8px;padding:6px 10px;border-left:3px solid #d8b47a;background:rgba(255,246,228,.7);border-radius:4px}
+.nostory a{color:#a0122a}

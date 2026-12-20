@@ -1,7 +1,7 @@
 // The Great Race: a side-scrolling race through six regions of China.
 const GAME = (() => {
   const GY = SCENE.GY, WS = GY + 22, SWIM = WS + 12, G = 1500;
-  const TF = { sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8, naga:.98, elephant:1.2, garuda:.98, deer:1.2, tcat:1.0 };
+  const TF = { bird:1.08, sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8, naga:.98, elephant:1.2, garuda:.98, deer:1.2, tcat:1.0 };
   const R = (a, b) => a + Math.random() * (b - a);
   const legend = () => ANIMALS.map(a => a.id); // the legend's finishing order for the current telling
   const mech = r => r.mech || r.id, bgOf = r => r.bg || r.id;
@@ -78,7 +78,7 @@ const GAME = (() => {
     const rivals = field.map((id, i) => {
       const a = byId(id), ms = (MOMENTS[id] || []).map(m => ({ ...m, x: L.regs[m.r].x0 + L.regs[m.r].len * m.f, done: false }));
       const T0 = landLen / (170 * a.land) + waterLen / (FLY(id) ? 170 * a.land : 110 * a.water), pz = ms.reduce((s, m) => s + m.dur, 0);
-      const target = Tref * TF[id] * pace * R(.98, 1.02);
+      const target = Tref * (TF[id] ?? 1) * pace * R(.98, 1.02);
       return { id, a, x: 50 - i * 16, y: GY, k: T0 / Math.max(10, target - pz), pause: 0, say: '', sayT: 0, ms, fin: 0, seed: Math.random() * 6, host: null, mode: 'free' };
     });
     const cat = rivals.find(r => r.id === 'cat');
@@ -113,14 +113,14 @@ const GAME = (() => {
 
   // ---- input
   function jump() {
-    if (!S || S.phase !== 'race') return; const p = S.p;
+    if (!S || S.phase !== 'race' || S.paused) return; const p = S.p;
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
-    if (p.ride) { dismount(); return; }
+    if (p.ride) { if (!S.rideHint) { S.rideHint = 1; toast('Your ride jumps for you. Press E (or the power button) to leap off.', 2.4); } return; } // only E leaps off, so tapping jump never throws a young player off
     if (p.ground) { p.vy = -(p.surf === 'water' && !p.raftT ? 460 : 545) * S.A.jump; p.ground = false; p.jumps = 1; AUDIO.fx('jump'); if (p.surf === 'water') AUDIO.fx('splash'); }
-    else if ((S.o.id === 'rabbit' || S.o.id === 'cat' || S.o.id === 'vcat' || S.o.id === 'rooster') && p.jumps < 2 && p.flyT <= 0) { p.vy = -(S.o.id === 'rooster' ? 380 : 470); p.jumps = 2; AUDIO.fx('jump'); }
+    else if (['rabbit', 'cat', 'vcat', 'tcat', 'rooster', 'hen', 'bird'].includes(S.o.id) && p.jumps < 2 && p.flyT <= 0) { p.vy = -(['rooster', 'hen', 'bird'].includes(S.o.id) ? 380 : 470); p.jumps = 2; AUDIO.fx('jump'); }
   }
   function power() {
-    if (!S || S.phase !== 'race') return; const p = S.p, A = S.A;
+    if (!S || S.phase !== 'race' || S.paused) return; const p = S.p, A = S.A;
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
     if (p.ride) { dismount(); return; }
     if (p.cd > 0) return;
@@ -379,7 +379,9 @@ const GAME = (() => {
     c.save(); c.translate(-camX, 0);
     const x0 = camX - 40, x1 = camX + W + 40;
     // ground, with holes for water and gaps
-    for (const r of L.regs) {
+    const lastReg = L.regs[L.regs.length - 1];
+    for (const r0 of L.regs) {
+      const r = r0 === lastReg ? (L.lastDraw || (L.lastDraw = { ...r0, x1: r0.x1 + 2400 })) : r0; // the ground runs on past the finish, so finished animals never walk into empty space
       if (r.x1 < x0 || r.x0 > x1) continue;
       const cuts = [...L.water, ...L.gaps.map(g => ({ x0: g.x0, x1: g.x1 }))].filter(w => w.x1 > r.x0 && w.x0 < r.x1).sort((a, b) => a.x0 - b.x0);
       let s = Math.max(r.x0, x0);
@@ -576,11 +578,12 @@ const GAME = (() => {
       c.fillStyle = '#fffaf0'; c.strokeStyle = '#c8102e'; c.lineWidth = 2; c.beginPath(); c.roundRect(it.x - 12, y - 16, 24, 32, 3); c.fill(); c.stroke(); c.fillStyle = '#c8102e'; c.font = '700 14px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(cardGlyph(), it.x, y + 5); c.textAlign = 'start'; }
   }
   function gates(c, L, t, x0, x1) {
-    if (x0 < 200 && TELL.T.gate === 'sun') { // start: two wooden poles with a felt banner in Kazakh blue and gold
+    const eastGate = ['cn', 'vn', 'ko'].includes(TELL.T.id);
+    if (x0 < 200 && !eastGate) { // start: two wooden poles with a banner in the telling's colours (the red gate and lanterns are only for the Chinese-style tellings)
       c.fillStyle = '#8a5a2e'; c.fillRect(24, GY - 140, 8, 140); c.fillRect(168, GY - 140, 8, 140);
-      c.fillStyle = '#1f8ac0'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(30, GY - 128, 140, 34, 4); c.fill(); c.stroke();
+      c.fillStyle = ({ jp: '#c8102e', bo: '#8a1f2a', buddha: '#e08a1e' })[TELL.T.id] || '#1f8ac0'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(30, GY - 128, 140, 34, 4); c.fill(); c.stroke();
       c.strokeStyle = '#ffd24a'; c.lineWidth = 2; for (const ox of [44, 156]) { c.beginPath(); c.arc(ox - 5, GY - 111, 5, -1.6, 1.6, true); c.arc(ox + 5, GY - 111, 5, 1.6, -1.6, true); c.stroke(); } // ram's-horn curls
-      c.fillStyle = '#ffe08a'; c.font = '700 15px Fredoka, Nunito, sans-serif'; c.textAlign = 'center'; c.fillText(TELL.T.startLabel, 100, GY - 106); c.textAlign = 'start';
+      c.fillStyle = '#ffe08a'; c.font = '700 15px Fredoka, Nunito, sans-serif'; c.textAlign = 'center'; c.fillText(TELL.T.startLabel || 'Start', 100, GY - 106); c.textAlign = 'start';
     } else if (x0 < 200) { // start gate
       c.fillStyle = '#b3001b'; c.fillRect(20, GY - 130, 10, 130); c.fillRect(170, GY - 130, 10, 130);
       SCENE.roof(c, 4, GY - 132, 192, 20, '#e7a923'); c.fillStyle = '#c8102e'; c.fillRect(40, GY - 108, 120, 26); c.fillStyle = '#ffe08a'; c.font = '700 18px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(TELL.T.startLabel || 'Start  起点', 100, GY - 89); c.textAlign = 'start';
@@ -649,6 +652,10 @@ const GAME = (() => {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (S && !S.paused) update(dt);
     if (S) draw();
+    if (S && S.paused && S.phase === 'race' && !S.done) { // show that the race is paused, and how to go on
+      c.save(); c.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); c.fillStyle = 'rgba(20,12,8,.45)'; c.fillRect(0, 0, W, 400);
+      c.fillStyle = '#fffaf0'; c.textAlign = 'center'; c.font = '700 34px Fredoka, sans-serif'; c.fillText('Paused', W / 2, 185);
+      c.font = '600 16px Fredoka, sans-serif'; c.fillText('Tap the race or press any key to go on', W / 2, 215); c.restore(); }
     raf = requestAnimationFrame(loop);
   }
   function start(o, hooks) {

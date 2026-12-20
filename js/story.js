@@ -425,15 +425,18 @@ const STORYMODE = (() => {
   }
 
   // ---- drawing
+  // Which kind of stage a backdrop belongs to (river, peaks, ...), read from every telling's stage list.
+  let MECHS = null;
+  function bgMech(bg) { if (!MECHS) { MECHS = {}; for (const t of TELLINGS) for (const r of ((t.data && t.data.regions) || [])) if (r.bg && !MECHS[r.bg]) MECHS[r.bg] = r.mech; } return MECHS[bg] || bg; }
   function draw() {
     const sc = BY()[S.i], k = Math.min(1, S.t / S.T), now = performance.now() / 1000;
     c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
     const camX = sc.cam[0] + (sc.cam[1] - sc.cam[0]) * k;
     SCENE.sky(c, W, sc.bg, sc.bg, 0); SCENE.far(c, camX, W, sc.bg, now);
-    const river = sc.bg === 'river' || sc.bg === 'vnRiver' || sc.bg === 'koHan' || sc.bg === 'jpRiver' && sc.water;
+    const mech = bgMech(sc.bg), river = sc.bg === 'jpRiver' ? !!sc.water : mech === 'river';
     c.save(); c.translate(-camX, 0);
     if (river) { const g = c.createLinearGradient(0, WS, 0, 400); g.addColorStop(0, '#4f9bc2'); g.addColorStop(1, '#1f5f86'); c.fillStyle = g; c.fillRect(camX, WS - 4, W, 120); }
-    else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang' || sc.bg === 'jpAlps' || sc.bg === 'koSeorak') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
+    else if (mech === 'peaks') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
     else SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, false);
     if (sc.sun != null) SCENE.sunrise(c, camX + sc.sun * W - 60, now);
     if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else if (sc.tib) SCENE.tibGate(c, camX + sc.gate * W - 105, now); else if (sc.lhosar) SCENE.lhosarGate(c, camX + sc.gate * W - 105, now); else if (sc.lotus) SCENE.lotusGate(c, camX + sc.gate * W - 105, now); else if (sc.daiGate) SCENE.lhosarGate(c, camX + sc.gate * W - 105, now, 'Sangkan Bimai', true); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
