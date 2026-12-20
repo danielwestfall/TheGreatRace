@@ -1,5 +1,7 @@
 # The Great Race: asset spec and prompts for specialist agents
 
+> **One prompt per asset:** [ASSET_PROMPTS.md](ASSET_PROMPTS.md) has a ready-to-paste prompt for every sprite, backdrop, music track and sound effect, plus the narrator's voice and pronunciation lists. It is generated from the game data with `node tools/export-prompts.js`. This file holds the technical rules those prompts follow.
+
 The game draws everything in code today: plush-toy animals, layered backdrops, synthesised music and a browser voice. Any of these can be replaced, one file at a time, by work from a specialist agent or artist. The code picks up a file as soon as it is listed in `assets/manifest.json`. Anything not listed keeps using the built-in version, so partial deliveries are fine.
 
 This document has two parts. **Part 1** is the technical spec that every delivery must follow. **Part 2** has a ready-to-paste prompt for each kind of agent.
@@ -133,13 +135,13 @@ Track ids: `menu`, and one per backdrop id above (`terraces`, `bamboo`, … `vnH
 | Sound id | When it plays |
 |---|---|
 | `jump` | The player jumps |
-| `coin` | Collecting a red envelope (hóngbāo / lì xì) |
+| `coin` | Collecting a New Year gift (red envelope, khapse, baursak, khadag and so on) |
 | `card` | Finding a treasure card (a short bright fanfare) |
 | `splash` | Landing in water, or the wind gust lifting you |
 | `bump` | Hitting a rock, stump or basket |
 | `power` | Using the animal's special power |
 | `sprint` | Using the element power (whoosh) |
-| `cheer` | Collecting a 加油 cheer token (a crowd cheering "jiāyóu!") |
+| `cheer` | Collecting a cheer token (a wordless crowd cheer, since it plays in every telling) |
 | `beep` | Each step of the 3-2-1 countdown |
 | `go` | The start of a race or stage (a gong) |
 | `finish` | Crossing the finish line |
@@ -261,9 +263,9 @@ DELIVER: a zip with assets/sfx/<name>.ogg and .mp3, a manifest.json "sfx" object
 ```
 You are recording the narration for "The Great Race", a free educational browser game and animated storybook for children and families about the legend of the zodiac animals as told in China, Vietnam and other places in Asia.
 
-VOICE: A warm, clear, friendly storyteller, like a favourite teacher reading aloud. Gentle energy, smiling, unhurried (about 150 words a minute), with light character for animal lines. English, with every Chinese, Vietnamese and other place or name pronounced correctly; ask a native speaker to check them. Examples: Ngọc Hoàng (the Jade Emperor in Vietnamese), Tết, Sa Pa, Tam Cốc, Tràng An, Hà Giang, Mã Pí Lèng, Hội An, Huế, đình, Yuanyang, Huangshan, Mutianyu, Xīnnián kuàilè.
+VOICE: a warm, friendly storyteller with a natural Singaporean English accent, like a favourite primary-school teacher in Singapore reading aloud: clear, gentle and smiling, unhurried (about 140 to 150 words a minute), with light character for animal lines. Standard English grammar (not Singlish), with the natural Singaporean rhythm and intonation. Please cast a native speaker of Singaporean English, or a voice model made with such a speaker's consent; do not imitate or exaggerate an accent. Say every place, festival and foreign word the way people there say it (pronunciation lists are in ASSET_PROMPTS.md) and have a native speaker check them.
 
-SCRIPT: The attached docs/narration_script.csv has one line per row. Column 1 is the exact file name, column 4 the words. Read the words exactly as written. Where a line says "Goat", also record it with "Sheep" and with "Ram", adding -goat, -sheep or -ram to the file name.
+SCRIPT: The attached docs/narration_script.csv has one line per row. Column 1 is the exact file name, column 4 the words, column 5 a short direction for the line. Read the words exactly as written. Where a line says "Goat", also record it with "Sheep" and with "Ram", adding -goat, -sheep or -ram to the file name.
 
 TECHNICAL (must follow exactly):
 - One file per row. Deliver .ogg AND .mp3, mono, 44.1 kHz, -16 LUFS, 150 ms of silence at the start and 300 ms at the end, no breaths or clicks between sentences.

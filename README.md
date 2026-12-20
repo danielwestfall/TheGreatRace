@@ -30,3 +30,8 @@ python3 -m http.server
 ## Tellings
 
 All eleven tellings are playable, each with its own animals, stages, story mode and new-year date: Chinese, Vietnamese, Korean, Japanese, Thai, Lanna, Tibetan (Losar by the Phugpa calendar), Mongolian (Tsagaan Sar by the Mongolian calendar), Kazakh, Tamu (Gurung) and the Buddha's gathering. See docs/TELLINGS_PLAN.md for sources and what still needs checking.
+
+
+## Art, music, sound and narration
+
+`docs/ASSET_PROMPTS.md` has one ready-to-paste prompt per asset (regenerate with `node tools/export-prompts.js`); `docs/ASSET_SPEC.md` has the technical rules; `docs/narration_script.csv` has every narrated line with a direction (regenerate with `node tools/export-narration.js`).

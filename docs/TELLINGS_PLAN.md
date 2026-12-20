@@ -115,3 +115,12 @@ All planned tellings are now playable, plus a Dai telling.
 ## Fact-check, December 2026
 
 A content red-team checked every telling. Fixed: Korean Seollal and Vietnamese Tết dates that differ from Chinese New Year (time-zone years), the Tamu Poush 15 date for 2023, the Tamu first lho now called the Eagle (Garuda) and listed first, the Japanese idiom 猪突猛進, the Kazakh Ili legend and Botai wording, Mongolian dinosaur eggs and tigers, river sources (Tibetan Plateau), the Everest border, the Tibetan native name, Lanna new year day, the Dai subgroups, and "In our story" / "In our game" labels on game inventions (Dragon rain choice, Elephant's bath, Kazakh sunrise race, Buddha river). Chinese-only items (加油 cheer, 宝 card, red palace drums) are now localised in other tellings, and the Tibetan collectible is khapse (Losar biscuits) instead of a khata, which is offered, not collected. New sources: Britannica (China), All About Japan, British Library (Thai), the National Folk Museum of Korea, CNRS (Botai), AMNH (Flaming Cliffs), the Tibetan Nuns Project, Kathmandu Post and NEFIN (Tamu).
+
+
+## Only tellings with a told story (December 2026)
+
+A telling is playable only if we found a story of how the animals were chosen: Chinese, Vietnamese, Korean, Japanese, Tibetan ("Why Cat Is Not in the Twelve-Year Cycle", Tibetan and Himalayan Library), Mongolian and Kazakh (the Camel and the Mouse), and the Buddha's gathering. The Thai, Lanna, Dai and Tamu calendars have different animals, names or new years but no story we could find, so they appear in a "We have no story for these" section on the Tellings page and on the New Year page, with no race or story mode (`ready: false, nostory: true`). Their old game data is kept in the code in case a source turns up.
+
+None of the stories says where the race took place, so every stage list, stage card and the Places page say that the stages are real places in the region where the telling is told.
+
+The New Year page (`#newyear`, data in `NEWYEAR` in js/tellings.js) introduces each festival beyond the story: when it falls, the greeting, and four to six customs, each with sources.
