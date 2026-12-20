@@ -8,7 +8,7 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 |---|---|---|---|---|
 | Chinese | ready | The Jade Emperor's race; the Rat tricks the Cat | Lunar New Year (some use Lìchūn, around Feb 4) | Spring Festival, to the Lantern Festival |
 | Vietnamese | ready | Water Buffalo for Ox, Cat for Rabbit; the Cat swims and comes 4th | Tết (usually the same day; 1985 and 2007 differ) | Tết Nguyên Đán |
-| Korean | planned | Sheep; race of the twelve guardians (Sibijisin) | Seollal | Seollal |
+| Korean | ready | Sheep; race of the twelve guardians (Sibijisin) | Seollal | Seollal |
 | Japanese | ready | Sheep, Wild Boar; a god's New Year greeting; the Rat gives the Cat the wrong day | January 1 | Shōgatsu |
 | Thai | planned | Naga for Dragon | Songkran, April 13 (traditionally the 1st day of the 5th lunar month) | Songkran |
 | Lanna and Dai | planned | Elephant for Pig | April new year | Pi Mai Mueang / Water-Splashing Festival |
@@ -36,7 +36,8 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 - Stages: tea fields below Mount Fuji · Arashiyama bamboo grove · a river crossing · Fushimi Inari's torii gates · snowy Shirakawa-gō · the god's hall in the clouds.
 - Festival: Shōgatsu, Jan 1–3 (kadomatsu, shimenawa, kagami mochi decorations).
 
-### Korean
+### Korean (ready)
+- The Rat-and-Cat episode is left out: the sources do not give it for Korea. Add it only if a Korean source confirms it.
 - Same story and order as the Chinese telling, with the Sheep (양). Names in Hangul are in `js/tellings.js`.
 - Stages: Jeju's stone walls · Damyang bamboo grove · the Han River · Seoraksan · a hanok village · a palace above Gyeongbokgung.
 - Festival: Seollal (3 days).
@@ -70,8 +71,8 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 ## Build order
 
 1. ~~Japanese~~ done.
-2. Korean (no new sprites) — next.
-3. Kazakh, with the sunrise race (five new sprites).
+2. ~~Korean~~ done.
+3. Kazakh, with the sunrise race (five new sprites) — next.
 4. Thai, then Lanna and Dai.
 5. Tamu, after cultural review.
 6. Tibetan and Mongolian, after date tables are added.

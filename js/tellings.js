@@ -169,6 +169,64 @@ Object.assign(ENDINGS, {
   toldFib: 'You told the Cat the wrong day, just like the Rat in the legend. The Cat arrived on January 2, a day too late.'
 });
 
+// ---------- Korean telling (Seollal) ----------
+// The sources describe the Korean story as very close to the Chinese race, with the Sheep as the eighth animal.
+// The Rat-and-Cat episode is not claimed for this telling.
+const KO_NAMES = { rat: ['쥐', 'jwi'], ox: ['소', 'so'], tiger: ['호랑이', 'horangi'], rabbit: ['토끼', 'tokki'], dragon: ['용', 'yong'], snake: ['뱀', 'baem'],
+  horse: ['말', 'mal'], goat: ['양', 'yang'], monkey: ['원숭이', 'wonsungi'], rooster: ['닭', 'dak'], dog: ['개', 'gae'], pig: ['돼지', 'dwaeji'] };
+const KO_ANIMALS = CN.animals.map(a => {
+  const [hg, rr] = KO_NAMES[a.id], base = { han: hg, py: rr, friends: a.friends.map(f => f === 'goat' ? 'sheep' : f) };
+  if (a.id === 'rat') return clone(a, Object.assign(base, {
+    intro: 'Okhwang Sangje, the Jade Emperor, has called a great race. You are small, but you are clever. The Ox is big, strong and kind. Stay close to it...',
+    legend: 'The clever Rat rode across the river on the Ox\u2019s back, then jumped down at the finish and came first.' }));
+  if (a.id === 'goat') return clone(a, Object.assign(base, { id: 'sheep', name: 'Sheep', get legend() { return 'The Sheep, the Monkey and the Rooster crossed the river together on a raft. The Sheep came eighth.'; },
+    other: 'Korean uses one word, yang (양), for both the sheep and the goat, and the eighth animal is usually called the Sheep.',
+    get fact() { return 'In Korean folklore the sheep is a sign of peace and gentleness, and stone sheep were placed at royal tombs to guard them.'; }, get end() { return 'In the legend, the Sheep came eighth after crossing the river on a raft with friends.'; } }));
+  if (a.id === 'tiger') return clone(a, Object.assign(base, { fact: 'The tiger appears in countless Korean folk tales and paintings, often as a funny, kindly guardian, and Koreans once called their peninsula the land of tigers.' }));
+  if (a.id === 'pig') return clone(a, Object.assign(base, { fact: 'In Korea, dreaming of a pig is said to bring good luck and wealth.' }));
+  return clone(a, base);
+});
+const KO_REGIONS = [
+  { id: 'ko-jeju', mech: 'terraces', bg: 'koJeju', name: 'The stone-walled fields of Jeju', place: 'Jeju Island', len: 2600,
+    fact: 'Low walls of black volcanic stone wind for thousands of kilometres between Jeju\u2019s fields. Above them rises Hallasan, a volcano and South Korea\u2019s highest mountain at 1,947 metres.',
+    about: 'Jeju Island, off Korea\u2019s south coast, was made by volcanoes. Farmers stacked the black basalt stones from their fields into walls that shelter crops like tangerines from the wind.' },
+  { id: 'ko-bamboo', mech: 'bamboo', bg: 'koBamboo', name: 'The bamboo groves of Damyang', place: 'Damyang, South Jeolla', len: 2600,
+    fact: 'Damyang is famous for its bamboo. Its Juknokwon bamboo garden has paths winding through tall, cool groves.',
+    about: 'Bamboo has been grown around Damyang for centuries and woven into baskets, fans and mats. Small open pavilions called jeongja stand among the groves.' },
+  { id: 'ko-han', mech: 'river', bg: 'koHan', name: 'The Han River', place: 'Seoul', len: 3600,
+    fact: 'The Han River flows right through the middle of Seoul, and more than 30 bridges cross it.',
+    about: 'The wide Han River has been at the heart of Korean history for 2,000 years. Pavilions once stood on the cliffs above it, where people came to enjoy the view.' },
+  { id: 'ko-seorak', mech: 'peaks', bg: 'koSeorak', name: 'The peaks of Seoraksan', place: 'Gangwon', len: 2800,
+    fact: 'Seoraksan\u2019s granite peaks blaze red and gold with maple leaves every autumn. The mountain area is a UNESCO Biosphere Reserve.',
+    about: 'Seoraksan, near Korea\u2019s east coast, has jagged granite ridges, waterfalls and old Buddhist temples tucked into its valleys.' },
+  { id: 'ko-hanok', mech: 'town', bg: 'koHanok', name: 'A hanok village', place: 'Bukchon, Seoul', len: 2600,
+    fact: 'Hanok are traditional Korean houses with curved tiled roofs. Many had ondol, underfloor heating warmed by the kitchen fire.',
+    about: 'In Bukchon, between two royal palaces, narrow lanes wind between hundreds of hanok. In their courtyards stand big earthenware onggi jars for kimchi and sauces.' },
+  { id: 'ko-palace', mech: 'palace', bg: 'koPalace', name: 'Okhwang Sangje\u2019s palace', place: 'In the clouds above Gyeongbokgung, Seoul', len: 2200,
+    fact: 'Gyeongbokgung, first built in 1395, was the main royal palace of the Joseon dynasty. Its buildings are painted in the bright dancheong patterns of green, red and blue.',
+    about: 'In Korean, the Jade Emperor is Okhwang Sangje (옥황상제). In this telling his palace floats above Gyeongbokgung, with the granite peaks of Bugaksan behind it.' }
+];
+const KO_STORY = {
+  'ko-jeju': { all: 'Okhwang Sangje, the Jade Emperor, announced a great race: the first twelve animals to reach his palace would each give their name to a year. Off they went, between the black stone walls of Jeju!',
+    ox: 'You are slow but steady, and you never give up. You set off before sunrise.', dragon: 'You could fly straight to the palace. But the farmers\u2019 fields below are dry...',
+    snake: 'You are not the fastest, but you are the sneakiest. You can hear the Horse galloping up behind you...' },
+  'ko-bamboo': { all: 'The path winds through the cool bamboo groves of Damyang, past little wooden pavilions.',
+    pig: 'Mmm, what is that smell? Someone has left a steaming basket of mandu dumplings by the path.' },
+  'ko-han': { all: 'Now comes the hardest part: the wide Han River. Every animal must find its own way across.',
+    rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will carry you?', ox: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
+    tiger: 'You are strong, but the current keeps pushing you back. Fight it with all your might!', rabbit: 'You cannot swim! Hop from stone to stone and log to log.',
+    sheep: 'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft!', dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
+  'ko-seorak': { all: 'Across the river, the trail climbs the granite peaks of Seoraksan, bright with autumn maples. Mind the gaps!',
+    horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. Shh!' },
+  'ko-hanok': { all: 'The race rushes through a hanok village, past curved tiled roofs and courtyards full of onggi jars. The palace is close!',
+    pig: 'You are so full of dumplings. Maybe just a little nap? No! Keep going!' },
+  'ko-palace': { all: 'Okhwang Sangje\u2019s palace floats in the clouds above Gyeongbokgung. One last dash! Who will reach the gate first?',
+    rat: 'The Ox is almost at the gate. Leap off and dash for the finish!', snake: 'The gate is right ahead. Uncoil and surprise the Horse!' }
+};
+const KO_MOMENTS = Object.fromEntries(Object.entries(CN.moments).map(([k, v]) => [k === 'goat' ? 'sheep' : k, v]));
+const KO_CHOICES = { ox: CN.choices.ox, dragon: CN.choices.dragon, dog: CN.choices.dog,
+  pig: { r: 1, f: .45, q: 'Someone has left a steaming basket of mandu dumplings by the path. Stop for a snack?', a: [{ t: 'Yum, mandu!', flag: 'feast', pause: 2, boost: 6 }, { t: 'Keep running', flag: 'noFeast' }] } };
+
 // ---------- the tellings ----------
 const TELLINGS = [
   { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
@@ -192,13 +250,17 @@ const TELLINGS = [
     data: { animals: VN_ANIMALS, regions: VN_REGIONS, story: VN_STORY, moments: VN_MOMENTS, choices: VN_CHOICES, cat: null }, ratHost: 'buffalo', catBonus: false, deco: 'vn', latin: true, envName: 'Lì xì', country: 'Vietnam', gateLabel: 'Thi\u00ean Cung', hub: '12 con gi\u00e1p',
     lead: 'Long ago Ng\u1ecdc Ho\u00e0ng, the Jade Emperor, called every animal to a race. The first twelve to cross the river and reach his palace would each give their name to a year. Play as any of them, race through real places in Vietnam, and find out how the zodiac came to be.',
     stagesP: 'The race runs from the rice terraces of Sa Pa, across the river at Tam C\u1ed1c and through H\u1ed9i An, to the Jade Emperor\u2019s palace in the clouds above Hu\u1ebf.' },
-  { id: 'ko', name: 'Korean telling', native: '한국', festival: 'Seollal', greet: ['새해 복 많이 받으세요', 'Saehae bok mani badeuseyo: Receive many blessings in the New Year'],
-    frame: 'A race of twelve animal guardians (the Sibijisin) decides their order. The animals and the story are very close to the Chinese telling, with the Sheep as the eighth animal.',
+  { id: 'ko', ready: true, name: 'Korean telling', native: '한국', festival: 'Seollal', greet: ['새해 복 많이 받으세요', 'Saehae bok mani badeuseyo: Receive many blessings in the New Year'],
+    frame: 'Okhwang Sangje, the Jade Emperor, holds the race, and the twelve become animal guardians, the Sibijisin. The animals and the story are very close to the Chinese telling, with the Sheep as the eighth animal.',
     where: 'South Korea and North Korea, and Korean communities around the world.',
     starts: 'Seollal, the lunar new year (usually the same day as Chinese New Year).', elements: 'five',
     lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Rooster', 'Dog', 'Pig'], names: ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig'],
     start: y => lnyMD(y), fest: y => { const s = lnyMD(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 1)]; }, deco: 'ko',
+    data: { animals: KO_ANIMALS, regions: KO_REGIONS, story: KO_STORY, moments: KO_MOMENTS, choices: KO_CHOICES, cat: null }, ratHost: 'ox', catBonus: false,
+    country: 'Korea', hub: '십이지', envName: '세뱃돈', gateLabel: '天宮', gateStyle: 'ko', hangul: true,
+    lead: 'Long ago Okhwang Sangje, the Jade Emperor, called every animal to a race. The first twelve to reach his palace would each give their name to a year. Play as any of them, race through real places in Korea, and find out how the zodiac came to be.',
+    stagesP: 'The race runs from the stone-walled fields of Jeju, across the Han River and over Seoraksan, to Okhwang Sangje\u2019s palace in the clouds above Gyeongbokgung.',
     places: 'Planned stages: Jeju Island\u2019s stone walls, a bamboo grove in Damyang, the Han River, Seoraksan\u2019s granite peaks, a hanok village, and a palace above Gyeongbokgung.' },
   { id: 'jp', ready: true, name: 'Japanese telling', native: '日本', festival: 'Shōgatsu', greet: ['あけましておめでとうございます', 'Akemashite omedetō gozaimasu: Happy New Year'],
     frame: 'A god invites the animals to greet him on New Year\u2019s morning. The Ox sets out at midnight with the Rat secretly riding on its back, and the Rat tells the Cat the wrong day, so the Cat arrives a day late.',

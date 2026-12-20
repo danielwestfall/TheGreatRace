@@ -172,7 +172,19 @@ const STORYMODE = (() => {
       text: 'The next morning, January 2, the Cat arrived, ready to greet the god. But it was a day too late. The Cat was furious with the Rat for fibbing, and that is why, the story says, cats have chased rats ever since.',
       cast: [{ id: 'rat', k: [[0, .62], [.55, .62], [1, 1.2]], say: [.5, 'Eek!'] }, { id: 'cat', k: [[0, -.15], [.5, .42], [1, 1.02]], say: [.35, 'You fibbed!'] }] }
   ];
-  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : SCENES);
+  // The Korean telling follows the Chinese race in Korean places, with the Sheep and Okhwang Sangje.
+  // The Rat-and-Cat pages are left out, as the sources do not give them for Korea.
+  const KO_BG = { palace: 'koPalace', terraces: 'koJeju', bamboo: 'koBamboo', river: 'koHan', peaks: 'koSeorak', wall: 'koHanok' };
+  const KO_TXT = [[/the Jade Emperor, ruler of heaven/g, 'Okhwang Sangje, the Jade Emperor, ruler of heaven'], [/through the rice terraces of Yunnan/g, 'between the black stone walls of Jeju'],
+    [/In the misty bamboo forests of Sichuan/g, 'In the bamboo groves of Damyang'], [/Dumplings!/g, 'Mandu dumplings!'], [/Over the misty peaks of Huangshan/g, 'Over the granite peaks of Seoraksan'],
+    [/Across the snowy Great Wall raced the animals/g, 'Through a hanok village raced the animals'], [/the Jade Emperor(?!, ruler)/g, 'Okhwang Sangje'], [/The Jade Emperor/g, 'Okhwang Sangje'], [/\{N\}/g, 'Sheep']];
+  const SCENES_KO = SCENES.filter((sc, i) => ![2, 3, SCENES.length - 1].includes(i)).map(sc => Object.assign({}, sc, {
+    bg: KO_BG[sc.bg] || sc.bg, gateLabel: sc.gate != null ? '\u5929\u5bae' : undefined, gateStyle: 'ko', fx: (sc.fx || []).filter(f => !f.snow),
+    ch: sc.ch.replace('The Jade Emperor\u2019s race', 'Okhwang Sangje\u2019s race').replace('Over the Great Wall', 'Through the hanok village'),
+    text: KO_TXT.reduce((t, [a, b]) => t.replace(a, b), sc.text),
+    cast: sc.cast && sc.cast.map(m => Object.assign({}, m, { id: m.id === 'goat' ? 'sheep' : m.id }))
+  }));
+  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : SCENES);
 
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
@@ -207,12 +219,12 @@ const STORYMODE = (() => {
     c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
     const camX = sc.cam[0] + (sc.cam[1] - sc.cam[0]) * k;
     SCENE.sky(c, W, sc.bg, sc.bg, 0); SCENE.far(c, camX, W, sc.bg, now);
-    const river = sc.bg === 'river' || sc.bg === 'vnRiver' || sc.bg === 'jpRiver' && sc.water;
+    const river = sc.bg === 'river' || sc.bg === 'vnRiver' || sc.bg === 'koHan' || sc.bg === 'jpRiver' && sc.water;
     c.save(); c.translate(-camX, 0);
     if (river) { const g = c.createLinearGradient(0, WS, 0, 400); g.addColorStop(0, '#4f9bc2'); g.addColorStop(1, '#1f5f86'); c.fillStyle = g; c.fillRect(camX, WS - 4, W, 120); }
-    else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang' || sc.bg === 'jpAlps') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
+    else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang' || sc.bg === 'jpAlps' || sc.bg === 'koSeorak') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
     else SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, false);
-    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel); }
+    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
     for (const sx of sc.stones || []) { const x = camX + sx * W; c.fillStyle = '#a49e94'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 30, GY + 6, 60, 40, 12); c.fill(); c.stroke(); }
     for (const f of sc.fx || []) if (f.basket) basket(camX + f.basket * W, GY);
     c.restore();
@@ -318,5 +330,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

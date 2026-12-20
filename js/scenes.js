@@ -12,14 +12,16 @@ const SCENE = (() => {
     terraces: ['#f4ad86', '#fff0d2'], bamboo: ['#cfe4bd', '#f8f4dc'], river: ['#a9d3e0', '#ffe9cc'],
     peaks: ['#dcc6e6', '#ffe5d2'], wall: ['#bcd2ec', '#fbe9e6'], palace: ['#f39550', '#ffe6a6'],
     vnTerraces: ['#f2b98a', '#fff3d6'], vnVillage: ['#c6e2d4', '#fbf6dc'], vnRiver: ['#addad8', '#fff0d0'], vnHaGiang: ['#cfdcec', '#ffe6e0'], vnHoiAn: ['#f0956e', '#ffe2b0'], vnHue: ['#f0aa62', '#ffe9b8'],
-    jpFuji: ['#f2c39a', '#fff4dc'], jpBamboo: ['#c9e4bc', '#f6f6e0'], jpRiver: ['#b8dae6', '#fff0dc'], jpAlps: ['#c9d8ee', '#fdeee6'], jpShirakawa: ['#c4d4ea', '#f8ece8'], jpHall: ['#f4ae66', '#ffeec0']
+    jpFuji: ['#f2c39a', '#fff4dc'], jpBamboo: ['#c9e4bc', '#f6f6e0'], jpRiver: ['#b8dae6', '#fff0dc'], jpAlps: ['#c9d8ee', '#fdeee6'], jpShirakawa: ['#c4d4ea', '#f8ece8'], jpHall: ['#f4ae66', '#ffeec0'],
+    koJeju: ['#a9d4e6', '#fff2dc'], koBamboo: ['#c6e2c0', '#f6f6e0'], koHan: ['#b4d6e6', '#ffeedc'], koSeorak: ['#d0d4ea', '#ffe8dc'], koHanok: ['#f0b48a', '#fff0d6'], koPalace: ['#f2aa66', '#ffecc0']
   };
   // ground: lip on top of the path, soil, soil stripe
   const GROUND = {
     terraces: ['#86bd4a', '#b98250', '#a26f43'], bamboo: ['#62a345', '#80593a', '#6c4a30'], river: ['#93ad5c', '#8f7257', '#7a604a'],
     peaks: ['#bdb6aa', '#948d83', '#7f786f'], wall: ['#fbfcff', '#b9a48e', '#a08b76'], palace: ['#f6e7bd', '#b8202e', '#951826'],
     vnTerraces: ['#a6c84a', '#a86f45', '#8f5c38'], vnVillage: ['#7cbc4c', '#8a6040', '#734f34'], vnRiver: ['#8fb65a', '#8a7058', '#76604b'], vnHaGiang: ['#b8b4ac', '#8e8a84', '#7a766f'], vnHoiAn: ['#ead9ac', '#b38b5c', '#9c774c'], vnHue: ['#f4e3b8', '#a8202c', '#8c1824'],
-    jpFuji: ['#8cbf4a', '#8a6a48', '#765a3c'], jpBamboo: ['#7ab04c', '#7a5a3c', '#664a30'], jpRiver: ['#9cb85a', '#8a7058', '#76604b'], jpAlps: ['#c4beb4', '#958f86', '#807a72'], jpShirakawa: ['#fbfcff', '#9a8a7a', '#857565'], jpHall: ['#ece6d8', '#b8321e', '#962616']
+    jpFuji: ['#8cbf4a', '#8a6a48', '#765a3c'], jpBamboo: ['#7ab04c', '#7a5a3c', '#664a30'], jpRiver: ['#9cb85a', '#8a7058', '#76604b'], jpAlps: ['#c4beb4', '#958f86', '#807a72'], jpShirakawa: ['#fbfcff', '#9a8a7a', '#857565'], jpHall: ['#ece6d8', '#b8321e', '#962616'],
+    koJeju: ['#8cbf4a', '#3e3a3a', '#2e2a2a'], koBamboo: ['#7ab04c', '#7a5a3c', '#664a30'], koHan: ['#9cb85a', '#8a7058', '#76604b'], koSeorak: ['#c8bfb4', '#9a8f84', '#857a70'], koHanok: ['#d8d0c0', '#9a8a78', '#857565'], koPalace: ['#ece4d0', '#2f7a5a', '#245f46']
   };
 
   function sky(c, W, rid, nid, k) {
@@ -397,6 +399,91 @@ const SCENE = (() => {
     c.fillStyle = '#ffffff'; for (const dx of [50, 105, 160]) { c.beginPath(); c.moveTo(f + dx, GY - 140); c.lineTo(f + dx + 5, GY - 130); c.lineTo(f + dx - 2, GY - 124); c.lineTo(f + dx + 4, GY - 114); c.lineTo(f + dx - 2, GY - 114); c.lineTo(f + dx - 6, GY - 124); c.lineTo(f + dx, GY - 130); c.closePath(); c.fill(); }
   }
 
+  // ---- Korea helpers
+  function batdam(c, camX, W, pf, y, col) { // Jeju's black basalt field walls
+    c.fillStyle = col; const s = camX * pf;
+    for (let row = 0; row < 3; row++) for (let x = -((s + row * 37) % 22) - 22; x < W + 22; x += 22) { const k = Math.floor((x + s) / 22) + row * 7; c.beginPath(); c.ellipse(x, y + row * 16 + Math.sin(k) * 1.5, 10 + hash(k) * 3, 5 + hash(k + 1) * 2, 0, 0, 7); c.fill(); }
+  }
+  function tangerine(c, x, base, s, leaf, fruit) { c.fillStyle = leaf; c.beginPath(); c.arc(x, base - 14 * s, 14 * s, 0, 7); c.fill(); c.fillStyle = fruit; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.7) * 9 * s, base - 14 * s + Math.sin(i * 1.7) * 8 * s, 2.4 * s, 0, 7); c.fill(); } }
+  function hareubang(c, x, base, s, col) { // dol hareubang, Jeju's stone grandfather statues
+    c.fillStyle = col; c.beginPath(); c.roundRect(x - 7 * s, base - 30 * s, 14 * s, 30 * s, 6 * s); c.fill(); c.beginPath(); c.ellipse(x, base - 34 * s, 8 * s, 6 * s, 0, Math.PI, 0); c.fill(); c.fillRect(x - 9 * s, base - 35 * s, 18 * s, 3 * s);
+  }
+  function giwaRoof(c, x, y, w, h, col, under) { // a hanok roof: long, gently curved, with lifted corners
+    c.fillStyle = under; c.fillRect(x + w * .1, y, w * .8, h * 1.2);
+    c.fillStyle = col; c.beginPath(); c.moveTo(x - w * .06, y - h * .35); c.quadraticCurveTo(x + w * .2, y + h * .15, x + w * .5, y + h * .1); c.quadraticCurveTo(x + w * .8, y + h * .15, x + w * 1.06, y - h * .35); c.lineTo(x + w * .86, y - h); c.lineTo(x + w * .14, y - h); c.closePath(); c.fill();
+  }
+  function hanok(c, x, base, s, roof, wall, wood) { c.fillStyle = wall; c.fillRect(x - 30 * s, base - 22 * s, 60 * s, 22 * s); c.fillStyle = wood; for (let i = -2; i <= 2; i++) c.fillRect(x + i * 13 * s - 1.5 * s, base - 22 * s, 3 * s, 22 * s); giwaRoof(c, x - 36 * s, base - 26 * s, 72 * s, 14 * s, roof, wood); }
+  function jeongja(c, x, base, s, roof, post) { c.fillStyle = post; for (const dx of [-14, 14]) c.fillRect(x + dx * s - 1.5 * s, base - 22 * s, 3 * s, 22 * s); c.fillRect(x - 18 * s, base - 4 * s, 36 * s, 4 * s); giwaRoof(c, x - 22 * s, base - 24 * s, 44 * s, 10 * s, roof, post); }
+  function onggiRow(c, x, base, s, col) { c.fillStyle = col; for (const [dx, r] of [[0, 9], [16, 7], [30, 10], [46, 6]]) { c.beginPath(); c.ellipse(x + dx * s, base - r * s, r * s, r * 1.1 * s, 0, 0, 7); c.fill(); } }
+  function persimmon(c, x, base, s, trunk, fruit) { c.strokeStyle = trunk; c.lineWidth = 2.5 * s; c.beginPath(); c.moveTo(x, base); c.lineTo(x, base - 30 * s); c.moveTo(x, base - 20 * s); c.lineTo(x - 14 * s, base - 36 * s); c.moveTo(x, base - 24 * s); c.lineTo(x + 14 * s, base - 40 * s); c.stroke(); c.fillStyle = fruit; for (const [dx, dy] of [[-14, -37], [14, -41], [-6, -32], [6, -44], [0, -36]]) { c.beginPath(); c.arc(x + dx * s, base + dy * s, 3 * s, 0, 7); c.fill(); } }
+  function palaceHall(c, x, base, s, roof, green, red) { // a Joseon hall painted in dancheong colours
+    c.fillStyle = '#d8d0c0'; c.fillRect(x - 70 * s, base - 8 * s, 140 * s, 8 * s); c.fillStyle = red; for (let i = -3; i <= 3; i++) c.fillRect(x + i * 18 * s - 3 * s, base - 40 * s, 6 * s, 32 * s);
+    c.fillStyle = green; c.fillRect(x - 62 * s, base - 46 * s, 124 * s, 7 * s);
+    giwaRoof(c, x - 76 * s, base - 50 * s, 152 * s, 22 * s, roof, green);
+  }
+
+  // ---- Korea
+  Object.assign(FAR, {
+    koJeju(c, camX, W, t) {
+      const H = (col, d) => haze('koJeju', col, d);
+      sun(c, W * .74, 120, 26, '#fff6dc', 'rgba(255,232,180,.6)');
+      { const x = W * .55 - camX * .008; c.fillStyle = H('#6f8aa0', .45); c.beginPath(); c.moveTo(x - 360, 252); c.quadraticCurveTo(x, 130, x + 360, 252); c.closePath(); c.fill(); } // Hallasan's gentle volcanic dome, always in view
+      ridge(c, camX, W, .08, 250, 30, H('#7fa86a', .35), 4, false);
+      c.fillStyle = H('#9cc86a', .3); c.fillRect(0, 252, W, 50);
+      batdam(c, camX, W, .2, 258, H('#3a3838', .15));
+      each(camX, W, .3, 90, (x, i) => { const k = hash(i + 2); if (k < .45) tangerine(c, x, 286, .9, H('#3f7a3a', .1), '#f29a2a'); else if (k < .58) hareubang(c, x, 288, .9, H('#4a4848', .1)); });
+      batdam(c, camX, W, .4, 286, H('#2f2d2d', .08));
+    },
+    koBamboo(c, camX, W, t) {
+      const H = (col, d) => haze('koBamboo', col, d);
+      ridge(c, camX, W, .04, 200, 90, H('#8fae90', .5), 2, false);
+      each(camX, W, .14, 18, (x, i) => { c.strokeStyle = H('#8fbf78', .42 + hash(i) * .1); c.lineWidth = 3; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + 2, -10); c.stroke(); });
+      beams(c, W, 'rgba(255,252,225,.28)');
+      mistBand(c, W, 236, 40, 'rgba(245,250,230,.85)');
+      each(camX, W, .24, 520, (x, i) => { if (hash(i + 3) < .7) jeongja(c, x, 262, 1, H('#4a4a4a', .3), H('#8a3a2a', .3)); });
+      each(camX, W, .4, 40, (x, i) => { c.strokeStyle = H('#6fa356', .25); c.lineWidth = 6; c.beginPath(); c.moveTo(x, 300); c.lineTo(x + 4, -10); c.stroke(); c.fillStyle = H('#7fb862', .22); for (let k = 0; k < 3; k++) { const ly = 40 + k * 72 + hash(i) * 30; c.beginPath(); c.ellipse(x + 14, ly, 13, 3.2, -.35, 0, 7); c.fill(); } });
+    },
+    koHan(c, camX, W, t) {
+      const H = (col, d) => haze('koHan', col, d);
+      sun(c, W * .25, 120, 24, '#fff7e4', 'rgba(255,236,200,.6)');
+      ridge(c, camX, W, .04, 214, 110, H('#8798b4', .5), 3, true); // Bukhansan's granite crags
+      ridge(c, camX, W, .1, 246, 70, H('#5f8a6a', .35), 7, false);
+      mistBand(c, W, 248, 16, 'rgba(255,246,236,.7)');
+      each(camX, W, .14, 640, (x, i) => { if (hash(i + 4) < .7) { c.fillStyle = H('#8a8a7a', .3); c.beginPath(); c.moveTo(x - 40, 262); c.lineTo(x - 20, 226); c.lineTo(x + 30, 222); c.lineTo(x + 46, 262); c.fill(); jeongja(c, x + 4, 226, .9, H('#4a4a4a', .3), H('#8a3a2a', .3)); } });
+      c.fillStyle = H('#8fc1d3', .25); c.fillRect(0, 262, W, 40);
+      c.fillStyle = 'rgba(255,255,255,.45)'; each(camX, W, .2, 90, x => c.fillRect(x, 272 + (x % 3) * 6, 26, 2));
+      each(camX, W, .22, 600, (x, i) => { if (hash(i + 6) < .6) { c.fillStyle = H('#6a4a30', .2); c.beginPath(); c.moveTo(x - 26, 280); c.lineTo(x + 26, 280); c.lineTo(x + 20, 286); c.lineTo(x - 20, 286); c.fill(); c.fillStyle = H('#f4ead4', .2); c.beginPath(); c.moveTo(x - 2, 280); c.lineTo(x, 252); c.lineTo(x + 18, 276); c.fill(); } });
+    },
+    koSeorak(c, camX, W, t) {
+      const H = (col, d) => haze('koSeorak', col, d);
+      sun(c, W * .3, 90, 22, '#fffaf0', 'rgba(255,240,230,.6)');
+      each(camX, W, .05, 80, (x, i) => peak(c, x, 220, 40 + hash(i) * 24, 120 + hash(i + 1) * 70, H('#a8a0b4', .5), H('#958ea4', .5)));
+      cloudBank(c, camX, W, .08, 236, 'rgba(255,255,255,.9)', 22);
+      each(camX, W, .14, 110, (x, i) => { const h = 120 + hash(i + 9) * 70; peak(c, x, 258, 44 + hash(i + 2) * 22, h, H('#9a8e88', .3), H('#857a76', .3), H('#e8dcd4', .2)); });
+      each(camX, W, .2, 26, (x, i) => maple(c, x, 270 - hash(i) * 10, .7, H('#5a3a2a', .2), H(['#e0563a', '#f2a03a', '#c8382a', '#e8b83a'][i & 3], .15)));
+      cloudBank(c, camX, W, .24, 280, 'rgba(255,255,255,.95)', 26);
+    },
+    koHanok(c, camX, W, t) {
+      const H = (col, d) => haze('koHanok', col, d);
+      sun(c, W * .7, 150, 30, '#fff0c8', 'rgba(255,220,160,.6)');
+      ridge(c, camX, W, .04, 210, 90, H('#8a90a8', .5), 5, true); // the hills behind Seoul
+      each(camX, W, .1, 110, (x, i) => hanok(c, x, 248 - hash(i) * 10, .8, H('#4a4a52', .4), H('#e8dcc8', .4), H('#7a4a2a', .4)));
+      mistBand(c, W, 250, 16, 'rgba(255,240,220,.7)');
+      each(camX, W, .3, 100, (x, i) => hanok(c, x, 288, 1.15, H('#3f3f46', .15), H('#efe4d0', .15), H('#7a4a2a', .15)));
+      each(camX, W, .3, 230, (x, i) => { if (hash(i + 2) < .6) persimmon(c, x + 40, 262, 1, H('#5a3a2a', .15), '#f2802a'); });
+      each(camX, W, .42, 260, (x, i) => { if (hash(i + 5) < .6) onggiRow(c, x, 292, .9, H('#6a3a22', .1)); });
+    },
+    koPalace(c, camX, W, t) {
+      const H = (col, d) => haze('koPalace', col, d);
+      sun(c, W * .62, 150, 40, '#fff4d0', 'rgba(255,230,160,.7)');
+      ridge(c, camX, W, .03, 220, 120, H('#8f94b0', .45), 6, true); // Bugaksan's granite peaks behind the palace
+      for (let i = 0; i < 4; i++) flatCloud(c, ((i * 280 - camX * .06) % (W + 340) + W + 340) % (W + 340) - 170, 110 + (i % 2) * 40, 140, H('#ffd9a8', .2), 'rgba(255,248,230,.7)');
+      each(camX, W, .14, 560, (x) => palaceHall(c, x + 120, 250, 1, H('#4a4a52', .35), H('#2f8a6a', .35), H('#b8322a', .35)));
+      mistBand(c, W, 256, 18, 'rgba(255,236,190,.75)');
+      cloudBank(c, camX, W, .36, 296, 'rgba(255,250,240,.95)', 18);
+    }
+  });
+
   // ---- Japan
   Object.assign(FAR, {
     jpFuji(c, camX, W, t) {
@@ -566,7 +653,7 @@ const SCENE = (() => {
       return;
     }
     c.fillStyle = soil; c.fillRect(x0, GY, x1 - x0, 110);
-    if (rid === 'wall' || rid === 'vnHoiAn') { // stone walkway: mortar lines in brick courses
+    if (rid === 'wall' || rid === 'vnHoiAn' || rid === 'koHanok') { // stone walkway: mortar lines in brick courses
       c.strokeStyle = 'rgba(80,60,50,.35)'; c.lineWidth = 1;
       for (let y = GY + 22, r = 0; y < 400; y += 16, r++) { c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); for (let x = Math.ceil(x0 / 40) * 40 + (r % 2) * 20; x < x1; x += 40) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 16); c.stroke(); } }
     } else {
@@ -578,7 +665,7 @@ const SCENE = (() => {
     c.fillStyle = mix(lip, '#ffffff', .35); c.fillRect(x0, GY - 2, x1 - x0, 3);
     c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, GY - 2); c.lineTo(x1, GY - 2); c.stroke();
     c.strokeStyle = 'rgba(42,23,18,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x0, GY + 10); c.lineTo(x1, GY + 10); c.stroke();
-    if (rid === 'palace' || rid === 'vnHue' || rid === 'jpHall') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
+    if (rid === 'palace' || rid === 'vnHue' || rid === 'jpHall' || rid === 'koPalace') { c.fillStyle = '#f2b822'; c.fillRect(x0, GY + 18, x1 - x0, 4); }
   }
   // The dark edge where the path stops at a river bank or a cliff.
   function edge(c, x, dir) { c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, GY - 2); c.lineTo(x, GY + 14); c.stroke(); }
@@ -591,10 +678,11 @@ const SCENE = (() => {
     c.fillStyle = '#1d1414'; c.beginPath(); c.arc(ex - 4, ey - 63, 1.5, 0, 7); c.arc(ex + 4, ey - 63, 1.5, 0, 7); c.fill();
   }
   // The heavenly gate at the finish, with the Emperor in it.
-  function heavenGate(c, f, t, label = '天宫', latin) {
+  function heavenGate(c, f, t, label = '天宫', latin, style) {
     for (let i = 0; i < 9; i++) cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
     c.fillStyle = '#b3001b'; for (const dx of [-10, 50, 150, 210]) c.fillRect(f + dx, GY - 190, 16, 190);
-    roof(c, f - 40, GY - 200, 290, 34, '#f2b822'); roof(c, f - 10, GY - 236, 230, 26, '#f2b822');
+    if (style === 'ko') { c.fillStyle = '#2f8a6a'; c.fillRect(f - 20, GY - 206, 250, 10); giwaRoof(c, f - 40, GY - 200, 290, 30, '#4a4a52', '#2f8a6a'); giwaRoof(c, f - 10, GY - 232, 230, 24, '#4a4a52', '#2f8a6a'); }
+    else { roof(c, f - 40, GY - 200, 290, 34, '#f2b822'); roof(c, f - 10, GY - 236, 230, 26, '#f2b822'); }
     c.fillStyle = '#16337a'; c.fillRect(f + 70, GY - 182, 70, 28); c.fillStyle = '#ffd24a'; c.font = latin ? '700 15px Fredoka, sans-serif' : '700 20px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(label, f + 105, GY - 162); c.textAlign = 'start';
     emperor(c, f + 105, GY - 20);
     for (const dx of [0, 216]) lantern(c, f + dx + 8, GY - 160, 1.2, t);

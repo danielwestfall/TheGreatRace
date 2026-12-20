@@ -207,7 +207,7 @@ const GAME = (() => {
     }
     if (rid === 'peaks') return 'Tip: jump at the very edge of each cliff.';
     if (rid === 'wall') return TELL.T.id === 'jp' ? 'Tip: snow drifts and piles of firewood slow you down. Jump them.' : 'Tip: snow drifts and fallen bricks slow you down. Jump them.';
-    if (rid === 'town') return 'Tip: jump the baskets and puddles in the lantern-lit streets.';
+    if (rid === 'town') return TELL.T.id === 'ko' ? 'Tip: jump the onggi jars and puddles in the village lanes.' : 'Tip: jump the baskets and puddles in the lantern-lit streets.';
     return 'Tip: save a sprint for the last stretch!';
   }
 
@@ -469,7 +469,10 @@ const GAME = (() => {
       c.fillStyle = '#d8eeb0'; c.beginPath(); c.ellipse(x + w / 2, GY - h + 2, w / 2, 4, .18, 0, 7); c.fill(); c.stroke();
       c.strokeStyle = '#2f6a1e'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 2, GY - h * .45); c.lineTo(x + w - 2, GY - h * .45 + 2); c.stroke();
     }
-    if (o.kind === 'basket') { // a round bamboo basket of fruit
+    if (o.kind === 'basket' && TELL.T.id === 'ko') { // an onggi earthenware jar
+      c.fillStyle = '#7a4a2a'; c.beginPath(); c.moveTo(x + 6, GY); c.quadraticCurveTo(x - 4, GY - h * .6, x + 6, GY - h); c.lineTo(x + w - 6, GY - h); c.quadraticCurveTo(x + w + 4, GY - h * .6, x + w - 6, GY); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#5a3420'; c.beginPath(); c.ellipse(x + w / 2, GY - h, w / 2 - 4, 4, 0, 0, 7); c.fill(); c.stroke(); c.strokeStyle = 'rgba(255,230,200,.35)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x + 6, GY - h * .55); c.quadraticCurveTo(x + w / 2, GY - h * .45, x + w - 6, GY - h * .55); c.stroke();
+    } else if (o.kind === 'basket') { // a round bamboo basket of fruit
       c.fillStyle = '#c99a4a'; c.beginPath(); c.moveTo(x, GY - h); c.lineTo(x + w, GY - h); c.lineTo(x + w - 4, GY); c.lineTo(x + 4, GY); c.closePath(); c.fill(); c.stroke();
       c.strokeStyle = 'rgba(90,60,20,.6)'; c.lineWidth = 1.2; for (let i = 6; i < w - 2; i += 6) { c.beginPath(); c.moveTo(x + i, GY - h + 2); c.lineTo(x + i - 1, GY - 2); c.stroke(); }
       c.strokeStyle = I; c.lineWidth = 2.6; for (const [dx, col] of [[8, '#f2a63a'], [15, '#e8413a'], [22, '#9cc94a']]) { c.fillStyle = col; c.beginPath(); c.arc(x + dx, GY - h - 2, 4.5, 0, 7); c.fill(); c.stroke(); }
@@ -508,6 +511,10 @@ const GAME = (() => {
     if (it.kind === 'env' && TELL.T.id === 'jp') { // otoshidama: a small decorated paper envelope tied with a red and white cord
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#fff6ee'; c.strokeStyle = '#2a1712'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.stroke();
       c.fillStyle = '#f4a0b8'; c.beginPath(); c.arc(-2, 5, 3, 0, 7); c.arc(3, 2, 2.5, 0, 7); c.fill(); c.fillStyle = '#d2141e'; c.fillRect(-8, -4, 16, 3); c.restore(); }
+    else if (it.kind === 'env' && TELL.T.id === 'ko') { // bokjumeoni: a silk lucky pouch with a drawstring
+      c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.2;
+      c.fillStyle = '#e0306a'; c.beginPath(); c.moveTo(-6, -6); c.quadraticCurveTo(-12, 10, 0, 11); c.quadraticCurveTo(12, 10, 6, -6); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#2a8ad8'; c.fillRect(-7, -9, 14, 4); c.fillStyle = '#ffcc3a'; c.beginPath(); c.arc(0, 3, 3, 0, 7); c.fill(); c.restore(); }
     else if (it.kind === 'env') { c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#d2141e'; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.fillStyle = '#ffcc3a'; c.beginPath(); c.arc(0, -2, 4, 0, 7); c.fill(); c.fillStyle = '#a80d18'; c.beginPath(); c.moveTo(-8, -11); c.lineTo(0, -4); c.lineTo(8, -11); c.fill(); c.restore(); }
     else { const g = c.createRadialGradient(it.x, y, 2, it.x, y, 30); g.addColorStop(0, 'rgba(255,230,120,.9)'); g.addColorStop(1, 'rgba(255,230,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(it.x, y, 30, 0, 7); c.fill();
       c.fillStyle = '#fffaf0'; c.strokeStyle = '#c8102e'; c.lineWidth = 2; c.beginPath(); c.roundRect(it.x - 12, y - 16, 24, 32, 3); c.fill(); c.stroke(); c.fillStyle = '#c8102e'; c.font = '700 14px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText('宝', it.x, y + 5); c.textAlign = 'start'; }
@@ -521,10 +528,11 @@ const GAME = (() => {
     const f = L.fin;
     if (f > x0 - 300 && f < x1 + 300) { // the Jade Emperor's heavenly gate
       if (TELL.T.gate === 'shrine') { SCENE.shrineGate(c, f, t); return; }
+      if (TELL.T.gateStyle) { SCENE.heavenGate(c, f, t, TELL.T.gateLabel, TELL.T.latin, TELL.T.gateStyle); return; }
       for (let i = 0; i < 9; i++) SCENE.cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
       c.fillStyle = '#b3001b'; for (const dx of [-10, 50, 150, 210]) c.fillRect(f + dx, GY - 190, 16, 190);
       SCENE.roof(c, f - 40, GY - 200, 290, 34, '#f2b822'); SCENE.roof(c, f - 10, GY - 236, 230, 26, '#f2b822');
-      c.fillStyle = '#16337a'; c.fillRect(f + 70, GY - 182, 70, 28); c.fillStyle = '#ffd24a'; c.font = TELL.T.latin ? '700 15px Fredoka, sans-serif' : '700 20px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(TELL.T.latin ? 'Thiên Cung' : '天宫', f + 105, GY - 162);
+      c.fillStyle = '#16337a'; c.fillRect(f + 70, GY - 182, 70, 28); c.fillStyle = '#ffd24a'; c.font = TELL.T.latin ? '700 15px Fredoka, sans-serif' : '700 20px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(TELL.T.gateLabel || '天宫', f + 105, GY - 162);
       // the Jade Emperor
       const ex = f + 105, ey = GY - 20;
       c.fillStyle = '#f2c230'; c.beginPath(); c.moveTo(ex - 26, ey); c.quadraticCurveTo(ex, ey - 70, ex + 26, ey); c.fill();
