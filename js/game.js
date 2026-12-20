@@ -171,6 +171,7 @@ const GAME = (() => {
     if (ri > S.reg) { S.reg = ri; const rg = L.regs[ri]; AUDIO.play(ASSETS.music(rg.bg) ? rg.bg : rg.mech); stageBreak(ri); return; }
     if (TELL.T.gate === 'sun' && S.reg === L.regs.length - 1 && !p.fin) firstLight(L, p);
     if (S.lightT > 0) S.lightT -= dt;
+    if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;
     // choices
     const ch = CHOICES[S.o.id];
     if (ch && !S.choiceDone[S.o.id] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
@@ -191,7 +192,16 @@ const GAME = (() => {
     return { n: ri + 1, total: S.L.regs.length, id: r.id, name: r.name, place: r.place, text: txt, hint: hint(S.o.id, r.mech),
       rank: placeOf(S.p), of: S.rivals.filter(r => !r.asleep && !r.out).length + 1, mode: S.mode, fate: S.mode === 'legend' ? S.fate : 0, regroup: S.mode === 'easy' && ri > 0, key: S.o.id + '-' + r.id };
   }
-  function stageBreak(ri) { S.phase = 'stage'; ui.stage && ui.stage(stageInfo(ri)); }
+  // Stage cards can be turned off for quick replays: then a banner names the stage and the race runs on.
+  const OPTS = { cards: true };
+  function stageBreak(ri) {
+    if (!OPTS.cards) {
+      const s = stageInfo(ri); S.banner = { t: 2.6, a: 'Stage ' + s.n + ' of ' + s.total, b: s.name };
+      if (ri === 0) { S.phase = 'count'; S.count = 3.4; } // still count down at the start
+      return;
+    }
+    S.phase = 'stage'; ui.stage && ui.stage(stageInfo(ri));
+  }
   // Called when the player presses Continue on the stage screen.
   function resume() {
     if (!S || S.phase !== 'stage') return;
@@ -650,6 +660,11 @@ const GAME = (() => {
       c.save(); c.textAlign = 'center'; c.fillStyle = urgent ? 'rgba(200,16,46,.85)' : 'rgba(40,20,10,.55)'; c.beginPath(); c.roundRect(W / 2 - 120, 44, 240, 34, 17); c.fill();
       c.fillStyle = '#ffe08a'; c.font = '700 ' + (urgent ? 19 : 17) + 'px Fredoka, sans-serif'; c.fillText('\u2600 First light in ' + left.toFixed(1) + ' s' + (urgent ? ': jump!' : ''), W / 2, 67); c.restore();
     }
+    if (S.banner && S.phase === 'race') { // quick stage banner (stage cards off)
+      const a = Math.min(1, S.banner.t / .4, (2.6 - S.banner.t) / .3);
+      c.save(); c.globalAlpha = Math.max(0, a); c.textAlign = 'center'; c.fillStyle = 'rgba(40,20,10,.6)'; c.beginPath(); c.roundRect(W / 2 - 190, 86, 380, 54, 16); c.fill();
+      c.fillStyle = '#ffe08a'; c.font = '600 13px Fredoka, sans-serif'; c.fillText(S.banner.a, W / 2, 106); c.fillStyle = '#fffaf0'; c.font = '700 20px Fredoka, sans-serif'; c.fillText(S.banner.b, W / 2, 130); c.restore();
+    }
     if (S.lightT > 0) { c.fillStyle = 'rgba(255,236,170,' + (S.lightT / 1.8 * .55).toFixed(3) + ')'; c.fillRect(0, 0, W, 400); }
     // route strip
     const x0 = 16, w = W - 32, y = 12, total = L.fin;
@@ -703,5 +718,5 @@ const GAME = (() => {
   }
   function stop() { cancelAnimationFrame(raf); S = null; AUDIO.play('menu'); }
   function pause(v) { if (S) S.paused = v; }
-  return { start, stop, jump, power, sprint, resume, pause, ord, fmt, get state() { return S; }, _update: dt => update(dt) };
+  return { start, stop, jump, power, sprint, resume, pause, ord, fmt, opts: OPTS, get state() { return S; }, _update: dt => update(dt) };
 })();

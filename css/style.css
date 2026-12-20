@@ -283,3 +283,5 @@ html[data-home-tell=vn] .wlab b,html[data-home-tell=ko] .wlab b,html[data-home-t
 .cz.sel{border-color:#c8102e;background:#fff1e0;box-shadow:0 0 0 2px #ffd24a inset}
 .czinfo{margin-top:10px;font-size:.92em}.czinfo ul{margin:4px 0 0 18px;padding:0}
 #cz-course{font:inherit;padding:6px 10px;border-radius:8px;max-width:100%}
+.optrow{display:flex;gap:8px;align-items:center;margin:6px 0 10px;cursor:pointer}
+.optrow input{width:18px;height:18px;accent-color:#c8102e}

@@ -410,11 +410,12 @@
   function spMeter(f, on, lead) { const v = Math.round(f * 20) / 20 + (on ? 2 : 0) + (lead ? 4 : 0); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', lead ? 0 : Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on && !lead); b.classList.toggle('on', on); b.classList.toggle('lead', !!lead && !on); const n = ELEMENTS[elOf(pick)].power.n; $('#sp-name').textContent = on ? n + '!' : lead ? 'Leading' : n; }
   // The storybook screen between stages. The race is frozen behind it.
   function stage(s) {
+    const skip = '<p class="small"><button class="btn ghost sm-btn" id="cards-off" type="button">Skip stage cards from now on</button></p>';
     const pn = s.n === 1 ? '<p class="small placenote">' + esc(placesNote(TELL.T)) + '</p>' : '';
     const a = byId(pick);
     const where = s.n === 1 ? '' : '<p class="small">You are <b>' + GAME.ord(s.rank) + '</b> of ' + s.of + '.' + (s.mode === 'legend' ? ' The legend says you finish <b>' + GAME.ord(s.fate) + '</b>.' : '') + (s.regroup ? ' Easy race: everyone lines up together again for this stage.' : '') + '</p>';
     $('#ov').innerHTML = '<div class="book wide stagebook"><canvas class="scene" data-scene="' + s.id + '" data-a="' + pick + '" aria-hidden="true"></canvas>' +
-      '<p class="kicker">Stage ' + s.n + ' of ' + s.total + ' · ' + esc(s.place) + '</p><h2>' + esc(s.name) + '</h2><p class="lead">' + esc(s.text) + '</p><p class="tip">' + esc(s.hint) + '</p>' + where + pn +
+      '<p class="kicker">Stage ' + s.n + ' of ' + s.total + ' · ' + esc(s.place) + '</p><h2>' + esc(s.name) + '</h2><p class="lead">' + esc(s.text) + '</p><p class="tip">' + esc(s.hint) + '</p>' + where + pn + skip +
       '<p class="row"><button class="btn" id="cont">' + (s.n === 1 ? 'Start the race' : 'Continue the race') + '</button> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; paintScenes($('#ov')); $('#cont').focus();
     const rp = () => NARRATE.say(s.key, s.text); bindNar(rp); rp();
@@ -509,6 +510,11 @@
   // tapping the race canvas resumes a paused race (phones have no P key)
   document.addEventListener('pointerdown', e => { if (paused && GAME.state && e.target.closest && e.target.closest('#stage canvas')) { paused = false; GAME.pause(false); } });
   addEventListener('pointerdown', () => AUDIO.init(), { once: true });
+  // stage cards on/off, remembered between visits
+  const setCards = on => { GAME.opts.cards = on; try { localStorage.setItem('gr-cards', on ? 'on' : 'off'); } catch (e) {} $$('.opt-cards').forEach(c => { c.checked = on; }); };
+  try { setCards(localStorage.getItem('gr-cards') !== 'off'); } catch (e) { setCards(true); }
+  document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-cards')) setCards(e.target.checked); });
+  document.addEventListener('click', e => { if (e.target.id === 'cards-off') { setCards(false); const c = $('#cont'); c && c.click(); } });
   addEventListener('hashchange', route);
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } });
   let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);
