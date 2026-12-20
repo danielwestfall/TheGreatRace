@@ -333,6 +333,31 @@ const STORYMODE = (() => {
     { bg: 'bdLumbini', ch: 'Other tellings', cam: [60, 120],
       text: 'Other tellings say the animals were invited to the Buddha\u2019s birthday, or to a New Year feast. In every version, only twelve came, and each was given a year.' }
   ];
+  // The Dai telling: the Water-Splashing Festival. No Dai race legend was found; the pages say so.
+  const DAI12 = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'elephant'];
+  const SCENES_DAI = [
+    { bg: 'daiVillage', ch: 'The Dai New Year', cam: [0, 60],
+      text: 'In Xishuangbanna, in the far south of Yunnan, the Dai people celebrate their New Year, Sangkan Bimai, in the middle of April with the Water-Splashing Festival.' },
+    { bg: 'daiFields', ch: 'Twelve years', cam: [0, 0], recap: 1,
+      text: 'The Dai twelve-year cycle is said to have the Elephant* where the Chinese zodiac has the Pig: Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, {N}, Monkey, Rooster, Dog and Elephant.',
+      cast: DAI12.map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]], y: id === 'dragon' ? 'air' : '' })) },
+    { bg: 'daiVillage', ch: 'Splashing water', cam: [60, 140], fx: [{ rain: .4 }],
+      text: 'At the festival people splash water on each other, to wash away the bad luck of the old year and wish each other well. There are dragon-boat races on the river, and bamboo rockets shoot into the sky.' },
+    { bg: 'daiFields', ch: 'An old story', cam: [0, 80],
+      text: 'At the festival, the Dai also retell an old story about a Demon King and seven women, who are remembered each New Year.' },
+    { bg: 'daiFields', ch: 'In our game', cam: [0, 400],
+      text: 'We have not found a Dai story of a race. But in this game, the twelve animals race through Xishuangbanna to the festival.',
+      cast: [{ id: 'horse', k: [[0, .0], [1, .84]] }, { id: 'tiger', k: [[0, -.12], [1, .72]] }, { id: 'rabbit', y: 'hop', k: [[0, -.24], [1, .62]] }, { id: 'goat', k: [[0, -.36], [1, .5]] }] },
+    { bg: 'daiForest', ch: 'In our game', cam: [0, 380],
+      text: 'They pass through the rainforest, home to most of China\u2019s wild Asian elephants...',
+      cast: [{ id: 'elephant', k: [[0, .0], [1, .7]], say: [.4, 'Home sweet home!'] }, { id: 'monkey', k: [[0, -.15], [1, .58]] }, { id: 'dog', k: [[0, -.3], [1, .46]] }] },
+    { bg: 'lnMekong', ch: 'In our game', cam: [0, 380],
+      text: '...and cross the wide Lancang River, as the upper Mekong is called in China.',
+      fx: [{ swirl: .5 }], cast: [{ id: 'ox', y: 'swim', k: [[0, .1], [1, .7]] }, { id: 'rat', ride: 'ox', k: [] }, { id: 'snake', y: 'swim', k: [[0, -.1], [1, .56]] }, { id: 'dragon', y: 'air', k: [[0, -.2], [1, .9]] }] },
+    { bg: 'daiVillage', ch: 'Happy New Year!', gate: .7, daiGate: 1, cam: [0, 60], fx: [{ rain: .5 }],
+      text: 'At last they reach the festival, just in time to be splashed! Happy Sangkan Bimai!',
+      cast: DAI12.map((id, i) => ({ id, y: id === 'dragon' ? 'air' : '', k: [[0, -.2 - i * .05], [.8, .04 + i * .05]] })) }
+  ];
   // The Kazakh telling: who will see the sunrise first? The race east across the country is this game's own addition.
   const KZ12 = ['rat', 'ox', 'leopard', 'rabbit', 'snail', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'boar'];
   const SCENES_KZ = [
@@ -370,7 +395,7 @@ const STORYMODE = (() => {
       text: 'And the Camel? It had been so busy being proud that it was left without a year. Even so, Kazakhs honour the Camel, and another legend says it became a sacred animal.',
       cast: [{ id: 'camel', k: [[0, .2], [1, .5]], say: [.5, 'Oh dear...'] }] }
   ];
-  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : TELL.id === 'bo' ? SCENES_BO : TELL.id === 'mn' ? SCENES_MN : TELL.id === 'tamu' ? SCENES_TAMU : TELL.id === 'buddha' ? SCENES_BD : SCENES);
+  const BY = () => (typeof TELL === 'undefined' ? SCENES : TELL.id === 'vn' ? SCENES_VN : TELL.id === 'jp' ? SCENES_JP : TELL.id === 'ko' ? SCENES_KO : TELL.id === 'kz' ? SCENES_KZ : TELL.id === 'th' ? SCENES_TH : TELL.id === 'tai' ? SCENES_TAI : TELL.id === 'bo' ? SCENES_BO : TELL.id === 'mn' ? SCENES_MN : TELL.id === 'tamu' ? SCENES_TAMU : TELL.id === 'buddha' ? SCENES_BD : TELL.id === 'dai' ? SCENES_DAI : SCENES);
 
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
@@ -411,7 +436,7 @@ const STORYMODE = (() => {
     else if (sc.bg === 'peaks' || sc.bg === 'vnHaGiang' || sc.bg === 'jpAlps' || sc.bg === 'koSeorak') { c.fillStyle = '#ffffff'; c.fillRect(camX, GY + 30, W, 100); SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, true); }
     else SCENE.ground(c, sc.bg, camX - 20, camX + W + 20, false);
     if (sc.sun != null) SCENE.sunrise(c, camX + sc.sun * W - 60, now);
-    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else if (sc.tib) SCENE.tibGate(c, camX + sc.gate * W - 105, now); else if (sc.lhosar) SCENE.lhosarGate(c, camX + sc.gate * W - 105, now); else if (sc.lotus) SCENE.lotusGate(c, camX + sc.gate * W - 105, now); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
+    if (sc.gate != null) { if (sc.shrine) SCENE.shrineGate(c, camX + sc.gate * W - 105, now); else if (sc.tib) SCENE.tibGate(c, camX + sc.gate * W - 105, now); else if (sc.lhosar) SCENE.lhosarGate(c, camX + sc.gate * W - 105, now); else if (sc.lotus) SCENE.lotusGate(c, camX + sc.gate * W - 105, now); else if (sc.daiGate) SCENE.lhosarGate(c, camX + sc.gate * W - 105, now, 'Sangkan Bimai', true); else SCENE.heavenGate(c, camX + sc.gate * W - 105, now, sc.gateLabel, !!sc.gateLabel && sc.gateLabel.charCodeAt(0) < 256, sc.gateStyle); }
     for (const sx of sc.stones || []) { const x = camX + sx * W; c.fillStyle = '#a49e94'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 30, GY + 6, 60, 40, 12); c.fill(); c.stroke(); }
     for (const f of sc.fx || []) if (f.basket) basket(camX + f.basket * W, GY);
     c.restore();
@@ -517,5 +542,5 @@ const STORYMODE = (() => {
   function next() { if (S) { S.ended = false; go(S.i + 1); } }
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : id === 'tamu' ? SCENES_TAMU : id === 'buddha' ? SCENES_BD : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : id === 'tamu' ? SCENES_TAMU : id === 'buddha' ? SCENES_BD : id === 'dai' ? SCENES_DAI : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

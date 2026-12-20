@@ -27,6 +27,21 @@
   const setElFor = (id, el) => { elFor[id] = el; try { localStorage.setItem('gr-el', JSON.stringify(elFor)); } catch (e) {} };
   const PAIR_AS = { buffalo: ['ox', /\bOx\b/g, 'Water Buffalo'], vcat: ['cat', null, ''] };
   const nk = k => (TELL.id && TELL.id !== 'cn' ? TELL.id + '-' : '') + k; // narration keys are per telling
+  // ---- sources, footnotes and feedback
+  const srcOf = T => SOURCES[T.id] || { src: [], gaps: [], notes: [] };
+  const fnHTML = T => { const n = srcOf(T).notes || []; return n.length ? '<div class="fn">' + n.map(([m, t, u]) => '<p><sup>' + esc(m) + '</sup> ' + esc(t) + ' <a href="' + u + '" target="_blank" rel="noopener">Source</a></p>').join('') + '</div>' : ''; };
+  const fbURL = (ctx, T) => FEEDBACK.issues + '?title=' + encodeURIComponent('Correction or source: ' + (T ? T.name + ' \u2014 ' : '') + ctx) +
+    '&body=' + encodeURIComponent('Telling: ' + (T ? T.name : '') + '\nPage: ' + ctx + '\n\nWhat should change?\n\n\nYour source (a link, a book, or who told you):\n\n');
+  const fbMail = (ctx, T) => FEEDBACK.email ? 'mailto:' + FEEDBACK.email + '?subject=' + encodeURIComponent('The Great Race: ' + (T ? T.name + ', ' : '') + ctx) + '&body=' + encodeURIComponent('What should change?\n\n\nYour source (a link, a book, or who told you):\n') : '';
+  const fbHTML = (ctx, T) => '<p class="fb">Spot a mistake, or know a better source? <a href="' + fbURL(ctx, T) + '" target="_blank" rel="noopener">Suggest a correction or source</a>' +
+    (FEEDBACK.email ? ' or <a href="' + fbMail(ctx, T) + '">email us</a>' : '') + '. <a href="#sources">See all our sources</a>.</p>';
+  function renderSources() {
+    $('#src-list').innerHTML = TELLINGS.map(t => { const S = srcOf(t);
+      return '<div class="srcblock" id="src-' + t.id + '"><h2>' + esc(t.name) + '</h2>' +
+        '<h3>Sources</h3><ul>' + S.src.map(([n, u]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + esc(n) + '</a></li>').join('') + '</ul>' + fnHTML(t) +
+        (S.gaps && S.gaps.length ? '<h3>Still to check</h3><ul class="gaps">' + S.gaps.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul>' : '') + fbHTML('Sources page', t) + '</div>'; }).join('');
+    $('#src-fb').innerHTML = fbHTML('Sources page');
+  }
   const an = w => (/^[AEIOU]/.test(w) ? 'an ' : 'a ') + w;
   const pairLine = (id, el) => { const m = PAIR_AS[id]; let t = ((ELEMENT_PAIRS[m ? m[0] : id] || {})[el] || ''); if (m && m[1]) t = t.replace(m[1], m[2]); return t.replace(/\{N\}/g, YANG.name); };
   const yangSeg = () => '<div class="seg" role="group" aria-label="Show 羊 as">' + YANG.FORMS.map(f => '<button data-yang="' + f + '" aria-pressed="' + (YANG.form === f) + '">' + YANG.NAMES[f] + '</button>').join('') + '</div>';
@@ -46,6 +61,7 @@
     const h = location.hash.slice(1);
     if (!h) return show('home');
     if (h === 'tellings') { renderTellings(); return show('tellings'); }
+    if (h === 'sources' || h.startsWith('src-')) { renderSources(); show('sources'); if (h !== 'sources') setTimeout(() => { const e = document.getElementById(h); e && e.scrollIntoView(); }, 30); return; }
     if ((h === 'watch' || h === 'play') && !TELL.chosen) { needTell = h; renderTellings(true); return show('tellings'); }
     if (h === 'watch') { show('play'); return watch(); }
     if (['play', 'animals', 'places', 'finder'].includes(h)) { if (h === 'play') renderPick(); return show(h); }
@@ -89,7 +105,8 @@
         '<div class="tell-sp">' + sp + '</div>' +
         '<p>' + esc(t.frame) + '</p>' +
         '<p class="small"><b>The twelve:</b> ' + t.lineup.map((n, i) => esc(n) + (t.names ? ' <span class="nat">' + esc(t.names[i]) + '</span>' : '')).join(', ') + '</p>' +
-        '<p class="small"><b>Followed in:</b> ' + esc(t.where) + '</p><p class="small"><b>The year starts:</b> ' + esc(t.starts) + '</p>' +
+        fnHTML(t) + '<p class="small"><b>Followed in:</b> ' + esc(t.where) + '</p><p class="small"><b>The year starts:</b> ' + esc(t.starts) + '</p>' +
+        ((srcOf(t).gaps || []).length ? '<p class="small gapnote"><b>Still to check:</b> ' + esc(srcOf(t).gaps[0]) + ' <a href="#src-' + t.id + '">Sources and open questions</a></p>' : '') +
         (t.places && !t.ready ? '<p class="small">' + esc(t.places) + '</p>' : '') +
         (t.ready ? '<p class="row"><button class="btn" data-tell="' + t.id + '">' + (TELL.id === t.id ? 'Chosen' : 'Choose this telling') + '</button></p>' : '') + '</div>';
     }).join('');
@@ -138,7 +155,7 @@
     document.documentElement.dataset.homeTell = T.id;
     $('#stages-h').textContent = (preview ? 'Six planned stages through ' : 'Six stages through ') + (T.country || 'China');
     $('#stages-p').textContent = preview ? (T.places || '') : (T.stagesP || '');
-    $('#minute').innerHTML = (T.minute || [T.frame]).map(p => '<p>' + esc(p) + '</p>').join('');
+    $('#minute').innerHTML = (T.minute || [T.frame]).map(p => '<p>' + esc(p) + '</p>').join('') + fnHTML(T) + '<p class="small"><a href="#src-' + T.id + '">Sources and open questions for the ' + esc(T.name) + '</a></p>';
     if (preview) { $('#home-places').innerHTML = ''; return; }
     $('#home-places').innerHTML = REGIONS.map((r, i) => '<a class="place" href="#' + r.id + '"><canvas class="scene" data-scene="' + r.id + '" aria-hidden="true"></canvas><b>Stage ' + (i + 1) + ': ' + esc(r.name) + '</b><span>' + esc(r.place) + '</span></a>').join('');
     $('#all-places').innerHTML = $('#home-places').innerHTML;
@@ -186,6 +203,7 @@
         EL_LIST.map(el => { const yrs = yearsOf(i).filter(y => elementOf(y) === el); return '<div class="elrow" style="--ec:' + ELEMENTS[el].c + '">' + pc(a.id, 'sm', el) + '<div><h3>' + el + ' ' + a.name + ' <span class="han">' + ELEMENTS[el].han + a.han + '</span>' + (el === a.el ? ' <span class="tag">fixed element</span>' : '') + '</h3><p>' + esc(pairLine(a.id, el)) + '</p><p class="small">Years: ' + yrs.join(', ') + '</p></div></div>'; }).join('') +
         '</div></div></div>') +
       '<div class="band"><div class="wrap two-t"><div><h2>Did you know?</h2><p>' + esc(a.fact) + '</p></div><div><h2>Other tellings</h2><p>' + esc(a.other) + '</p></div></div></div>' +
+      '<div class="band"><div class="wrap">' + (/\*/.test(a.han + a.name + a.legend + a.py) || T.id === 'tamu' || T.id === 'dai' ? fnHTML(T) : '') + fbHTML('The ' + a.name + ' page', T) + '</div></div>' +
       '<div class="band alt"><div class="wrap pager">' + pager(ALL, ALL.indexOf(a), x => 'The ' + x.name) + '</div></div>';
   }
   function pager(list, i, label) {
@@ -238,6 +256,7 @@
       '<p class="small">In the race, ' + el + ' gives you <b>' + E.power.n + '</b>: ' + esc(E.power.d) + '</p>' +
       '<p class="row"><a class="btn" href="#play" data-go="' + a.id + '" data-el="' + el + '">Race as your ' + el + ' ' + a.name + '</a> <a class="btn ghost" href="#' + a.id + '">About the ' + a.name + '</a></p></div></div>' +
       '<h3 class="others-h">Your animal in every telling</h3><p class="small">Each telling starts its year on its own day, so a birthday near a new year can belong to different years. Tellings that do not use the five elements show only the animal.</p>' + OTHERS();
+    out.insertAdjacentHTML('beforeend', TELLINGS.some(t => (srcOf(t).notes || []).length) ? '<div class="fn"><p class="small">* and ** mark names we could only check against one source. <a href="#sources">See the footnotes and sources</a>.</p></div>' : '');
     paintPortraits(out);
     function OTHERS() { return '<div class="others">' + TELLINGS.filter(t => t.calendar !== false).map(t => {
         const u = underTelling(t, date), caution = t.approx && m <= 3 ? '<p class="small warn">Born January to March? ' + esc(t.festival) + ' can fall later than Chinese New Year, so check an almanac.</p>' : '';

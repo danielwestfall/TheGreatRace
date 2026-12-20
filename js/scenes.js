@@ -20,7 +20,8 @@ const SCENE = (() => {
     boBarley: ['#8ec4ee', '#fdf2dc'], boRhodo: ['#c8dcc0', '#f8f2e0'], boRiver: ['#94c4ec', '#fbf0dc'], boPeaks: ['#9cc0ec', '#f4f0f4'], boVillage: ['#9ccaee', '#fcf2e0'], boPalace: ['#f4b070', '#ffeec8'],
     mnSteppe: ['#f4a98a', '#ffeccc'], mnGobi: ['#a8d0ec', '#fff0d8'], mnOrkhon: ['#a8d4ec', '#f6f4dc'], mnAltai: ['#bcd0ec', '#f6ecec'], mnCamp: ['#a8d4ec', '#f6f4dc'], mnHill: ['#e98a7a', '#ffd89a'],
     tmTerraces: ['#9ccaee', '#fdf2dc'], tmRiver: ['#a8d0e8', '#f8f0e0'], tmPeaks: ['#9cc0ec', '#f6f0ec'], tmVillage: ['#a8cce8', '#fbf0e0'], tmHall: ['#2a2a5a', '#e88a5a'],
-    bdLumbini: ['#a8d4ec', '#fbf4dc'], bdSal: ['#c8e0b4', '#f8f4e0'], bdGanga: ['#f4b48a', '#fff0d0'], bdVulture: ['#c8d4e8', '#fbf0e0'], bdBodhgaya: ['#f4c08a', '#fff2d8'], bdKushi: ['#f6c080', '#fff4d8']
+    bdLumbini: ['#a8d4ec', '#fbf4dc'], bdSal: ['#c8e0b4', '#f8f4e0'], bdGanga: ['#f4b48a', '#fff0d0'], bdVulture: ['#c8d4e8', '#fbf0e0'], bdBodhgaya: ['#f4c08a', '#fff2d8'], bdKushi: ['#f6c080', '#fff4d8'],
+    daiFields: ['#a8d8e8', '#fbf6dc'], daiForest: ['#b8dcb0', '#f4f6e0'], daiTea: ['#c4dcd8', '#f6f4e8'], daiVillage: ['#f4b48a', '#fff0d4']
   };
   // ground: lip on top of the path, soil, soil stripe
   const GROUND = {
@@ -35,7 +36,8 @@ const SCENE = (() => {
     boBarley: ['#d8b85a', '#9a7a52', '#846846'], boRhodo: ['#7aa84a', '#7a5a3c', '#664a30'], boRiver: ['#b8b07a', '#8f7a60', '#7a6650'], boPeaks: ['#d4ccc0', '#9a9086', '#857b72'], boVillage: ['#d8cbb4', '#9a8268', '#846e56'], boPalace: ['#f4ead8', '#8a2a2a', '#702020'],
     mnSteppe: ['#9cc84a', '#8a6a48', '#765a3c'], mnGobi: ['#e0a86a', '#b8683a', '#9a5430'], mnOrkhon: ['#8cbf4a', '#8a6a48', '#765a3c'], mnAltai: ['#fbfcff', '#8a8078', '#766c64'], mnCamp: ['#8cbf4a', '#8a6a48', '#765a3c'], mnHill: ['#a8c858', '#8a6a3a', '#74582e'],
     tmTerraces: ['#8cbf4a', '#9a6a40', '#845a36'], tmRiver: ['#9cb85a', '#8a7058', '#76604b'], tmPeaks: ['#b8b4ac', '#8e8a84', '#7a766f'], tmVillage: ['#b8b0a4', '#7a7068', '#665c56'], tmHall: ['#c8b898', '#6a4a30', '#583c26'],
-    bdLumbini: ['#9cc84a', '#9a6a40', '#845a36'], bdSal: ['#7aac4a', '#7a5a3c', '#664a30'], bdGanga: ['#d8c898', '#a8805a', '#906c4a'], bdVulture: ['#c8b08a', '#9a7a5a', '#846648'], bdBodhgaya: ['#e0d0a8', '#a87850', '#906444'], bdKushi: ['#f4e8c8', '#c89a4a', '#a8803a']
+    bdLumbini: ['#9cc84a', '#9a6a40', '#845a36'], bdSal: ['#7aac4a', '#7a5a3c', '#664a30'], bdGanga: ['#d8c898', '#a8805a', '#906c4a'], bdVulture: ['#c8b08a', '#9a7a5a', '#846648'], bdBodhgaya: ['#e0d0a8', '#a87850', '#906444'], bdKushi: ['#f4e8c8', '#c89a4a', '#a8803a'],
+    daiFields: ['#9cc84a', '#9a6a40', '#845a36'], daiForest: ['#6aa84a', '#7a5a3c', '#664a30'], daiTea: ['#7aac4a', '#8a6a48', '#765a3c'], daiVillage: ['#d8c8a0', '#9a6a40', '#845a36']
   };
 
   function sky(c, W, rid, nid, k) {
@@ -1103,14 +1105,16 @@ const SCENE = (() => {
     }
   });
   // The Lhosar finish: a stone gateway hung with prayer flags, with a fire and a banner.
-  function lhosarGate(c, f, t) {
-    ghatuFire(c, f + 260, GY, t);
+  function lhosarGate(c, f, t, label = 'Tamu Lhosar', water) {
+    if (water) { for (let i = 0; i < 30; i++) { const k = (t * .8 + i / 30) % 1, x = f + 250 + Math.sin(i * 2.1) * 50 * k, y = GY - 20 - Math.sin(Math.PI * k) * 150; c.fillStyle = 'rgba(120,200,255,' + (1 - k * .7) + ')'; c.beginPath(); c.arc(x, y, 3 + (i % 3), 0, 7); c.fill(); } }
+    else ghatuFire(c, f + 260, GY, t);
     c.fillStyle = '#b8ae9e'; c.strokeStyle = INK; c.lineWidth = 2.5;
     for (const dx of [-10, 180]) { c.beginPath(); c.rect(f + dx, GY - 160, 30, 160); c.fill(); c.stroke(); c.strokeStyle = 'rgba(60,50,40,.4)'; c.lineWidth = 1; for (let y = GY - 150; y < GY; y += 14) { c.beginPath(); c.moveTo(f + dx, y); c.lineTo(f + dx + 30, y); c.stroke(); } c.strokeStyle = INK; c.lineWidth = 2.5; }
     c.fillStyle = '#5a5e66'; c.beginPath(); c.moveTo(f - 30, GY - 160); c.lineTo(f + 30, GY - 196); c.lineTo(f + 180, GY - 196); c.lineTo(f + 240, GY - 160); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#c8102e'; c.fillRect(f + 40, GY - 150, 130, 30); c.strokeRect(f + 40, GY - 150, 130, 30);
-    c.fillStyle = '#ffe08a'; c.font = '700 17px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('Tamu Lhosar', f + 105, GY - 129); c.textAlign = 'start';
-    prayerFlags(c, f - 10, GY - 196, f + 210, GY - 196, 34, t, 1.1);
+    c.fillStyle = '#ffe08a'; c.font = '700 17px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(label, f + 105, GY - 129); c.textAlign = 'start';
+    if (water) for (let i = 0; i < 6; i++) tung(c, f - 4 + i * 40, GY - 196, .9, ['#e0306a', '#ffd24a', '#3a9adf', '#3ab86a'][i & 3], t); // paper tung flags
+    else prayerFlags(c, f - 10, GY - 196, f + 210, GY - 196, 34, t, 1.1);
   }
   // ---- The Buddha's gathering: pilgrimage places of India and Nepal. The Buddha is never drawn.
   function salTree(c, x, base, s, trunk, leaf) { c.strokeStyle = trunk; c.lineWidth = 5 * s; c.beginPath(); c.moveTo(x, base); c.lineTo(x + 2 * s, base - 64 * s); c.stroke();
@@ -1175,6 +1179,51 @@ const SCENE = (() => {
       each(camX, W, .1, 160, (x, i) => salTree(c, x, 254, 1, H('#6a4a30', .35), H('#5f9a4a', .35)));
       mistBand(c, W, 254, 22, 'rgba(255,240,200,.8)');
       each(camX, W, .3, 70, (x, i) => { if (hash(i + 2) < .6) lotus(c, x, 296, 1.3); });
+    }
+  });
+  // ---- Xishuangbanna (Dai)
+  function daiHouse(c, x, base, s, wood, roof) { // a Dai house on stilts with a steep, two-level roof
+    c.fillStyle = wood; for (const dx of [-18, -6, 6, 18]) c.fillRect(x + dx * s - 1.5 * s, base - 14 * s, 3 * s, 14 * s);
+    c.fillRect(x - 22 * s, base - 30 * s, 44 * s, 16 * s);
+    c.fillStyle = roof; c.beginPath(); c.moveTo(x - 30 * s, base - 26 * s); c.lineTo(x - 12 * s, base - 40 * s); c.lineTo(x - 8 * s, base - 54 * s); c.lineTo(x + 8 * s, base - 54 * s); c.lineTo(x + 12 * s, base - 40 * s); c.lineTo(x + 30 * s, base - 26 * s); c.closePath(); c.fill();
+  }
+  function palmTree(c, x, base, s, trunk, leaf, t) { c.strokeStyle = trunk; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(x, base); c.quadraticCurveTo(x + 6 * s, base - 40 * s, x + 4 * s, base - 76 * s); c.stroke();
+    c.strokeStyle = leaf; c.lineWidth = 3 * s; const sw = Math.sin(t + x) * 2 * s; for (const a of [-2.6, -2, -1.2, -.6, -.1]) { c.beginPath(); c.moveTo(x + 4 * s, base - 76 * s); c.quadraticCurveTo(x + 4 * s + Math.cos(a) * 14 * s, base - 82 * s + Math.sin(a) * 6 * s, x + 4 * s + Math.cos(a) * 26 * s + sw, base - 70 * s + Math.abs(Math.sin(a)) * 8 * s); c.stroke(); } }
+  function bigTree(c, x, base, s, trunk, leaf) { c.fillStyle = trunk; c.beginPath(); c.moveTo(x - 10 * s, base); c.lineTo(x - 4 * s, base - 90 * s); c.lineTo(x + 4 * s, base - 90 * s); c.lineTo(x + 10 * s, base); c.closePath(); c.fill();
+    c.fillStyle = leaf; for (const [dx, dy, r] of [[0, -110, 30], [-26, -96, 22], [26, -98, 22], [-10, -126, 18], [14, -124, 18]]) { c.beginPath(); c.arc(x + dx * s, base + dy * s, r * s, 0, 7); c.fill(); } }
+  Object.assign(FAR, {
+    daiFields(c, camX, W, t) {
+      const H = (col, d) => haze('daiFields', col, d);
+      sun(c, W * .76, 110, 28, '#fff6dc', 'rgba(255,236,190,.6)');
+      ridge(c, camX, W, .03, 220, 70, H('#7a9a8a', .5), 2, false);
+      c.fillStyle = H('#a6cc5a', .3); c.fillRect(0, 240, W, 70);
+      c.strokeStyle = H('#8ab048', .25); c.lineWidth = 2; for (let y = 250; y < 300; y += 10) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      each(camX, W, .16, 220, (x, i) => { if (hash(i + 2) < .7) daiHouse(c, x, 264, .9, H('#8a5a32', .2), H('#6a4a3a', .2)); });
+      each(camX, W, .24, 90, (x, i) => { if (hash(i + 5) < .6) palmTree(c, x, 290, 1, H('#6a5a3a', .15), H('#4a8a3a', .15), t); });
+    },
+    daiForest(c, camX, W, t) {
+      const H = (col, d) => haze('daiForest', col, d);
+      each(camX, W, .08, 80, (x, i) => bigTree(c, x, 250, .7 + hash(i) * .3, H('#6a5a44', .4), H('#4f8a4a', .4)));
+      beams(c, W, 'rgba(255,250,215,.28)');
+      mistBand(c, W, 246, 26, 'rgba(240,250,230,.8)');
+      each(camX, W, .18, 560, (x, i) => { if (hash(i + 4) < .7) elephantSil(c, x, 276, 1.1, H('#6a6a72', .25), t); });
+      each(camX, W, .3, 120, (x, i) => bigTree(c, x, 300, 1.1 + hash(i + 2) * .3, H('#5a4a34', .15), H('#3f7a3a', .15)));
+    },
+    daiTea(c, camX, W, t) {
+      const H = (col, d) => haze('daiTea', col, d);
+      sun(c, W * .3, 100, 24, '#fffaf0', 'rgba(255,250,230,.6)');
+      ridge(c, camX, W, .03, 200, 90, H('#7a9a8a', .5), 3, false);
+      cloudBank(c, camX, W, .07, 226, 'rgba(255,255,255,.9)', 22);
+      ridge(c, camX, W, .12, 256, 50, H('#5f9a4a', .35), 5, false);
+      teaRows(c, camX, W, .2, 262, H('#4f8a3a', .2), H('#6aa84a', .2));
+    },
+    daiVillage(c, camX, W, t) {
+      const H = (col, d) => haze('daiVillage', col, d);
+      sun(c, W * .7, 150, 30, '#fff0c8', 'rgba(255,220,160,.6)');
+      ridge(c, camX, W, .03, 220, 60, H('#8a8aa8', .5), 4, false);
+      each(camX, W, .1, 360, (x, i) => lannaViharn(c, x, 248, .8, H('#8a3a2a', .4), H('#f4ead8', .4), H('#e0b040', .4))); // a Dai Buddhist temple
+      each(camX, W, .18, 140, (x, i) => daiHouse(c, x, 270, 1, H('#8a5a32', .2), H('#5a3a2a', .2)));
+      each(camX, W, .3, 90, (x, i) => { if (hash(i + 3) < .5) palmTree(c, x, 300, 1.1, H('#6a5a3a', .12), H('#4a8a3a', .12), t); });
     }
   });
   // The finish of the Buddha's gathering: twin sal trees, soft golden light and a lotus. No figure is drawn.

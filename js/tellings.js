@@ -402,7 +402,8 @@ const TH_TEMPLES = { rat: 'Phra That Si Chom Thong, Chiang Mai', ox: 'Phra That 
 
 // ---------- Lanna telling: northern Thailand, where the Elephant takes the Pig's place ----------
 const LN_ANIMALS = TH_ANIMALS.map(a => {
-  if (a.id !== 'pig') return clone(a, { friends: a.friends.map(f => f === 'pig' ? 'elephant' : f) });
+  const ln = { ox: ['ฉลู · เป้า*', 'Chalu; in Lanna, Pao*'], tiger: ['ขาล · ยี**', 'Khan; in Lanna, Yi**'] }[a.id];
+  if (a.id !== 'pig') return clone(a, Object.assign({ friends: a.friends.map(f => f === 'pig' ? 'elephant' : f) }, ln ? { han: ln[0], py: ln[1] } : {}));
   return clone(a, { id: 'elephant', name: 'Elephant', han: 'ช้าง', py: 'Chang', traits: ['Gentle', 'Wise', 'Strong'], land: .95, water: 1.0, jump: .85, ab: 'charge', abN: 'Elephant stride', abD: 'Stride ahead on your great strong legs at extra speed.',
     friends: ['rabbit', 'goat'],
     legend: 'In northern Thailand the twelfth year belongs to the Elephant. In our story the gentle Elephant stopped to bathe in the cool river, as elephants love to do, and came twelfth.',
@@ -625,10 +626,11 @@ const TM_FACT = {
   rooster: 'Nepal\u2019s national bird is the Danphe, the Himalayan monal, which this game uses to draw the Bird lho.',
   dog: 'Herders\u2019 dogs guard Gurung flocks on the high pastures.',
   pig: 'In the Tamu cycle the twelfth animal of the Chinese order, the Pig, is the Deer. Small barking deer live in Nepal\u2019s hill forests.' };
+const TM_NAMES = ['Ku-Lho*', 'Lho-Lho*', 'To-Lho*', 'Hyi-Lho*', 'Lwe-Lho*', 'Sapri-Lho*', 'Ta-Lho*', 'Lhu-Lho*', 'Pra-Lho*', 'Chy-Lho*', 'Khi-Lho*', 'Pho-Lho*']; // Chinese slot order
 const TM_SWAP = { rabbit: 'tcat', dragon: 'garuda', rooster: 'bird', pig: 'deer', goat: 'sheep' };
 const TM_ANIMALS = CN.animals.map((a, i) => {
   const nm = { rat: 'Mouse', ox: 'Cow', rabbit: 'Cat', dragon: 'Garuda', goat: 'Sheep', rooster: 'Bird', pig: 'Deer' }[a.id] || a.name;
-  const o = { han: '', py: 'lho', name: nm, friends: a.friends.map(f => TM_SWAP[f] || f), fact: TM_FACT[a.id],
+  const o = { han: TM_NAMES[i], py: 'lho', name: nm, friends: a.friends.map(f => TM_SWAP[f] || f), fact: TM_FACT[a.id],
     legend: 'The ' + nm + ' is one of the twelve lho of the Tamu cycle. A new lho begins every year at Tamu Lhosar, on the 15th of Poush.',
     other: 'The Tamu tradition does not tell a race. In this game the twelve lho animals race to welcome the new year.',
     intro: 'In our game, the twelve lho animals race through the Gurung homeland below the Annapurna mountains, to welcome the new lho at Tamu Lhosar.',
@@ -714,6 +716,76 @@ const BD_STORY = {
   'bd-kushi': { all: 'The grove of sal trees at Kushinagar is just ahead, glowing with a soft golden light. Hurry to say goodbye!', rat: 'The Ox is almost there. Jump down and dash ahead!' }
 };
 
+// ---------- Dai telling (Xishuangbanna) ----------
+// The animals come from an uncited table in Wikipedia's "Water-Sprinkling Festival" article (Elephant in the Pig years,
+// Dragon kept); marked with * and footnoted. No Dai race legend was found, so the race is labelled as the game's own.
+const DAI_ANIMALS = CN.animals.map((a, i) => {
+  const nm = a.short || a.name, o = { han: '', py: '', friends: a.friends.map(f => f === 'pig' ? 'elephant' : f),
+    legend: 'The ' + nm + ' is the ' + KZ_SEEN[i] + ' animal of the Dai twelve-year cycle.', end: 'The ' + nm + ' is the ' + KZ_SEEN[i] + ' animal of the Dai cycle.',
+    intro: 'We have not found a Dai story of a race. In our game, the twelve animals race through Xishuangbanna to the Water-Splashing Festival.',
+    other: 'In the Chinese telling the Jade Emperor holds a race. We have not found a Dai story of how the animals were chosen.' };
+  if (a.id === 'dragon') o.legend = 'The Dragon* is the fifth animal of the Dai twelve-year cycle.';
+  if (a.id === 'pig') return clone(LN_ANIMALS.find(x => x.id === 'elephant'), Object.assign(o, { han: '', py: '', name: 'Elephant', legend: 'The Elephant* is the twelfth animal of the Dai twelve-year cycle, where the Chinese zodiac has the Pig.',
+    fact: 'Xishuangbanna is home to most of China\u2019s wild Asian elephants.', other: 'In the Chinese cycle the twelfth animal is the Pig. In northern Thailand (Lanna), too, it is often the Elephant.', end: 'The Elephant is the twelfth animal of the Dai cycle.' }));
+  if (a.id === 'goat') return clone(a, Object.assign(o, { get legend() { return 'The ' + YANG.name + ' is the eighth animal of the Dai twelve-year cycle.'; } }));
+  return clone(a, o);
+});
+const DAI_REGIONS = [
+  { id: 'dai-fields', mech: 'terraces', bg: 'daiFields', name: 'Rice fields of Xishuangbanna', place: 'Xishuangbanna, Yunnan', len: 2600,
+    fact: 'The name Xishuangbanna comes from the Dai words for "twelve rice-growing regions".', about: 'Green rice fields and palm trees surround Dai villages of bamboo and wooden houses built on stilts.' },
+  { id: 'dai-forest', mech: 'bamboo', bg: 'daiForest', name: 'The rainforest', place: 'Xishuangbanna, Yunnan', len: 2600,
+    fact: 'Xishuangbanna\u2019s tropical rainforest is home to most of China\u2019s wild Asian elephants.', about: 'Huge trees, vines and giant leaves fill the warm, wet rainforest of southern Yunnan.' },
+  { id: 'dai-river', mech: 'river', bg: 'lnMekong', name: 'The Lancang (Mekong) River', place: 'Jinghong', len: 3600,
+    fact: 'The Lancang River is the Chinese name for the upper Mekong. On the first day of the festival, Dai people race dragon boats on it.', about: 'The wide river flows past the city of Jinghong on its way south to Laos, Thailand, Cambodia and Vietnam.' },
+  { id: 'dai-tea', mech: 'peaks', bg: 'daiTea', name: 'The tea mountains', place: 'Xishuangbanna, Yunnan', len: 2800,
+    fact: 'The mountains of Xishuangbanna are famous for Pu\u2019er tea, and some of the tea trees there are hundreds of years old.', about: 'Misty slopes covered in tea bushes and old tea trees rise above the river valleys.' },
+  { id: 'dai-village', mech: 'town', bg: 'daiVillage', name: 'A Dai village', place: 'Xishuangbanna, Yunnan', len: 2600,
+    fact: 'Most Dai people are Theravada Buddhists, and many villages have a temple with tall, layered roofs.', about: 'Dai houses stand on stilts, with steep roofs, and families live upstairs above the cool space below.' },
+  { id: 'dai-square', mech: 'palace', bg: 'daiVillage', name: 'The Water-Splashing Festival', place: 'Jinghong, mid-April', len: 2200,
+    fact: 'At the Water-Splashing Festival (Sangkan Bimai, the Dai New Year), people splash water on each other to wash away the old year\u2019s bad luck and wish each other well.', about: 'The festival lasts about three days, from around April 13, with dragon-boat races, bamboo rockets and water splashing.' }
+];
+const DAI_STORY = {
+  'dai-fields': { all: 'We have not found a Dai story of a race. In our game, the twelve animals race through Xishuangbanna to the Water-Splashing Festival! Off they go across the rice fields!' },
+  'dai-forest': { all: 'The path winds through the rainforest, where wild elephants live.', elephant: 'This is your home. You know every path through the forest!' },
+  'dai-river': { all: 'Now the wide Lancang River. Every animal must find its own way across.', rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will carry you?' },
+  'dai-tea': { all: 'The trail climbs the misty tea mountains. Mind the gaps!' },
+  'dai-village': { all: 'Through a Dai village of houses on stilts. The festival is close: you can hear the drums!' },
+  'dai-square': { all: 'The Water-Splashing Festival! One last dash, and get ready to be splashed!' }
+};
+
+// ---------- Sources, footnotes and open questions for every telling ----------
+// Shown on the Sources page, telling cards and animal pages. Readers can suggest corrections and sources.
+const FEEDBACK = { email: '', issues: 'https://github.com/danielwestfall/TheGreatRace/issues/new' };
+const SOURCES = {
+  cn: { src: [['Asia for Educators, Columbia University: The Chinese Zodiac Cycle', 'https://afe.easia.columbia.edu/special/china_general_zodiac.htm'], ['South China Morning Post: How the 12 Chinese zodiac animals were chosen', 'https://www.scmp.com/lifestyle/chinese-zodiac/article/3295998/how-12-chinese-zodiac-animals-were-chosen-and-put-order-and-why-theres-no-cat']],
+    gaps: ['There are many versions of the race. Details such as how the Cat lost its place, or why the Dragon was late, differ between tellings.'] },
+  vn: { src: [['Wikipedia: Vietnamese zodiac', 'https://en.wikipedia.org/wiki/Vietnamese_zodiac'], ['Wikipedia: Cat (zodiac)', 'https://en.wikipedia.org/wiki/Cat_(zodiac)'], ['Wikipedia: Vietnamese calendar (Tết dates)', 'https://en.wikipedia.org/wiki/Vietnamese_calendar']],
+    gaps: ['Stories of the Cat swimming the river and coming fourth come from oral tellings that are hard to trace to a written source. We would welcome a Vietnamese source.'] },
+  ko: { src: [['Korea.net: the Sibijisin, the twelve animal guardians', 'https://www.korea.net/NewsFocus/HonoraryReporters/view?articleId=193531']],
+    gaps: ['Sources describe the Korean story as close to the Chinese race. Korea-only details, such as a Rat-and-Cat episode, are left out because we could not find them.'] },
+  jp: { src: [['University of Delaware: The Story of the Zodiac (Japanese animation)', 'https://lrc.dllc.udel.edu/?p=11367'], ['JW Web Magazine: Junishi, the 12 signs', 'https://jw-webmagazine.com/tips/junishi-12-signs-of-the-japanese-zodiac/']],
+    gaps: ['Details such as the Monkey and the Dog quarrelling, with the Rooster between them, come from popular retellings and vary.'] },
+  th: { src: [['Wikipedia: Thai lunar calendar (the Naga year)', 'https://en.wikipedia.org/wiki/Thai_lunar_calendar'], ['Silpa-mag: the origins of the 12 nakshat (in Thai)', 'https://www.silpa-mag.com/culture/article_36524'], ['Thailand.go.th: Temples of the year of birth', 'https://www.thailand.go.th/event-detail/001_02_019']],
+    gaps: ['We found no separate Thai race legend: Thai books tell the Chinese race. The game says so.', 'The Thai year names are thought to come from old Khmer; scholars differ on the details.'] },
+  tai: { src: [['Thailex: Lan Na zodiac (the Elephant year)', 'https://thailex.info/THAILEX/THAILEXENG/LEXICON/Lan%20Na%20zodiac.htm'], ['Thailand.go.th: Temples of the year of birth', 'https://www.thailand.go.th/event-detail/001_02_019']],
+    notes: [['*', 'Pao for the Ox year: from a Lanna new-year booklet quoted on GotoKnow, "ปี๋ใหม่พื้นเมือง ๒๕๕๒".', 'https://www.gotoknow.org/posts/255496'], ['**', 'Yi for the Tiger year: from the Lanna calendar of Rajamangala University of Technology Lanna (2565).', 'https://sdgs.rmutl.ac.th/wp-content/uploads/2023/10/ปฏิทินล้านนา-2565.pdf']],
+    gaps: ['We could only source two Lanna year names (Pao and Yi). The others are shown with their central Thai names until we find a full Lanna list.', 'The Elephant is described as often, not always, taking the Pig\u2019s place in the north.'] },
+  dai: { src: [['Wikipedia: Water-Sprinkling Festival', 'https://en.wikipedia.org/wiki/Water-Sprinkling_Festival'], ['Travel China: the Dai Water-Splashing Festival', 'https://www.travelchina.org.cn/en/article/boMbYtvDBC1m']],
+    notes: [['*', 'The Elephant and the Dragon: from the table of Dai New Year dates and animals in Wikipedia\u2019s "Water-Sprinkling Festival" article. The table cites no source of its own.', 'https://en.wikipedia.org/wiki/Water-Sprinkling_Festival']],
+    gaps: ['The Dai animals come from a table without a cited source. A Dai or academic source is needed.', 'We found no Dai story of a race, so the game says the race is its own idea.', 'The Dai names of the years are not shown yet.'] },
+  bo: { src: [['"Why Cat Is Not in the Twelve-Year Cycle", Tibetan and Himalayan Library', 'https://texts.mandala.library.virginia.edu/node/50041'], ['S. Janson: Tibetan Calendar Mathematics (Losar dates)', 'https://www2.math.uu.se/~svantejs/papers/calendars/tibet.pdf'], ['Wikipedia: Tibetan calendar', 'https://en.wikipedia.org/wiki/Tibetan_calendar']],
+    gaps: ['Losar is worked out by the Phugpa calendar. The Bhutanese and Tsurphu calendars can be a day different.', 'The journey across the Himalaya is the game\u2019s own addition.'] },
+  mn: { src: [['h2g2: Mongolian Legends (Why the Camel Rolls in the Ashes)', 'https://www.h2g2.com/edited_entry/A587252'], ['Eternal Landscapes: The Camel Versus the Mouse', 'https://eternal-landscapes.co.uk/mongolian-folktales/'], ['Open Book Publishers: Humans, Dogs, and Other Beings, ch. 5 The Camel', 'https://books.openbookpublishers.com/10.11647/obp.0450/ch5.xhtml'], ['S. Janson: Tibetan Calendar Mathematics, Appendix A.3 (Tsagaan Sar dates)', 'https://www2.math.uu.se/~svantejs/papers/calendars/tibet.pdf']],
+    gaps: ['Some tellings say the Buddha was giving out the years; others do not name who did.', 'The race across Mongolia is the game\u2019s own addition.'] },
+  kz: { src: [['azh.kz: How Animals Met the Sun, and the mushel', 'https://azh.kz/en/news/view/844'], ['e-history.kz: the mushel and the Ili River legend', 'https://e-history.kz/en/news/show/8501']],
+    gaps: ['The link between the Snail and the old Turkic name for the Dragon year is a scholars\u2019 theory.', 'The Kazakh tale does not say how the other animals got their places, and the race across the country is the game\u2019s own addition.'] },
+  tamu: { src: [['Wikipedia: Tamu Lhosar', 'https://en.wikipedia.org/wiki/Tamu_Lhosar'], ['Kathmandu Post: Tamu Lhosar celebrations (2019)', 'https://kathmandupost.com/34/2019/12/31/tamu-lhosar-celebrations-in-photos'], ['eKantipur: Tamu Lhosar covered by modernity (2024)', 'https://ekantipur.com/opinion/2024/12/27/en/tamu-lhosar-covered-by-modernity-20-26.html'], ['CollegeNP: Tamu Lhosar, history, traditions and Lhokhor', 'https://www.collegenp.com/event/tamu-lhosar-history-traditions-lhokhor']],
+    notes: [['*', 'Lho names from CollegeNP, "Tamu Lhosar: History, Traditions and Lhokhor" (2025), the only full list we found. Other sources spell or assign them differently: the Kathmandu Post calls the Mouse lho Chyu, and eKantipur calls the Garuda lho Mupri (vulture) and the Snake lho Sapri.', 'https://www.collegenp.com/event/tamu-lhosar-history-traditions-lhokhor']],
+    gaps: ['The lho names differ between sources (see the footnote). A Tamu cultural organisation, such as Tamu Hyula Chhonj Dhi, could confirm them.', 'How the Garuda should be pictured: here it is drawn as a great golden eagle.', 'We found no Tamu story of a race, so the game says the race is its own idea.'] },
+  buddha: { src: [['Asia for Educators, Columbia University: The Chinese Zodiac Cycle', 'https://afe.easia.columbia.edu/special/china_general_zodiac.htm'], ['South China Morning Post: All creatures were invited to a gathering for Buddha\u2019s leaving', 'https://www.scmp.com/article/337548/all-creatures-were-invited-gathering-buddhas-leaving']],
+    gaps: ['Versions differ: a farewell, a birthday, or a New Year feast; some have a river to cross.', 'The journey through the pilgrimage places is the game\u2019s own addition. The Buddha is never drawn.'] }
+};
+
 // ---------- the tellings ----------
 const TELLINGS = [
   { id: 'cn', ready: true, name: 'Chinese telling', native: '中国', festival: 'Spring Festival', greet: ['新年快乐', 'Xīnnián kuàilè: Happy New Year'],
@@ -782,7 +854,7 @@ const TELLINGS = [
     where: 'Northern Thailand: the old Lanna kingdom around Chiang Mai, Chiang Rai, Lamphun and Lampang. The related Tai Lue and Dai peoples of Laos, Myanmar and Yunnan share many Lanna traditions.',
     starts: 'Pi Mai Mueang, the Lanna new year at Songkran. The new year day (wan thaloeng sok) falls around April 15 or 16.', elements: 'none', approx: true,
     check: 'Whether the Dai of Xishuangbanna also use the Elephant year needs confirming before adding a separate Dai telling.',
-    lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Naga', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Elephant'], names: ['ชวด Chuat', 'ฉลู Chalu', 'ขาล Khan', 'เถาะ Tho', 'มะโรง Marong', 'มะเส็ง Maseng', 'มะเมีย Mamia', 'มะแม Mamae', 'วอก Wok', 'ระกา Raka', 'จอ Cho', 'ช้าง Chang'],
+    lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Naga', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Elephant'], names: ['ชวด Chuat', 'ฉลู Chalu · เป้า Pao*', 'ขาล Khan · ยี Yi**', 'เถาะ Tho', 'มะโรง Marong', 'มะเส็ง Maseng', 'มะเมีย Mamia', 'มะแม Mamae', 'วอก Wok', 'ระกา Raka', 'จอ Cho', 'ช้าง Chang'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'naga', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'elephant'],
     start: () => md(4, 16), fest: y => [new Date(y, 3, 13), new Date(y, 3, 16)], deco: 'tai', country: 'northern Thailand', hub: 'สิบสองนักษัตร', hubLatin: 1,
     data: { animals: LN_ANIMALS, regions: LN_REGIONS, story: LN_STORY, moments: LN_MOMENTS, choices: LN_CHOICES, cat: null }, ratHost: 'ox', catBonus: false, temples: TH_TEMPLES,
@@ -791,6 +863,19 @@ const TELLINGS = [
     stagesP: 'The race runs from the rice fields of the Chiang Mai valley, through the hill forests and across the Mekong, up Doi Suthep and through old Chiang Mai, to a golden hall above Doi Tung.',
     minute: ['The race is told in northern Thailand much as in the rest of Thailand: the Rat rode the Ox and leapt off to come first, the Naga stopped to bring rain, and the Snake hid on the Horse’s hoof. But in Lanna the twelfth year often belongs to the gentle Elephant instead of the Pig.', 'Lanna people believe each year’s animal has its own birth-year temple, such as Phra That Doi Suthep for the Goat and Phra That Doi Tung for the Elephant, and many visit theirs at the new year.'],
     places: 'Stages: rice fields of the Chiang Mai valley, a hill forest, the Mekong, Doi Suthep, the old city of Chiang Mai, and a golden hall above Doi Tung.' },
+  { id: 'dai', ready: true, name: 'Dai telling', native: 'Xishuangbanna', festival: 'the Water-Splashing Festival', greet: ['', 'Happy Sangkan Bimai: Happy Dai New Year'],
+    frame: 'The Dai people of Xishuangbanna in southern Yunnan celebrate their New Year in mid-April with the Water-Splashing Festival. Their twelve-year cycle is said to have the Elephant* where the Chinese zodiac has the Pig. We have not found a Dai story of a race: in this game, the race is our own idea.',
+    where: 'The Dai (Tai L\u00fc) people of Xishuangbanna and Dehong in Yunnan, China, who share many traditions with the Tai L\u00fc of Laos, Myanmar and northern Thailand.',
+    starts: 'Sangkan Bimai, the Dai New Year, at the Water-Splashing Festival around April 13.', elements: 'none', approx: true,
+    lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon*', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Elephant*'],
+    sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'elephant'],
+    start: () => md(4, 13), fest: y => [new Date(y, 3, 13), new Date(y, 3, 15)], deco: 'dai', country: 'Xishuangbanna', hub: '12', hubLatin: 1,
+    data: { animals: DAI_ANIMALS, regions: DAI_REGIONS, story: DAI_STORY, moments: {}, choices: {}, cat: null }, ratHost: 'ox', catBonus: false,
+    snakeHoof: false, gate: 'dai', gateLabel: 'Sangkan Bimai', latin: true, envName: 'water', startLabel: 'Start', yang: false,
+    lead: 'The Dai people of Xishuangbanna welcome the New Year with the Water-Splashing Festival. Play as any of the twelve animals and race through the rice fields, rainforest and tea mountains of southern Yunnan to the festival.',
+    stagesP: 'In our game the race runs from the rice fields of Xishuangbanna, through the rainforest and across the Lancang River, over the tea mountains and through a Dai village, to the Water-Splashing Festival.',
+    minute: ['The Dai people of Xishuangbanna celebrate their New Year, Sangkan Bimai, in mid-April. At the Water-Splashing Festival people splash water on each other to wash away the old year\u2019s bad luck.', 'Their twelve-year cycle is said to have the Elephant* in place of the Pig. We have not found a Dai story of a race, so in this game the race is our own idea.'],
+    places: 'Stages: rice fields of Xishuangbanna, the rainforest, the Lancang (Mekong) River, the tea mountains, a Dai village, and the Water-Splashing Festival.' },
   { id: 'bo', ready: true, name: 'Tibetan telling', native: 'བོད', festival: 'Losar', greet: ['ལོ་གསར་བཀྲ་ཤིས་བདེ་ལེགས།', 'Losar Tashi Delek: Happy New Year'],
     frame: 'At the end of the year a god calls the animals to wish him a happy New Year. The Mouse tells the Cat the wrong day and rides to the palace hidden on the Ox\u2019s back. The Cat arrives a day late and is sent away to wash its face, and it has been washing its face ever since.',
     where: 'Tibet, Bhutan, Ladakh, Sikkim and the Himalayan communities of Nepal and India, and Tibetan Buddhists worldwide.',
@@ -837,8 +922,7 @@ const TELLINGS = [
     frame: 'The Tamu (Gurung) people count time in a twelve-year cycle, the lhokhor. Its lho include the Garuda, a great bird, where the Chinese zodiac has the Dragon, the Deer where it has the Pig, and the Cat where it has the Rabbit. The Tamu tradition does not tell a race: in this game, the race is our own idea.',
     where: 'The Tamu (Gurung) people of Nepal, and Tamu communities in India, Bhutan and around the world.',
     starts: 'Tamu Lhosar, on the 15th day of the Nepali month of Poush, which falls around December 30. The new lho begins at midnight.', elements: 'none', approx: true,
-    check: 'The Tamu names of the lho differ between published sources, so they are not shown until a Tamu cultural organisation (such as Tamu Hyula Chhonj Dhi) can confirm them, along with how the Garuda should be drawn.',
-    lineup: ['Mouse', 'Cow', 'Tiger', 'Cat', 'Garuda', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Bird', 'Dog', 'Deer'],
+    lineup: ['Mouse', 'Cow', 'Tiger', 'Cat', 'Garuda', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Bird', 'Dog', 'Deer'], names: TM_NAMES,
     sprites: ['rat', 'ox', 'tiger', 'tcat', 'garuda', 'snake', 'horse', 'sheep', 'monkey', 'bird', 'dog', 'deer'],
     start: () => md(12, 30), prevYear: true, fest: y => [new Date(y, 11, 29), new Date(y, 11, 31)], deco: 'tamu', country: 'the Gurung hills of Nepal', hub: 'Lhokhor', hubLatin: 1,
     data: { animals: TM_ANIMALS, regions: TM_REGIONS, story: TM_STORY, moments: {}, choices: {}, cat: null }, ratHost: 'ox', catBonus: false,

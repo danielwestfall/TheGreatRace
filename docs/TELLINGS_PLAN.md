@@ -82,7 +82,15 @@ Status: **ready** = playable and watchable now. **planned** = shown on the site 
 8. ~~Tamu (Gurung)~~ done, as a festival telling. Sources (Wikipedia; Kathmandu Post 2019/2024/2025; eKantipur 2024; collegenp 2025) agree on the twelve lho and their order, on Tamu Lhosar at 15 Poush with the new lho at midnight, and on the customs (fire and dancing the night before, elders' blessings, sel roti, Ghatu and Sorathi). None of them tells a race or a story of how the animals were chosen, so the game says plainly that the race is its own idea. The Tamu names of the lho conflict between sources (e.g. Chyu is the Mouse in one and the Bird in another), so they are not shown. Still to check with a Tamu cultural organisation: the lho names, and how the Garuda should be drawn (here, a great golden eagle, not the deity). New sprites: `garuda`, `deer`, `tcat`.
 9. ~~The Buddha's gathering~~ done. Frame from Columbia University's Asia for Educators and SCMP: before the Buddha left this world he called the animals to say goodbye; only twelve came; he named the years in the order they arrived; some tellings add a river (the Rat rides the Ox) or make it a birthday or New Year feast. The Buddha is never drawn: the finish and story show the twin sal trees at Kushinagar, soft light and a lotus. Stages follow the pilgrimage places: Lumbini, a sal forest, the Ganges near Sarnath, Vulture Peak, Bodh Gaya and Kushinagar. It uses the calendar of the country where it is told, so it has no dates of its own.
 
-All planned tellings are now playable. Still open: a separate Dai telling (needs confirmation of the Dai animals), the Lanna year names, and the Tamu lho names and Garuda depiction (to confirm with a Tamu cultural organisation).
+All planned tellings are now playable, plus a Dai telling.
+
+## Footnotes, sources and feedback
+
+- Every telling's sources, footnotes and open questions live in `SOURCES` in js/tellings.js and are shown on the Sources page (#sources), the telling cards, the home page and the animal pages.
+- Names or animals we could only check against one source carry * (or **) and a footnote with a link: the Tamu lho names (CollegeNP), the Lanna names Pao and Yi (GotoKnow; RMUTL calendar), and the Dai Elephant and Dragon (Wikipedia's Water-Sprinkling Festival table).
+- Feedback: every Sources block and animal page has "Suggest a correction or source", which opens a prefilled GitHub issue. Set `FEEDBACK.email` in js/tellings.js to add an email link as well.
+
+(Earlier note:) Still open: a separate Dai telling (needs confirmation of the Dai animals), the Lanna year names, and the Tamu lho names and Garuda depiction (to confirm with a Tamu cultural organisation).
 4. Thai, then Lanna and Dai.
 5. Tamu, after cultural review.
 6. Tibetan and Mongolian, after date tables are added.

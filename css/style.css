@@ -231,3 +231,15 @@ html[data-telling=bo] .han{font-family:"Noto Serif Tibetan","Noto Sans Tibetan",
 html[data-fest=mn] header.top::after{content:"";display:block;height:14px;background:repeating-linear-gradient(90deg,#4a9ae8 0 40px,#ffffff 40px 48px,#f2c418 48px 56px,#ffffff 56px 64px)}
 /* Tamu Lhosar: prayer flags over a red and gold band */
 html[data-fest=tamu] header.top::after{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#2a6ad8 0 14px,#ffffff 14px 28px,#d8282a 28px 42px,#2fa04a 42px 56px,#f2c418 56px 70px)}
+/* footnotes, sources and feedback */
+.fn{margin:.6em 0;padding:.5em .8em;border-left:3px solid var(--gold,#f2b822);background:rgba(255,255,255,.55);border-radius:6px;font-size:.88rem;color:var(--ink)}
+.fn p{margin:.25em 0}.fn sup{font-weight:700;color:#b3001b;margin-right:.2em}
+.hero .fn{background:rgba(255,255,255,.14);color:inherit}.hero .fn a{color:#ffe08a}
+.fb{font-size:.92rem;margin:.8em 0}.fb a{font-weight:700}
+.srcs{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.srcblock{background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.srcblock h2{margin:.1em 0 .4em}.srcblock h3{font-size:1rem;margin:.8em 0 .3em}.srcblock ul{margin:.2em 0 .4em 1.1em;padding:0}.srcblock li{margin:.25em 0}
+.gaps li{color:#7a4a1a}.gapnote{color:#7a4a1a}
+html[data-fest=dai] header.top::after{content:"";display:block;height:14px;background:repeating-radial-gradient(circle at 10px 7px,#4ab0e8 0 4px,transparent 5px 20px)}
+html[data-telling=tamu] .han,html[data-telling=dai] .han,html[data-telling=mn] .han{font-family:Nunito,"Segoe UI",sans-serif;font-weight:700}
+.foot a{color:#ffe08a}

@@ -527,6 +527,10 @@ const GAME = (() => {
     if (it.kind === 'env' && TELL.T.id === 'jp') { // otoshidama: a small decorated paper envelope tied with a red and white cord
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#fff6ee'; c.strokeStyle = '#2a1712'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.stroke();
       c.fillStyle = '#f4a0b8'; c.beginPath(); c.arc(-2, 5, 3, 0, 7); c.arc(3, 2, 2.5, 0, 7); c.fill(); c.fillStyle = '#d2141e'; c.fillRect(-8, -4, 16, 3); c.restore(); }
+    else if (it.kind === 'env' && TELL.T.id === 'dai') { // a splash of festival water
+      c.save(); c.translate(it.x, y); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1; c.fillStyle = '#4ab0e8';
+      c.beginPath(); c.moveTo(0, -12); c.quadraticCurveTo(9, 0, 7, 5); c.arc(0, 5, 7, 0, Math.PI); c.quadraticCurveTo(-9, 0, 0, -12); c.fill(); c.stroke();
+      c.fillStyle = '#d8f4ff'; c.beginPath(); c.ellipse(-2.5, 2, 2, 3.5, -.4, 0, 7); c.fill(); c.restore(); }
     else if (it.kind === 'env' && TELL.T.id === 'buddha') { // a lotus flower
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1;
       for (const a of [-1.1, -.55, 0, .55, 1.1]) { c.fillStyle = a ? '#f6b8c8' : '#f4a0b8'; c.beginPath(); c.ellipse(Math.sin(a) * 6, -Math.cos(a) * 3, 3.6, 9, a, 0, 7); c.fill(); c.stroke(); }
@@ -577,6 +581,7 @@ const GAME = (() => {
       if (TELL.T.gate === 'sun') { SCENE.sunrise(c, f, t); return; }
       if (TELL.T.gate === 'bo') { SCENE.tibGate(c, f, t); return; }
       if (TELL.T.gate === 'tamu') { SCENE.lhosarGate(c, f, t); return; }
+      if (TELL.T.gate === 'dai') { SCENE.lhosarGate(c, f, t, TELL.T.gateLabel, true); return; }
       if (TELL.T.gate === 'lotus') { SCENE.lotusGate(c, f, t); return; }
       if (TELL.T.gateStyle) { SCENE.heavenGate(c, f, t, TELL.T.gateLabel, TELL.T.latin, TELL.T.gateStyle); return; }
       for (let i = 0; i < 9; i++) SCENE.cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
