@@ -1,0 +1,49 @@
+// Invitations: choose animal stickers and a message, then share a picture card and a link.
+// The same card drawing makes the site's social-media preview image (assets/og.png).
+const INVITE = (() => {
+  // Where the public site lives (GitHub Pages). Invitation links and share previews point here.
+  const SITE_URL = 'https://danielwestfall.github.io/TheGreatRace/';
+  // Support the site: a red envelope (hongbao) button. Set url to a tip page (for example Ko-fi, Buy Me a Coffee,
+  // GitHub Sponsors or Liberapay) to show it; while it is empty, no button appears.
+  const SUPPORT = { url: '', label: 'Give the site a red envelope', note: 'A little lucky money helps pay for new tellings, art and fixes.' };
+  const W = 1200, H = 630;
+  function wrapText(c, text, x, y, maxW, lh, maxLines) {
+    const words = String(text).split(/\s+/); let line = '', n = 0;
+    for (let i = 0; i < words.length; i++) {
+      const t = line ? line + ' ' + words[i] : words[i];
+      if (c.measureText(t).width > maxW && line) { c.fillText(line, x, y + n * lh); n++; line = words[i]; if (n >= maxLines - 1) { const rest = words.slice(i).join(' '); let r = rest; while (c.measureText(r + '\u2026').width > maxW && r.length) r = r.slice(0, -1); c.fillText(r + (r === rest ? '' : '\u2026'), x, y + n * lh); return; } }
+      else line = t;
+    }
+    if (line) c.fillText(line, x, y + n * lh);
+  }
+  // Draw the card. o: { animals: [ids], to, from, msg, title }
+  function draw(c, o) {
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#c8102e'); g.addColorStop(1, '#8a0a1e');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // gold border and corner knots
+    c.strokeStyle = '#f2c230'; c.lineWidth = 10; c.strokeRect(22, 22, W - 44, H - 44); c.lineWidth = 2; c.strokeRect(38, 38, W - 76, H - 76);
+    c.fillStyle = 'rgba(255,224,138,.12)'; for (let i = 0; i < 18; i++) { c.beginPath(); c.arc(80 + (i * 173) % (W - 120), 90 + (i * 97) % (H - 160), 18 + (i % 4) * 8, 0, 7); c.fill(); }
+    // sun and soft hills
+    c.fillStyle = 'rgba(255,214,120,.35)'; c.beginPath(); c.arc(W - 260, 250, 150, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,240,210,.18)'; c.beginPath(); c.moveTo(0, H - 150); c.quadraticCurveTo(300, H - 260, 640, H - 170); c.quadraticCurveTo(940, H - 90, W, H - 190); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    c.fillStyle = 'rgba(255,240,210,.9)'; c.fillRect(40, H - 120, W - 80, 4);
+    // the animals
+    const ids = (o.animals && o.animals.length ? o.animals : ['rat', 'ox', 'tiger']).slice(0, 3), n = ids.length;
+    ids.forEach((id, i) => { c.save(); const x = 800 + (i - (n - 1) / 2) * 225 - (ids[i] === 'dragon' ? 10 : 0), y = H - 124; c.translate(x, y); c.scale(2.3, 2.3); try { PLUSH.draw(c, id, 0, 0, 1.2 + i * .7, { run: false }); } catch (e) {} c.restore(); });
+    // words
+    c.fillStyle = '#ffe08a'; c.font = '600 30px Fredoka, sans-serif'; c.textAlign = 'left';
+    c.fillText(o.to ? 'Dear ' + o.to + ',' : (o.kicker || 'You\u2019re invited!'), 80, 108);
+    c.fillStyle = '#fffaf0'; c.font = '700 64px Fredoka, sans-serif'; c.fillText(o.title || 'Come race in The Great Race', 80, 182, W - 160);
+    c.font = '500 30px Nunito, Fredoka, sans-serif'; c.fillStyle = '#fff4dc';
+    wrapText(c, o.msg || 'Race the twelve zodiac animals of the New Year story, told across Asia. Free to play in your browser.', 80, 240, 520, 40, 5);
+    if (o.from) { c.font = '600 28px Fredoka, sans-serif'; c.fillStyle = '#ffe08a'; c.fillText('From ' + o.from, 80, H - 150); }
+    c.font = '600 22px Fredoka, sans-serif'; c.fillStyle = 'rgba(255,250,240,.85)'; c.fillText(SITE_URL.replace(/^https:\/\//, '').replace(/\/$/, ''), 80, H - 70);
+    c.textAlign = 'right'; c.fillStyle = '#ffe08a'; c.font = '400 40px "Ma Shan Zheng", serif'; c.fillText('\u5341\u4e8c\u751f\u8096', W - 80, H - 66); c.textAlign = 'left';
+  }
+  // The invitation link: the site with the sender's name and animals, so the site can greet the friend.
+  function link(o) {
+    const q = new URLSearchParams(); if (o.from) q.set('from', o.from.slice(0, 40)); if (o.animals && o.animals.length) q.set('a', o.animals.slice(0, 3).join(','));
+    return SITE_URL + (q.toString() ? '?' + q.toString() : '') + '#home';
+  }
+  return { draw, link, W, H, SITE_URL, SUPPORT };
+})();

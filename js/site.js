@@ -84,6 +84,7 @@
     const h = location.hash.slice(1);
     if (!h) return show('home');
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') setTimeout(() => { const e = document.getElementById('nostory'); e && e.scrollIntoView(); }, 30); return; }
+    if (h === 'invite') { renderInvite(); return show('invite'); }
     if (h === 'stickers') { renderStickers(); return show('stickers'); }
     if (h === 'custom') { TELL.clearCustom(); refreshAll(); renderCustom(); return show('custom'); }
     if (h === 'newyear' || h.startsWith('ny-')) { renderNewYear(); show('newyear'); if (h !== 'newyear') setTimeout(() => { const e = document.getElementById(h); e && e.scrollIntoView(); }, 30); return; }
@@ -202,6 +203,58 @@
   }
   // ---- sticker book: every treasure card (a place) and every New Year custom, across all the tellings
   prog.ny = prog.ny || {};
+  // ---- invitations
+  const inv = { animals: [] };
+  function invOpts() { return { animals: inv.animals, to: $('#inv-to').value.trim(), from: $('#inv-from').value.trim(), msg: $('#inv-msg').value.trim() }; }
+  function drawInvite() { const cv = $('#inv-card'); INVITE.draw(cv.getContext('2d'), invOpts()); }
+  function renderInvite() {
+    if (!inv.animals.length) { const d = CUSTOM.daily(); inv.animals = [d.player]; }
+    $('#inv-animals').innerHTML = CUSTOM.list().map(e => '<button type="button" class="cz' + (inv.animals.includes(e.id) ? ' sel' : '') + '" data-inv="' + e.id + '" aria-pressed="' + inv.animals.includes(e.id) + '">' + pc(e.id) + '<b>' + esc(e.a.name) + (CUSTOM.list().filter(x => x.a.name === e.a.name).length > 1 ? ' <span class="small">(' + esc(e.from[0].tn) + ')</span>' : '') + '</b></button>').join('');
+    $('#inv-count').textContent = '(' + inv.animals.length + ' of 3)';
+    paintPortraits($('#inv-animals')); drawInvite();
+  }
+  function invBlob() { return new Promise(res => $('#inv-card').toBlob(res, 'image/png')); }
+  function invText() { const o = invOpts(); return (o.to ? 'Dear ' + o.to + ', ' : '') + (o.msg || 'Come race with me in The Great Race!') + (o.from ? ' From ' + o.from + '.' : ''); }
+  async function invShare() {
+    drawInvite(); const url = INVITE.link(invOpts()), text = invText(), blob = await invBlob(), file = blob && new File([blob], 'great-race-invitation.png', { type: 'image/png' });
+    try {
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: 'The Great Race', text: text + ' ' + url });
+      if (navigator.share) return await navigator.share({ title: 'The Great Race', text, url });
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    invCopy(); $('#inv-note').textContent = 'This browser cannot share directly, so the link was copied. Paste it anywhere, and download the card to send with it.';
+  }
+  async function invDownload() { drawInvite(); const blob = await invBlob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'great-race-invitation.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function invMail() { const o = invOpts(); location.href = 'mailto:?subject=' + encodeURIComponent((o.from ? o.from + ' invites you to ' : 'Come and play ') + 'The Great Race') + '&body=' + encodeURIComponent(invText() + '\n\nPlay here: ' + INVITE.link(o) + '\n\n(The invitation card is attached.)'); }
+  async function invCopy() { const url = INVITE.link(invOpts()); try { await navigator.clipboard.writeText(invText() + ' ' + url); $('#inv-note').textContent = 'Copied! Paste the message and link anywhere.'; } catch (e) { prompt('Copy this link:', url); } }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-inv]'); if (b) { const id = b.dataset.inv; if (inv.animals.includes(id)) inv.animals = inv.animals.filter(x => x !== id); else { inv.animals.push(id); if (inv.animals.length > 3) inv.animals.shift(); } renderInvite(); }
+    if (e.target.id === 'inv-share') invShare(); if (e.target.id === 'inv-dl') invDownload(); if (e.target.id === 'inv-mail') invMail(); if (e.target.id === 'inv-copy') invCopy();
+  });
+  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.inv-form')) drawInvite(); });
+  // A friend arriving from an invitation link is greeted on the home page.
+  function inviteGreeting() {
+    const q = new URLSearchParams(location.search), from = (q.get('from') || '').slice(0, 40), ids = (q.get('a') || '').split(',').filter(id => CUSTOM.pool()[id]).slice(0, 3);
+    if (!from && !ids.length) return;
+    const box = document.createElement('div'); box.className = 'invited wrap';
+    box.innerHTML = '<p>' + ids.map(id => pc(id)).join('') + '<b>' + (from ? esc(from) + ' invited you to The Great Race!' : 'You\u2019re invited to The Great Race!') + '</b> ' + (ids.length ? 'Their animals: ' + ids.map(id => esc(CUSTOM.pool()[id].a.name)).join(', ') + '. ' : '') + '<a class="btn sm-btn" href="#play">Start racing</a> <a class="btn ghost sm-btn" href="#finder">Find your animal</a></p>';
+    const home = $('#v-home'); home && home.prepend(box); paintPortraits(box);
+  }
+  setTimeout(inviteGreeting, 0);
+  // red-envelope support button (shown only when a tip page is set in js/invite.js)
+  { const S = INVITE.SUPPORT, el = $('#support'); if (el && S.url) { el.hidden = false; el.innerHTML = '<a class="hongbao" href="' + esc(S.url) + '" target="_blank" rel="noopener"><span class="env" aria-hidden="true">\u798f</span>' + esc(S.label) + '</a> <span class="small">' + esc(S.note) + '</span>'; } }
+  // ---- back up and restore progress (everything is kept in this browser; there is no account)
+  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang'];
+  document.addEventListener('click', e => {
+    if (e.target.id === 'bk-save') { const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const k of BK) { const v = localStorage.getItem(k); if (v != null) o.data[k] = v; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'great-race-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+    if (e.target.id === 'bk-load') $('#bk-file').click();
+  });
+  document.addEventListener('change', e => {
+    if (e.target.id !== 'bk-file' || !e.target.files[0]) return;
+    e.target.files[0].text().then(t => { const o = JSON.parse(t); if (o.app !== 'the-great-race' || !o.data) throw new Error('not ours');
+      if (!confirm('Replace the progress in this browser with the progress in this file?')) return;
+      for (const k of BK) if (typeof o.data[k] === 'string') localStorage.setItem(k, o.data[k]); location.reload(); }).catch(() => alert('That file is not a Great Race progress file.'));
+  });
   function renderStickers() {
     let got = 0, all = 0;
     const html = TELLINGS.map(t => {

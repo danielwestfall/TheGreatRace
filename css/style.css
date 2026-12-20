@@ -309,3 +309,14 @@ html[data-home-tell=vn] .wlab b,html[data-home-tell=ko] .wlab b,html[data-home-t
 .daily .pt,.daily-home .pt{width:42px;height:42px;vertical-align:middle;margin-right:6px}
 .daily-home span{display:block;margin:4px 0 10px}
 .lookpick button[disabled]{opacity:.55;cursor:not-allowed}
+.invite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;padding:20px 20px 40px}
+@media (max-width:900px){.invite{grid-template-columns:1fr}}
+.inv-form label{display:block;margin:8px 0;font-weight:600}
+.inv-form input,.inv-form textarea{display:block;width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid #e8d2b2;margin-top:4px;background:#fff}
+.inv-form .czgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+#inv-card{width:100%;height:auto;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.22);display:block}
+.invited{background:#fff1c2;color:#3a2416;border-radius:14px;margin:14px auto;padding:10px 16px}
+.invited .pt{width:44px;height:44px;vertical-align:middle}
+.support{margin:10px 0}
+.hongbao{display:inline-flex;align-items:center;gap:8px;background:#c8102e;color:#ffe08a!important;border:2px solid #f2c230;border-radius:12px;padding:6px 14px;font-weight:700;text-decoration:none}
+.hongbao .env{display:inline-grid;place-items:center;width:26px;height:34px;background:#e0262e;border:2px solid #f2c230;border-radius:4px;font-family:"Ma Shan Zheng",serif;color:#ffe08a}

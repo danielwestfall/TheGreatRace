@@ -1,0 +1,13 @@
+{
+  "name": "The Great Race",
+  "short_name": "Great Race",
+  "description": "Race the twelve zodiac animals of the New Year story, told across Asia.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff6e4",
+  "theme_color": "#c8102e",
+  "icons": [
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

@@ -3,22 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Great Race</title>
-<meta name="claude:search" content="A free browser game and guide to the Chinese zodiac legend of the Great Race. Play as any of the twelve plush-toy animals racing through six real regions of China to the Jade Emperor's palace, read about each animal and place, and enter a birthday to find a zodiac animal and element. Red and gold Lunar New Year look with Chinese-instrument music.">
-<meta name="description" content="Play the legend of the Chinese zodiac. Race as any of the twelve animals through real places in China, learn their stories, and find your own zodiac animal and element.">
-<meta property="og:title" content="The Great Race: play the legend of the Chinese zodiac">
-<meta property="og:description" content="Race as the Rat, Ox, Tiger and all twelve zodiac animals through China to the Jade Emperor's palace.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2215%22 fill=%22%23c8102e%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%23f2b822%22/%3E%3C/svg%3E">
+<title>The Great Race: the zodiac animals’ New Year story</title>
+<meta name="claude:search" content="A free browser game and storybook about the race of the twelve zodiac animals, as the New Year story is told in China, Vietnam, Korea, Japan, Tibet, Mongolia and Kazakhstan, and in the Buddha's gathering. Play as plush-toy animals through real places, learn each place's New Year customs, collect stickers, race your ghost, take the daily race, build custom races with animals from every version, play with a friend on one keyboard, and find your own zodiac animal and element.">
+<meta name="description" content="A free browser game and storybook about the race of the twelve zodiac animals, as the New Year story is told across China, Vietnam, Korea, Japan, Tibet, Mongolia and Kazakhstan. Race, learn the customs, and find your own animal.">
+<meta name="theme-color" content="#c8102e">
+<link rel="canonical" href="https://danielwestfall.github.io/TheGreatRace/">
+<!-- Link previews (Facebook, WhatsApp, iMessage, LinkedIn, Discord, Slack, X/Twitter). Image URLs must be absolute. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Great Race">
+<meta property="og:url" content="https://danielwestfall.github.io/TheGreatRace/">
+<meta property="og:title" content="The Great Race: play the zodiac story of the twelve animals">
+<meta property="og:description" content="Race the twelve zodiac animals of the New Year story, told across China, Vietnam, Korea, Japan, Tibet, Mongolia and Kazakhstan. Free to play in your browser.">
+<meta property="og:image" content="https://danielwestfall.github.io/TheGreatRace/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plush Rat, Ox and Tiger racing on a red and gold card titled The Great Race">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Great Race: play the zodiac story of the twelve animals">
+<meta name="twitter:description" content="Race the twelve zodiac animals of the New Year story, told across Asia. Free to play in your browser.">
+<meta name="twitter:image" content="https://danielwestfall.github.io/TheGreatRace/assets/og.jpg">
+<meta name="twitter:image:alt" content="Plush Rat, Ox and Tiger racing on a red and gold card titled The Great Race">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=X6b27fec2">
+<link rel="stylesheet" href="css/style.css?v=X6b27ff69">
 </head>
 <body>
 <header class="top">
   <a class="logo" href="#"><span class="han">十二生肖</span> The Great Race</a>
   <a class="tchip" id="tchip" href="#tellings"></a>
-  <nav class="scroll"><a href="#">Home</a><a href="#tellings">Tellings</a><a href="#play">Play</a><a href="#animals">Animals</a><a href="#watch">Story</a><a href="#places">Places</a><a href="#finder">Birthday</a><a href="#newyear">New Year</a><a href="#stickers">Stickers</a><a href="#sources">Sources</a></nav>
+  <nav class="scroll"><a href="#">Home</a><a href="#tellings">Tellings</a><a href="#play">Play</a><a href="#animals">Animals</a><a href="#watch">Story</a><a href="#places">Places</a><a href="#finder">Birthday</a><a href="#newyear">New Year</a><a href="#stickers">Stickers</a><a href="#invite">Invite</a><a href="#sources">Sources</a></nav>
 </header>
 <main>
   <div id="fest" hidden></div>
@@ -173,11 +191,37 @@
     </div>
   </section>
 
+  <section id="v-invite" hidden>
+    <div class="band hero">
+      <div class="wrap">
+        <h1>Invite a friend</h1>
+        <p>Choose up to three animal stickers and write a message. You get a picture card and a link to send by email, message or social media.</p>
+      </div>
+    </div>
+    <div class="wrap invite">
+      <div class="inv-form">
+        <h2>1. Your stickers <span class="small" id="inv-count"></span></h2>
+        <div class="czgrid" id="inv-animals"></div>
+        <h2>2. Your message</h2>
+        <label>To (optional) <input id="inv-to" maxlength="30" placeholder="Their name"></label>
+        <label>From <input id="inv-from" maxlength="30" placeholder="Your name"></label>
+        <label>Message <textarea id="inv-msg" maxlength="220" rows="3">Come and race with me! Pick your zodiac animal and see if you can beat the legend.</textarea></label>
+      </div>
+      <div class="inv-out">
+        <h2>3. Your card</h2>
+        <canvas id="inv-card" width="1200" height="630" aria-label="Invitation card preview"></canvas>
+        <p class="row"><button class="btn" id="inv-share" type="button">Share</button> <button class="btn ghost" id="inv-dl" type="button">Download the card</button> <button class="btn ghost" id="inv-mail" type="button">Email it</button> <button class="btn ghost" id="inv-copy" type="button">Copy the link</button></p>
+        <p class="small" id="inv-note">On a phone, Share sends the card and the link to any app. By email: download the card first, then attach it to the email that opens.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="v-stickers" hidden>
     <div class="band hero">
       <div class="wrap">
         <h1>Sticker book</h1>
         <p>Every treasure card you find in a race becomes a place sticker, and every race you finish on a course reveals one of that place's New Year customs. <b id="stk-count"></b></p>
+        <p class="small">Your stickers, stars, ghosts and charms are kept in this browser, with no sign-in. To move them to another device, or keep them safe, <button class="btn ghost sm-btn" id="bk-save" type="button">Save my progress to a file</button> and later <button class="btn ghost sm-btn" id="bk-load" type="button">Load a progress file</button><input type="file" id="bk-file" accept=".json,application/json" hidden></p>
       </div>
     </div>
     <div class="wrap" id="stk-list"></div>
@@ -210,20 +254,23 @@
 <footer class="band foot">
   <div class="wrap">
     <p>The Great Race retells the legends of the twelve-year animal cycle as they are told across Asia, each telling in its own way. Each telling’s years begin on its own new year: Lunar New Year dates come from the Chinese lunar calendar, and the others follow their own calendars. <a href="#sources">Our sources, open questions, and how to suggest a correction</a>.</p>
+    <p class="support" id="support" hidden></p>
+    <p class="small"><a href="#invite">Invite a friend</a> · <a href="#stickers">Back up your progress</a></p>
   </div>
 </footer>
-<script src="js/lny.js?v=X6b27fec2"></script>
-<script src="js/yang.js?v=X6b27fec2"></script>
-<script src="js/data.js?v=X6b27fec2"></script>
-<script src="js/tellings.js?v=X6b27fec2"></script>
-<script src="js/custom.js?v=X6b27fec2"></script>
-<script src="js/assets.js?v=X6b27fec2"></script>
-<script src="js/plush.js?v=X6b27fec2"></script>
-<script src="js/scenes.js?v=X6b27fec2"></script>
-<script src="js/audio.js?v=X6b27fec2"></script>
-<script src="js/game.js?v=X6b27fec2"></script>
-<script src="js/story.js?v=X6b27fec2"></script>
-<script src="js/narrate.js?v=X6b27fec2"></script>
-<script src="js/site.js?v=X6b27fec2"></script>
+<script src="js/lny.js?v=X6b27ff69"></script>
+<script src="js/yang.js?v=X6b27ff69"></script>
+<script src="js/data.js?v=X6b27ff69"></script>
+<script src="js/tellings.js?v=X6b27ff69"></script>
+<script src="js/invite.js?v=X6b27ff69"></script>
+<script src="js/custom.js?v=X6b27ff69"></script>
+<script src="js/assets.js?v=X6b27ff69"></script>
+<script src="js/plush.js?v=X6b27ff69"></script>
+<script src="js/scenes.js?v=X6b27ff69"></script>
+<script src="js/audio.js?v=X6b27ff69"></script>
+<script src="js/game.js?v=X6b27ff69"></script>
+<script src="js/story.js?v=X6b27ff69"></script>
+<script src="js/narrate.js?v=X6b27ff69"></script>
+<script src="js/site.js?v=X6b27ff69"></script>
 </body>
 </html>
