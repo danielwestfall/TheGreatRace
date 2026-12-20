@@ -31,7 +31,7 @@ const VN_ANIMALS = CN.animals.map(a => {
     land: 1.04, water: .92, jump: 1.12, ab: 'leap', abN: 'Pounce', abD: 'You can jump twice, and your power is a giant pounce.',
     legend: 'In the Vietnamese telling there is no Rabbit. The Cat was not afraid of the water. It swam bravely across the great river and came fourth.',
     other: 'In the Chinese telling the Rat tricks the Cat out of the race, and the Rabbit takes fourth place.',
-    fact: 'Vietnam is the only country with a Year of the Cat in place of the Year of the Rabbit. Cats are seen as lucky in Vietnam, and are said to keep bad spirits away.',
+    fact: 'Vietnam is the only country whose zodiac has the Cat in place of the Rabbit (the Tamu (Gurung) people of Nepal also have a Cat year). One idea is that the old name M\u00e3o sounded like m\u00e8o, the word for cat.',
     intro: 'Other cats hate getting wet, but not you! The river is wide and fast, and you are ready to swim it.',
     end: 'In the Vietnamese legend, the Cat swam the river and came fourth.' }));
   if (a.id === 'dragon') return clone(a, Object.assign(base, {
@@ -40,7 +40,7 @@ const VN_ANIMALS = CN.animals.map(a => {
 });
 const VN_REGIONS = [
   { id: 'vn-sapa', mech: 'terraces', bg: 'vnTerraces', name: 'Rice terraces of Sa Pa', place: 'Sa Pa, in Vietnam\u2019s northern mountains', len: 2600,
-    fact: 'Sa Pa\u2019s rice terraces climb the valleys below Fansipan, the highest mountain in Vietnam at about 3,143 metres.',
+    fact: 'Sa Pa\u2019s rice terraces climb the valleys below Fansipan, the highest mountain in Vietnam at about 3,140 metres.',
     about: 'Around Sa Pa, in the mountains of far northern Vietnam, the Hmong, Dao and other peoples have built rice terraces that step down the valley sides. In late summer the terraces turn gold before the harvest.' },
   { id: 'vn-village', mech: 'bamboo', bg: 'vnVillage', name: 'A bamboo village', place: 'The Red River Delta', len: 2600,
     fact: 'Villages in northern Vietnam were traditionally ringed by tall hedges of bamboo. Each village had a đình, a communal house where people met and honoured the village\u2019s guardian spirit.',
@@ -111,7 +111,7 @@ const JP_ANIMALS = CN.animals.map(a => {
   if (a.id === 'pig') return clone(a, Object.assign(base, { id: 'boar', name: 'Wild boar', short: 'Boar', traits: ['Brave', 'Determined', 'Honest'],
     legend: 'The Wild Boar charged straight ahead, as wild boars do, and came twelfth.',
     other: 'In Japan the twelfth animal is the Wild Boar (inoshishi) rather than the Pig.',
-    fact: 'The Japanese saying ino-shishi moshin, "rushing ahead like a wild boar", describes charging straight at a goal without stopping.',
+    fact: 'The Japanese saying \u732a\u7a81\u731b\u9032 (chototsu m\u014dshin), "rushing ahead like a wild boar", describes charging straight at a goal without stopping.',
     intro: 'You do not like to turn or stop. Once you start running, you charge straight ahead!',
     end: 'In the Japanese legend, the Wild Boar charged in twelfth.' }));
   if (a.id === 'snake') return clone(a, Object.assign(base, { ab: 'swim', abN: 'Slither', abD: 'Slither through the water at top speed.', legend: 'The Snake slithered quietly along all night and came sixth.', other: 'In the Chinese telling the Snake hides on the Horse\u2019s hoof.', intro: 'You have no legs, but you are quick and quiet. Slither along, and do not let the others leave you behind!', end: 'In the Japanese legend, the Snake came sixth.' }));
@@ -164,7 +164,7 @@ const JP_MOMENTS = {
 const JP_CHOICES = {
   rat: { r: 0, f: 0, q: 'Your friend the Cat did not read the god\u2019s letter. It asks you which day the New Year greeting is. What will you tell it?',
     a: [{ t: 'The truth: January 1', flag: 'toldTruth' }, { t: 'A fib: January 2', flag: 'toldFib' }] },
-  dragon: { r: 0, f: .42, q: 'The rice fields below are dry. Will you stop to bring rain?', a: [{ t: 'Bring the rain', flag: 'rain', pause: 3 }, { t: 'Keep going', flag: 'noRain' }] }
+  dragon: { r: 0, f: .42, q: 'In our game, the rice fields below are dry. Will you stop to bring rain?', a: [{ t: 'Bring the rain', flag: 'rain', pause: 3 }, { t: 'Keep going', flag: 'noRain' }] }
 };
 Object.assign(ENDINGS, {
   toldTruth: 'You told the Cat the right day, and it came to the greeting too. In the legend the Rat fibbed, and that is why cats chase rats.',
@@ -237,7 +237,7 @@ const KZ_SWAP = { tiger: 'leopard', dragon: 'snail', goat: 'sheep', rooster: 'he
 const KZ_SEEN = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 const KZ_ANIMALS = CN.animals.map((a, i) => {
   const [kk, lat] = KZ_NAMES[a.id], base = { han: kk, py: lat, friends: a.friends.map(f => KZ_SWAP[f] || f),
-    intro: 'The animals have agreed: whoever sees the sunrise first will begin the count of years. Race east across Kazakhstan to the ridge where the sun comes up!' };
+    intro: 'The animals have agreed: whoever sees the sunrise first will begin the count of years. In our game, they race east across Kazakhstan to the ridge where the sun comes up!' };
   const mk = o => { const nm = o.name || a.name, d = Object.assign({}, base);
     if (!Object.getOwnPropertyDescriptor(o, 'legend')) d.legend = 'The ' + nm + ' was ' + KZ_SEEN[i] + ' to see the sun rise.';
     if (!Object.getOwnPropertyDescriptor(o, 'end')) d.end = 'In the Kazakh legend, the ' + nm + ' saw the sun ' + KZ_SEEN[i] + '.';
@@ -261,7 +261,7 @@ const KZ_ANIMALS = CN.animals.map((a, i) => {
     intro: 'Everyone says you are too slow to see the sunrise. But you set off long before dawn, and you never stop.' });
   if (a.id === 'snake') return mk({ ab: 'swim', abN: 'Slither', abD: 'Slither through the water at top speed.', other: 'In the Chinese telling, the Snake hides on the Horse\u2019s hoof.', fact: 'Zhylan means snake.' });
   if (a.id === 'horse') return mk({ other: 'In the Chinese telling, a Snake hides on the Horse\u2019s hoof and gives it a fright.',
-    fact: 'The horse is at the heart of Kazakh life. The Botai people of northern Kazakhstan were among the first people anywhere to keep horses, more than 5,000 years ago.' });
+    fact: 'The horse is at the heart of Kazakh life. Some of the earliest signs of people keeping horses, about 5,500 years ago, come from the Botai culture of northern Kazakhstan, though today\u2019s horses descend from a different line.' });
   if (a.id === 'goat') return mk({ id: 'sheep', name: 'Sheep', ab: 'charge', abN: 'Steady trot', abD: 'Trot steadily ahead at extra speed.',
     get legend() { return 'The Sheep was eighth to see the sun rise.'; }, get end() { return 'In the Kazakh legend, the Sheep saw the sun eighth.'; },
     other: 'In the Chinese telling the same character can mean a goat, sheep or ram. In Kazakhstan it is the Sheep (qoy).',
@@ -277,7 +277,7 @@ const KZ_ANIMALS = CN.animals.map((a, i) => {
 const KZ_CAMEL = { id: 'camel', name: 'Camel', han: '\u0442\u04af\u0439\u0435', py: 't\u00fcye', el: '', yy: '', hours: '', friends: [], traits: ['Proud', 'Tall', 'Patient'],
   land: 1.1, water: .85, jump: .9, ab: 'charge', abN: 'Long stride', abD: '', outLabel: 'No year',
   legend: 'The proud Camel was sure it would see the sun first, because it was the tallest. It stood facing east and waited, but the Mouse was standing on its head and saw the sun first. The Camel was left without a year.',
-  other: 'Another Kazakh legend says each of the twelve animals later received a part of the Camel, so the Camel became a sacred animal.',
+  other: 'Another Kazakh tradition links the Camel to all twelve animals, giving one part of it to each, such as the ears to the Mouse and the mane to the Horse.',
   fact: 'Kazakhstan\u2019s camels are mostly Bactrian camels, with two humps, which can bear the steppe\u2019s freezing winters and hot summers.',
   intro: '', end: 'In the Kazakh legend, the Camel was too proud, and was left without a year.' };
 const KZ_REGIONS = [
@@ -286,9 +286,9 @@ const KZ_REGIONS = [
     about: 'Silvery feather grass ripples in the wind for hundreds of kilometres. Herders have moved their horses, sheep and camels across the steppe for thousands of years, and old burial mounds called kurgans dot the plain.' },
   { id: 'kz-charyn', mech: 'peaks', bg: 'kzCharyn', name: 'Charyn Canyon', place: 'Almaty Region', len: 2800,
     fact: 'Charyn Canyon is about 150 kilometres long and up to 300 metres deep. In one part, the Valley of Castles, the red rocks look like towers.',
-    about: 'The Charyn River has cut a deep canyon into red sandstone. A rare grove of Sogdian ash trees, left over from the Ice Age, grows along the river.' },
+    about: 'The Charyn River has cut a deep canyon into red sandstone. A rare grove of Sogdian ash trees, a relict of ancient forests, grows along the river.' },
   { id: 'kz-ili', mech: 'river', bg: 'kzIli', name: 'The Ili River', place: 'Almaty Region', len: 3600,
-    fact: 'Another Kazakh legend says a khan drove all the animals into the Ili River, and the first twelve to swim across gave their names to the years: the Mouse came out first.',
+    fact: 'Another Kazakh legend says a khagan drove the animals into the Ili River, and only twelve came out safely, the Mouse first. They gave their names to the years.',
     about: 'The Ili flows from the Tian Shan mountains into Lake Balkhash. Near its banks in Altyn-Emel National Park stands the Singing Dune, a sand dune that hums in dry wind.' },
   { id: 'kz-tianshan', mech: 'wall', bg: 'kzTianshan', name: 'The Tian Shan mountains', place: 'Above Almaty', len: 2600,
     fact: 'Tall, narrow Tian Shan spruce trees grow on the slopes above Almaty. Their narrow shape helps heavy snow slide off.',
@@ -301,7 +301,7 @@ const KZ_REGIONS = [
     about: 'In the legend, the animals gathered and faced east to wait for the first light of the sun. Whoever saw it first would begin the years.' }
 ];
 const KZ_STORY = {
-  'kz-steppe': { all: 'The animals have agreed: whoever sees the sunrise first will begin the count of years. Off they go, east across the steppe, before dawn!',
+  'kz-steppe': { all: 'The animals have agreed: whoever sees the sunrise first will begin the count of years. In our game, off they go, east across the steppe, before dawn!',
     rat: 'Everyone is bigger than you. How will you ever see the sun first? Then the Camel strides past, tall as a tree...', snail: 'You are slow, so you set off in the dark, long before everyone else.' },
   'kz-charyn': { all: 'The way east crosses Charyn Canyon. Its red rocks look like the towers of a castle. Mind the gaps!', leopard: 'Rocks and cliffs are your home. Leap!' },
   'kz-ili': { all: 'Now comes the wide Ili River. Every animal must find its own way across.',
@@ -327,7 +327,7 @@ const TH_TXT = [[/the Jade Emperor, ruler of heaven/g, 'Ngek Sian Hongte, the Ja
   [/rice terraces/g, 'rice fields'], [/Dragon/g, 'Naga'], [/palace/g, 'golden hall'], [/\{N\}/g, 'Goat'], [/the Jade Emperor(?!, ruler)/g, 'Ngek Sian Hongte'], [/The Jade Emperor/g, 'Ngek Sian Hongte']];
 const thx = t => TH_TXT.reduce((a, [x, y]) => a.replace(x, y), t);
 const TH_FACT = {
-  rat: 'The Thai year names, such as Chuat for the Rat, are not the everyday Thai words for the animals. Many scholars think they came from old Khmer.',
+  rat: 'The Thai year names, such as Chuat for the Rat, are not the everyday Thai words for the animals. Thailand took them from Khmer, and scholars think the Khmer names came from an older language of the region.',
   ox: 'Oxen and water buffalo ploughed Thailand\u2019s rice fields for hundreds of years. Thailand is still one of the world\u2019s biggest growers of rice.',
   tiger: 'Wild tigers still live in the forests of western Thailand, in the Thungyai and Huai Kha Khaeng wildlife sanctuaries, a UNESCO World Heritage Site.',
   rabbit: 'Thais, like people in China, Japan and India, see a rabbit in the Moon.',
@@ -421,7 +421,7 @@ const LN_REGIONS = [
     about: 'Teak and bamboo cover the steep hills of the north, where mist hangs in the valleys every morning.' },
   { id: 'ln-mekong', mech: 'river', bg: 'lnMekong', name: 'The Mekong at the Golden Triangle', place: 'Chiang Saen, Chiang Rai', len: 3600,
     fact: 'At the Golden Triangle, the Ruak River meets the Mekong, where Thailand, Laos and Myanmar meet.',
-    about: 'The wide brown Mekong flows past the old Lanna city of Chiang Saen on its long way from the mountains of Tibet to the sea in Vietnam.' },
+    about: 'The wide brown Mekong flows past the old Lanna city of Chiang Saen on its long way from the Tibetan Plateau to the sea in Vietnam.' },
   { id: 'ln-suthep', mech: 'peaks', bg: 'lnSuthep', name: 'Doi Suthep', place: 'Chiang Mai', len: 2800,
     fact: 'Wat Phra That Doi Suthep\u2019s golden chedi shines on the mountain above Chiang Mai. A long stairway guarded by naga rails climbs up to it. It is the birth-year temple for the Goat.',
     about: 'Forested Doi Suthep rises right behind the city of Chiang Mai. On a clear day you can see the whole valley from its temple.' },
@@ -473,7 +473,7 @@ const BO_FACT = {
   snake: 'Drul is the Tibetan word for snake.',
   horse: 'Lungta, "wind horse", prayer flags show a horse carrying a jewel. Their prayers are said to be carried away on the wind.',
   goat: 'Herders drive great flocks of sheep and goats across the high pastures, and spin their wool into thread for blankets and clothes.',
-  monkey: 'An old Tibetan story says the Tibetan people are descended from a monkey and a mountain ogress.',
+  monkey: 'An old Tibetan story says the Tibetan people are descended from a monkey and a rock ogress.',
   rooster: 'In the Tibetan cycle the tenth year is simply the Bird (ja), often shown as a rooster. In this game it is drawn as a Himalayan monal, a bright pheasant of the high mountains.',
   dog: 'Big, shaggy Tibetan mastiffs have guarded nomads\u2019 tents and herds for centuries.',
   pig: 'Pak is the Tibetan word for pig.' };
@@ -504,11 +504,11 @@ const BO_REGIONS = [
     fact: 'The Yarlung Tsangpo flows east across Tibet and becomes the Brahmaputra in India. People once crossed it in round coracle boats made of yak hide.',
     about: 'The Yarlung Tsangpo is one of the highest big rivers in the world. Its wide valley is the old heart of Tibet.' },
   { id: 'bo-peaks', mech: 'peaks', bg: 'boPeaks', name: 'The high Himalaya', place: 'Chomolungma (Mount Everest)', len: 2800,
-    fact: 'Chomolungma, Mount Everest, is the highest mountain on Earth at 8,849 metres. It stands on the border of Nepal and Tibet.',
+    fact: 'Chomolungma, Mount Everest, is the highest mountain on Earth at 8,849 metres. It stands on the border between Nepal and China, in the Himalaya.',
     about: 'The Himalaya, "the abode of snow", stretch 2,400 kilometres across Asia. Prayer flags and stone cairns mark the high passes.' },
   { id: 'bo-village', mech: 'town', bg: 'boVillage', name: 'A Ladakhi village', place: 'Ladakh, India', len: 2600,
     fact: 'Ladakhi houses are flat-roofed and whitewashed, with firewood and hay stacked on the roof for the long winter. White chortens (stupas) stand along the paths.',
-    about: 'Ladakh, high in the far north of India, is a land of Tibetan Buddhist culture, with monasteries perched on rocky hills above green barley fields.' },
+    about: 'Ladakh, high in the far north of India, is home to many Tibetan Buddhists, with monasteries perched on rocky hills above green barley fields.' },
   { id: 'bo-palace', mech: 'palace', bg: 'boPalace', name: 'The god\u2019s palace in the clouds', place: 'Above the Himalaya', len: 2200,
     fact: 'Tibetan buildings have walls that slope inwards as they rise, painted white, with a band of dark red near the top and gold ornaments on the roof.',
     about: 'In the story the palace gate opens on New Year\u2019s morning. The god is never seen, only his palace and its gatekeeper.' }
@@ -548,7 +548,7 @@ const MN_NAMES = { rat: ['хулгана', 'khulgana'], ox: ['үхэр', 'ükher
 const MN_FACT = {
   rat: 'Khulgana, the Mouse, begins every twelve-year cycle.',
   ox: 'Mongolian herders keep the "five snouts" (tavan khoshuu mal): horses, cattle and yaks, camels, sheep and goats.',
-  tiger: 'Bar means tiger. Wild tigers no longer live in Mongolia, but the tiger is still the third animal of the cycle.',
+  tiger: 'Bar means tiger. Tigers do not live wild in Mongolia, but the tiger is still the third animal of the cycle.',
   rabbit: 'The tolai hare, which lives on the Mongolian steppe, takes its name from tuulai, the Mongolian word for hare.',
   dragon: 'Luu means dragon. In Mongolian belief, dragons in the sky bring thunder and rain.',
   snake: 'Mogoi means snake.',
@@ -585,7 +585,7 @@ const MN_REGIONS = [
     fact: 'Mongolia has some of the largest unspoilt grasslands in the world. Many herders still move their gers with the seasons.',
     about: 'Rolling green steppe stretches to the horizon, dotted with white gers and grazing horses. Stone cairns called ovoo stand on the hilltops, wrapped in blue silk scarves.' },
   { id: 'mn-gobi', mech: 'peaks', bg: 'mnGobi', name: 'The Flaming Cliffs', place: 'Bayanzag, Gobi Desert', len: 2800,
-    fact: 'In 1923 explorers found the first dinosaur eggs known to science at the Flaming Cliffs (Bayanzag) in the Gobi.',
+    fact: 'In 1923 explorers at the Flaming Cliffs (Bayanzag) in the Gobi found the first eggs that scientists recognised as dinosaur eggs.',
     about: 'Red sandstone cliffs glow orange in the evening sun. Further south, the great sand dunes of Khongoryn Els are said to sing in the wind.' },
   { id: 'mn-orkhon', mech: 'river', bg: 'mnOrkhon', name: 'The Orkhon River', place: 'Orkhon Valley', len: 3600,
     fact: 'The Orkhon Valley was the heart of great steppe empires, and the old Mongol capital Karakorum stood there. It is a UNESCO World Heritage Site.',
@@ -618,10 +618,10 @@ const TM_FACT = {
   rat: 'The Tamu year that began on Poush 15 in December 2019 was the year of the Mouse.',
   ox: 'Gurung farmers keep cattle, buffalo and sheep on the steep hillsides, and take their flocks up to high pastures in summer.',
   tiger: 'Bengal tigers live in Nepal\u2019s lowland national parks, Chitwan and Bardia.',
-  dragon: 'In the Tamu cycle the fifth lho is the Garuda, a great bird. It is often described as an eagle or vulture.',
+  dragon: 'The Tamu lhokhor begins with the Eagle, also called the Garuda. It falls in the years the Chinese zodiac gives to the Dragon.',
   snake: 'The lho that began in December 2024 was the year of the Snake.',
   horse: 'The lho that began in December 2025 was the year of the Horse.',
-  goat: 'Sheep are the eighth lho. Gurung herders once moved great flocks of sheep between the hills and high pastures, and wove their wool into blankets.',
+  goat: 'The Sheep is the fourth lho of the Tamu cycle. Gurung herders once moved great flocks of sheep between the hills and high pastures, and wove their wool into blankets.',
   monkey: 'Rhesus macaques and grey langurs live in the forests of Nepal\u2019s hills.',
   rooster: 'Nepal\u2019s national bird is the Danphe, the Himalayan monal, which this game uses to draw the Bird lho.',
   dog: 'Herders\u2019 dogs guard Gurung flocks on the high pastures.',
@@ -629,7 +629,7 @@ const TM_FACT = {
 const TM_NAMES = ['Ku-Lho*', 'Lho-Lho*', 'To-Lho*', 'Hyi-Lho*', 'Lwe-Lho*', 'Sapri-Lho*', 'Ta-Lho*', 'Lhu-Lho*', 'Pra-Lho*', 'Chy-Lho*', 'Khi-Lho*', 'Pho-Lho*']; // Chinese slot order
 const TM_SWAP = { rabbit: 'tcat', dragon: 'garuda', rooster: 'bird', pig: 'deer', goat: 'sheep' };
 const TM_ANIMALS = CN.animals.map((a, i) => {
-  const nm = { rat: 'Mouse', ox: 'Cow', rabbit: 'Cat', dragon: 'Garuda', goat: 'Sheep', rooster: 'Bird', pig: 'Deer' }[a.id] || a.name;
+  const nm = { rat: 'Mouse', ox: 'Cow', rabbit: 'Cat', dragon: 'Eagle', goat: 'Sheep', rooster: 'Bird', pig: 'Deer' }[a.id] || a.name;
   const o = { han: TM_NAMES[i], py: 'lho', name: nm, friends: a.friends.map(f => TM_SWAP[f] || f), fact: TM_FACT[a.id],
     legend: 'The ' + nm + ' is one of the twelve lho of the Tamu cycle. A new lho begins every year at Tamu Lhosar, on the 15th of Poush.',
     other: 'The Tamu tradition does not tell a race. In this game the twelve lho animals race to welcome the new year.',
@@ -637,7 +637,7 @@ const TM_ANIMALS = CN.animals.map((a, i) => {
     end: 'The ' + nm + ' is one of the twelve lho of the Tamu cycle.' };
   if (a.id === 'snake') Object.assign(o, { ab: 'swim', abN: 'Slither', abD: 'Slither through the water at top speed.' });
   if (a.id === 'rabbit') return clone(CN.cat, Object.assign(o, { id: 'tcat', traits: ['Independent', 'Curious', 'Quick'], el: a.el, yy: a.yy, hours: a.hours }));
-  if (a.id === 'dragon') return clone(a, Object.assign(o, { id: 'garuda', traits: ['Noble', 'Strong', 'Far-sighted'], ab: 'fly', abN: 'Soar', abD: 'Spread your great wings and soar over everything in your way.' }));
+  if (a.id === 'dragon') return clone(a, Object.assign(o, { id: 'garuda', traits: ['Noble', 'Strong', 'Far-sighted'], ab: 'fly', abN: 'Soar', abD: 'Spread your great wings and soar over everything in your way.', short: 'Eagle' }));
   if (a.id === 'goat') return clone(a, Object.assign(o, { id: 'sheep', ab: 'charge', abN: 'Steady trot', abD: 'Trot steadily ahead at extra speed.', get legend() { return 'The Sheep is one of the twelve lho of the Tamu cycle. A new lho begins every year at Tamu Lhosar, on the 15th of Poush.'; }, get fact() { return TM_FACT.goat; }, get end() { return 'The Sheep is one of the twelve lho of the Tamu cycle.'; } }));
   if (a.id === 'rooster') return clone(a, Object.assign(o, { id: 'bird', ab: 'fly', abN: 'Flutter', abD: 'Flap your wings and flutter over trouble for a moment.' }));
   if (a.id === 'pig') return clone(a, Object.assign(o, { id: 'deer', traits: ['Gentle', 'Alert', 'Swift'], land: 1.05, jump: 1.15, ab: 'leap', abN: 'Bound', abD: 'Bound high over trouble in one great leap.' }));
@@ -681,8 +681,8 @@ const BD_ANIMALS = CN.animals.map((a, i) => {
   const nm = a.short || a.name, o = { legend: 'The ' + nm + ' was ' + BD_SEEN[i] + ' to arrive at the gathering, so the ' + BD_SEEN[i] + ' year was named after it.',
     end: 'In this telling, the ' + nm + ' was ' + BD_SEEN[i] + ' to come and say goodbye.',
     intro: 'The Buddha has sent a message to all the animals: come and say goodbye. Only a few have set out. In our game, the twelve hurry across India to the grove of sal trees at Kushinagar.',
-    other: 'In the Chinese telling the Jade Emperor holds a race across a river. Some tellings of the Buddha\u2019s gathering also have a river to cross.' };
-  if (a.id === 'rat') Object.assign(o, { legend: 'In tellings with a river to cross, the clever Rat rode on the kind Ox\u2019s back and jumped ashore first, so it was first to arrive and leads the twelve years.', intro: o.intro + ' You are small, but the kind Ox is going too...' });
+    other: 'In the Chinese telling the Jade Emperor holds a race across a river. In our story the Buddha\u2019s gathering has a river to cross too.' };
+  if (a.id === 'rat') Object.assign(o, { legend: 'In our story there is a river to cross, and the clever Rat rides on the kind Ox\u2019s back and jumped ashore first, so it was first to arrive and leads the twelve years.', intro: o.intro + ' You are small, but the kind Ox is going too...' });
   if (a.id === 'ox') Object.assign(o, { legend: 'The kind Ox carried the little Rat across the river and came second.' });
   if (a.id === 'goat') return clone(a, Object.assign(o, { get legend() { return 'The ' + YANG.name + ' was eighth to arrive at the gathering, so the eighth year was named after it.'; } }));
   return clone(a, o);
@@ -757,34 +757,37 @@ const DAI_STORY = {
 // Shown on the Sources page, telling cards and animal pages. Readers can suggest corrections and sources.
 const FEEDBACK = { email: 'Dwwestfall@protonmail.com', issues: 'https://github.com/danielwestfall/TheGreatRace/issues/new' };
 const SOURCES = {
-  cn: { src: [['Asia for Educators, Columbia University: The Chinese Zodiac Cycle', 'https://afe.easia.columbia.edu/special/china_general_zodiac.htm'], ['South China Morning Post: How the 12 Chinese zodiac animals were chosen', 'https://www.scmp.com/lifestyle/chinese-zodiac/article/3295998/how-12-chinese-zodiac-animals-were-chosen-and-put-order-and-why-theres-no-cat']],
+  cn: { src: [['Britannica: Chinese zodiac', 'https://www.britannica.com/topic/Chinese-zodiac'], ['South China Morning Post: How the 12 Chinese zodiac animals were chosen', 'https://www.scmp.com/lifestyle/chinese-zodiac/article/3295998/how-12-chinese-zodiac-animals-were-chosen-and-put-order-and-why-theres-no-cat']],
     gaps: ['There are many versions of the race. Details such as how the Cat lost its place, or why the Dragon was late, differ between tellings.'] },
   vn: { src: [['Wikipedia: Vietnamese zodiac', 'https://en.wikipedia.org/wiki/Vietnamese_zodiac'], ['Wikipedia: Cat (zodiac)', 'https://en.wikipedia.org/wiki/Cat_(zodiac)'], ['Wikipedia: Vietnamese calendar (Tết dates)', 'https://en.wikipedia.org/wiki/Vietnamese_calendar']],
-    gaps: ['Stories of the Cat swimming the river and coming fourth come from oral tellings that are hard to trace to a written source. We would welcome a Vietnamese source.'] },
-  ko: { src: [['Korea.net: the Sibijisin, the twelve animal guardians', 'https://www.korea.net/NewsFocus/HonoraryReporters/view?articleId=193531']],
-    gaps: ['Sources describe the Korean story as close to the Chinese race. Korea-only details, such as a Rat-and-Cat episode, are left out because we could not find them.'] },
-  jp: { src: [['University of Delaware: The Story of the Zodiac (Japanese animation)', 'https://lrc.dllc.udel.edu/?p=11367'], ['JW Web Magazine: Junishi, the 12 signs', 'https://jw-webmagazine.com/tips/junishi-12-signs-of-the-japanese-zodiac/']],
+    gaps: ['Apart from the Cat, the race follows the Chinese telling, and the game says so.', 'Stories of the Cat swimming the river and coming fourth come from oral tellings that are hard to trace to a written source. We would welcome a Vietnamese source.'] },
+  ko: { src: [['Korea.net: the Sibijisin, the twelve animal guardians', 'https://www.korea.net/NewsFocus/HonoraryReporters/view?articleId=193531'], ['Encyclopedia of Korean Folk Culture (National Folk Museum of Korea)', 'https://folkency.nfm.go.kr']],
+    gaps: ['Korea.net says only that the guardians raced to set their rank. The host (Okhwang Sangje) and the race details come from popular retellings, and some include a Rat-and-Cat episode that we have left out.', 'Seollal is a day after Chinese New Year in some years (Korean time); those years are corrected from published dates.'] },
+  jp: { src: [['All About Japan: 十二支……なぜねずみが1番なの？ (why the Rat is first)', 'https://allabout.co.jp/gm/gc/220689/'], ['JW Web Magazine: Junishi, the 12 signs', 'https://jw-webmagazine.com/tips/junishi-12-signs-of-the-japanese-zodiac/']],
     gaps: ['Details such as the Monkey and the Dog quarrelling, with the Rooster between them, come from popular retellings and vary.'] },
-  th: { src: [['Wikipedia: Thai lunar calendar (the Naga year)', 'https://en.wikipedia.org/wiki/Thai_lunar_calendar'], ['Silpa-mag: the origins of the 12 nakshat (in Thai)', 'https://www.silpa-mag.com/culture/article_36524'], ['Thailand.go.th: Temples of the year of birth', 'https://www.thailand.go.th/event-detail/001_02_019']],
-    gaps: ['We found no separate Thai race legend: Thai books tell the Chinese race. The game says so.', 'The Thai year names are thought to come from old Khmer; scholars differ on the details.'] },
+  th: { src: [['Wikipedia: Thai lunar calendar (the Naga year)', 'https://en.wikipedia.org/wiki/Thai_lunar_calendar'], ['Silpa-mag: the origins of the 12 nakshat (in Thai)', 'https://www.silpa-mag.com/culture/article_36524'], ['Thailand.go.th: Temples of the year of birth', 'https://www.thailand.go.th/event-detail/001_02_019'], ['British Library: The year of the rooster from a Thai perspective', 'https://www.bl.uk/stories/blogs/posts/the-year-of-the-rooster-from-a-thai-perspective']],
+    gaps: ['We found no separate Thai race legend: Thai books tell the Chinese race. The game says so.', 'Thailand took the year names from Khmer, and scholars think the Khmer names came from an older language of the region (Ferlus 2013).'] },
   tai: { src: [['Thailex: Lan Na zodiac (the Elephant year)', 'https://thailex.info/THAILEX/THAILEXENG/LEXICON/Lan%20Na%20zodiac.htm'], ['Thailand.go.th: Temples of the year of birth', 'https://www.thailand.go.th/event-detail/001_02_019']],
-    notes: [['*', 'Pao for the Ox year: from a Lanna new-year booklet quoted on GotoKnow, "ปี๋ใหม่พื้นเมือง ๒๕๕๒".', 'https://www.gotoknow.org/posts/255496'], ['**', 'Yi for the Tiger year: from the Lanna calendar of Rajamangala University of Technology Lanna (2565).', 'https://sdgs.rmutl.ac.th/wp-content/uploads/2023/10/ปฏิทินล้านนา-2565.pdf']],
+    notes: [['*', 'Pao for the Ox year: from a Lanna new-year booklet quoted on GotoKnow, "ปี๋ใหม่พื้นเมือง ๒๕๕๒", where it is part of the year name kat pao (ปีกัดเป้า).', 'https://www.gotoknow.org/posts/255496'], ['**', 'Yi for the Tiger year: from the Lanna calendar of Rajamangala University of Technology Lanna (2565).', 'https://sdgs.rmutl.ac.th/wp-content/uploads/2023/10/ปฏิทินล้านนา-2565.pdf']],
     gaps: ['We could only source two Lanna year names (Pao and Yi). The others are shown with their central Thai names until we find a full Lanna list.', 'The Elephant is described as often, not always, taking the Pig\u2019s place in the north.'] },
   dai: { src: [['Wikipedia: Water-Sprinkling Festival', 'https://en.wikipedia.org/wiki/Water-Sprinkling_Festival'], ['Travel China: the Dai Water-Splashing Festival', 'https://www.travelchina.org.cn/en/article/boMbYtvDBC1m']],
     notes: [['*', 'The Elephant and the Dragon: from the table of Dai New Year dates and animals in Wikipedia\u2019s "Water-Sprinkling Festival" article. The table cites no source of its own.', 'https://en.wikipedia.org/wiki/Water-Sprinkling_Festival']],
-    gaps: ['The Dai animals come from a table without a cited source. A Dai or academic source is needed.', 'We found no Dai story of a race, so the game says the race is its own idea.', 'The Dai names of the years are not shown yet.'] },
-  bo: { src: [['"Why Cat Is Not in the Twelve-Year Cycle", Tibetan and Himalayan Library', 'https://texts.mandala.library.virginia.edu/node/50041'], ['S. Janson: Tibetan Calendar Mathematics (Losar dates)', 'https://www2.math.uu.se/~svantejs/papers/calendars/tibet.pdf'], ['Wikipedia: Tibetan calendar', 'https://en.wikipedia.org/wiki/Tibetan_calendar']],
+    gaps: ['The Dai animals come from a table without a cited source. A Dai or academic source is needed.', 'We found no Dai story of a race, so the game says the race is its own idea.', 'The Dai names of the years are not shown yet.', 'Sangkan Bimai (桑勘比迈 in Chinese) is our romanisation of the Dai New Year\u2019s name and needs a source.'] },
+  bo: { src: [['"Why Cat Is Not in the Twelve-Year Cycle", Tibetan and Himalayan Library', 'https://texts.mandala.library.virginia.edu/node/50041'], ['S. Janson: Tibetan Calendar Mathematics (Losar dates)', 'https://www2.math.uu.se/~svantejs/papers/calendars/tibet.pdf'], ['Wikipedia: Tibetan calendar', 'https://en.wikipedia.org/wiki/Tibetan_calendar'], ['Tibetan Nuns Project: Losar 2022 (a published date check)', 'https://tnp.org/losar-or-tibetan-new-year-2022']],
     gaps: ['Losar is worked out by the Phugpa calendar. The Bhutanese and Tsurphu calendars can be a day different.', 'The journey across the Himalaya is the game\u2019s own addition.'] },
-  mn: { src: [['h2g2: Mongolian Legends (Why the Camel Rolls in the Ashes)', 'https://www.h2g2.com/edited_entry/A587252'], ['Eternal Landscapes: The Camel Versus the Mouse', 'https://eternal-landscapes.co.uk/mongolian-folktales/'], ['Open Book Publishers: Humans, Dogs, and Other Beings, ch. 5 The Camel', 'https://books.openbookpublishers.com/10.11647/obp.0450/ch5.xhtml'], ['S. Janson: Tibetan Calendar Mathematics, Appendix A.3 (Tsagaan Sar dates)', 'https://www2.math.uu.se/~svantejs/papers/calendars/tibet.pdf']],
+  mn: { src: [['h2g2: Mongolian Legends (Why the Camel Rolls in the Ashes)', 'https://www.h2g2.com/edited_entry/A587252'], ['Eternal Landscapes: The Camel Versus the Mouse', 'https://eternal-landscapes.co.uk/mongolian-folktales/'], ['Open Book Publishers: Humans, Dogs, and Other Beings, ch. 5 The Camel', 'https://books.openbookpublishers.com/10.11647/obp.0450/ch5.xhtml'], ['S. Janson: Tibetan Calendar Mathematics, Appendix A.3 (Tsagaan Sar dates)', 'https://www2.math.uu.se/~svantejs/papers/calendars/tibet.pdf'], ['AMNH: Dinosaur eggs (the Flaming Cliffs, 1923)', 'https://www.amnh.org/dinosaurs/dinosaur-eggs']],
     gaps: ['Some tellings say the Buddha was giving out the years; others do not name who did.', 'The race across Mongolia is the game\u2019s own addition.'] },
-  kz: { src: [['azh.kz: How Animals Met the Sun, and the mushel', 'https://azh.kz/en/news/view/844'], ['e-history.kz: the mushel and the Ili River legend', 'https://e-history.kz/en/news/show/8501']],
+  kz: { src: [['azh.kz: How Animals Met the Sun, and the mushel', 'https://azh.kz/en/news/view/844'], ['e-history.kz: the mushel and the Ili River legend', 'https://e-history.kz/en/news/show/8501'], ['CNRS: Unsaddling an old theory on the origin of horses (Botai)', 'https://www.cnrs.fr/en/unsaddling-old-theory-origin-horses']],
     gaps: ['The link between the Snail and the old Turkic name for the Dragon year is a scholars\u2019 theory.', 'The Kazakh tale does not say how the other animals got their places, and the race across the country is the game\u2019s own addition.'] },
-  tamu: { src: [['Wikipedia: Tamu Lhosar', 'https://en.wikipedia.org/wiki/Tamu_Lhosar'], ['Kathmandu Post: Tamu Lhosar celebrations (2019)', 'https://kathmandupost.com/34/2019/12/31/tamu-lhosar-celebrations-in-photos'], ['eKantipur: Tamu Lhosar covered by modernity (2024)', 'https://ekantipur.com/opinion/2024/12/27/en/tamu-lhosar-covered-by-modernity-20-26.html'], ['CollegeNP: Tamu Lhosar, history, traditions and Lhokhor', 'https://www.collegenp.com/event/tamu-lhosar-history-traditions-lhokhor']],
+  tamu: { src: [['Wikipedia: Tamu Lhosar', 'https://en.wikipedia.org/wiki/Tamu_Lhosar'], ['Kathmandu Post: Tamu Lhosar celebrations (2019)', 'https://kathmandupost.com/34/2019/12/31/tamu-lhosar-celebrations-in-photos'], ['eKantipur: Tamu Lhosar covered by modernity (2024)', 'https://ekantipur.com/opinion/2024/12/27/en/tamu-lhosar-covered-by-modernity-20-26.html'], ['CollegeNP: Tamu Lhosar, history, traditions and Lhokhor', 'https://www.collegenp.com/event/tamu-lhosar-history-traditions-lhokhor'], ['Kathmandu Post: Tamu Lhosar celebrations (2025)', 'https://kathmandupost.com/visual-stories/2025/12/30/tamu-lhosar-celebrations-in-pictures-1767094594'], ['ShareSansar: public holiday for Tamu Lhosar on December 31, 2023', 'https://www.sharesansar.com/newsdetail/nepse-to-remain-closed-today-govt-declares-public-holiday-on-the-occasion-of-tamu-lhosar-2023-12-31'], ['NEFIN: Tamu Hyula Chhoj Dhin (Gurung National Council)', 'https://nefin.org.np/associateorganization-detail/15']],
     notes: [['*', 'Lho names from CollegeNP, "Tamu Lhosar: History, Traditions and Lhokhor" (2025), the only full list we found. Other sources spell or assign them differently: the Kathmandu Post calls the Mouse lho Chyu, and eKantipur calls the Garuda lho Mupri (vulture) and the Snake lho Sapri.', 'https://www.collegenp.com/event/tamu-lhosar-history-traditions-lhokhor']],
-    gaps: ['The lho names differ between sources (see the footnote). A Tamu cultural organisation, such as Tamu Hyula Chhonj Dhi, could confirm them.', 'How the Garuda should be pictured: here it is drawn as a great golden eagle.', 'We found no Tamu story of a race, so the game says the race is its own idea.'] },
+    gaps: ['The lho names differ between sources (see the footnote). A Tamu cultural organisation, such as Tamu Hyula Chhoj Dhin, could confirm them.', 'How the first lho should be pictured: here it is called the Eagle (Garuda) and drawn as a great golden eagle, not as the Hindu and Buddhist deity.', 'The Gregorian date of Poush 15 changes between December 30 and 31; only 2023 (December 31) is corrected so far. Check a Nepali calendar for birthdays on those days.', 'The fire and midnight farewell to the old lho come from eKantipur (2024), a single source.', 'We found no Tamu story of a race, so the game says the race is its own idea.'] },
   buddha: { src: [['Asia for Educators, Columbia University: The Chinese Zodiac Cycle', 'https://afe.easia.columbia.edu/special/china_general_zodiac.htm'], ['South China Morning Post: All creatures were invited to a gathering for Buddha\u2019s leaving', 'https://www.scmp.com/article/337548/all-creatures-were-invited-gathering-buddhas-leaving']],
-    gaps: ['Versions differ: a farewell, a birthday, or a New Year feast; some have a river to cross.', 'The journey through the pilgrimage places is the game\u2019s own addition. The Buddha is never drawn.'] }
+    gaps: ['Versions differ: a farewell, a birthday, or a New Year feast. The river crossing is our story\u2019s addition.', 'The journey through the pilgrimage places is the game\u2019s own addition. The Buddha is never drawn.'] }
 };
+
+// Korea computes its lunar calendar for Korean time (UTC+9), so Seollal is sometimes a day after Chinese New Year.
+const KO_SEOLLAL = { 1966: md(1, 22), 1988: md(2, 18), 1997: md(2, 8), 2027: md(2, 7), 2028: md(1, 27), 2061: md(1, 22), 2089: md(2, 11), 2092: md(2, 8) };
 
 // ---------- the tellings ----------
 const TELLINGS = [
@@ -800,24 +803,24 @@ const TELLINGS = [
     stagesP: 'The race runs from the rice terraces of Yunnan to the Jade Emperor\u2019s palace in the clouds above Beijing.',
     minute: ['The clever Rat rode across the great river on the Ox\u2019s back and leapt off to come first. The Tiger fought the current, the Rabbit hopped on stones, and the Dragon stopped to make rain for thirsty farmers. The Snake hid on the Horse\u2019s hoof, three friends shared a raft, the Dog stopped to play, and the Pig stopped to eat and nap.', 'And the Cat? It overslept, because the Rat never woke it up. Finish the Rat\u2019s chapter to play the Cat\u2019s story.'] },
   { id: 'vn', ready: true, name: 'Vietnamese telling', native: 'Việt Nam', festival: 'Tết Nguyên Đán', greet: ['Chúc mừng năm mới', 'Happy New Year'],
-    frame: 'Ngọc Hoàng, the Jade Emperor, holds the race. The Water Buffalo carries the Rat, and the Cat swims the river and takes fourth place. There is no Rabbit.',
+    frame: 'Ngọc Hoàng, the Jade Emperor, holds the race. The Water Buffalo carries the Rat, and the Cat swims the river and takes fourth place. There is no Rabbit. In our story, the rest of the race follows the Chinese telling.',
     where: 'Vietnam, and Vietnamese communities around the world.',
-    starts: 'Tết, the lunar new year. It is usually the same day as Chinese New Year, but Vietnam calculates its calendar for its own time zone, so the date can differ: in 1985 Tết came a month earlier, and in 2007 a day earlier.',
+    starts: 'Tết, the lunar new year. It is usually the same day as Chinese New Year, but Vietnam calculates its calendar for its own time zone, so the date can differ: in 1985 Tết came a month earlier, and in 2007 and 2030 a day earlier.',
     elements: 'five', lineup: ['Rat', 'Water buffalo', 'Tiger', 'Cat', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'],
     names: ['Chuột', 'Trâu', 'Hổ', 'Mèo', 'Rồng', 'Rắn', 'Ngựa', 'Dê', 'Khỉ', 'Gà', 'Chó', 'Lợn'],
     sprites: ['rat', 'buffalo', 'tiger', 'vcat', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'],
-    start: y => ({ 1985: md(1, 21), 2007: md(2, 17) })[y] || lnyMD(y), fest: y => { const s = TELLINGS[1].start(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 3)]; },
+    start: y => ({ 1968: md(1, 29), 1969: md(2, 16), 1985: md(1, 21), 2007: md(2, 17), 2030: md(2, 2), 2053: md(2, 18) })[y] || lnyMD(y), fest: y => { const s = TELLINGS[1].start(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 3)]; },
     data: { animals: VN_ANIMALS, regions: VN_REGIONS, story: VN_STORY, moments: VN_MOMENTS, choices: VN_CHOICES, cat: null }, ratHost: 'buffalo', catBonus: false, deco: 'vn', latin: true, envName: 'Lì xì', country: 'Vietnam', gateLabel: 'Thi\u00ean Cung', hub: '12 con gi\u00e1p',
     lead: 'Long ago Ng\u1ecdc Ho\u00e0ng, the Jade Emperor, called every animal to a race. The first twelve to cross the river and reach his palace would each give their name to a year. Play as any of them, race through real places in Vietnam, and find out how the zodiac came to be.',
     stagesP: 'The race runs from the rice terraces of Sa Pa, across the river at Tam C\u1ed1c and through H\u1ed9i An, to the Jade Emperor\u2019s palace in the clouds above Hu\u1ebf.',
     minute: ['The clever Rat rode across the river on the Water Buffalo\u2019s back and leapt off to come first. The Tiger fought the current, the brave Cat swam the river and came fourth, and the Dragon stopped to bring rain. The Snake hid on the Horse\u2019s hoof, three friends shared a raft, the Dog stopped to play, and the Pig stopped for a snack.', 'In the Vietnamese telling there is no Rabbit: the Cat has a year of its own.'] },
   { id: 'ko', ready: true, name: 'Korean telling', native: '한국', festival: 'Seollal', greet: ['새해 복 많이 받으세요', 'Saehae bok mani badeuseyo: Receive many blessings in the New Year'],
-    frame: 'Okhwang Sangje, the Jade Emperor, holds the race, and the twelve become animal guardians, the Sibijisin. The animals and the story are very close to the Chinese telling, with the Sheep as the eighth animal.',
+    frame: 'Korean tellings say the twelve animal guardians, the Sibijisin, raced to decide their order. Many retellings name Okhwang Sangje, the Jade Emperor, as the one who called the race. In our story the race follows the Chinese telling, with the Sheep as the eighth animal.',
     where: 'South Korea and North Korea, and Korean communities around the world.',
-    starts: 'Seollal, the lunar new year (usually the same day as Chinese New Year).', elements: 'five',
+    starts: 'Seollal, the lunar new year. It is usually the same day as Chinese New Year, but Korea calculates its calendar for Korean time, so it is sometimes a day later (as in 2027 and 2028).', elements: 'five',
     lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Rooster', 'Dog', 'Pig'], names: ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig'],
-    start: y => lnyMD(y), fest: y => { const s = lnyMD(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 1)]; }, deco: 'ko',
+    start: y => KO_SEOLLAL[y] || lnyMD(y), fest: y => { const s = TELLINGS.find(t => t.id === 'ko').start(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 1)]; }, deco: 'ko',
     data: { animals: KO_ANIMALS, regions: KO_REGIONS, story: KO_STORY, moments: KO_MOMENTS, choices: KO_CHOICES, cat: null }, ratHost: 'ox', catBonus: false,
     country: 'Korea', hub: '십이지', hubLatin: 1, envName: '세뱃돈', gateLabel: '天宮', gateStyle: 'ko', hangul: true,
     lead: 'Long ago Okhwang Sangje, the Jade Emperor, called every animal to a race. The first twelve to reach his palace would each give their name to a year. Play as any of them, race through real places in Korea, and find out how the zodiac came to be.',
@@ -852,11 +855,11 @@ const TELLINGS = [
   { id: 'tai', ready: true, name: 'Lanna telling', native: 'ล้านนา', festival: 'Pi Mai Mueang', greet: ['สุขสันต์ปีใหม่เมือง', 'Pi Mai Mueang: Happy Lanna New Year'],
     frame: 'In the old Lanna kingdom of northern Thailand, the twelve years are the Thai animals, but the Elephant often takes the Pig’s place. Every year’s animal also has its own birth-year temple to visit.',
     where: 'Northern Thailand: the old Lanna kingdom around Chiang Mai, Chiang Rai, Lamphun and Lampang. The related Tai Lue and Dai peoples of Laos, Myanmar and Yunnan share many Lanna traditions.',
-    starts: 'Pi Mai Mueang, the Lanna new year at Songkran. The new year day (wan thaloeng sok) falls around April 15 or 16.', elements: 'none', approx: true,
+    starts: 'Pi Mai Mueang, the Lanna new year at Songkran. The new year day (wan thaloeng sok) falls around April 15 (some years 16).', elements: 'none', approx: true,
     check: 'Whether the Dai of Xishuangbanna also use the Elephant year needs confirming before adding a separate Dai telling.',
     lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Naga', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Elephant'], names: ['ชวด Chuat', 'ฉลู Chalu · เป้า Pao*', 'ขาล Khan · ยี Yi**', 'เถาะ Tho', 'มะโรง Marong', 'มะเส็ง Maseng', 'มะเมีย Mamia', 'มะแม Mamae', 'วอก Wok', 'ระกา Raka', 'จอ Cho', 'ช้าง Chang'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'naga', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'elephant'],
-    start: () => md(4, 16), fest: y => [new Date(y, 3, 13), new Date(y, 3, 16)], deco: 'tai', country: 'northern Thailand', hub: 'สิบสองนักษัตร', hubLatin: 1,
+    start: () => md(4, 15), fest: y => [new Date(y, 3, 13), new Date(y, 3, 16)], deco: 'tai', country: 'northern Thailand', hub: 'สิบสองนักษัตร', hubLatin: 1,
     data: { animals: LN_ANIMALS, regions: LN_REGIONS, story: LN_STORY, moments: LN_MOMENTS, choices: LN_CHOICES, cat: null }, ratHost: 'ox', catBonus: false, temples: TH_TEMPLES,
     gateStyle: 'th', gateLabel: 'วิมาน', latin: true, envName: 'ตุง', startLabel: 'เริ่ม · Start', yang: false,
     lead: 'Long ago Ngek Sian Hongte, the Jade Emperor, called every animal to a race. The first twelve to reach his golden hall would each give their name to a year. Play as any of them, race through northern Thailand, and find your birth-year temple.',
@@ -865,7 +868,7 @@ const TELLINGS = [
     places: 'Stages: rice fields of the Chiang Mai valley, a hill forest, the Mekong, Doi Suthep, the old city of Chiang Mai, and a golden hall above Doi Tung.' },
   { id: 'dai', ready: true, name: 'Dai telling', native: 'Xishuangbanna', festival: 'The Water-Splashing Festival', greet: ['', 'Happy Sangkan Bimai: Happy Dai New Year'],
     frame: 'The Dai people of Xishuangbanna in southern Yunnan celebrate their New Year in mid-April with the Water-Splashing Festival. Their twelve-year cycle is said to have the Elephant* where the Chinese zodiac has the Pig. We have not found a Dai story of a race: in this game, the race is our own idea.',
-    where: 'The Dai (Tai L\u00fc) people of Xishuangbanna and Dehong in Yunnan, China, who share many traditions with the Tai L\u00fc of Laos, Myanmar and northern Thailand.',
+    where: 'The Dai people of Yunnan, China: the Tai L\u00fc of Xishuangbanna and the Tai N\u00fca of Dehong. The Tai L\u00fc share many traditions with the Tai L\u00fc of Laos, Myanmar and northern Thailand.',
     starts: 'Sangkan Bimai, the Dai New Year, at the Water-Splashing Festival around April 13.', elements: 'none', approx: true,
     lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon*', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Elephant*'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'elephant'],
@@ -876,16 +879,16 @@ const TELLINGS = [
     stagesP: 'In our game the race runs from the rice fields of Xishuangbanna, through the rainforest and across the Lancang River, over the tea mountains and through a Dai village, to the Water-Splashing Festival.',
     minute: ['The Dai people of Xishuangbanna celebrate their New Year, Sangkan Bimai, in mid-April. At the Water-Splashing Festival people splash water on each other to wash away the old year\u2019s bad luck.', 'Their twelve-year cycle is said to have the Elephant* in place of the Pig. We have not found a Dai story of a race, so in this game the race is our own idea.'],
     places: 'Stages: rice fields of Xishuangbanna, the rainforest, the Lancang (Mekong) River, the tea mountains, a Dai village, and the Water-Splashing Festival.' },
-  { id: 'bo', ready: true, name: 'Tibetan telling', native: 'བོད', festival: 'Losar', greet: ['ལོ་གསར་བཀྲ་ཤིས་བདེ་ལེགས།', 'Losar Tashi Delek: Happy New Year'],
+  { id: 'bo', ready: true, name: 'Tibetan telling', native: 'བོད་', festival: 'Losar', greet: ['ལོ་གསར་བཀྲ་ཤིས་བདེ་ལེགས།', 'Losar Tashi Delek: Happy New Year'],
     frame: 'At the end of the year a god calls the animals to wish him a happy New Year. The Mouse tells the Cat the wrong day and rides to the palace hidden on the Ox\u2019s back. The Cat arrives a day late and is sent away to wash its face, and it has been washing its face ever since.',
     where: 'Tibet, Bhutan, Ladakh, Sikkim and the Himalayan communities of Nepal and India, and Tibetan Buddhists worldwide.',
-    starts: 'Losar, the first day of the Tibetan year, worked out here by the Phugpa calendar used in Tibet and by most Tibetans. It falls in February or early March, often on the same day as Chinese New Year but sometimes a month later. Bhutan and some traditions (such as Tsurphu) can differ by a day or so.',
+    starts: 'Losar, the first day of the Tibetan year, worked out here by the Phugpa calendar used in Tibet and by most Tibetans. It falls in February or early March, often on the same day as Chinese New Year, sometimes a day later, and sometimes a month later. Bhutan and some traditions (such as Tsurphu) can differ by a day or so.',
     elements: 'tibetan',
     lineup: ['Mouse', 'Ox', 'Tiger', 'Hare', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Bird', 'Dog', 'Pig'], names: ['བྱི་བ་', 'གླང་', 'སྟག་', 'ཡོས་', 'འབྲུག་', 'སྦྲུལ་', 'རྟ་', 'ལུག་', 'སྤྲེལ་', 'བྱ་', 'ཁྱི་', 'ཕག་'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'bird', 'dog', 'pig'],
     start: y => PHUGPA.losar(y), fest: y => { const s = PHUGPA.losar(y); return [new Date(y, s.m - 1, s.d - 1), new Date(y, s.m - 1, s.d + 2)]; }, deco: 'bo', country: 'Tibet and the Himalaya', hub: 'ལོ་སྐོར་', hubLatin: 1,
     data: { animals: BO_ANIMALS, regions: BO_REGIONS, story: BO_STORY, moments: BO_MOMENTS, choices: BO_CHOICES, cat: null }, ratHost: 'ox', catBonus: false,
-    gate: 'bo', envName: 'khata', latin: true, snakeHoof: false, startLabel: 'Start', yang: false,
+    gate: 'bo', envName: 'khapse', latin: true, snakeHoof: false, startLabel: 'Start', yang: false,
     lead: 'Long ago a god told the animals: the first to wish him a happy New Year would be king of the animals for a year. Play as any of them, race across the Himalaya, and find out how the twelve-year cycle came to be.',
     stagesP: 'In our story the race runs from the barley fields of Lhasa, through a rhododendron forest and across the Yarlung Tsangpo, over the high Himalaya and through a Ladakhi village, to the god\u2019s palace in the clouds.',
     minute: ['A god told the animals that whoever wished him a happy New Year first would be king of the animals for a year. The Mouse told the Cat the wrong day, then hid on the slow Ox\u2019s back and jumped down first at the palace gate. The others came in turn: Tiger, Hare, Dragon, Snake, Horse, Sheep, Monkey, Bird, Dog and Pig.', 'And the Cat? It came a day late, and the gatekeeper sent it away to wash its face. It still hopes to be made king one day, so it washes its face carefully, day and night.'],
@@ -904,7 +907,7 @@ const TELLINGS = [
     minute: ['The Camel and the Mouse both wanted the first year, so they agreed that whoever saw the first light of morning would win. The proud Camel climbed a high hill and faced east. The little Mouse climbed onto its hump and faced west, towards the mountains. When the sun rose, its first rays lit the mountain tops, and the Mouse saw them first!', 'Mongolian herders say that is why camels roll in the ashes thrown out of the ger: they are still trying to shake off that clever mouse.'],
     places: 'Stages: the steppe at dawn, the Flaming Cliffs of the Gobi, the Orkhon River, the Altai mountains, a ger camp, and the hill of first light.' },
   { id: 'kz', ready: true, name: 'Kazakh telling', native: 'Қазақ', festival: 'Nauryz', greet: ['Наурыз құтты болсын!', 'Nauryz qutty bolsyn: Blessed Nauryz!'],
-    frame: 'The animals agree that whoever sees the sunrise first will begin the cycle. The proud Camel is sure it will win because it is so tall, but the clever Mouse climbs onto its hump and sees the sun first. The Camel is left without a year.',
+    frame: 'The animals agree that whoever sees the sunrise first will begin the cycle. The proud Camel is sure it will win because it is so tall, but the clever Mouse climbs onto its head and sees the sun first. The Camel is left without a year.',
     where: 'Kazakhstan, where the 12-year cycle is called mushel, and related Turkic calendars across Central Asia.',
     starts: 'Nauryz, the spring equinox new year, on March 22.', elements: 'none',
     lineup: ['Mouse', 'Cow', 'Snow leopard', 'Hare', 'Snail', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Hen', 'Dog', 'Boar'], names: ['тышқан', 'сиыр', 'барыс', 'қоян', 'ұлу', 'жылан', 'жылқы', 'қой', 'мешін', 'тауық', 'ит', 'доңыз'],
@@ -919,21 +922,21 @@ const TELLINGS = [
     places: 'Stages: the golden steppe at dawn, Charyn Canyon, the Ili River, the Tian Shan mountains, a yurt camp, and the sunrise ridge.' },
 
   { id: 'tamu', ready: true, name: 'Tamu (Gurung) telling', native: 'तमु', festival: 'Tamu Lhosar', greet: ['तमु ल्होसारको शुभकामना', 'Best wishes for Tamu Lhosar'],
-    frame: 'The Tamu (Gurung) people count time in a twelve-year cycle, the lhokhor. Its lho include the Garuda, a great bird, where the Chinese zodiac has the Dragon, the Deer where it has the Pig, and the Cat where it has the Rabbit. The Tamu tradition does not tell a race: in this game, the race is our own idea.',
+    frame: 'The Tamu (Gurung) people count time in a twelve-year cycle, the lhokhor. Its lho include the Eagle, also called the Garuda, where the Chinese zodiac has the Dragon, the Deer where it has the Pig, and the Cat where it has the Rabbit. The Tamu tradition does not tell a race: in this game, the race is our own idea.',
     where: 'The Tamu (Gurung) people of Nepal, and Tamu communities in India, Bhutan and around the world.',
-    starts: 'Tamu Lhosar, on the 15th day of the Nepali month of Poush, which falls around December 30. The new lho begins at midnight.', elements: 'none', approx: true,
-    lineup: ['Mouse', 'Cow', 'Tiger', 'Cat', 'Garuda', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Bird', 'Dog', 'Deer'], names: TM_NAMES,
+    starts: 'Tamu Lhosar, on the 15th day of the Nepali month of Poush, which falls around December 30 (in some years, such as 2023, December 31). The new lho begins at midnight.', elements: 'none', approx: true,
+    lineup: ['Mouse', 'Cow', 'Tiger', 'Cat', 'Eagle', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Bird', 'Dog', 'Deer'], names: TM_NAMES,
     sprites: ['rat', 'ox', 'tiger', 'tcat', 'garuda', 'snake', 'horse', 'sheep', 'monkey', 'bird', 'dog', 'deer'],
-    start: () => md(12, 30), prevYear: true, fest: y => [new Date(y, 11, 29), new Date(y, 11, 31)], deco: 'tamu', country: 'the Gurung hills of Nepal', hub: 'Lhokhor', hubLatin: 1,
+    start: y => ({ 2023: md(12, 31) })[y] || md(12, 30), prevYear: true, fest: y => [new Date(y, 11, 29), new Date(y, 11, 31)], deco: 'tamu', country: 'the Gurung hills of Nepal', hub: 'Lhokhor', hubLatin: 1,
     data: { animals: TM_ANIMALS, regions: TM_REGIONS, story: TM_STORY, moments: {}, choices: {}, cat: null }, ratHost: 'ox', catBonus: false,
     snakeHoof: false, gate: 'tamu', envName: 'sel roti', latin: true, startLabel: 'Start', yang: false,
     lead: 'The Tamu (Gurung) people of Nepal welcome a new lho, a year of the twelve-year cycle, at Tamu Lhosar. Play as any of the twelve lho animals and race through the Gurung hills to welcome the new year.',
     stagesP: 'In our game the race runs from the terraced hills of Lamjung, through a rhododendron forest and across the Marsyangdi, below the Annapurna range and through Ghandruk, to the Lhosar celebration.',
-    minute: ['The Tamu count time in a lhokhor of twelve lho: the Garuda, Snake, Horse, Sheep, Monkey, Bird, Dog, Deer, Mouse, Cow, Tiger and Cat. Each year at Tamu Lhosar, on the 15th of Poush, they say goodbye to the old lho at midnight and welcome the new one.', 'The tradition does not tell a race. In this game the twelve lho animals race through the Gurung homeland below the Annapurna mountains to welcome the new year.'],
+    minute: ['The Tamu count time in a lhokhor of twelve lho: the Eagle (Garuda), Snake, Horse, Sheep, Monkey, Bird, Dog, Deer, Mouse, Cow, Tiger and Cat. Each year at Tamu Lhosar, on the 15th of Poush, they say goodbye to the old lho at midnight and welcome the new one.', 'The tradition does not tell a race. In this game the twelve lho animals race through the Gurung homeland below the Annapurna mountains to welcome the new year.'],
     places: 'Stages: the terraced hills of Lamjung, a rhododendron forest, the Marsyangdi River, below the Annapurna range, the stone village of Ghandruk, and the Lhosar celebration.' },
   { id: 'buddha', ready: true, name: 'The Buddha\u2019s gathering', native: '', festival: '', greet: ['', ''],
     frame: 'Before the Buddha left this world, he called all the animals to come and say goodbye. Only twelve came, and he named a year after each, in the order they arrived. Some tellings add a river to cross, or make it his birthday or a New Year feast.',
-    where: 'Told across many Buddhist countries, including China, Japan, Korea and Vietnam. It is a different story frame, not a separate calendar.',
+    where: 'Told in several Buddhist traditions. It is a different story frame, not a separate calendar.',
     starts: 'Uses the calendar of the country where it is told.', elements: 'five',
     lineup: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'],
     sprites: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'], start: y => lnyMD(y), calendar: false, fest: null, deco: 'cn', country: 'India and Nepal', hub: '12', hubLatin: 1,

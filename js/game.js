@@ -300,7 +300,7 @@ const GAME = (() => {
     for (const it of S.L.items) {
       if (it.got || Math.abs(it.x - p.x) > 26 || Math.abs(it.y - (p.y - 22)) > 34) continue;
       it.got = true;
-      if (it.kind === 'cheer') { p.spr = 1; AUDIO.fx('cheer'); puff(it.x, it.y, 10, '#ffcc3a'); toast('加油! Jiāyóu! The crowd cheers you on. Sprint is ready!', 2.4); continue; }
+      if (it.kind === 'cheer') { p.spr = 1; AUDIO.fx('cheer'); puff(it.x, it.y, 10, '#ffcc3a'); { const CH = cheerOf(); toast(CH[0] + ' ' + CH[1] + ' The crowd cheers you on. Sprint is ready!', 2.4); } continue; }
       S.got++;
       if (it.kind === 'env') { S.env++; p.boostT = Math.max(p.boostT, 1.2); p.cd = Math.max(0, p.cd - 1); p.spr = Math.min(1, p.spr + .2); AUDIO.fx('coin'); puff(it.x, it.y, 6, '#ffcc3a'); }
       else { S.cards.push(it.region); AUDIO.fx('card'); toast('Treasure card found: ' + REGIONS.find(r => r.id === it.region).name + '!', 2.6); }
@@ -489,7 +489,12 @@ const GAME = (() => {
       c.strokeStyle = 'rgba(90,60,20,.6)'; c.lineWidth = 1.2; for (let i = 6; i < w - 2; i += 6) { c.beginPath(); c.moveTo(x + i, GY - h + 2); c.lineTo(x + i - 1, GY - 2); c.stroke(); }
       c.strokeStyle = I; c.lineWidth = 2.6; for (const [dx, col] of [[8, '#f2a63a'], [15, '#e8413a'], [22, '#9cc94a']]) { c.fillStyle = col; c.beginPath(); c.arc(x + dx, GY - h - 2, 4.5, 0, 7); c.fill(); c.stroke(); }
     }
-    if (o.kind === 'drum' && TELL.T.gate === 'sun') { // a rounded steppe boulder with a tuft of grass
+    if (o.kind === 'drum' && TELL.T.id !== 'cn' && TELL.T.id !== 'vn' && TELL.T.id !== 'ko' && !(TELL.T.gate === 'sun' || ['bo', 'tamu', 'mn'].includes(TELL.T.id))) { // outside the Chinese-style tellings, a fallen log instead of a palace drum
+      c.fillStyle = '#8a5a32'; c.beginPath(); c.roundRect(x - 2, GY - h * .8, w + 4, h * .8, h * .4); c.fill(); c.stroke();
+      c.fillStyle = '#d9b07a'; c.beginPath(); c.ellipse(x + w, GY - h * .4, h * .28, h * .38, 0, 0, 7); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(90,50,20,.7)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x + w, GY - h * .4, h * .13, h * .18, 0, 0, 7); c.stroke();
+      c.strokeStyle = '#6aa83a'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 6, GY - h * .8); c.lineTo(x + 3, GY - h * .8 - 7); c.stroke();
+    } else if (o.kind === 'drum' && (TELL.T.gate === 'sun' || ['bo', 'tamu', 'mn'].includes(TELL.T.id))) { // a rounded boulder with a tuft of grass
       c.fillStyle = '#9a8a7a'; c.beginPath(); c.moveTo(x - 2, GY); c.quadraticCurveTo(x - 2, GY - h, x + w * .45, GY - h); c.quadraticCurveTo(x + w + 2, GY - h * .9, x + w + 2, GY); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#bcae9e'; c.beginPath(); c.ellipse(x + w * .35, GY - h * .7, w * .2, h * .15, -.3, 0, 7); c.fill();
       c.strokeStyle = '#8aa83a'; c.lineWidth = 2; for (const dx of [-2, 2, 6]) { c.beginPath(); c.moveTo(x + w + dx, GY); c.lineTo(x + w + dx + 3, GY - 9); c.stroke(); }
@@ -519,11 +524,13 @@ const GAME = (() => {
     c.beginPath(); c.moveTo(0, -11); c.lineTo(11, 0); c.lineTo(0, 11); c.lineTo(-11, 0); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#ffffff'; c.font = '700 15px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('!', 0, 5.5); c.restore();
   }
+  function cheerOf() { return ({ cn: ['加油', 'Jiāyóu!'], vn: ['Cố lên', 'Cố lên!'], ko: ['화이팅', 'Hwaiting!'], jp: ['がんばれ', 'Ganbare!'], th: ['สู้ๆ', 'Su su!'], tai: ['สู้ๆ', 'Su su!'] })[TELL.T.id] || ['★', 'Go, go!']; }
+  function cardGlyph() { return TELL.T.id === 'cn' || TELL.T.id === 'jp' ? '宝' : '★'; }
   function drawItem(it, t) {
     const y = it.y + Math.sin(t * 3 + it.x) * 4;
     if (it.kind === 'cheer') { const g = c.createRadialGradient(it.x, y, 4, it.x, y, 40); g.addColorStop(0, 'rgba(255,220,100,.85)'); g.addColorStop(1, 'rgba(255,220,100,0)'); c.fillStyle = g; c.beginPath(); c.arc(it.x, y, 40, 0, 7); c.fill();
       c.fillStyle = '#d2141e'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.arc(it.x, y, 17, 0, 7); c.fill(); c.stroke(); c.strokeStyle = '#ffcc3a'; c.lineWidth = 2; c.beginPath(); c.arc(it.x, y, 13, 0, 7); c.stroke();
-      c.fillStyle = '#ffe08a'; c.font = '700 13px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText('加油', it.x, y + 5); c.textAlign = 'start'; return; }
+      c.fillStyle = '#ffe08a'; const CH = cheerOf(); c.font = CH[0].length > 3 ? '700 10px Fredoka, sans-serif' : '700 13px "Ma Shan Zheng", Fredoka, serif'; c.textAlign = 'center'; c.fillText(CH[0], it.x, y + 5); c.textAlign = 'start'; return; }
     if (it.kind === 'env' && TELL.T.id === 'jp') { // otoshidama: a small decorated paper envelope tied with a red and white cord
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#fff6ee'; c.strokeStyle = '#2a1712'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.stroke();
       c.fillStyle = '#f4a0b8'; c.beginPath(); c.arc(-2, 5, 3, 0, 7); c.arc(3, 2, 2.5, 0, 7); c.fill(); c.fillStyle = '#d2141e'; c.fillRect(-8, -4, 16, 3); c.restore(); }
@@ -539,7 +546,11 @@ const GAME = (() => {
       c.save(); c.translate(it.x, y); c.rotate(t * .5 + it.x); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1; c.fillStyle = '#c8782a';
       c.beginPath(); c.arc(0, 0, 11, 0, 7); c.arc(0, 0, 5, 0, 7, true); c.fill('evenodd'); c.beginPath(); c.arc(0, 0, 11, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, 5, 0, 7); c.stroke();
       c.strokeStyle = 'rgba(255,220,150,.7)'; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 8, 3.6, 5); c.stroke(); c.restore(); }
-    else if (it.kind === 'env' && (TELL.T.id === 'bo' || TELL.T.id === 'mn')) { // a khata (Tibet, white) or khadag (Mongolia, blue): a silk scarf offered at the new year
+    else if (it.kind === 'env' && TELL.T.id === 'bo') { // khapse: a twisted fried Losar biscuit
+      c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.2; c.fillStyle = '#d9963e';
+      c.beginPath(); c.ellipse(-4, 0, 6, 11, -.35, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.ellipse(4, 0, 6, 11, .35, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#f2c27a'; c.beginPath(); c.ellipse(0, 0, 2.2, 7, 0, 0, 7); c.fill(); c.fillStyle = '#fffdf6'; c.beginPath(); c.arc(-5, -5, 1.3, 0, 7); c.arc(5, 4, 1.3, 0, 7); c.fill(); c.restore(); }
+    else if (it.kind === 'env' && TELL.T.id === 'mn') { // a khadag: a blue silk scarf offered at Tsagaan Sar
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.1; c.fillStyle = TELL.T.id === 'mn' ? '#4a9ae8' : '#fffdf6';
       c.beginPath(); c.moveTo(-9, -12); c.quadraticCurveTo(0, -4, 9, -12); c.lineTo(7, 12); c.lineTo(3, 9); c.lineTo(0, 13); c.lineTo(-3, 9); c.lineTo(-7, 12); c.closePath(); c.fill(); c.stroke();
       c.strokeStyle = 'rgba(200,180,140,.8)'; c.beginPath(); c.moveTo(-5, -4); c.lineTo(-4, 8); c.moveTo(5, -4); c.lineTo(4, 8); c.stroke(); c.restore(); }
@@ -562,7 +573,7 @@ const GAME = (() => {
       c.fillStyle = '#2a8ad8'; c.fillRect(-7, -9, 14, 4); c.fillStyle = '#ffcc3a'; c.beginPath(); c.arc(0, 3, 3, 0, 7); c.fill(); c.restore(); }
     else if (it.kind === 'env') { c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#d2141e'; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.fillStyle = '#ffcc3a'; c.beginPath(); c.arc(0, -2, 4, 0, 7); c.fill(); c.fillStyle = '#a80d18'; c.beginPath(); c.moveTo(-8, -11); c.lineTo(0, -4); c.lineTo(8, -11); c.fill(); c.restore(); }
     else { const g = c.createRadialGradient(it.x, y, 2, it.x, y, 30); g.addColorStop(0, 'rgba(255,230,120,.9)'); g.addColorStop(1, 'rgba(255,230,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(it.x, y, 30, 0, 7); c.fill();
-      c.fillStyle = '#fffaf0'; c.strokeStyle = '#c8102e'; c.lineWidth = 2; c.beginPath(); c.roundRect(it.x - 12, y - 16, 24, 32, 3); c.fill(); c.stroke(); c.fillStyle = '#c8102e'; c.font = '700 14px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText('宝', it.x, y + 5); c.textAlign = 'start'; }
+      c.fillStyle = '#fffaf0'; c.strokeStyle = '#c8102e'; c.lineWidth = 2; c.beginPath(); c.roundRect(it.x - 12, y - 16, 24, 32, 3); c.fill(); c.stroke(); c.fillStyle = '#c8102e'; c.font = '700 14px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(cardGlyph(), it.x, y + 5); c.textAlign = 'start'; }
   }
   function gates(c, L, t, x0, x1) {
     if (x0 < 200 && TELL.T.gate === 'sun') { // start: two wooden poles with a felt banner in Kazakh blue and gold
@@ -612,7 +623,7 @@ const GAME = (() => {
     const ahead = S.rivals.filter(r => !r.asleep && !r.out && (r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x)).length + 1;
     c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 4;
     const pl = ord(ahead) + ' of ' + (S.rivals.filter(r => !r.out).length + 1); c.strokeText(pl, 16, 62); c.fillText(pl, 16, 62);
-    c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   ' + (TELL.T.envName || '红包') + ' ' + S.env + '   宝 ' + S.cards.length + '/6';
+    c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   ' + (TELL.T.envName || '红包') + ' ' + S.env + '   ' + cardGlyph() + ' ' + S.cards.length + '/6';
     c.strokeText(tm, 16, 84); c.fillText(tm, 16, 84);
     if (S.mode === 'legend') { // fate and how far you've gone in defying it
       const f = S.fate; c.font = '600 14px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; const tx = 'Legend: ' + ord(f) + '   Defy fate';

@@ -201,7 +201,7 @@ const STORYMODE = (() => {
   const lnx = t => LN_TXT.reduce((a, [x, y]) => a.replace(x, y), t);
   const SCENES_TAI = SCENES_TH.filter(sc => !/The hungry Pig/.test(sc.ch)).map(sc => Object.assign({}, sc, {
     bg: LN_BG[sc.bg] || sc.bg, ch: lnx(sc.ch), text: lnx(sc.text)
-      .replace('Last of all, full of sticky rice and very sleepy, came the Elephant.', 'Last of all, still dripping from a bath in the river, came the gentle Elephant.'),
+      .replace('Last of all, full of sticky rice and very sleepy, came the Elephant.', 'In our story, last of all, still dripping from a bath in the river, came the gentle Elephant.'),
     cast: sc.cast && sc.cast.map(m => Object.assign({}, m, m.id === 'pig' ? { id: 'elephant' } : {}, m.say ? { say: [m.say[0], lnx(m.say[1])] } : {}))
   }));
   // The Tibetan telling, after "Why Cat Is Not in the Twelve-Year Cycle". The god is never drawn: only his palace and its gate.
@@ -250,7 +250,7 @@ const STORYMODE = (() => {
   const MN12 = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'hen', 'dog', 'pig'];
   const SCENES_MN = [
     { bg: 'mnSteppe', ch: 'Who will be first?', cam: [0, 40],
-      text: 'Long ago, when the years of the twelve-year cycle were being given their animals, the first place was still empty. Both the Camel and the Mouse wanted it.',
+      text: 'Long ago, when the years of the twelve-year cycle were being given their animals (some tellings say by the Buddha), the first place was still empty. Both the Camel and the Mouse wanted it.',
       cast: [{ id: 'camel', k: [[0, .62]], say: [.2, 'It should be mine!'] }, { id: 'rat', k: [[0, .4]], say: [.55, 'No, mine!'] }] },
     { bg: 'mnSteppe', ch: 'The contest', cam: [40, 60],
       text: 'They argued and argued, until at last they agreed on a contest: whoever saw the first light of the morning sun would win the first year.',
@@ -283,7 +283,7 @@ const STORYMODE = (() => {
     { bg: 'tmVillage', ch: 'The lhokhor', cam: [0, 60],
       text: 'In the hills of Nepal, below the Annapurna mountains, the Tamu people, also called the Gurung, count time in a twelve-year cycle, the lhokhor. Each year is a lho, and each lho has an animal.' },
     { bg: 'tmTerraces', ch: 'Twelve lho', cam: [0, 0], recap: 1,
-      text: 'The twelve lho are the Garuda, Snake, Horse, Sheep, Monkey, Bird, Dog, Deer, Mouse, Cow, Tiger and Cat. The Garuda is a great bird, often described as an eagle.',
+      text: 'The twelve lho are the Eagle, Snake, Horse, Sheep, Monkey, Bird, Dog, Deer, Mouse, Cow, Tiger and Cat. The first, the Eagle, is also called the Garuda.',
       cast: TM12.map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]] })) },
     { bg: 'tmVillage', ch: 'The 15th of Poush', cam: [60, 140],
       text: 'Every year on the 15th day of the Nepali month of Poush, around December 30, the Tamu celebrate Tamu Lhosar, and a new lho begins.' },
@@ -316,7 +316,7 @@ const STORYMODE = (() => {
       text: 'In our story they set off from Lumbini, where the Buddha was born, and travelled through forests of sal trees, which Buddhists hold sacred.',
       cast: [{ id: 'ox', k: [[0, .1], [1, .8]] }, { id: 'rat', k: [[0, .0], [1, .7]] }, { id: 'tiger', k: [[0, -.15], [1, .6]] }, { id: 'rabbit', y: 'hop', k: [[0, -.3], [1, .5]] }] },
     { bg: 'bdGanga', ch: 'The wide river', cam: [0, 380],
-      text: 'In some tellings a wide river lay in the way. The clever Rat asked the kind Ox for a ride, and the Ox carried it across. The Tiger fought the current, and the Dragon flew over the water.',
+      text: 'In our story a wide river lay in the way. The clever Rat asked the kind Ox for a ride, and the Ox carried it across. The Tiger fought the current, and the Dragon flew over the water.',
       fx: [{ swirl: .5 }], cast: [{ id: 'ox', y: 'swim', k: [[0, .1], [1, .75]] }, { id: 'rat', ride: 'ox', k: [], say: [.4, 'Thank you, Ox!'] }, { id: 'tiger', y: 'swim', k: [[0, -.05], [1, .6]] }, { id: 'dragon', y: 'air', k: [[0, -.2], [1, .9]] }] },
     { bg: 'bdVulture', ch: 'Over the hills', cam: [0, 380],
       text: 'On they went, over the rocky hills around Vulture Peak, where the Buddha had often taught.',
@@ -371,7 +371,7 @@ const STORYMODE = (() => {
       text: 'In our story, the animals hurry east in the dark before dawn to meet the sun, past the red towers of Charyn Canyon. The Mouse quietly climbs onto the Camel\u2019s back.',
       cast: [{ id: 'camel', k: [[0, .1], [1, .8]] }, { id: 'rat', ride: 'camel', k: [], say: [.5, 'Shh...'] }, { id: 'leopard', k: [[0, -.1], [1, .66]] }, { id: 'horse', k: [[0, -.25], [1, .55]] }] },
     { bg: 'kzIli', ch: 'The Ili River', cam: [0, 380],
-      text: 'They came to the wide Ili River. Kazakhs tell another legend about this river: a khan drove all the animals into the Ili, and the first twelve to swim across gave their names to the years.',
+      text: 'They came to the wide Ili River. Kazakhs tell another legend about this river: a khagan drove the animals into the Ili, and only twelve came out safely, the Mouse first.',
       fx: [{ swirl: .5 }], cast: [{ id: 'camel', k: [[0, .1], [1, .75]] }, { id: 'rat', ride: 'camel', k: [] }, { id: 'dog', y: 'swim', k: [[0, -.1], [1, .6]], say: [.4, 'Splash!'] }, { id: 'snake', y: 'swim', k: [[0, -.2], [1, .5]] }, { id: 'ox', y: 'swim', k: [[0, -.3], [1, .42]] }] },
     { bg: 'kzTianshan', ch: 'Into the mountains', cam: [0, 400],
       text: 'Up through the snowy spruce forests of the Tian Shan they climbed. The Snow Leopard bounded from rock to rock, and the Snail crept on, slowly but steadily.',
