@@ -5,7 +5,7 @@ device only (`gr-mini`, also packed into the save code), and follows the site's 
 labels for anything we invented ("In our game"), a source list, no outside requests, keyboard and touch
 controls, reduced motion respected, and the colour modes.
 
-## Phase 1: real games and customs (building now)
+## Phase 1: real games and customs (done)
 
 | # | Game | Where it comes from | What the player does | Sources |
 |---|------|---------------------|----------------------|---------|
@@ -15,7 +15,7 @@ controls, reduced motion respected, and the colour modes.
 | 4 | **New Year kitchen** | China, Vietnam, Korea, Mongolia, Kazakhstan | Pick a dish (jiaozi, bánh chưng, tteokguk, buuz, nauryz kozhe), put the steps in order, then cook it. Each step says what it means. | Per dish, listed on its card |
 | 5 | **Lion dance rhythm** (舞狮) | Southern China and Chinese communities worldwide | Play the drum, cymbals and gong in time while the lion dances, ending with "plucking the greens" (采青). | Roots.gov.sg (National Heritage Board): Lion dance; Wikipedia: Lion dance |
 
-## Phase 2: games from the stories
+## Phase 2: games from the stories (done)
 
 Each is labelled with what the story says and what we added.
 
@@ -37,6 +37,13 @@ Each is labelled with what the story says and what we added.
 - Quiz cards after each stage, rival personalities, an accessibility mode, a classroom mode,
   an interactive story mode.
 - Story choices that change the course (set aside for now).
+
+## Guided practice (done)
+
+Every game has a **How to play** button that opens a step-by-step guide beside the game. Each step
+explains one rule and, where it can, sets up a practice position (fixed throws in Yunnori, fixed tosses
+in Shagai, slow single-instrument beats in the lion dance, one-job-at-a-time obstacles in the raft) and
+waits for the player to try it. The guide opens by itself the first time a game is visited.
 
 ## Checks for every game
 

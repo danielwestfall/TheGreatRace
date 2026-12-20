@@ -448,3 +448,22 @@ kbd{font:600 13px ui-monospace,monospace;background:var(--alt);border:1px solid 
 .btn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
 .kit-card.done h3{font-size:clamp(22px,2.6vw,28px);color:var(--ink)}
 .pc0{color:light-dark(#b3001b,#ff9a9a)}.pc1{color:light-dark(#1f5fb3,#9cc2ff)}.pc2{color:light-dark(#2e7d32,#8fd993)}.pc3{color:light-dark(#8a5200,#ffc56b)}
+/* guided practice */
+.coach{background:var(--card);border:3px solid var(--gold);border-radius:18px;padding:12px 18px 6px;margin:0 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.coach h3{margin:4px 0 6px;font-size:20px}
+.co-top{display:flex;justify-content:space-between;align-items:center}
+.co-x{background:none;border:0;font-size:20px;min-width:44px;min-height:44px;cursor:pointer;color:var(--ink)}
+.co-do{font-weight:600;color:var(--red)}
+.co-tab{border-collapse:collapse;margin:6px 0;font-size:15px}
+.co-tab td,.co-tab th{border:1px solid var(--line);padding:4px 10px;text-align:left}
+.coach-hl{outline:4px solid var(--gold);outline-offset:4px;border-radius:12px;animation:coachpulse 1.6s ease-in-out infinite}
+@keyframes coachpulse{50%{outline-color:transparent}}
+@media (prefers-reduced-motion:reduce){.coach-hl{animation:none}}
+.mg-h2{margin-top:36px}
+.coach h3{color:var(--ink)}
+.ar-cv{width:100%;height:auto;border-radius:16px;margin-top:8px;display:block;touch-action:manipulation}
+.ar-pads{display:grid;gap:10px;margin-top:10px}
+.ar-pad{min-height:64px;border-radius:16px;border:0;background:#b3001b;color:#fff;font:600 17px Fredoka,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ar-pad kbd{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.4)}
+.ar-pad:active{filter:brightness(1.25)}
+.ar-msg{font-weight:600;min-height:1.4em}

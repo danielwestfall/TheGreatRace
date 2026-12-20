@@ -85,13 +85,15 @@ const MINI = (() => {
     if (id === 'riddles') return 'Best: ' + (d.best || 0) + ' of 12 lit';
     if (id === 'kitchen') return Object.keys(d).length + ' of 5 dishes cooked';
     if (id === 'lion') return 'Best score ' + (d.best || 0);
-    return '';
+    const g = byId(id); return d.best !== undefined ? 'Best: ' + d.best + ((g && g.unit) || '') : '';
   }
 
-  function hubHTML() {
-    return '<div class="mg-cards">' + GAMES.map(g => '<a class="mg-card" href="#g-' + g.id + '"><img alt="" src="' + pic(g.pic) + '"><span class="mg-han" lang="' + (g.id === 'yut' ? 'ko' : g.id === 'shagai' ? 'mn' : 'zh') + '">' + esc(g.han) + '</span><b>' + esc(g.name) + '</b><span class="small">' + esc(g.from) + '</span><span>' + esc(g.blurb) + '</span>' + (best(g.id) ? '<span class="mg-best">' + esc(best(g.id)) + '</span>' : '') + '</a>').join('') + '</div>';
+  const langOf = g => g.lang || (g.id === 'yut' ? 'ko' : g.id === 'shagai' ? 'mn' : 'zh');
+  function cardsHTML(list) {
+    return '<div class="mg-cards">' + list.map(g => '<a class="mg-card" href="#g-' + g.id + '"><img alt="" src="' + pic(g.pic) + '"><span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span><b>' + esc(g.name) + '</b><span class="small">' + esc(g.from) + '</span><span>' + esc(g.blurb) + '</span>' + (best(g.id) ? '<span class="mg-best">' + esc(best(g.id)) + '</span>' : '') + '</a>').join('') + '</div>';
   }
-  function hub(root) { stop(); root.innerHTML = '<div class="band"><div class="wrap"><h2>Pick a game</h2><p>Real games and customs from the places where the race is told. Your best results stay on this device.</p>' + hubHTML() + '</div></div>'; }
+  function hub(root) { stop(); root.innerHTML = '<div class="band"><div class="wrap"><h2>New Year games</h2><p>Real games and customs from the places where the race is told. Every game has a guided practice, and your best results stay on this device.</p>' + cardsHTML(GAMES.filter(g => g.group !== 'story')) +
+    (GAMES.some(g => g.group === 'story') ? '<h2 class="mg-h2">Games from the stories</h2><p>Play the moments from the race itself.</p>' + cardsHTML(GAMES.filter(g => g.group === 'story')) : '') + '</div></div>'; }
   function aboutHTML(g, extra = []) {
     const src = g.src.concat(extra);
     return '<details class="mg-about"><summary>About ' + esc(g.name) + ' and where it comes from</summary>' + g.about.map(p => '<p>' + esc(p) + '</p>').join('') +
@@ -99,12 +101,56 @@ const MINI = (() => {
   }
   function open(id, root) {
     stop(); const g = byId(id); if (!g) return hub(root);
-    root.innerHTML = '<div class="band mg-wrap"><div class="wrap"><p><a href="#games">\u2190 All games</a></p><h2>' + esc(g.name) + ' <span class="mg-han" lang="' + (id === 'yut' ? 'ko' : id === 'shagai' ? 'mn' : 'zh') + '">' + esc(g.han) + '</span></h2><p class="small">' + esc(g.from) + '</p><div class="mg-body"></div><div class="mg-foot"></div></div></div>';
+    root.innerHTML = '<div class="band mg-wrap"><div class="wrap"><p><a href="#games">\u2190 All games</a></p><h2>' + esc(g.name) + ' <span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span></h2><p class="small">' + esc(g.from) + '</p><div class="mg-body"></div><div class="mg-foot"></div></div></div>';
     const body = root.querySelector('.mg-body'), foot = root.querySelector('.mg-foot');
     foot.innerHTML = aboutHTML(g);
-    cur = ({ yut: yunnori, shagai, riddles, kitchen, lion })[id](body, g, foot) || null;
+    cur = FN[id](body, g, foot) || null;
+    const tut = TUT[id];
+    if (tut && cur) {
+      root.querySelector('h2').insertAdjacentHTML('afterend', '<p class="row"><button class="btn ghost" id="mg-how">How to play: a guided practice</button></p>');
+      root.querySelector('#mg-how').onclick = () => coach(cur, tut, id);
+      data.seen = data.seen || {}; if (!data.seen[id]) setTimeout(() => cur && coach(cur, tut, id), 50);
+    }
   }
-  function stop() { if (cur && cur.stop) cur.stop(); cur = null; }
+  function stop() { endCoach(); if (cur && cur.stop) cur.stop(); cur = null; }
+  const FN = {}, TUT = {};
+  function add(meta, fn, tut) { if (!byId(meta.id)) GAMES.push(meta); FN[meta.id] = fn; if (tut) TUT[meta.id] = tut; }
+
+  // ---- the coach: a guided practice that walks through a game step by step.
+  // Each step: { t: title, b: html, hl: selector to highlight, enter(ctl), until(ctl) -> true when the player has done it }
+  let CO = null;
+  function endCoach(done) {
+    if (!CO) return; clearInterval(CO.iv); document.removeEventListener('keydown', CO.esc);
+    document.querySelectorAll('.coach-hl').forEach(e => e.classList.remove('coach-hl')); CO.el.remove();
+    const c = CO; CO = null; if (c.ctl && c.ctl.endPractice) c.ctl.endPractice(done);
+  }
+  function coach(ctl, steps, id) {
+    endCoach(); data.seen = data.seen || {}; data.seen[id] = 1; keep();
+    const el = document.createElement('div'); el.className = 'coach'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'How to play');
+    (ctl.slot || ctl.root).prepend(el);
+    CO = { el, ctl, i: 0, ok: false, iv: 0, esc: e => { if (e.key === 'Escape') endCoach(); } };
+    document.addEventListener('keydown', CO.esc);
+    const go = i => {
+      CO.i = i; CO.ok = false; const st = steps[i];
+      document.querySelectorAll('.coach-hl').forEach(e => e.classList.remove('coach-hl'));
+      if (st.enter) st.enter(ctl);
+      draw(); const h = st.hl && ctl.root.querySelector(st.hl); if (h) { h.classList.add('coach-hl'); }
+      el.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' });
+      if (!st.until) el.querySelector('.co-next').focus(); else { const f = st.focus && ctl.root.querySelector(st.focus); f && f.focus({ preventScroll: true }); }
+    };
+    const draw = () => {
+      const st = steps[CO.i], last = CO.i === steps.length - 1, wait = st.until && !CO.ok;
+      el.innerHTML = '<div class="co-top"><span class="kicker">How to play · ' + (CO.i + 1) + ' of ' + steps.length + '</span><button class="co-x" aria-label="Close the guide">✕</button></div><h3>' + st.t + '</h3><div class="co-b">' + (typeof st.b === 'function' ? st.b(ctl) : st.b) + '</div>' +
+        (st.until ? '<p class="co-do" aria-live="polite">' + (CO.ok ? '✔ ' + (st.done || 'Well done!') : '▶ ' + (st.todo || 'Your turn: try it.')) + '</p>' : '') +
+        '<p class="row">' + (CO.i ? '<button class="btn ghost small-btn co-back">Back</button>' : '') + '<button class="btn small-btn co-next"' + (wait ? ' disabled' : '') + '>' + (last ? (st.endLabel || 'Play a real game') : 'Next') + '</button>' + (last ? '' : '<button class="btn ghost small-btn co-skip">Skip the guide</button>') + '</p>';
+      el.querySelector('.co-x').onclick = () => endCoach();
+      const sk = el.querySelector('.co-skip'); if (sk) sk.onclick = () => endCoach();
+      const bk = el.querySelector('.co-back'); if (bk) bk.onclick = () => go(CO.i - 1);
+      el.querySelector('.co-next').onclick = () => last ? endCoach(true) : go(CO.i + 1);
+    };
+    CO.iv = setInterval(() => { if (!CO) return; const st = steps[CO.i]; if (st.until && !CO.ok && st.until(ctl)) { CO.ok = true; hit('chime'); setTimeout(() => { if (!CO) return; draw(); el.querySelector('.co-next').focus({ preventScroll: true }); }, st.delay || 700); } }, 150);
+    go(0);
+  }
   const say = (el, t) => { if (el) el.textContent = t; };
 
   // =====================================================================
@@ -146,15 +192,17 @@ const MINI = (() => {
     $('#ythrow').onclick = () => { if (human()) doThrow(); };
     const key = e => { if (e.code === 'Space' && !$('.yut').hidden && human() && S.phase === 'throw' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); doThrow(); } };
     document.addEventListener('keydown', key);
-    const human = () => !S.over && (S.mode === 'two' || S.turn === 0);
+    const human = () => !S.over && (S.practice || S.mode === 'two' || S.turn === 0);
     const sideName = i => S.mode === 'ai' ? (i === 0 ? 'You' : 'The computer') : 'Player ' + (i + 1);
     function start() {
       S.pick = [$('#yp0').value, $('#yp1').value]; if (S.pick[0] === S.pick[1]) S.pick[1] = S.pick[0] === 'ox' ? 'rat' : 'ox';
       S.sides = [0, 1].map(() => ({ p: [0, 1, 2, 3].map(() => ({ pos: null, hist: [] })) }));
-      Object.assign(S, { turn: 0, phase: 'throw', q: [], sel: 0, over: false, log: 'Throw the sticks to start. Each new piece enters at the bottom-right corner and travels up the right side.' });
+      Object.assign(S, { practice: false, script: [], turn: 0, phase: 'throw', q: [], sel: 0, over: false, log: 'Throw the sticks to start. Each new piece enters at the bottom-right corner and travels up the right side.' });
       $('.mg-setup').hidden = true; $('.yut').hidden = false; render(); $('#ythrow').focus();
     }
-    function roll() { const s = [0, 1, 2, 3].map(() => Math.random() < PF ? 1 : 0), n = s.reduce((a, b) => a + b, 0); S.sticks = s; return n === 0 ? 5 : n === 1 ? (s[0] ? -1 : 1) : n; }
+    const FIX = { 5: [0, 0, 0, 0], 1: [0, 1, 0, 0], '-1': [1, 0, 0, 0], 2: [0, 1, 1, 0], 3: [0, 1, 1, 1], 4: [1, 1, 1, 1] };
+    function roll() { if (S.script && S.script.length) { const v = S.script.shift(); S.sticks = FIX[v].slice(); return v; }
+      const s = [0, 1, 2, 3].map(() => Math.random() < PF ? 1 : 0), n = s.reduce((a, b) => a + b, 0); S.sticks = s; return n === 0 ? 5 : n === 1 ? (s[0] ? -1 : 1) : n; }
     function doThrow() {
       if (S.phase !== 'throw' || S.over) return;
       hit('sticks'); const v = roll(); S.q.push(v); const [nm, ko, , en] = TH[v];
@@ -194,10 +242,10 @@ const MINI = (() => {
       if (S.phase === 'move') settle(); render();
       if (human() && S.phase === 'move') setTimeout(() => { const b = $('.yut-opts button'); b && b.focus(); }, 0); else if (human()) $('#ythrow').focus();
     }
-    function endTurn() { S.turn = 1 - S.turn; S.q = []; S.phase = 'throw'; S.sel = 0; if (S.mode === 'two') S.log += ' ' + sideName(S.turn) + '\u2019s turn.'; }
+    function endTurn() { if (S.practice) { S.q = []; S.phase = 'throw'; S.sel = 0; return; } S.turn = 1 - S.turn; S.q = []; S.phase = 'throw'; S.sel = 0; if (S.mode === 'two') S.log += ' ' + sideName(S.turn) + '\u2019s turn.'; }
     function finish() {
       const w = S.turn; S.log = (S.mode === 'ai' ? (w === 0 ? 'You win! All four of your pieces are home.' : 'The computer wins this time.') : sideName(w) + ' wins!');
-      if (S.mode === 'ai') { data.yut = data.yut || { w: 0, p: 0 }; data.yut.p++; if (w === 0) data.yut.w++; keep(); }
+      if (S.mode === 'ai' && !S.practice) { data.yut = data.yut || { w: 0, p: 0 }; data.yut.p++; if (w === 0) data.yut.w++; keep(); }
       hit('gong');
     }
     function score(side, o) {
@@ -245,7 +293,14 @@ const MINI = (() => {
       say($('.yut-log'), S.log);
       if (!human() && !S.over) ai();
     }
-    return { stop() { clearTimeout(timer); document.removeEventListener('keydown', key); } };
+    const histTo = p => typeof p === 'number' ? [...Array(p).keys()].map(i => i + 1) : null;
+    return { root, slot: $('.yut-side'), S, stop() { clearTimeout(timer); document.removeEventListener('keydown', key); },
+      setup(me = [], them = [], script = [], log = '') {
+        clearTimeout(timer); $('.mg-setup').hidden = true; $('.yut').hidden = false;
+        S.sides = [me, them].map(list => ({ p: [0, 1, 2, 3].map(i => list[i] === undefined ? { pos: null, hist: [] } : { pos: list[i], hist: histTo(list[i]) }) }));
+        Object.assign(S, { practice: true, script: script.slice(), turn: 0, phase: 'throw', q: [], sel: 0, over: false, log, sticks: [1, 0, 1, 0] }); render();
+      },
+      endPractice(done) { if (!S.practice) return; S.practice = false; clearTimeout(timer); $('.yut').hidden = true; $('.mg-setup').hidden = false; if (done) $('#ygo').focus(); } };
   }
 
   // =====================================================================
@@ -268,6 +323,7 @@ const MINI = (() => {
     const key = e => { if (e.code === 'Space' && !S.over && S.turn === 0 && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); toss(); } };
     document.addEventListener('keydown', key);
     function draw4() {
+      if (S.script && S.script.length) return S.script.shift();
       if (S.real) return [0, 1, 2, 3].map(() => { let r = Math.random(); for (const k of FK) { r -= ODDS[k]; if (r <= 0) return k; } return 'goat'; });
       return shuffle(FK.flatMap(k => [k, k, k, k])).slice(0, 4);
     }
@@ -289,11 +345,13 @@ const MINI = (() => {
         const [pt, why] = scoreFour(f); p.score += pt; S.log = who + ' scored ' + pt + (pt > 1 ? ' points' : ' point') + ' for ' + why + '.';
         if (p.score >= 20) return win(p);
       }
+      S.tosses = (S.tosses || 0) + 1; if (S.practice) { render(); return; }
       S.turn = (S.turn + 1) % S.n; if (S.turn === 0) S.log += ' Your turn.';
       render(); if (S.turn !== 0) { timer = setTimeout(toss, RM() ? 600 : 900); }
     }
     function win(p) {
       S.over = true; S.log += ' ' + (p === S.pl[0] ? 'You win!' : p.name + ' wins this time.');
+      if (S.practice) { render(); return; }
       if (p === S.pl[0]) { data.shagai = data.shagai || { w: 0 }; data.shagai.w++; keep(); hit('chime'); } else hit('low');
       render();
     }
@@ -335,7 +393,10 @@ const MINI = (() => {
     }
     const k0 = i => (S.pl[i] ? S.pl[i].name : '');
     cv.hidden = false; render();
-    return { stop() { clearTimeout(timer); document.removeEventListener('keydown', key); } };
+    const setMode = m => { S.mode = m; root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x.dataset.g === m)); cv.hidden = m !== 'race'; };
+    return { root, S, stop() { clearTimeout(timer); document.removeEventListener('keydown', key); },
+      setup(mode, pos = 0, script = [], log = '', faces) { clearTimeout(timer); setMode(mode); S.n = 2; S.real = false; S.pl = [0, 1].map(i => ({ name: NM[i], col: COL[i], pos: i ? 0 : pos, score: 0 })); Object.assign(S, { practice: true, script: script.slice(), turn: 0, over: false, tosses: 0, log }); if (faces) S.faces = faces; render(); },
+      endPractice() { if (!S.practice) return; S.practice = false; S.over = true; S.pl = []; S.log = 'Choose a game and press Start.'; setMode('race'); render(); } };
   }
 
   // =====================================================================
@@ -389,7 +450,7 @@ const MINI = (() => {
       });
     }
     deal();
-    return { stop() {} };
+    return { root, get open() { return open; }, get lit() { return lit.size; }, stop() {} };
   }
 
   // =====================================================================
@@ -449,7 +510,7 @@ const MINI = (() => {
       }
       draw(); w.scrollIntoView({ block: 'nearest' }); const f = w.querySelector('[data-s]'); f && f.focus();
     }
-    return { stop() {} };
+    return { root, stop() {} };
   }
   // simple drawings of each dish; t animates steam
   function dish(c, id, W, H, k, t = 0) {
@@ -517,11 +578,18 @@ const MINI = (() => {
       say($('.lion-msg'), 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; root.querySelector('.lion-pad.p1').focus();
       raf = requestAnimationFrame(loop);
     }
+    function practice(lanes, need, bpm = 66) {
+      snd(); cancelAnimationFrame(raf); const lead = 1.6, b = 60 / bpm, notes = [];
+      for (let i = 0; i < 400; i++) notes.push({ t: lead + i * b, lane: lanes[i % lanes.length] });
+      S = { practice: true, need, notes, marks: [], len: 1e9, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 99, part: '' };
+      say($('.lion-msg'), ''); raf = requestAnimationFrame(loop);
+    }
     function press(l) {
       if (!S || S.done) return; const t = now() - S.t0; hit(LANES[l][0]);
       let bestN = null, bd = 1; for (const n of S.notes) { if (n.hit || n.missed || n.lane !== l) continue; const d = Math.abs(n.t - t); if (d < bd) { bd = d; bestN = n; } if (n.t - t > .3) break; }
       if (bestN && bd < .15) { bestN.hit = true; const p = bd < .065; S.hits++; if (p) S.perfect++; S.combo++; S.maxc = Math.max(S.maxc, S.combo); S.score += (p ? 100 : 60) * (1 + Math.min(S.combo, 40) / 20); S.energy = Math.min(1, S.energy + (p ? .03 : .018)); S.fx.push({ l, t, txt: p ? 'Perfect' : 'Good' });
-        if (l === 1) S.mouth = 1; if (l === 0) S.shake = 1; if (l === 2) S.shake = 1.6; }
+        if (l === 1) S.mouth = 1; if (l === 0) S.shake = 1; if (l === 2) S.shake = 1.6;
+        if (S.practice && S.hits >= S.need) { S.done = true; say($('.lion-msg'), 'Nice drumming!'); } }
       else { S.combo = 0; S.fx.push({ l, t, txt: '' }); }
     }
     function loop() {
@@ -532,6 +600,7 @@ const MINI = (() => {
       S.mouth *= .88; S.shake *= .9;
       drawScene(t);
       if (t > S.len && !S.done) finish();
+      if (S.practice && S.done) { drawScene(t); return; }
       if (!S.done || t < S.len + 4) raf = requestAnimationFrame(loop);
     }
     function finish() {
@@ -605,12 +674,75 @@ const MINI = (() => {
     // draw a still lion before the start
     S = { notes: [], marks: [], len: 0, t0: now(), score: 0, combo: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: true, win: false, part: '' };
     drawScene(-1); S = null;
-    return { state: () => S, stop() { cancelAnimationFrame(raf); S = null; document.removeEventListener('keydown', key); } };
+    return { root, state: () => S, practice, stop() { cancelAnimationFrame(raf); S = null; document.removeEventListener('keydown', key); },
+      endPractice() { if (S && S.practice) { cancelAnimationFrame(raf); S = { notes: [], marks: [], len: 0, t0: now(), score: 0, combo: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: true, win: false, part: '' }; drawScene(-1); S = null; say($('.lion-msg'), ''); } } };
   }
 
-  return { hub, open, stop, GAMES, current: () => cur, data: () => data, merge(o) { if (!o) return; for (const [k, v] of Object.entries(o)) { const d = data[k];
+
+  // ---- the guided practice for each game
+  function TUTORIALS() {
+    const mine = c => c.S.sides ? c.S.sides[0].p : [], theirs = c => c.S.sides ? c.S.sides[1].p : [];
+    TUT.yut = [
+      { t: 'The aim', hl: '.yut-board', enter: c => c.setup([], [], [], 'This is the board. Your pieces enter at the pink corner, bottom right, and travel up the right side, round the square and back.'),
+        b: '<p>Each side has <b>four pieces</b>. Race all four round the board and back to the start corner before the other side does.</p><p>The big circles are <b>corners</b> and the <b>centre</b>: they open shortcuts across the middle.</p>' },
+      { t: 'The four sticks', hl: '.yut-sticks',
+        b: '<p>Instead of dice you throw four sticks. Each has a <b>flat side</b> (light, striped) and a <b>round side</b> (dark). Count the flat sides facing up:</p><table class="co-tab"><tr><th>Flat sides up</th><th>Name</th><th>Move</th></tr><tr><td>1</td><td>do (pig)</td><td>1</td></tr><tr><td>2</td><td>gae (dog)</td><td>2</td></tr><tr><td>3</td><td>geol (sheep)</td><td>3</td></tr><tr><td>4</td><td>yut (cow)</td><td>4, and throw again</td></tr><tr><td>none</td><td>mo (horse)</td><td>5, and throw again</td></tr></table>' },
+      { t: 'Throw', hl: '#ythrow', focus: '#ythrow', enter: c => c.setup([], [], [2], ''), b: '<p>Press <b>Throw the sticks</b> (or the Space bar).</p>', todo: 'Throw the sticks.', done: 'Two flat sides: gae, two steps.', until: c => c.S.q.length > 0 },
+      { t: 'Move a piece', hl: '.yut-opts', focus: '.yut-opts button', b: '<p>Now choose which piece to move: use a button under the throws, or tap the <b>dashed gold circle</b> on the board. You have no pieces out yet, so bring in a new one.</p>', todo: 'Move a new piece onto the board.', until: c => mine(c).some(p => p.pos !== null) },
+      { t: 'Corners and shortcuts', hl: '.yut-board', focus: '#ythrow', enter: c => c.setup([3], [], [2, 3], 'Your piece is on station 3, two steps from the top-right corner.'),
+        b: '<p>If a piece <b>stops exactly on a corner</b>, its next move cuts across the diagonal, a shortcut toward home. Throw, then move your piece onto the corner.</p>', todo: 'Throw, then move to the corner.', done: 'You are on the corner.', until: c => mine(c).some(p => p.pos === 5) },
+      { t: 'Take the shortcut', hl: '.yut-board', focus: '#ythrow', b: '<p>Throw again. From the corner your piece now heads down the diagonal toward the centre. Stopping on the centre is even better: from there it is only three steps home.</p>', todo: 'Throw and move along the diagonal.', until: c => mine(c).some(p => typeof p.pos === 'string' && p.pos !== 'H') },
+      { t: 'Catch the other side', hl: '.yut-board', focus: '#ythrow', enter: c => c.setup([4], [7], [3, 2], 'The computer\u2019s blue piece is on station 7, three steps ahead of your piece on 4.'),
+        b: '<p>Land on the other side\u2019s piece and it goes <b>back to the start</b>, and you get <b>another throw</b>. Throw, then move your piece onto the blue one.</p>', todo: 'Catch the blue piece.', done: 'Caught! Now you throw again.', until: c => theirs(c).every(p => p.pos === null) },
+      { t: 'Stack your pieces', hl: '.yut-board', focus: '#ythrow', enter: c => c.setup([2, 4], [], [2], 'You have pieces on stations 2 and 4.'),
+        b: '<p>If your piece lands on <b>your own</b> piece, they stack and move together from then on. That is fast, but a catch sends both back.</p>', todo: 'Throw, then move the piece on 2 onto the one on 4.', until: c => { const m = mine(c).filter(p => p.pos !== null); return m.length === 2 && m[0].pos === m[1].pos; } },
+      { t: 'Back-do: one step back', hl: '.yut-sticks', focus: '#ythrow', enter: c => c.setup([8], [], [-1], 'Your piece is on station 8.'),
+        b: '<p>One stick has an <b>\u2715</b> on its flat side. If only that stick lands flat, it is <b>back-do</b>: a piece moves one step <b>back</b>.</p>', todo: 'Throw, then move back.', until: c => mine(c).some(p => p.pos === 7) },
+      { t: 'Saving up throws', hl: '.yut-q', focus: '#ythrow', enter: c => c.setup([], [], [4, 2], ''),
+        b: '<p>A <b>yut</b> or <b>mo</b> means throw again before you move. Then you choose which throw to use first: tap a throw to pick it, and move.</p>', todo: 'Throw twice, then use both throws.', until: c => c.S.q.length === 0 && mine(c).some(p => p.pos !== null) && c.S.phase === 'throw' },
+      { t: 'You are ready!', b: '<p>That is all of it. The computer plays by the same rules. In a real game the sticks fall at random, so plan: shortcuts, catches and stacks win games.</p>' }
+    ];
+    const pl = c => c.S.pl[0] || { pos: 0, score: 0 };
+    TUT.shagai = [
+      { t: 'Four sides, four animals', hl: '.sh-bones', enter: c => c.setup('race', 0, [], '', ['horse', 'camel', 'sheep', 'goat']),
+        b: '<p>A shagai is a small ankle bone. It can land on <b>four sides</b>, and each side is named after an animal: <b>horse</b>, <b>camel</b>, <b>sheep</b> and <b>goat</b>.</p><p>You toss <b>four</b> at a time.</p>' },
+      { t: 'Horse Race: toss', hl: '#stoss', focus: '#stoss', enter: c => c.setup('race', 0, [['horse', 'horse', 'sheep', 'goat']], 'Your red horse is at the start.'),
+        b: '<p>In the Horse Race, every <b>horse</b> you toss moves your horse <b>one space</b>. Press <b>Toss the shagai</b> (or Space).</p>', todo: 'Toss the shagai.', done: 'Two horses: two spaces.', until: c => pl(c).pos >= 2 },
+      { t: 'No horses?', hl: '#stoss', focus: '#stoss', enter: c => c.setup('race', 2, [['camel', 'sheep', 'goat', 'goat']], ''), b: '<p>Toss again. If no horse lands up, your horse waits.</p>', todo: 'Toss the shagai.', done: 'No horse, no move.', until: c => c.S.tosses >= 1 },
+      { t: 'Turn and race home', hl: '.sh-track', focus: '#stoss', enter: c => c.setup('race', 6, [['horse', 'horse', 'horse', 'goat'], ['horse', 'horse', 'horse', 'horse'], ['horse', 'horse', 'horse', 'horse']], 'Your horse is one space from the turn.'),
+        b: '<p>At the end of the track your horse <b>turns round</b> and races back. The first horse home wins. Toss until you get home.</p>', todo: 'Toss until your horse is home.', done: 'Home! You win the practice race.', until: c => pl(c).pos >= 14 },
+      { t: 'Four Shagai: score sets', hl: '#stoss', focus: '#stoss', enter: c => c.setup('four', 0, [['horse', 'camel', 'sheep', 'goat']], ''),
+        b: '<p>The other game, <b>Four Shagai</b>, scores what you toss. The first to <b>20 points</b> wins.</p><table class="co-tab"><tr><td>One of each animal</td><td>8</td></tr><tr><td>All four the same</td><td>4</td></tr><tr><td>Three the same</td><td>3</td></tr><tr><td>Two pairs</td><td>2</td></tr><tr><td>One pair</td><td>1</td></tr></table>', todo: 'Toss the shagai.', done: 'One of each: 8 points!', until: c => pl(c).score > 0 },
+      { t: 'You are ready!', b: '<p>Pick a game, choose how many players, and press <b>Start</b>. Try <b>Real bones</b> to see how rarely a real bone lands on its horse side.</p>' }
+    ];
+    TUT.riddles = [
+      { t: 'Open a lantern', hl: '.lan-row', focus: '.lan', b: '<p>Each lantern holds a riddle. Tap or click any lantern to read it.</p>', todo: 'Open a lantern.', until: c => c.open >= 0 },
+      { t: 'Choose the answer', hl: '.lan-q', focus: '.lan-q button', b: '<p>Pick one of the three answers. If it is wrong the lantern sways and you can try again. If it is right, the lantern lights up.</p>', todo: 'Answer the riddle.', until: c => c.lit > 0 },
+      { t: 'Learn more', hl: '.lan-q', b: '<p>Each answer explains itself and links to the page about it. Light all twelve lanterns to finish. <b>New lanterns</b> deals a fresh set.</p>', endLabel: 'Keep playing' }
+    ];
+    TUT.kitchen = [
+      { t: 'Choose a dish', hl: '.kit-dishes', focus: '.kit-d', b: '<p>Pick any of the five New Year dishes.</p>', todo: 'Choose a dish.', until: c => !!c.root.querySelector('.kit-slots') },
+      { t: 'Put the steps in order', hl: '.kit-pool', focus: '.kit-pool button', b: '<p>The steps are mixed up below the numbered slots. Tap the step you would do <b>first</b>, then the next, and so on. Tap a placed step to take it back.</p>', todo: 'Fill every slot.', until: c => !!c.root.querySelector('#kcheck') || !!c.root.querySelector('.kit-card.done') },
+      { t: 'Check your order', hl: '.kit-card', focus: '#kcheck', b: '<p>Press <b>Check my order</b>. Steps that are right from the start stay in place and show what they mean; the rest go back to the pile for another try.</p>', todo: 'Finish the dish.', until: c => !!c.root.querySelector('.kit-card.done') },
+      { t: 'Cooked!', b: '<p>Each finished dish tells you what it means at New Year. Try all five.</p>', endLabel: 'Keep cooking' }
+    ];
+    const ls = c => c.state() || {};
+    TUT.lion = [
+      { t: 'Beats slide toward the circles', hl: '.lion-cv', b: '<p>Three rows, one for each instrument: <b>cymbals</b> (top), <b>drum</b> (middle) and <b>gong</b> (bottom). Coloured beats slide in from the right. Play the instrument when its beat is <b>inside the gold circle</b>.</p>' },
+      { t: 'Play the drum', hl: '.lion-pads', enter: c => c.practice([1], 4), b: '<p>Red beats are the drum. Press <kbd>J</kbd> or <kbd>Space</kbd>, or tap <b>Drum</b>, as each one reaches the circle.</p>', todo: 'Hit 4 drum beats.', until: c => ls(c).hits >= 4 },
+      { t: 'Crash the cymbals', hl: '.lion-pads', enter: c => c.practice([0], 4), b: '<p>Yellow beats are the cymbals: press <kbd>F</kbd> or tap <b>Cymbals</b>.</p>', todo: 'Hit 4 cymbal beats.', until: c => ls(c).hits >= 4 },
+      { t: 'Strike the gong', hl: '.lion-pads', enter: c => c.practice([2], 3), b: '<p>The big brown beats are the gong: press <kbd>G</kbd> or tap <b>Gong</b>.</p>', todo: 'Hit 3 gong beats.', until: c => ls(c).hits >= 3 },
+      { t: 'All together', hl: '.lion-pads', enter: c => c.practice([1, 0, 1, 2], 6, 60), b: '<p>Now mixed: drum, cymbals, drum, gong. Watch which row each beat is in.</p>', todo: 'Hit 6 beats in a row of mixed instruments.', until: c => ls(c).hits >= 6 },
+      { t: 'Help the lion reach the greens', hl: '.lion-cv', enter: c => c.endPractice(),
+        b: '<p>In the real dance, good hits fill the <b>lion\u2019s energy</b> and move it toward the hanging greens; misses tire it. Keep the energy high to the end and the lion plucks the greens.</p><p>Start on <b>Easy</b> (drum and gong only) and work up.</p>' }
+    ];
+  }
+  Object.assign(FN, { yut: yunnori, shagai, riddles, kitchen, lion });
+  TUTORIALS();
+  return { hub, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, store: data, current: () => cur, data: () => data, merge(o) { if (!o) return; for (const [k, v] of Object.entries(o)) { const d = data[k];
     if (!d) { data[k] = v; continue; }
-    if (k === 'yut') { if ((v.p || 0) > (d.p || 0)) data[k] = v; }
+    if (k === 'seen') Object.assign(d, v);
+    else if (k === 'yut') { if ((v.p || 0) > (d.p || 0)) data[k] = v; }
     else if (k === 'kitchen') for (const [a, b] of Object.entries(v)) d[a] = Math.min(d[a] || 99, b);
     else if (k === 'shagai') d.w = Math.max(d.w || 0, v.w || 0);
     else d.best = Math.max(d.best || 0, v.best || 0); }
