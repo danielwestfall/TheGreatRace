@@ -90,17 +90,18 @@ const MINI = (() => {
 
   const langOf = g => g.lang || (g.id === 'yut' ? 'ko' : g.id === 'shagai' ? 'mn' : 'zh');
   function cardsHTML(list) {
-    return '<div class="mg-cards">' + list.map(g => '<a class="mg-card" href="#g-' + g.id + '"><img alt="" src="' + pic(g.pic) + '"><span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span><b>' + esc(g.name) + '</b><span class="small">' + esc(g.from) + '</span><span>' + esc(g.blurb) + '</span>' + (best(g.id) ? '<span class="mg-best">' + esc(best(g.id)) + '</span>' : '') + '</a>').join('') + '</div>';
+    return '<div class="mg-cards">' + list.map(g => '<a class="mg-card" href="' + (g.href || '#g-' + g.id) + '"><img alt="" src="' + pic(g.pic) + '"><span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span><b>' + esc(g.name) + '</b><span class="small">' + esc(g.from) + '</span><span>' + esc(g.blurb) + '</span>' + (best(g.id) ? '<span class="mg-best">' + esc(best(g.id)) + '</span>' : '') + '</a>').join('') + '</div>';
   }
   function hub(root) { stop(); root.innerHTML = '<div class="band"><div class="wrap"><h2>New Year games</h2><p>Real games and customs from the places where the race is told. Every game has a guided practice, and your best results stay on this device.</p>' + cardsHTML(GAMES.filter(g => g.group !== 'story')) +
-    (GAMES.some(g => g.group === 'story') ? '<h2 class="mg-h2">Games from the stories</h2><p>Play the moments from the race itself.</p>' + cardsHTML(GAMES.filter(g => g.group === 'story')) : '') + '</div></div>'; }
+    (GAMES.some(g => g.group === 'story') ? '<h2 class="mg-h2">Games from the stories</h2><p>Play the moments from the race itself.</p>' + cardsHTML(GAMES.filter(g => g.group === 'story')) : '') +
+    (GAMES.some(g => g.group === 'more') ? '<h2 class="mg-h2">More ways to play</h2><p>New ways to race, a card to make, and a puzzle about the tellings.</p>' + cardsHTML(GAMES.filter(g => g.group === 'more')) : '') + '</div></div>'; }
   function aboutHTML(g, extra = []) {
     const src = g.src.concat(extra);
     return '<details class="mg-about"><summary>About ' + esc(g.name) + ' and where it comes from</summary>' + g.about.map(p => '<p>' + esc(p) + '</p>').join('') +
       '<p class="note"><b>In our game:</b> ' + esc(g.ours) + '</p>' + (src.length ? '<h3>Sources</h3><ul class="small">' + src.map(([t, u]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + esc(t) + '</a></li>').join('') + '</ul>' : '') + '</details>';
   }
   function open(id, root) {
-    stop(); const g = byId(id); if (!g) return hub(root);
+    stop(); const g = byId(id); if (!g || !FN[id]) { if (g && g.href) { location.hash = g.href; return; } return hub(root); }
     root.innerHTML = '<div class="band mg-wrap"><div class="wrap"><p><a href="#games">\u2190 All games</a></p><h2>' + esc(g.name) + ' <span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span></h2><p class="small">' + esc(g.from) + '</p><div class="mg-body"></div><div class="mg-foot"></div></div></div>';
     const body = root.querySelector('.mg-body'), foot = root.querySelector('.mg-foot');
     foot.innerHTML = aboutHTML(g);
@@ -742,6 +743,8 @@ const MINI = (() => {
   return { hub, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, store: data, current: () => cur, data: () => data, merge(o) { if (!o) return; for (const [k, v] of Object.entries(o)) { const d = data[k];
     if (!d) { data[k] = v; continue; }
     if (k === 'seen') Object.assign(d, v);
+    else if (k === 'card') {}
+    else if (k === 'spot') { Object.assign(d, v); d.best = Object.keys(d).filter(x => x !== 'best').length; }
     else if (k === 'yut') { if ((v.p || 0) > (d.p || 0)) data[k] = v; }
     else if (k === 'kitchen') for (const [a, b] of Object.entries(v)) d[a] = Math.min(d[a] || 99, b);
     else if (k === 'shagai') d.w = Math.max(d.w || 0, v.w || 0);

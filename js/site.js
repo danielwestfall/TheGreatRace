@@ -20,8 +20,9 @@
   // Ghosts: your best run for each animal on each course, kept on this device.
   let ghosts = {}; try { ghosts = JSON.parse(localStorage.getItem('gr-ghosts') || '{}'); } catch (e) {}
   const ghostKey = id => (TELL.T.custom ? 'c:' + (TELL.T.courseKey || TELL.T.course) : TELL.T.id) + ':' + id;
-  function saveGhost(id, time, trail) {
-    const k = ghostKey(id), old = ghosts[k]; if (!trail || trail.length < 20 || (old && old.t <= time)) return false;
+  function saveGhost(id, time, trail) { return saveGhostK(ghostKey(id), time, trail); }
+  function saveGhostK(k, time, trail) {
+    const old = ghosts[k]; if (!trail || trail.length < 20 || (old && old.t <= time)) return false;
     ghosts[k] = { t: time, p: trail, at: Date.now() };
     const keys = Object.keys(ghosts).sort((a, b) => ghosts[a].at - ghosts[b].at); while (keys.length > 40) delete ghosts[keys.shift()];
     try { localStorage.setItem('gr-ghosts', JSON.stringify(ghosts)); } catch (e) { delete ghosts[keys.shift()]; }
@@ -35,7 +36,7 @@
   async function pipe(u8, T) { const st = new Blob([u8]).stream().pipeThrough(new T('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
   function packProg() { // the parts worth keeping; recent daily results only
     const dk = Object.keys(prog.daily || {}).sort().slice(-14), daily = {}; dk.forEach(k => { daily[k] = prog.daily[k]; });
-    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily, m: MINI.data() };
+    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily, m: MINI.data(), t: prog.trials || {}, r: prog.relay || {} };
   }
   async function encodeProg() {
     const raw = new TextEncoder().encode(JSON.stringify(packProg()));
@@ -57,6 +58,8 @@
     prog.look = Object.assign({}, o.k || {}, prog.look || {});
     prog.daily = prog.daily || {}; for (const [k, v] of Object.entries(o.y || {})) prog.daily[k] = Math.min(prog.daily[k] || 99, v);
     MINI.merge(o.m);
+    prog.trials = prog.trials || {}; for (const [k, v] of Object.entries(o.t || {})) prog.trials[k] = Math.min(prog.trials[k] || 1e9, v);
+    prog.relay = prog.relay || {}; for (const [k, v] of Object.entries(o.r || {})) prog.relay[k] = Math.min(prog.relay[k] || 99, v);
   }
   let linkT = 0, saveCode = '';
   MINI.onSave = () => saveLinkSoon();
@@ -140,6 +143,7 @@
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') setTimeout(() => { const e = document.getElementById('nostory'); e && e.scrollIntoView(); }, 30); return; }
     if (h === 'homescreen') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); show('privacy'); setTimeout(() => { const e = document.getElementById('homescreen'); e && e.scrollIntoView(); }, 30); return; }
     if (h === 'privacy') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); return show('privacy'); }
+    if (h === 'relay' || h === 'trials') { show('play'); history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); setTimeout(() => h === 'relay' ? openRelay() : openTrials(), 0); return; }
     if (h === 'games') { show('games'); MINI.hub($('#mg')); return; }
     if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); return; }
     if (h === 'invite') { renderInvite(); return show('invite'); }
@@ -423,7 +427,7 @@
   // small painted scene thumbnails
   function paintScenes(root = document) {
     root.querySelectorAll('canvas[data-scene]').forEach(cv => {
-      const r = cv.getBoundingClientRect(); if (!r.width) return; const d = Math.min(2, devicePixelRatio || 1);
+      const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; const d = Math.min(2, devicePixelRatio || 1);
       cv.width = r.width * d; cv.height = r.height * d; const c = cv.getContext('2d'); const s = r.height / 400 * d; c.scale(s, s);
       const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = cv.dataset.bg ? null : regById(id), bg = cv.dataset.bg || (rg ? (rg.bg || rg.id) : id), mech = cv.dataset.mech || (rg ? (rg.mech || rg.id) : id);
       SCENE.sky(c, W, bg, bg, 0); SCENE.far(c, 900, W, bg, 1);
@@ -600,16 +604,83 @@
     GAME.start({ id, mode: players === 2 && mode === 'legend' ? 'normal' : mode, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null }, { choice, end, power: meter, sprint: spMeter, stage });
     $('#pw-name').textContent = byId(id).abN; lastS = -1;
   }
+  // ---- other ways to play: a relay team of three, and time trials of one stage
+  const fmtT = s => { const m = Math.floor(s / 60), r = s - m * 60; return m ? m + ':' + r.toFixed(1).padStart(4, '0') : r.toFixed(1) + ' s'; };
+  const tellKey = () => TELL.T.custom ? 'c:' + (TELL.T.courseKey || TELL.T.course) : TELL.T.id;
+  const trialKey = (ri, id) => 't:' + tellKey() + ':' + REGIONS[ri].id + ':' + id;
+  const playable = () => ALL.filter(a => a !== TELL.T.extra && !(a.id === 'cat' && !catOpen() && !TELL.T.custom));
+  let relayTeam = [], lastAlt = null;
+  function startAlt(o) {
+    lastAlt = o; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false; $('#stage').scrollIntoView({ block: 'start' });
+    pick = o.id;
+    GAME.opts.ghost = o.trial != null ? (ghosts[trialKey(o.trial, o.id)] || null) : null; GAME.opts.look = lookOf(o.id) || null;
+    GAME.start(Object.assign({ mode: mode === 'legend' ? 'normal' : mode, flags: {}, el: elOf(o.id), canvas: $('#cv'), p2: null }, o), { choice, end, power: meter, sprint: spMeter, stage });
+    $('#pw-name').textContent = byId(o.id).abN; lastS = -1;
+  }
+  function closeAlt() { GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); }
+  function openRelay() {
+    if (typeof GAME !== 'undefined' && GAME.state && !GAME.state.done) GAME.stop();
+    $('#stage').hidden = true; $('#pick').hidden = false;
+    const list = playable(); relayTeam = relayTeam.filter(id => list.some(a => a.id === id));
+    const best = (prog.relay || {})[tellKey()];
+    const draw = focusId => {
+      $('#ov').innerHTML = '<div class="book wide"><h2>Relay race</h2><p>Pick a team of three animals. Runner 1 races the first stage, runner 2 the next, runner 3 the one after, and then round again. At each new stage the next runner takes over right where the last one stopped. Each runner has its own special move, so pick animals that suit their stages.</p>' +
+        '<ol class="relay-legs">' + REGIONS.map((r, i) => { const id = relayTeam[i % 3]; return '<li><b>' + esc(r.name) + '</b> → ' + (id ? 'the ' + esc(byId(id).name) : '<span class="small">runner ' + (i % 3 + 1) + '</span>') + '</li>'; }).join('') + '</ol>' +
+        '<div class="grid relay-grid">' + list.map(a => { const k = relayTeam.indexOf(a.id); return '<button class="ch' + (k >= 0 ? ' sel' : '') + '" data-r="' + a.id + '" aria-pressed="' + (k >= 0) + '">' + pc(a.id) + '<b>' + a.name + '</b>' + (k >= 0 ? '<i>Runner ' + (k + 1) + '</i>' : '<span>' + esc(a.abN) + '</span>') + '</button>'; }).join('') + '</div>' +
+        '<p class="row"><button class="btn" id="relay-go"' + (relayTeam.length === 3 ? '' : ' disabled') + '>Start the relay</button> <button class="btn ghost" id="relay-x">Back</button></p>' +
+        '<p class="small">' + (relayTeam.length < 3 ? 'Choose ' + (3 - relayTeam.length) + ' more. Tap a runner again to take it off the team.' : 'Your team races the other animals.') + (best ? ' Best relay in this telling: ' + GAME.ord(best) + '.' : '') + ' In our game only: the stories have no relay.</p></div>';
+      $('#ov').hidden = false; paintPortraits($('#ov'));
+      $$('#ov [data-r]').forEach(b => b.onclick = () => { const id = b.dataset.r, k = relayTeam.indexOf(id); if (k >= 0) relayTeam.splice(k, 1); else if (relayTeam.length < 3) relayTeam.push(id); draw(id); });
+      $('#relay-go').onclick = () => startAlt({ id: relayTeam[0], team: relayTeam.slice(), els: Object.fromEntries(relayTeam.map(i => [i, elOf(i)])) });
+      $('#relay-x').onclick = () => { $('#ov').hidden = true; };
+      const f = focusId ? $('#ov [data-r="' + focusId + '"]') : $('#ov [data-r]'); f && f.focus();
+    };
+    draw();
+  }
+  function openTrials(who) {
+    if (typeof GAME !== 'undefined' && GAME.state && !GAME.state.done) GAME.stop();
+    $('#stage').hidden = true; $('#pick').hidden = false;
+    const list = playable(); who = who && list.some(a => a.id === who) ? who : pick && list.some(a => a.id === pick) ? pick : list[0].id;
+    const tr = prog.trials || {};
+    $('#ov').innerHTML = '<div class="book wide"><h2>Time trials</h2><p>Race one stage on your own, against the clock and your own ghost. Your best run on each stage becomes the ghost to beat.</p>' +
+      '<p><label>Animal <select id="tr-who">' + list.map(a => '<option value="' + a.id + '"' + (a.id === who ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select></label></p>' +
+      '<div class="trial-list">' + REGIONS.map((r, i) => { const b = tr[trialKey(i, who)]; return '<button class="trial" data-t="' + i + '"><span class="kicker">Stage ' + (i + 1) + '</span><b>' + esc(r.name) + '</b><span class="small">' + esc(r.place) + '</span><span class="tr-best">' + (b ? 'Best ' + fmtT(b) : 'No time yet') + '</span></button>'; }).join('') + '</div>' +
+      '<p class="row"><button class="btn ghost" id="tr-x">Back</button></p></div>';
+    $('#ov').hidden = false;
+    $('#tr-who').onchange = e => openTrials(e.target.value);
+    $$('#ov [data-t]').forEach(b => b.onclick = () => startAlt({ id: who, trial: +b.dataset.t }));
+    $('#tr-x').onclick = () => { $('#ov').hidden = true; };
+    $('#ov [data-t]').focus();
+  }
+  function trialEnd(r) {
+    prog.trials = prog.trials || {}; const k = trialKey(r.trial, r.id), prev = prog.trials[k], t = Math.round(r.time * 100) / 100, nb = !prev || t < prev;
+    if (nb) prog.trials[k] = t; saveGhostK(k, r.time, r.trail); save();
+    const reg = REGIONS[r.trial];
+    $('#ov').innerHTML = '<div class="book"><p class="kicker">Time trial · the ' + esc(byId(r.id).name) + '</p><h2>' + esc(reg.name) + ': ' + fmtT(t) + '</h2>' +
+      '<p class="unlock">' + (nb ? (prev ? 'A new best! ' + fmtT(prev - t) + ' faster than before. Your ghost now runs this race.' : 'Your first time on this stage. Race again to beat your ghost!') : (t === prev ? 'You matched your best time exactly!' : 'Your best is ' + fmtT(prev) + '. Your ghost is still ' + fmtT(t - prev) + ' ahead.')) + '</p>' +
+      '<p class="row"><button class="btn" id="tr-again">Race it again</button> <button class="btn ghost" id="tr-other">Another stage</button> <button class="btn ghost" id="tr-done">Back to the animals</button></p></div>';
+    $('#ov').hidden = false; $('#tr-again').focus();
+    $('#tr-again').onclick = () => startAlt(lastAlt); $('#tr-other').onclick = () => { GAME.stop(); openTrials(r.id); }; $('#tr-done').onclick = closeAlt;
+  }
+  function relayEnd(r) {
+    prog.relay = prog.relay || {}; const k = tellKey(), prev = prog.relay[k], nb = !prev || r.place < prev; if (nb) prog.relay[k] = r.place; save();
+    const n = r.all.filter(e => !e.asleep).length + (r.all.some(e => e.you) ? 0 : 1);
+    $('#ov').innerHTML = '<div class="book"><p class="kicker">Relay race</p><h2>Your team came ' + GAME.ord(r.place) + ' of ' + n + '</h2>' +
+      '<p>' + r.team.map((id, i) => 'Runner ' + (i + 1) + ': the ' + esc(byId(id).name)).join(' · ') + '</p><p>Time: ' + fmtT(r.time) + '.' + (nb && prev ? ' A new best relay!' : prev && !nb ? ' Your best relay here: ' + GAME.ord(prev) + '.' : '') + '</p>' +
+      '<p class="row"><button class="btn" id="rl-again">Race again</button> <button class="btn ghost" id="rl-team">Change the team</button> <button class="btn ghost" id="rl-done">Back to the animals</button></p></div>';
+    $('#ov').hidden = false; $('#rl-again').focus();
+    $('#rl-again').onclick = () => startAlt(lastAlt); $('#rl-team').onclick = () => { GAME.stop(); openRelay(); }; $('#rl-done').onclick = closeAlt;
+  }
   let lastS = -1;
   function spMeter(f, on, lead) { const v = Math.round(f * 20) / 20 + (on ? 2 : 0) + (lead ? 4 : 0); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', lead ? 0 : Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on && !lead); b.classList.toggle('on', on); b.classList.toggle('lead', !!lead && !on); const n = ELEMENTS[elOf(pick)].power.n; $('#sp-name').textContent = on ? n + '!' : lead ? 'Leading' : n; }
   // The storybook screen between stages. The race is frozen behind it.
   function stage(s) {
     const skip = '<p class="small"><button class="btn ghost sm-btn" id="cards-off" type="button">Skip stage cards from now on</button></p>';
     const pn = s.n === 1 ? '<p class="small placenote">' + esc(placesNote(TELL.T)) + '</p>' : '';
-    const a = byId(pick);
+    const a = byId(s.runner || pick); if (s.relay) $('#pw-name').textContent = a.abN;
     const where = s.n === 1 ? '' : '<p class="small">You are <b>' + GAME.ord(s.rank) + '</b> of ' + s.of + '.' + (s.mode === 'legend' ? ' The legend says you finish <b>' + GAME.ord(s.fate) + '</b>.' : '') + (s.regroup ? ' Easy race: everyone lines up together again for this stage.' : '') + '</p>';
-    $('#ov').innerHTML = '<div class="book wide stagebook"><canvas class="scene" data-scene="' + s.id + '" data-a="' + pick + '" aria-hidden="true"></canvas>' +
-      '<p class="kicker">Stage ' + s.n + ' of ' + s.total + ' · ' + esc(s.place) + '</p><h2>' + esc(s.name) + '</h2><p class="lead">' + esc(s.text) + '</p><p class="tip">' + esc(s.hint) + '</p>' + where + pn + skip +
+    $('#ov').innerHTML = '<div class="book wide stagebook"><canvas class="scene" data-scene="' + s.id + '" data-a="' + (s.runner || pick) + '" aria-hidden="true"></canvas>' +
+      '<p class="kicker">' + (s.trial ? 'Time trial' : 'Stage ' + s.n + ' of ' + s.total) + ' · ' + esc(s.place) + (s.relay ? ' · Runner: the ' + esc(a.name) : '') + '</p><h2>' + esc(s.name) + '</h2><p class="lead">' + esc(s.text) + '</p><p class="tip">' + esc(s.hint) + '</p>' + where + pn + skip +
       '<p class="row"><button class="btn" id="cont">' + (s.n === 1 ? 'Start the race' : 'Continue the race') + '</button> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; paintScenes($('#ov')); $('#cont').focus();
     const rp = () => NARRATE.say(s.key, s.text); bindNar(rp); rp();
@@ -618,6 +689,8 @@
   let lastP = -1;
   function meter(f, riding) { const v = Math.round(f * 20) / 20 + (riding ? 2 : 0); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(pick).abN; }
   function end(r) {
+    if (r.trial != null) return trialEnd(r);
+    if (r.team) return relayEnd(r);
     const a = byId(r.id), first = !done(r.id), wasCat = catOpen();
     prog.done[pk(r.id)] = Math.min(done(r.id) || 99, r.place);
     const lp = TELL.T.fatePlace ? TELL.T.fatePlace[r.id] : ANIMALS.indexOf(a) + 1, beat = r.mode === 'legend' ? r.place < r.fate : r.place < lp;
@@ -657,7 +730,7 @@
   // ---- events
   document.addEventListener('click', e => {
     const go = e.target.closest('[data-go]'); if (go) { pick = go.dataset.go; if (go.dataset.el) setElFor(pick, go.dataset.el); setTimeout(() => intro(pick), 30); }
-    const ch = e.target.closest('.ch'); if (ch && !ch.disabled) { pick = ch.dataset.id; renderPick(); intro(pick); }
+    const ch = e.target.closest('.ch'); if (ch && !ch.disabled && !ch.dataset.r) { pick = ch.dataset.id; renderPick(); intro(pick); }
     const m = e.target.closest('#mode button'); if (m) { mode = m.dataset.m; if (mode === 'legend' && players === 2) players = 1; renderPick(); }
     const pl = e.target.closest('#players button'); if (pl) { players = +pl.dataset.pl; if (players === 2 && mode === 'legend') mode = 'normal'; renderPick(); }
     const p2b = e.target.closest('#ov [data-p2]'); if (p2b) { pick2 = p2b.dataset.p2; $$('#ov [data-p2]').forEach(b => b.setAttribute('aria-pressed', b === p2b)); }
@@ -678,7 +751,7 @@
     const fb = e.target.closest('[data-tell-pick]'); if (fb) { const [tid, aid, el] = fb.dataset.tellPick.split('|'); TELL.set(tid); pick = aid; setElFor(aid, el); location.hash = 'play'; setTimeout(() => intro(aid), 60); }
   });
   // Switching goat / sheep / ram redraws every page that shows its name or picture, in place.
-  TELL.on(() => { if (typeof GAME !== 'undefined' && GAME.state && !GAME.state.done && !TELL.isCustom) { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; $('#ov').hidden = true; } // a telling change ends any race in progress
+  TELL.on(() => { if (typeof GAME !== 'undefined' && GAME.state && !TELL.isCustom) { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; $('#ov').hidden = true; } // a telling change ends any race in progress
   refreshAll(); if (pick && !byId(pick)) { pick = null; if (!(typeof GAME !== 'undefined' && GAME.state && !GAME.state.done)) $('#ov').hidden = true; } prog.picked = TELL.id; homeIdx = Math.max(0, HT.findIndex(t => t.id === TELL.id)); renderHome(); paintPortraits(); paintScenes(); });
   YANG.on(f => {
     const h = routeOf();

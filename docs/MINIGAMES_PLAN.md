@@ -25,12 +25,12 @@ Each is labelled with what the story says and what we added.
 9. **Make the rain** (Dragon): fly through the clouds and water every dry field before time runs out.
 10. **The Cat's swim** (Vietnamese Cat): an endless swim through the river currents that gets faster.
 
-## Phase 3: other ways to play
+## Phase 3: other ways to play (done)
 
-11. **Relay race**: a team of three animals that hand over at each stage.
-12. **Time trials**: race one stage at a time against your ghost.
-13. **Postcard maker**: arrange stickers and animals into a New Year card (builds on the invitation card).
-14. **Spot the difference**: two tellings side by side; find what changed.
+11. **Relay race** (Play page, `#relay`): a team of three animals; at each new stage the next runner takes over where the last stopped. Best place per telling is saved.
+12. **Time trials** (Play page, `#trials`): one stage, no rivals, against the clock and your own ghost; best times per stage and animal are saved.
+13. **Postcard maker** (`#g-postcard`): five backgrounds, greetings in nine languages, animals and New Year stickers to drag, resize and flip; downloads a picture.
+14. **Spot the difference** (`#g-spot`): the Chinese lineup beside each other telling; find what changed, then read whether it is a different animal or a close cousin.
 
 ## Still open from earlier lists
 

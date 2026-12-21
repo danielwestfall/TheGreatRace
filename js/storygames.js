@@ -8,7 +8,7 @@
 
   function arcade(root, cfg) {
     const pads = cfg.actions.map(a => '<button class="ar-pad" data-a="' + a.id + '">' + a.label + (a.kl ? ' <kbd>' + a.kl + '</kbd>' : '') + '</button>').join('');
-    root.innerHTML = '<div class="row"><button class="btn" data-go>Start</button></div><p class="small">' + cfg.help + '</p>' +
+    root.innerHTML = '<div class="row"><button class="btn" data-start>Start</button></div><p class="small">' + cfg.help + '</p>' +
       '<canvas class="ar-cv" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(cfg.aria) + '"></canvas><div class="ar-pads" style="grid-template-columns:repeat(' + Math.min(cfg.actions.length, 5) + ',1fr)">' + pads + '</div><p class="ar-msg" aria-live="polite"></p>';
     const cv = root.querySelector('canvas'), c = cv.getContext('2d'), msgEl = root.querySelector('.ar-msg');
     const KEY = {}; cfg.actions.forEach(a => a.keys.forEach(k => KEY[k] = a.id));
@@ -32,7 +32,7 @@
       b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); down(a, e.repeat); } });
       b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') S.in[a] = false; }); });
     if (cfg.click) cv.addEventListener('pointerdown', e => { if (!S.run) return; const r = cv.getBoundingClientRect(); cfg.click(S, (e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height); });
-    root.querySelector('[data-go]').onclick = () => { reset(); say(cfg.startMsg || ''); root.querySelector('[data-go]').textContent = 'Restart'; root.querySelector('.ar-pad').focus({ preventScroll: true }); };
+    root.querySelector('[data-start]').onclick = () => { reset(); say(cfg.startMsg || ''); root.querySelector('[data-start]').textContent = 'Restart'; root.querySelector('.ar-pad').focus({ preventScroll: true }); };
     reset(); S.run = false; S.idle = true; raf = requestAnimationFrame(loop);
     return { root, S, state: () => S,
       practice(o) { reset(Object.assign({ practice: true }, o)); say(''); },
