@@ -27,7 +27,7 @@
     const G = KEEP.box.ghosts; G.sync(); if (!G.write()) { const all = Object.assign({}, ghosts); let kept = false; while (!kept && keys.length > 1) { delete ghosts[keys.shift()]; kept = G.write(); } if (!kept) G.fill(all); } // no room: the oldest ghosts go first
     return !!old;
   }
-  const starHTML = (b, big) => '<span class="stars' + (big ? ' big' : '') + '" aria-label="' + STAR.filter(([m]) => b & m).length + ' of 3 stars">' + STAR.map(([m, t]) => '<i class="' + (b & m ? 'on' : '') + '" title="' + t + '">\u2605</i>').join('') + '</span>';
+  const starHTML = (b, big) => '<span class="stars' + (big ? ' big' : '') + '" aria-label="' + STAR.filter(([m]) => b & m).length + ' of 3 stars" role="img">' + STAR.map(([m, t]) => '<i class="' + (b & m ? 'on' : '') + '" title="' + t + '">' + (b & m ? '\u2605' : '\u2606') + '</i>').join('') + '</span>';
   const save = () => { KEEP.box.progress.save(); saveLinkSoon(); };
   // ---- save links: progress packed into the page address (?s=...), so a bookmark keeps it. Nothing is sent anywhere.
   const b64u = u8 => { let s = ''; for (const b of u8) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -101,6 +101,8 @@
   // ---- elements
   let paused = false; // the race is paused (P, Escape, or the tab was hidden)
   const elFor = KEEP.box.el.v;
+  // An element's colour under writing, and the colour of the writing: at least 4.5:1
+  const EL_ON = { Metal: ['#b8bcc4', '#1d120c'], Water: ['#2d6fb3', '#ffffff'], Wood: ['#2f7d3b', '#ffffff'], Fire: ['#c93a21', '#ffffff'], Earth: ['#8a6420', '#ffffff'] };
   const elOf = id => elFor[id] || byId(id).el || 'Fire';
   const setElFor = (id, el) => { elFor[id] = el; KEEP.box.el.sync(); KEEP.box.el.write(); };
   const PAIR_AS = { buffalo: ['ox', /\bOx\b/g, 'Water Buffalo'], vcat: ['cat', null, ''] };
@@ -115,7 +117,7 @@
     (FEEDBACK.email ? ' or <a href="' + fbMail(ctx, T) + '">email us</a>' : '') + '. <a href="#sources">See all our sources</a>.</p>';
   function renderSources() {
     $('#src-list').innerHTML = TELLINGS.map(t => { const S = srcOf(t);
-      return '<div class="srcblock" id="src-' + t.id + '"><h2>' + esc(t.name) + '</h2>' +
+      return '<div class="srcblock" id="src-' + t.id + '" data-tl="' + t.id + '"><h2>' + esc(t.name) + '</h2>' +
         '<h3>Sources</h3><ul>' + S.src.map(([n, u]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + esc(n) + '</a></li>').join('') + '</ul>' + fnHTML(t) +
         (S.gaps && S.gaps.length ? '<h3>Still to check</h3><ul class="gaps">' + S.gaps.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul>' : '') + fbHTML('Sources page', t) + '</div>'; }).join('');
     $('#src-fb').innerHTML = fbHTML('Sources page');
@@ -146,22 +148,24 @@
     if (show.shown && show.shown !== routeOf() && h1 && $('#ov').hidden) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
     show.shown = routeOf() || 'home';
   }
+  // A link to a part of a page: shows it, and moves the focus to its heading.
+  const toPart = id => setTimeout(() => { const e = document.getElementById(id); if (!e) return; e.scrollIntoView(); const h = e.matches('h2') ? e : e.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }, 30);
   function route() {
     const h = routeOf(); setTimeout(withCode, 0);
     if (!h) return show('home');
-    if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') setTimeout(() => { const e = document.getElementById('nostory'); e && e.scrollIntoView(); }, 30); return; }
-    if (h === 'homescreen') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); show('privacy'); setTimeout(() => { const e = document.getElementById('homescreen'); e && e.scrollIntoView(); }, 30); return; }
+    if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') toPart(h); return; }
+    if (h === 'homescreen') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); show('privacy'); toPart(h); return; }
     if (h === 'privacy') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); return show('privacy'); }
     if (h === 'relay' || h === 'trials') { if (TELL.isCustom && (TELL.T.chase || ANIMALS.length < 3)) { TELL.clearCustom(); refreshAll(); } // a relay needs three animals
-      show('play'); history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); setTimeout(() => h === 'relay' ? openRelay() : openTrials(), 0); return; }
+      renderPick(); show('play'); history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); setTimeout(() => h === 'relay' ? openRelay() : openTrials(), 0); return; }
     if (h === 'games') { show('games'); MINI.hub($('#mg')); return; }
     if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); return; }
     if (h === 'classroom') { QUIZ.classroom(); return show('classroom'); }
     if (h === 'invite') { renderInvite(); return show('invite'); }
     if (h === 'stickers') { renderStickers(); return show('stickers'); }
     if (h === 'custom') { TELL.clearCustom(); refreshAll(); renderCustom(); return show('custom'); }
-    if (h === 'newyear' || h.startsWith('ny-')) { renderNewYear(); show('newyear'); if (h !== 'newyear') setTimeout(() => { const e = document.getElementById(h); e && e.scrollIntoView(); }, 30); return; }
-    if (h === 'sources' || h.startsWith('src-')) { renderSources(); show('sources'); if (h !== 'sources') setTimeout(() => { const e = document.getElementById(h); e && e.scrollIntoView(); }, 30); return; }
+    if (h === 'newyear' || h.startsWith('ny-')) { renderNewYear(); show('newyear'); if (h !== 'newyear') toPart(h); return; }
+    if (h === 'sources' || h.startsWith('src-')) { renderSources(); show('sources'); if (h !== 'sources') toPart(h); return; }
     if ((h === 'watch' || h === 'play') && !TELL.chosen && homeT().ready) TELL.set(homeT().id); // the telling shown on the home page counts as chosen
     if ((h === 'watch' || h === 'play') && !TELL.chosen) { needTell = h; renderTellings(true); return show('tellings'); }
     if (h === 'watch') { show('play'); return watch(); }
@@ -186,7 +190,7 @@
       '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3001b"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a7a6a"/></marker></defs>';
     for (let i = 0; i < 5; i++) svg += ln(P(i, 130), P((i + 2) % 5, 130), '#8a7a6a', 2, 1, 'ah2');
     for (let i = 0; i < 5; i++) svg += ln(P(i, 130), P((i + 1) % 5, 130), '#b3001b', 3, 0, 'ah');
-    EL_LIST.forEach((e, i) => { const [x, y] = P(i, 130); svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="38" fill="' + ELEMENTS[e].c + '"/><text x="' + x.toFixed(1) + '" y="' + (y + 2).toFixed(1) + '" text-anchor="middle" class="ch">' + ELEMENTS[e].han + '</text><text x="' + x.toFixed(1) + '" y="' + (y + 22).toFixed(1) + '" text-anchor="middle" class="nm">' + e + '</text>'; });
+    EL_LIST.forEach((e, i) => { const [x, y] = P(i, 130); svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="38" fill="' + EL_ON[e][0] + '"/><text x="' + x.toFixed(1) + '" y="' + (y + 2).toFixed(1) + '" text-anchor="middle" class="ch" style="fill:' + EL_ON[e][1] + '">' + ELEMENTS[e].han + '</text><text x="' + x.toFixed(1) + '" y="' + (y + 22).toFixed(1) + '" text-anchor="middle" class="nm" style="fill:' + EL_ON[e][1] + '">' + e + '</text>'; });
     svg += '</svg>';
     const ends = { Metal: '0 or 1', Water: '2 or 3', Wood: '4 or 5', Fire: '6 or 7', Earth: '8 or 9' };
     box.innerHTML = '<div class="two-t cyc">' + svg + '<div><h3>How the elements work together</h3><p>The five elements, 五行 (wǔxíng), are five kinds of energy that the ancient Chinese saw in everything: the seasons, the directions, colours, and people\u2019s characters.</p>' +
@@ -210,7 +214,7 @@
       const n = NEWYEAR[t.id];
       if (n.none) return '<div class="nyblock" id="ny-' + t.id + '"><h2>' + esc(t.name) + '</h2><p>' + esc(n.none) + '</p></div>';
       const date = nextNewYear(t);
-      return '<div class="nyblock" id="ny-' + t.id + '"><p class="kicker">' + esc(t.name) + (t.nostory ? ' · no story found' : '') + '</p><h2>' + esc(n.name) + '</h2>' +
+      return '<div class="nyblock" id="ny-' + t.id + '" data-tl="' + t.id + '"><p class="kicker">' + esc(t.name) + (t.nostory ? ' · no story found' : '') + '</p><h2>' + esc(n.name) + '</h2>' +
         (n.greet[0] ? '<p class="greet"><span class="nat">' + esc(n.greet[0]) + '</span> <span class="small">' + esc(n.greet[1]) + '</span></p>' : '') +
         '<p><b>When:</b> ' + esc(n.when) + (date ? ' ' + date : '') + '</p>' +
         '<div class="nyitems">' + n.items.map(([h, x]) => '<div class="nyitem"><h3>' + esc(h) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div>' +
@@ -236,7 +240,8 @@
     const tags = [...new Set(e.from.map(f => f.tn + (f.nostory ? '*' : '')))];
     return '<button type="button" class="cz' + (on ? ' sel' : '') + '" data-cz="' + kind + '" data-id="' + e.id + '" title="' + esc(CUSTOM.versions(e.id).join('\n')) + '" aria-pressed="' + on + '">' + pc(e.id) + '<b>' + esc(e.a.name) + '</b><span class="cztags">' + esc(tags.length > 4 ? tags.slice(0, 3).join(', ') + ' +' + (tags.length - 3) : tags.join(', ')) + '</span></button>';
   }
-  function renderCustom() {
+  const renderCustom = () => A11Y.hold($('#v-custom'), drawCustom);
+  function drawCustom() {
     const L = CUSTOM.list();
     if (!cz.player) { cz.player = pick && CUSTOM.pool()[pick] ? pick : 'rat'; czRandom(); }
     $('#cz-you').innerHTML = L.map(e => czCard(e, e.id === cz.player, 'you')).join('');
@@ -284,7 +289,8 @@
   const inv = { animals: [] };
   function invOpts() { return { animals: inv.animals, to: $('#inv-to').value.trim(), from: $('#inv-from').value.trim(), msg: $('#inv-msg').value.trim() }; }
   function drawInvite() { const cv = $('#inv-card'); INVITE.draw(cv.getContext('2d'), invOpts()); }
-  function renderInvite() {
+  const renderInvite = () => A11Y.hold($('#inv-animals'), drawStickers);
+  function drawStickers() {
     if (!inv.animals.length) { const d = CUSTOM.daily(); inv.animals = [d.player]; }
     $('#inv-animals').innerHTML = CUSTOM.list().map(e => '<button type="button" class="cz' + (inv.animals.includes(e.id) ? ' sel' : '') + '" data-inv="' + e.id + '" aria-pressed="' + inv.animals.includes(e.id) + '">' + pc(e.id) + '<b>' + esc(e.a.name) + (CUSTOM.list().filter(x => x.a.name === e.a.name).length > 1 ? ' <span class="small">(' + esc(e.from[0].tn) + ')</span>' : '') + '</b></button>').join('');
     $('#inv-count').textContent = '(' + inv.animals.length + ' of 3)';
@@ -360,7 +366,7 @@
         return '<div class="stk' + (on ? ' on' : '') + '">' + (on ? '<canvas data-scene="' + r.id + '" data-bg="' + (r.bg || r.id) + '" data-mech="' + (r.mech || r.id) + '" data-a=""></canvas><b>' + esc(r.name) + '</b><span>' + esc(r.place) + '</span>' : '<div class="q">?</div><b>A place</b><span>Find the treasure card on stage ' + (regs.indexOf(r) + 1) + '</span>') + '</div>'; }).join('');
       const cust = ny.map((it, i) => { all++; const on = i < nyGot; if (on) got++;
         return '<div class="stk cu' + (on ? ' on' : '') + '">' + (on ? '<div class="cuic">\u2728</div><b>' + esc(it[0]) + '</b><span>' + esc(it[1]) + '</span>' : '<div class="q">?</div><b>A New Year custom</b><span>Finish a race on this course to find it</span>') + '</div>'; }).join('');
-      return '<div class="stkset"><h2>' + esc(t.name) + (t.nostory ? ' <span class="small">(no story; play it in a Custom race)</span>' : '') + '</h2><div class="stkgrid">' + places + cust + '</div></div>';
+      return '<div class="stkset" data-tl="' + t.id + '"><h2>' + esc(t.name) + (t.nostory ? ' <span class="small">(no story; play it in a Custom race)</span>' : '') + '</h2><div class="stkgrid">' + places + cust + '</div></div>';
     }).join('');
     { const sl = $('#save-link'); if (sl && saveCode) sl.value = saveUrl(); }
     $('#stk-list').innerHTML = html; $('#stk-count').textContent = got + ' of ' + all + ' stickers';
@@ -373,7 +379,7 @@
     const fest = festToday().map(t => t.id);
     const card = t => {
       const sp = t.sprites.map((id, i) => PLUSH.has(id) ? pc(id, 'xs') : '<span class="xs-miss" title="' + esc(t.lineup[i]) + '">' + esc(t.lineup[i][0]) + '</span>').join('');
-      return '<div class="tell' + (t.ready ? '' : ' soon') + (TELL.id === t.id ? ' on' : '') + '">' +
+      return '<div class="tell' + (t.ready ? '' : ' soon') + (TELL.id === t.id ? ' on' : '') + '" data-tl="' + t.id + '">' +
         '<div class="tell-h"><h2>' + esc(t.name) + (t.native ? ' <span class="nat">' + esc(t.native) + '</span>' : '') + '</h2>' + (fest.includes(t.id) ? '<span class="tag fest-tag">' + esc(t.festival) + ' today!</span>' : '') + (t.ready ? '' : t.nostory ? '<span class="tag">No story found</span>' : '<span class="tag">Coming soon</span>') + '</div>' +
         '<div class="tell-sp">' + sp + '</div>' +
         '<p>' + esc(t.frame) + '</p>' +
@@ -558,7 +564,7 @@
     paintPortraits(out);
     function OTHERS() { return '<div class="others">' + TELLINGS.filter(t => t.calendar !== false).map(t => {
         const u = underTelling(t, date), caution = t.approx && m <= 3 ? '<p class="small warn">Born January to March? ' + esc(t.festival) + ' can fall later than Chinese New Year, so check an almanac.</p>' : '';
-        return '<div class="other' + (t.ready ? '' : ' soon') + '">' + (PLUSH.has(u.sprite) ? pc(u.sprite, 'sm', u.fiveEl || undefined) : '<span class="pt sm xs-miss big-miss">' + esc(u.name[0]) + '</span>') +
+        return '<div class="other' + (t.ready ? '' : ' soon') + '" data-tl="' + t.id + '">' + (PLUSH.has(u.sprite) ? pc(u.sprite, 'sm', u.fiveEl || undefined) : '<span class="pt sm xs-miss big-miss">' + esc(u.name[0]) + '</span>') +
           '<div><p class="small">' + esc(t.name) + '</p><b>' + (u.el ? esc(u.el) + ' ' : '') + esc(u.name) + '</b>' + (u.nat ? ' <span class="nat">' + esc(u.nat) + '</span>' : '') +
           '<p class="small">Year from ' + MON[t.start(t.prevYear ? u.zy - 1 : u.zy).m - 1] + ' ' + t.start(t.prevYear ? u.zy - 1 : u.zy).d + ', ' + (t.prevYear ? u.zy - 1 : u.zy) + '</p>' + caution +
           (t.ready ? '<button class="btn sm-btn" data-tell-pick="' + t.id + '|' + u.sprite + '|' + (u.fiveEl || 'Fire') + '">Race this telling</button>' : t.nostory ? '<a class="tag" href="#nostory">No story found</a>' : '<span class="tag">Coming soon</span>') + '</div></div>';
@@ -571,7 +577,8 @@
     normal: 'A fair race. Everyone keeps their place between stages.',
     legend: 'Fate holds every animal to its place in the legend. To finish higher, defy fate: collect every gift and treasure card along the way, and use your power at just the right moment. Stumble, and the animals behind you will slip past.'
   };
-  function renderPick() {
+  const renderPick = () => A11Y.hold($('#pick'), drawPick, '#ch-' + pick);
+  function drawPick() {
     try { renderDaily(); } catch (e) {}
     $('#grid').innerHTML = ALL.filter(a => a !== TELL.T.extra && !(TELL.T.chase && a.id !== 'cat')).map((a, i) => {
       const lock = a.id === 'cat' && !catOpen() && !TELL.T.custom, dn = done(a.id);
@@ -592,7 +599,7 @@
     const el = elOf(id);
     $('#ov').innerHTML = '<div class="book intro"><button class="x" id="x" aria-label="Back to the animals">\u00d7</button>' + pc(id, 'mid', el, lookOf(id)) + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
       '<div class="powers"><div class="move"><span class="key">Animal power · E</span><p><b>' + esc(a.abN) + '.</b> ' + esc(a.abD) + '</p></div><div class="move elp" id="elp"></div></div>' +
-      '<h3 class="elh">' + (TELL.T.elements === 'none' ? 'Choose a bonus power' : 'Choose your element') + '</h3>' + (TELL.T.elements === 'tibetan' ? '<p class="small">Tibetan years also have five elements: wood, fire, earth, iron and water, each year male or female.</p>' : '') + (TELL.T.elements === 'none' ? '<p class="small">This telling does not use the five elements. In the game you can still pick one of these five bonus powers, which come from the Chinese elements.</p>' : '') + '<div class="seg elpick" role="group" aria-label="Element">' + EL_LIST.map(e => '<button data-el="' + e + '" style="--ec:' + ELEMENTS[e].c + '">' + (TELL.T.elements === 'tibetan' ? (e === 'Metal' ? 'Iron' : e) : '<span class="han">' + ELEMENTS[e].han + '</span> ' + e) + '</button>').join('') + '</div>' +
+      '<h3 class="elh">' + (TELL.T.elements === 'none' ? 'Choose a bonus power' : 'Choose your element') + '</h3>' + (TELL.T.elements === 'tibetan' ? '<p class="small">Tibetan years also have five elements: wood, fire, earth, iron and water, each year male or female.</p>' : '') + (TELL.T.elements === 'none' ? '<p class="small">This telling does not use the five elements. In the game you can still pick one of these five bonus powers, which come from the Chinese elements.</p>' : '') + '<div class="seg elpick" role="group" aria-label="Element">' + EL_LIST.map(e => '<button data-el="' + e + '" style="--ec:' + EL_ON[e][0] + ';--ei:' + EL_ON[e][1] + '">' + (TELL.T.elements === 'tibetan' ? (e === 'Metal' ? 'Iron' : e) : '<span class="han">' + ELEMENTS[e].han + '</span> ' + e) + '</button>').join('') + '</div>' +
       '<p class="pair" id="pair"></p>' +
       (players === 2 ? (() => { const opts = ALL.filter(x => x !== TELL.T.extra && x.id !== id && !(x.id === 'cat' && !catOpen() && !TELL.T.custom)); if (!pick2 || pick2 === id || !opts.some(x => x.id === pick2)) pick2 = opts[0] && opts[0].id; return '<h3 class="elh">Player 2\u2019s animal</h3><div class="seg p2pick" role="group" aria-label="Player 2">' + opts.map(x => '<button data-p2="' + x.id + '" aria-pressed="' + (x.id === pick2) + '">' + esc(x.name) + '</button>').join('') + '</div>'; })() : '') +
       '<h3 class="elh">Charm</h3><div class="seg lookpick" role="group" aria-label="Charm"><button data-look="" aria-pressed="' + !lookOf(id) + '">This telling\u2019s charm</button>' + LOOKS.map(([k, n, how]) => '<button data-look="' + k + '" aria-pressed="' + (lookOf(id) === k) + '"' + (hasLook(id, k) ? '' : ' disabled title="' + how + '"') + '>' + (hasLook(id, k) ? '' : '\uD83D\uDD12 ') + n + '</button>').join('') + '</div><p class="small">' + (LOOKS.every(([k]) => hasLook(id, k)) ? 'Every charm unlocked!' : 'Locked charms: ' + LOOKS.filter(([k]) => !hasLook(id, k)).map(([, n, how]) => n + ' (' + how.toLowerCase() + ')').join('; ') + '.') + '</p>' +
@@ -607,7 +614,7 @@
     $$('#ov [data-el]').forEach(b => b.onclick = () => setEl(b.dataset.el));
     const close = () => { NARRATE.stop(); $('#ov').hidden = true; toPick(); renderPick(); };
     $('#x').onclick = close; $('#back').onclick = close;
-    $('#ov').hidden = false; paintPortraits($('#ov')); setEl(el); $('#go').focus(); const rp = () => NARRATE.say([{ key: nk(id + '-intro'), text: a.intro }]); bindNar(rp); rp();
+    $('#ov').hidden = false; paintPortraits($('#ov')); setEl(el); $('#go').focus({ preventScroll: true }); $('#ov').scrollTop = 0; { const r = $('#go').getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) { const h = $('#ov h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); } } /* opens at its title; on a small screen, where the button is further down, the title gets the focus */ const rp = () => NARRATE.say([{ key: nk(id + '-intro'), text: a.intro }]); bindNar(rp); rp();
     $('#go').onclick = () => { NARRATE.stop(); const ch = CHOICES[id]; if (ch && ch.r === 0 && ch.f === 0) choice(ch, a2 => begin(id, { [a2.flag]: true })); else begin(id, {}); };
   }
   function choice(ch, cb) {
@@ -636,7 +643,7 @@
     STORYMODE.start($('#scv'), { ask: t => { const b = $('#w-do'), had = document.activeElement === b; b.hidden = !t; if (t) { b.textContent = t; if (!document.activeElement || document.activeElement === document.body) b.focus({ preventScroll: true }); } else if (had) $('#w-pause').focus({ preventScroll: true }); }, scene: (i, n, text) => { $('#watch-text').textContent = 'Page ' + (i + 1) + ' of ' + n + '. ' + (text || ''); }, end: storyEnd });
   }
   const joinLabel = () => { const b = $('#w-join'); b.textContent = STORYMODE.join ? 'Join in: on' : 'Join in: off'; b.setAttribute('aria-pressed', STORYMODE.join); };
-  function leaveWatch() { STORYMODE.stop(); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); renderPick(); }
+  function leaveWatch() { STORYMODE.stop(); setTimeout(() => A11Y.land('#watch-btn'), 0); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); renderPick(); }
   function storyEnd() {
     $('#ov').innerHTML = '<div class="book"><h2>The end</h2><p>' + (TELL.T.id === 'cn' ? 'That is the legend of the Great Race and the twelve animals of the Chinese zodiac.' : 'That is ' + esc(theName(TELL.T)) + ' of the twelve animals.' + (TELL.T.id === 'buddha' ? '' : ' The race is told our way, and the Sources page says which parts come from the tradition.')) + '</p><p class="row"><button class="btn" id="s-play">Play the race</button> <button class="btn ghost" id="s-again">Watch again</button> <a class="btn ghost" href="#finder">Find your animal</a></p></div>';
     $('#ov').hidden = false; newCard(); $('#s-play').focus();
@@ -678,7 +685,7 @@
       $('#ov').hidden = false; paintPortraits($('#ov'));
       $$('#ov [data-r]').forEach(b => b.onclick = () => { const id = b.dataset.r, k = relayTeam.indexOf(id); if (k >= 0) relayTeam.splice(k, 1); else if (relayTeam.length < 3) relayTeam.push(id); draw(id); });
       $('#relay-go').onclick = () => startAlt({ id: relayTeam[0], team: relayTeam.slice(), els: Object.fromEntries(relayTeam.map(i => [i, elOf(i)])) });
-      $('#relay-x').onclick = () => { $('#ov').hidden = true; };
+      $('#relay-x').onclick = () => { $('#ov').hidden = true; A11Y.land('.ways [href="#relay"]'); };
       const f = focusId ? $('#ov [data-r="' + focusId + '"]') : $('#ov [data-r]'); f && f.focus();
     };
     draw();
@@ -690,12 +697,13 @@
     const tr = prog.trials || {};
     $('#ov').innerHTML = '<div class="book wide"><h2>Time trials</h2><p>Race one stage on your own, against the clock and your own ghost. Your best run on each stage becomes the ghost to beat.</p>' +
       '<p><label>Animal <select id="tr-who">' + list.map(a => '<option value="' + a.id + '"' + (a.id === who ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select></label></p>' +
-      '<div class="trial-list">' + REGIONS.map((r, i) => { const b = tr[trialKey(i, who)]; return '<button class="trial" data-t="' + i + '"><span class="kicker">Stage ' + (i + 1) + '</span><b>' + esc(r.name) + '</b><span class="small">' + esc(r.place) + '</span><span class="tr-best">' + (b ? 'Best ' + fmtT(b) : 'No time yet') + '</span></button>'; }).join('') + '</div>' +
+      '<div class="trial-list">' + stages() + '</div>' +
       '<p class="row"><button class="btn ghost" id="tr-x">Back</button></p></div>';
+    function stages() { return REGIONS.map((r, i) => { const b = tr[trialKey(i, who)]; return '<button class="trial" data-t="' + i + '"><span class="kicker">Stage ' + (i + 1) + '</span><b>' + esc(r.name) + '</b><span class="small">' + esc(r.place) + '</span><span class="tr-best">' + (b ? 'Best ' + fmtT(b) : 'No time yet') + '</span></button>'; }).join(''); }
     $('#ov').hidden = false;
-    $('#tr-who').onchange = e => openTrials(e.target.value);
-    $$('#ov [data-t]').forEach(b => b.onclick = () => startAlt({ id: who, trial: +b.dataset.t }));
-    $('#tr-x').onclick = () => { $('#ov').hidden = true; };
+    $('#tr-who').onchange = e => { who = e.target.value; $('#ov .trial-list').innerHTML = stages(); }; // only the times change, so the arrow keys keep working in the menu
+    $('#ov .trial-list').onclick = e => { const b = e.target.closest('[data-t]'); if (b) startAlt({ id: who, trial: +b.dataset.t }); };
+    $('#tr-x').onclick = () => { $('#ov').hidden = true; A11Y.land('.ways [href="#trials"]'); };
     $('#ov [data-t]').focus();
   }
   // A treasure card found in a time trial or a relay goes into the sticker book too.
@@ -729,11 +737,11 @@
     const a = byId(s.runner || pick); if (s.relay) $('#pw-name').textContent = a.abN;
     const where = s.n === 1 ? '' : '<p class="small">You are <b>' + GAME.ord(s.rank) + '</b> of ' + s.of + '.' + (s.mode === 'legend' ? ' The legend says you finish <b>' + GAME.ord(s.fate) + '</b>.' : '') + (s.regroup ? ' Easy race: everyone lines up together again for this stage.' : '') + '</p>';
     $('#ov').innerHTML = '<div class="book wide stagebook"><canvas class="scene" data-scene="' + s.id + '" data-a="' + (s.runner || pick) + '" aria-hidden="true"></canvas>' +
-      '<p class="kicker">' + (s.trial ? 'Time trial' : 'Stage ' + s.n + ' of ' + s.total) + ' · ' + esc(s.place) + (s.relay ? ' · Runner: the ' + esc(a.name) : '') + '</p><h2>' + esc(s.name) + '</h2><p class="lead">' + esc(s.text) + '</p><p class="tip">' + esc(s.hint) + '</p>' + where + pn + skip +
-      '<p class="row"><button class="btn" id="cont">' + (s.n === 1 ? 'Start the race' : 'Continue the race') + '</button> ' + narBtn() + '</p></div>';
+      '<p class="kicker">' + (s.trial ? 'Time trial' : 'Stage ' + s.n + ' of ' + s.total) + ' · ' + esc(s.place) + (s.relay ? ' · Runner: the ' + esc(a.name) : '') + '</p><h2>' + esc(s.name) + '</h2><p class="lead" id="ov-d">' + esc(s.text) + '</p><p class="tip">' + esc(s.hint) + '</p>' + where + pn + skip +
+      '<p class="row"><button class="btn" id="cont"' + (s.n === 1 || s.trial ? ' aria-describedby="ov-d"' : '') + '>' + (s.n === 1 ? 'Start the race' : 'Continue the race') + '</button> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; newCard(); paintScenes($('#ov')); $('#cont').focus();
     const rp = () => NARRATE.say([{ key: s.key, text: s.text }]); bindNar(rp); rp();
-    $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; wake(); GAME.resume(); $('#cv').focus({ preventScroll: true }); };
+    $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; wake(); GAME.resume(); }; // the focus goes back to the race below, where the window closes
   }
   let lastP = -1;
   function meter(f, riding) { const v = runner() + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(runner()).abN; }
@@ -762,7 +770,7 @@
     const twoLine = r.p2 ? '<p class="unlock">Player 1 (' + esc(a.name) + ') came ' + GAME.ord(r.place) + ', Player 2 (' + esc(byId(r.p2.id).name) + ') came ' + GAME.ord(r.p2.place) + '. ' + (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') + '</p><p class="small">Player 2 found ' + r.p2.got + ' of ' + r.nItems + ' gifts and cards.</p>' : '';
     const cmp = chaseLine ? chaseLine : idleLine ? idleLine : fateLine || r.id === 'cat' ? fateLine : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
     $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>' + (r.p2 ? (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') : TELL.T.chase ? (r.caught ? 'You caught the Rat!' : 'The Rat got away!') : 'You came ' + GAME.ord(r.place) + '!') + '</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' ' + esc(TELL.T.envName ? TELL.T.envName : 'red envelopes') + ' · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
-      '<p><b>' + cmp + '</b></p>' + twoLine + gatherLine + (newBest ? '<p class="unlock">New best time! ' + GAME.fmt(r.time) + ' (was ' + GAME.fmt(prevBest) + '). Your ghost will race it next time.</p>' : hadGhost ? '<p class="small">Your best on this course: ' + GAME.fmt(ghosts[ghostKey(r.id)].t) + '</p>' : '<p class="small">Next time, your ghost from this run will race with you.</p>') + (newCustom || newCards.length ? '<p class="unlock">New sticker' + (newCards.length + (newCustom ? 1 : 0) > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + [...newCards.map(id => esc(regById(id).name)), ...(newCustom ? [esc(newCustom[0])] : [])].join(', ') + '</p>' : '') + (newLooks.length ? '<p class="unlock">New charm for the ' + esc(a.name) + ': ' + newLooks.join(', ') + '! Choose it before your next race.</p>' : '') + '<div class="starrow">' + STAR.map(([m, t]) => '<span class="' + (won & m ? 'on' : '') + (newStars & m ? ' new' : '') + '">\u2605 ' + starText(r.id, m, t) + (newStars & m ? ' <b>New!</b>' : '') + '</span>').join('') + '</div>' + (r.allItems ? '' : '<p class="small">Gifts and cards: ' + r.got + ' of ' + r.nItems + '</p>') + '<p>' + esc(a.end) + '</p>' + lines +
+      '<p><b>' + cmp + '</b></p>' + twoLine + gatherLine + (newBest ? '<p class="unlock">New best time! ' + GAME.fmt(r.time) + ' (was ' + GAME.fmt(prevBest) + '). Your ghost will race it next time.</p>' : hadGhost ? '<p class="small">Your best on this course: ' + GAME.fmt(ghosts[ghostKey(r.id)].t) + '</p>' : '<p class="small">Next time, your ghost from this run will race with you.</p>') + (newCustom || newCards.length ? '<p class="unlock">New sticker' + (newCards.length + (newCustom ? 1 : 0) > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + [...newCards.map(id => esc(regById(id).name)), ...(newCustom ? [esc(newCustom[0])] : [])].join(', ') + '</p>' : '') + (newLooks.length ? '<p class="unlock">New charm for the ' + esc(a.name) + ': ' + newLooks.join(', ') + '! Choose it before your next race.</p>' : '') + '<div class="starrow">' + STAR.map(([m, t]) => '<span class="' + (won & m ? 'on' : '') + (newStars & m ? ' new' : '') + '"><i aria-hidden="true">' + ((won | oldStars) & m ? '\u2605' : '\u2606') + '</i> ' + starText(r.id, m, t) + ' <em>' + ((won | oldStars) & m ? 'earned' : 'not yet') + '</em>' + (newStars & m ? ' <b>New!</b>' : '') + '</span>').join('') + '</div>' + (r.allItems ? '' : '<p class="small">Gifts and cards: ' + r.got + ' of ' + r.nItems + '</p>') + '<p>' + esc(a.end) + '</p>' + lines +
       (r.id === 'rat' && TELL.T.catBonus && !wasCat ? '<p class="unlock">You unlocked a bonus chapter: the Cat\u2019s story!</p>' : '') +
       (r.cards.length ? '<p class="small">Treasure cards: ' + r.cards.map(id => '<a href="#' + id + '">' + esc(regById(id).name) + '</a>').join(', ') + '</p>' : '') +
       '</div><ol class="rank">' + r.all.map(e => '<li' + (e.you || e.p2 ? ' class="you"' : e.asleep ? ' class="zz"' : '') + '><b>' + byId(e.id).name + '</b> ' + byId(e.id).han + (e.you ? (r.p2 ? ' (Player 1)' : ' (you)') : e.p2 ? ' (Player 2)' : '') + '<span>' + (e.asleep ? (byId(e.id).outLabel || 'Fell asleep') : GAME.fmt(e.t)) + '</span></li>').join('') + '</ol></div>' +
@@ -830,7 +838,7 @@
   // Enter or Space on a focused button, a switch, a screen reader or voice control sends a click with no pointer (detail 0).
   for (const [id, fn] of [['#jump', 'jump'], ['#pw', 'power'], ['#sp', 'sprint']]) $(id).addEventListener('click', e => { if (e.detail === 0) { if (paused) { paused = false; GAME.pause(false); } else GAME[fn](); } });
   $('#cv').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
-  $('#quit').addEventListener('click', () => { if (TELL.isCustom) { GAME.stop(); $('#ov').hidden = true; location.hash = 'custom'; return; } GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); });
+  $('#quit').addEventListener('click', () => { if (TELL.isCustom) { GAME.stop(); $('#ov').hidden = true; location.hash = 'custom'; return; } GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); A11Y.land('#ch-' + pick, '#v-play h1'); });
   const mute = $('#mute'); const setM = () => { mute.textContent = AUDIO.muted ? 'Sound off' : 'Sound on'; mute.setAttribute('aria-pressed', !AUDIO.muted); };
   mute.addEventListener('click', () => { AUDIO.setMuted(!AUDIO.muted); setM(); }); setM();
   addEventListener('keydown', e => {
@@ -839,6 +847,7 @@
     if (e.key === 'Escape' && !$('#ov').hidden) { const x = $('#relay-x') || $('#tr-x') || $('#tr-done') || $('#rl-done') || $('#other'); if (x && $('#ov').contains(x)) x.click(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser and screen-reader shortcuts (Ctrl+F, Ctrl+D...) alone
     if (!GAME.state || $('#stage').hidden || !$('#ov').hidden) return;
+    if (A11Y.get('noKeys') && /^Key[A-Z]$/.test(e.code)) return; // letter keys turned off in the Accessibility panel
     if (['Space', 'Enter'].includes(e.code) && e.target.closest && e.target.closest('button, a, input, select')) return; // let keyboard users press Leave race and Sound
     if (paused && /^(Tab|Shift|Control|Alt|Meta|CapsLock|Insert|F\d+)$/.test(e.key)) return; // moving to a button, or a screen reader's own key, does not end the pause
     if (paused && e.code !== 'KeyP' && e.code !== 'Escape') { paused = false; GAME.pause(false); return; } // any key resumes a paused race
@@ -856,7 +865,8 @@
     }
     if (e.code === 'KeyP' || e.code === 'Escape') { paused = !paused; GAME.pause(paused); }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && GAME.state && !GAME.state.done) { paused = true; GAME.pause(true); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && GAME.state && !GAME.state.done) { paused = true; GAME.pause(true); } else if (paused) GAME.pause(true); }); // back again: say once more that the race is paused
+  addEventListener('a11y:close', () => { if (paused) setTimeout(() => paused && GAME.pause(true), 300); });
   // tapping the race canvas resumes a paused race (phones have no P key)
   document.addEventListener('pointerdown', e => { if (paused && GAME.state && e.target.closest && e.target.closest('#stage canvas')) { paused = false; GAME.pause(false); } });
   addEventListener('pointerdown', () => AUDIO.init(), { once: true });
@@ -869,11 +879,12 @@
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-cards')) setCards(e.target.checked); });
   document.addEventListener('click', e => { if (e.target.id === 'cards-off') { setCards(false); const c = $('#cont'); c && c.click(); } });
   // The pop-up window behaves as a dialog: focus moves into it, Tab stays inside it, and focus returns when it closes.
-  { const ov = $('#ov'); let back = null;
+  { const ov = $('#ov'); let back = null, at = '', wasOpen = false;
+    document.addEventListener('focusin', e => { if (!e.target.closest('#ov, dialog, #save-note')) { back = e.target; at = A11Y.address(back); } }); // where the keyboard was before the window opened
     new MutationObserver(() => {
-      if (!ov.hidden) { if (!ov.contains(document.activeElement)) back = document.activeElement; const h = ov.querySelector('h2'); ov.setAttribute('aria-label', h ? L10N.read(h) : 'Game window');
+      if (!ov.hidden) { wasOpen = true; const h = ov.querySelector('h2'); ov.querySelector('#ov-d') ? ov.setAttribute('aria-describedby', 'ov-d') : ov.removeAttribute('aria-describedby'); ov.setAttribute('aria-label', h ? L10N.read(h) : 'Game window');
         setTimeout(() => { const f = ov.querySelector('#go, #cont, #again, [data-i]') || ov.querySelector('button:not([disabled]):not(#cards-off), a[href]'); if (f && !ov.contains(document.activeElement)) f.focus({ preventScroll: true }); }, 30); }
-      else if (back && document.contains(back) && !(GAME.state && !GAME.state.done && !$('#stage').hidden)) { try { back.focus({ preventScroll: true }); } catch (e) {} back = null; }
+      else if (wasOpen) { wasOpen = false; if (GAME.state && !GAME.state.done && !$('#stage').hidden) A11Y.land(back, '#cv'); else A11Y.land('#ch-' + pick, back, at, 'main > section:not([hidden]) h1'); } // closed: to the race, the animal, or where it was before
     }).observe(ov, { attributes: true, attributeFilter: ['hidden'], childList: true });
     const note = $('#save-note'); [ov, note].forEach(x => x.addEventListener('keydown', e => { if (e.key !== 'Tab' || ov.hidden) return; const f = [...ov.querySelectorAll('button:not([disabled]), a[href], input, select, textarea'), ...note.querySelectorAll('a, button')].filter(x => x.offsetParent !== null || note.contains(x)); if (!f.length) return;
       const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
