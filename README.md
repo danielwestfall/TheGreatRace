@@ -34,7 +34,7 @@ python3 -m http.server
 
 ## Tellings
 
-All eleven tellings are playable, each with its own animals, stages, story mode and new-year date: Chinese, Vietnamese, Korean, Japanese, Thai, Lanna, Tibetan (Losar by the Phugpa calendar), Mongolian (Tsagaan Sar by the Mongolian calendar), Kazakh, Tamu (Gurung) and the Buddha's gathering. See docs/TELLINGS_PLAN.md for sources and what still needs checking.
+Eight tellings can be played, each with its own animals, stages, story mode and new-year date: Chinese, Vietnamese, Korean, Japanese, Thai, Lanna, Tibetan (Losar by the Phugpa calendar), Mongolian (Tsagaan Sar by the Mongolian calendar), Kazakh, Tamu (Gurung) and the Buddha's gathering. See docs/TELLINGS_PLAN.md for sources and what still needs checking.
 
 
 ## Art, music, sound and narration

@@ -331,7 +331,7 @@ const STORYMODE = (() => {
       text: 'To thank the twelve animals for coming, the Buddha named a year after each one, in the order they arrived: Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, {N}, Monkey, Rooster, Dog and Pig.',
       cast: BD12.map((id, i) => ({ id, n: [0, i + 1], k: [[0, .05 + i * .08]], y: id === 'dragon' ? 'air' : '' })) },
     { bg: 'bdLumbini', ch: 'Other tellings', cam: [60, 120],
-      text: 'Other tellings say the animals were invited to the Buddha\u2019s birthday, or to a New Year feast. In every version, only twelve came, and each was given a year.' }
+      text: 'Other tellings say the animals were invited to the Buddha\u2019s birthday, or to a New Year feast. In the versions we know, only twelve came, and each was given a year.' }
   ];
   // The Dai telling: the Water-Splashing Festival. No Dai race legend was found; the pages say so.
   const DAI12 = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'elephant'];
@@ -386,7 +386,7 @@ const STORYMODE = (() => {
       text: 'But the clever Mouse had climbed right up onto the Camel\u2019s head. The very first ray of sunlight reached it before anyone else. "I see the sun!" squeaked the Mouse. The Mouse was first!',
       cast: [{ id: 'camel', k: [[0, .46]], say: [.75, 'What?!'] }, { id: 'rat', ride: 'camel', until: .3, y: 'leap', k: [[.3, .5], [.6, .64]], say: [.35, 'I see the sun!'], n: [.6, 1] }] },
     { bg: 'kzRidge', ch: 'One by one', sun: .82, cam: [80, 120],
-      text: 'Then, one by one, the others saw the sun: the Cow, the Snow Leopard, the Hare, the Snail, the Snake, the Horse, the Sheep, the Monkey, the Hen, the Dog and the Boar.',
+      text: 'In our story, the others then saw the sun one by one: the Cow, the Snow Leopard, the Hare, the Snail, the Snake, the Horse, the Sheep, the Monkey, the Hen, the Dog and the Boar.',
       cast: KZ12.slice(1).map((id, i) => ({ id, y: id === 'rabbit' ? 'hop' : '', k: [[i * .05, -.15], [.4 + i * .05, .7 - i * .055]] })) },
     { bg: 'kzRidge', ch: 'The twelve years', sun: .5, cam: [120, 120], recap: 1,
       text: 'So the twelve animals each gave their name to a year of the mushel, the 12-year cycle: Mouse, Cow, Snow Leopard, Hare, Snail, Snake, Horse, Sheep, Monkey, Hen, Dog and Boar.',

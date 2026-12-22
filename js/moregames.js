@@ -186,7 +186,7 @@
     { id: 'spot', group: 'more', name: 'Spot the difference', han: '找不同', from: 'Compare the tellings', pic: 'vcat', unit: ' tellings compared',
       blurb: 'Line up two tellings side by side and find every animal that changes.',
       about: ['The twelve-year cycle is shared across much of Asia, but some places have their own animals: the Cat in Vietnam, the Snow leopard and the Snail in Kazakhstan, the Naga in Thailand, the Elephant in Lanna and Dai calendars, and more.', 'Some changes are really one animal named two ways. The Chinese character 羊 (yáng) can mean goat or sheep, and 鼠 (shǔ) rat or mouse, so tellings translate them differently.'],
-      ours: 'The lineups come from this site\u2019s tellings pages, which list their own sources. The Chinese telling is used as the one to compare with only because it is the best known; it is not the original.', src: [] }
+      ours: 'The lineups come from this site\u2019s tellings pages, which list their own sources. The Chinese telling is used as the one to compare with only because it is the best known. No telling here is the right one or the wrong one.', src: [] }
   ];
   const ST = c => c;
   const TUTS = {

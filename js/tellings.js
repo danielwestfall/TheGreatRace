@@ -71,7 +71,7 @@ const VN_STORY = {
     buffalo: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
     vcat: 'This is your moment! Other cats would turn back, but you dive in and swim with all your might.',
     tiger: 'You are strong, but the current is stronger. Swim with all your might!',
-    goat: 'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft!',
+    goat: 'You do not like getting wet. Luckily, the Rooster has found a raft, and the Monkey is clearing the way!',
     dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
   'vn-hagiang': { all: 'On the far bank, the trail climbs the Đồng Văn karst plateau, where the road twists along the edge of deep gorges. Mind the gaps!',
     horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. It has no idea you are there. Shh!' },
@@ -116,10 +116,13 @@ const JP_ANIMALS = CN.animals.map(a => {
     end: 'In the Japanese legend, the Wild Boar charged in twelfth.' }));
   if (a.id === 'snake') return clone(a, Object.assign(base, { ab: 'swim', abN: 'Slither', abD: 'Slither through the water at top speed.', legend: 'The Snake slithered quietly along all night and came sixth.', other: 'In the Chinese telling the Snake hides on the Horse\u2019s hoof.', intro: 'You have no legs, but you are quick and quiet. Slither along, and do not let the others leave you behind!', end: 'In the Japanese legend, the Snake came sixth.' }));
   if (a.id === 'horse') return clone(a, Object.assign(base, { legend: 'The Horse galloped hard and came seventh.', other: 'In the Chinese telling a Snake hides on the Horse\u2019s hoof.', intro: 'You are the fastest runner on land. The god\u2019s hall is far, but you love to gallop!', end: 'In the Japanese legend, the Horse came seventh.' }));
-  if (a.id === 'monkey') return clone(a, Object.assign(base, { legend: 'The Monkey and the Dog quarrelled all the way to the god\u2019s hall, so the Rooster walked between them to keep the peace. That is why the Monkey, the Rooster and the Dog come ninth, tenth and eleventh.' }));
-  if (a.id === 'rooster') return clone(a, Object.assign(base, { legend: 'The Rooster walked between the quarrelling Monkey and Dog to keep them apart, and came tenth.' }));
+  if (a.id === 'monkey') return clone(a, Object.assign(base, { legend: 'The Monkey and the Dog quarrelled all the way to the god\u2019s hall, so the Rooster walked between them to keep the peace. That is why the Monkey, the Rooster and the Dog come ninth, tenth and eleventh.', end: 'In the Japanese legend, the Monkey came ninth.' }));
+  if (a.id === 'rooster') return clone(a, Object.assign(base, { legend: 'The Rooster walked between the quarrelling Monkey and Dog to keep them apart, and came tenth.', end: 'In the Japanese legend, the Rooster came tenth.' }));
   if (a.id === 'dog') return clone(a, Object.assign(base, { legend: 'The Dog quarrelled with the Monkey all the way, with the Rooster walking between them, and came eleventh.',
-    fact: 'In Japanese, people who never get along are said to be "like the dog and the monkey" (ken\u2019en no naka).' }));
+    fact: 'In Japanese, people who never get along are said to be "like the dog and the monkey" (ken\u2019en no naka).', end: 'In the Japanese legend, the Dog came eleventh.' }));
+  if (a.id === 'tiger') return clone(a, Object.assign(base, { legend: 'In our story the Tiger padded quietly through the dark. It was third to greet the god.', other: 'In the Chinese telling the Tiger fights a strong river current.', intro: 'You are the strongest animal in the race. The god\u2019s hall is far away, so you set off before dawn.', end: 'In the Japanese legend, the Tiger came third.' }));
+  if (a.id === 'rabbit') return clone(a, Object.assign(base, { legend: 'In our story the Rabbit hopped along through the night. It was fourth to greet the god.', other: 'In the Chinese telling the Rabbit crosses a river on stepping stones.', intro: 'You can hop higher than anyone. In our game there is a river on the way, with stones to hop on...', end: 'In the Japanese legend, the Rabbit came fourth.' }));
+  if (a.id === 'dragon') return clone(a, Object.assign(base, { legend: 'In our story the Dragon flew over the mountains. It was fifth to greet the god.', other: 'In the Chinese telling the Dragon stops to make rain for the farmers.', intro: 'You can fly, and the god\u2019s hall is high in the clouds. But in our game the rice fields below are dry...', end: 'In the Japanese legend, the Dragon came fifth.' }));
   return clone(a, base);
 });
 const JP_REGIONS = [
@@ -148,7 +151,7 @@ const JP_STORY = {
     rat: 'You are riding quietly on the Ox\u2019s back. The Ox has no idea you are there. Shh!',
     boar: 'You charge straight ahead. Turning is for other animals!' },
   'jp-bamboo': { all: 'The path winds through the bamboo grove of Arashiyama. The tall stalks creak and rustle in the wind.' },
-  'jp-river': { all: 'The Katsura River flows under the long wooden Togetsukyō bridge. The fastest way is straight across the water!',
+  'jp-river': { all: 'The Katsura River flows under the long Togetsukyō bridge, with its wooden railings. The fastest way is straight across the water!',
     tiger: 'You are strong, but the current is stronger. Swim with all your might!' },
   'jp-alps': { all: 'The path climbs into the snowy Japanese Alps. Somewhere below, snow monkeys are warming up in the hot springs. Mind the gaps!',
     monkey: 'The Dog keeps arguing with you! Luckily the Rooster walks between you.', dog: 'The Monkey keeps arguing with you! Luckily the Rooster walks between you.', rooster: 'The Monkey and the Dog will not stop quarrelling, so you walk between them to keep the peace.' },
@@ -217,7 +220,7 @@ const KO_STORY = {
   'ko-han': { all: 'Now comes the hardest part: the wide Han River. Every animal must find its own way across.',
     rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will carry you?', ox: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
     tiger: 'You are strong, but the current is stronger. Swim with all your might!', rabbit: 'You cannot swim! Hop from stone to stone and log to log.',
-    sheep: 'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft!', dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
+    sheep: 'You do not like getting wet. Luckily, the Rooster has found a raft, and the Monkey is clearing the way!', dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
   'ko-seorak': { all: 'Across the river, the trail climbs the granite peaks of Seoraksan, bright with autumn maples. Mind the gaps!',
     horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. It has no idea you are there. Shh!' },
   'ko-hanok': { all: 'The race rushes through a hanok village, past curved tiled roofs and courtyards full of onggi jars. The palace is close!',
@@ -239,8 +242,8 @@ const KZ_ANIMALS = CN.animals.map((a, i) => {
   const [kk, lat] = KZ_NAMES[a.id], base = { han: kk, py: lat, friends: a.friends.map(f => KZ_SWAP[f] || f),
     intro: 'The animals have agreed: whoever sees the sunrise first will begin the count of years. In our game, they race east across Kazakhstan to the ridge where the sun comes up!' };
   const mk = o => { const nm = o.name || a.name, d = Object.assign({}, base);
-    if (!Object.getOwnPropertyDescriptor(o, 'legend')) d.legend = 'The ' + nm + ' was ' + KZ_SEEN[i] + ' to see the sun rise.';
-    if (!Object.getOwnPropertyDescriptor(o, 'end')) d.end = 'In the Kazakh legend, the ' + nm + ' saw the sun ' + KZ_SEEN[i] + '.';
+    if (!Object.getOwnPropertyDescriptor(o, 'legend')) d.legend = 'The legend says only that the Mouse saw the sun first and the others saw it after. In the count of years, the ' + nm + ' is ' + KZ_SEEN[i] + '.';
+    if (!Object.getOwnPropertyDescriptor(o, 'end')) d.end = 'In the Kazakh count of years, the ' + nm + ' is ' + KZ_SEEN[i] + '.';
     return clone(a, Object.assign(d, o)); };
   if (a.id === 'rat') return mk({ name: 'Mouse', abT: 'camel', abN: 'Climb aboard', abD: 'Press the power button when the Camel is close to climb up onto it.',
     legend: 'The animals agreed that whoever saw the sunrise first would begin the count of years. The clever Mouse climbed up the tall Camel and stood on its head, and saw the first rays of the sun before anyone else.',
@@ -263,7 +266,7 @@ const KZ_ANIMALS = CN.animals.map((a, i) => {
   if (a.id === 'horse') return mk({ other: 'In the Chinese telling, a Snake hides on the Horse\u2019s hoof and gives it a fright.',
     fact: 'The horse is at the heart of Kazakh life. Some of the earliest signs of people keeping horses, about 5,500 years ago, come from the Botai culture of northern Kazakhstan, though today\u2019s horses descend from a different line.' });
   if (a.id === 'goat') return mk({ id: 'sheep', name: 'Sheep', ab: 'charge', abN: 'Steady trot', abD: 'Trot steadily ahead at extra speed.',
-    get legend() { return 'The Sheep was eighth to see the sun rise.'; }, get end() { return 'In the Kazakh legend, the Sheep saw the sun eighth.'; },
+    get legend() { return 'The legend says only that the Mouse saw the sun first and the others saw it after. In the count of years, the Sheep is eighth.'; }, get end() { return 'In the Kazakh count of years, the Sheep is eighth.'; },
     other: 'In the Chinese telling the same character can mean a goat, sheep or ram. In Kazakhstan it is the Sheep (qoy).',
     get fact() { return 'The qoshqar m\u00fcyiz, or ram\u2019s horn, is one of the best-loved patterns on Kazakh felt rugs and carpets.'; } });
   if (a.id === 'monkey') return mk({ other: 'Monkeys do not live wild in Kazakhstan. The Monkey, meshin, is one of the animals the cycle shares with the Chinese zodiac.', fact: 'Meshin means monkey.' });
@@ -319,7 +322,7 @@ const KZ_CHOICES = {};
 // (the Jade Emperor), but the Thai cycle has its own year names and puts the Naga in the Dragon's place.
 const TH_NAMES = { rat: ['ชวด', 'Chuat'], ox: ['ฉลู', 'Chalu'], tiger: ['ขาล', 'Khan'], rabbit: ['เถาะ', 'Tho'], dragon: ['มะโรง', 'Marong'], snake: ['มะเส็ง', 'Maseng'],
   horse: ['มะเมีย', 'Mamia'], goat: ['มะแม', 'Mamae'], monkey: ['วอก', 'Wok'], rooster: ['ระกา', 'Raka'], dog: ['จอ', 'Cho'], pig: ['กุน', 'Kun'] };
-const TH_TXT = [[/the Jade Emperor, ruler of heaven/g, 'Ngek Sian Hongte, the Jade Emperor, ruler of heaven'], [/through the rice terraces of Yunnan/g, 'through the rice fields of the central plains'],
+const TH_TXT = [[/^The Jade Emperor has called a Great Race\. The first twelve animals to reach his palace will each give their name to a year\. /, 'In our game the race ends at a golden hall in the clouds. '], [/the Jade Emperor, ruler of heaven/g, 'Ngek Sian Hongte, the Jade Emperor, ruler of heaven'], [/through the rice terraces of Yunnan/g, 'through the rice fields of the central plains'],
   [/In the misty bamboo forests of Sichuan/g, 'In the teak forests of the north'], [/Dumplings!/g, 'Sticky rice and mango!'], [/steaming dumplings/g, 'cooking sticky rice and mango'], [/Yum, dumplings!/g, 'Yum, sticky rice!'], [/dumplings/g, 'sticky rice'],
   [/Over the misty peaks of Huangshan/g, 'Over the misty peaks of Doi Inthanon'], [/Across the snowy Great Wall raced the animals/g, 'Through the old city of Sukhothai raced the animals'],
   [/The Dragon could have flown straight to the palace\./g, 'The Naga could have swum straight up the river to the palace.'], [/A kind puff of breath from the Dragon blew the log/g, 'A kind wave from the Naga pushed the log'],
@@ -344,7 +347,7 @@ const TH_ANIMALS = CN.animals.map(a => {
     other: 'In the Chinese telling: ' + a.other.replace(/^./, m => m.toLowerCase()) };
   if (a.id === 'rat') base.other = 'In the Chinese telling the Rat also tricks the Cat out of the race.';
   if (a.id === 'goat') return clone(a, Object.assign(base, { name: 'Goat', legend: 'The Goat, the Monkey and the Rooster found a raft and crossed the river together. The Goat came eighth.', end: 'In the legend, the Goat came eighth after crossing the river on a raft with friends.',
-    other: 'In China the same character can mean a goat, a sheep or a ram. In Thailand the eighth animal is the Goat.', intro: 'The river is wide and you do not like getting wet. Luckily, you have friends, and the Monkey has spotted a pile of logs...' }));
+    other: 'In China the same character can mean a goat, a sheep or a ram. In Thailand the eighth animal is the Goat.', intro: 'The river is wide and you do not like getting wet. Luckily, you have friends, and the Rooster has found a raft...' }));
   if (a.id === 'dragon') return clone(a, Object.assign(base, { id: 'naga', name: 'Naga', traits: ['Generous', 'Powerful', 'Protective'], water: 1.2, ab: 'swim', abN: 'Serpent of the waters', abD: 'You are at home in water. Your power is a fast, powerful swim.',
     legend: 'Everyone expected the Naga, a great serpent of the waters, to win. But it stopped to bring rain to a village whose rice was dying, then pushed the Rabbit\u2019s log to shore with a wave. It came fifth.',
     other: 'In the Chinese telling the fifth animal is the Dragon. In Thailand the fifth year, Marong, is the year of the big snake, shown as a Naga.',
@@ -370,23 +373,23 @@ const TH_REGIONS = [
     about: 'Old brick chedis shaped like lotus buds rise beside ponds of lotus flowers in the ruins of Sukhothai.' },
   { id: 'th-hall', mech: 'palace', bg: 'thHall', name: 'The golden hall in the clouds', place: 'In the clouds above Bangkok', len: 2200,
     fact: 'Thai temple roofs rise in steep tiers, with golden chofa finials curling up from the peak like birds\u2019 heads.',
-    about: 'In Thailand the Jade Emperor is called Ngek Sian Hongte. In this telling his golden hall, with a Thai roof, floats in the clouds.' }
+    about: 'In our game a golden hall with a Thai roof floats in the clouds at the end of the course.' }
 ];
 const TH_STORY = {
-  'th-plains': { all: 'At dawn Ngek Sian Hongte, the Jade Emperor, called out: the first twelve animals to reach his golden hall will each give their name to a year. Off they went across the rice fields!',
+  'th-plains': { all: 'In our game the race starts at dawn, and ends at a golden hall in the clouds. Off go the animals, across the rice fields!',
     rat: 'You are the smallest animal in the race, but also the cleverest. The Ox is big and strong. Stay close to it.', ox: 'You are slow, but you never give up. You set off before sunrise.',
     naga: 'You could swim straight up the river to the hall. But the farmers\u2019 rice fields are cracked and dry...' },
   'th-teak': { all: 'The path winds through a tall teak forest, where elephants are hauling logs.', pig: 'Mmm, what is that smell? Someone is cooking sticky rice and mango. Your tummy rumbles.' },
   'th-river': { all: 'Now comes the hardest part: the wide Chao Phraya River, busy with long-tail boats. Every animal must find its own way across.',
     rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will carry you?', ox: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
     tiger: 'You are strong, but the current is stronger. Swim with all your might!', rabbit: 'Rabbits cannot swim! Hop from stone to stone and log to log.',
-    naga: 'This is your river! But the little Rabbit is clinging to a log. One wave from you could push it safely to shore.', goat: 'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft!',
+    naga: 'This is your river! But the little Rabbit is clinging to a log. One wave from you could push it safely to shore.', goat: 'You do not like getting wet. Luckily, the Rooster has found a raft, and the Monkey is clearing the way!',
     dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
   'th-doi': { all: 'Across the river, the trail climbs the misty slopes of Doi Inthanon, high above the clouds. Mind the gaps!',
     horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. It has no idea you are there. Shh!' },
   'th-sukhothai': { all: 'The race rushes through the old city of Sukhothai, past lotus-bud chedis and ponds full of lotus flowers. The golden hall is close!',
     pig: 'You are so full of sticky rice. Maybe just a little nap? No! Keep going!' },
-  'th-hall': { all: 'The golden hall of Ngek Sian Hongte floats in the clouds. One last dash! Who will reach it first?',
+  'th-hall': { all: 'The golden hall floats in the clouds. One last dash! Who will reach it first?',
     rat: 'The Ox is almost at the hall. Leap off and dash for the finish!', snake: 'The hall is right ahead. Uncoil and surprise the Horse!' }
 };
 const TH_MOMENTS = Object.fromEntries(Object.entries(CN.moments).map(([k, v]) => [k === 'dragon' ? 'naga' : k, k === 'dragon' ? [{ r: 0, f: .45, dur: 4, say: 'Rain for the farmers!' }, { r: 2, f: .7, dur: 0, say: 'A wave for Rabbit!' }] : v.map(m => Object.assign({}, m, { say: m.say === 'Dumplings!' ? 'Sticky rice!' : m.say }))]));
@@ -430,10 +433,10 @@ const LN_REGIONS = [
     about: 'Lanna temples have low, sweeping roofs in layers, carved gables and gilded doors. Wat Phra Sing, in the old city, is the birth-year temple for the Naga.' },
   { id: 'ln-hall', mech: 'palace', bg: 'thHall', name: 'The golden hall in the clouds', place: 'Above Doi Tung, Chiang Rai', len: 2200,
     fact: 'Phra That Doi Tung, on a mountain in Chiang Rai, is the birth-year temple for the twelfth year: the Pig, or in Lanna, the Elephant.',
-    about: 'In this telling Ngek Sian Hongte\u2019s golden hall floats in the clouds above the mountains of the far north.' }
+    about: 'In our game a golden hall floats in the clouds above the mountains of the far north.' }
 ];
 const LN_STORY = {
-  'ln-fields': { all: 'At dawn Ngek Sian Hongte, the Jade Emperor, called out: the first twelve animals to reach his golden hall will each give their name to a year. Off they went across the rice fields of the Chiang Mai valley!',
+  'ln-fields': { all: 'In our game the race starts at dawn, and ends at a golden hall in the clouds. Off go the animals, across the rice fields of the Chiang Mai valley!',
     rat: TH_STORY['th-plains'].rat, ox: TH_STORY['th-plains'].ox, naga: TH_STORY['th-plains'].naga, elephant: 'You are big and strong, and in no hurry. Your long legs carry you along.' },
   'ln-forest': { all: 'The path winds through the misty hill forests of Chiang Rai, where elephants once carried teak logs.' },
   'ln-mekong': { all: 'Now comes the hardest part: the wide Mekong River. Every animal must find its own way across.',
@@ -683,7 +686,7 @@ const BD_ANIMALS = CN.animals.map((a, i) => {
     end: 'In this telling, the ' + nm + ' was ' + BD_SEEN[i] + ' to come and say goodbye.',
     intro: 'The Buddha has sent a message to all the animals: come and say goodbye. Only a few have set out. In our game, the twelve hurry across India to the grove of sal trees at Kushinagar.',
     other: 'In the Chinese telling the Jade Emperor holds a race across a river. In our story the Buddha\u2019s gathering has a river to cross too.' };
-  if (a.id === 'rat') Object.assign(o, { legend: 'In our story there is a river to cross, and the clever Rat rides on the kind Ox\u2019s back and jumped ashore first, so it was first to arrive and leads the twelve years.', intro: o.intro + ' You are small, but the kind Ox is going too...' });
+  if (a.id === 'rat') Object.assign(o, { legend: 'In our story there is a river to cross, and the clever Rat rode on the kind Ox\u2019s back and jumped ashore first. So it was first to arrive, and it leads the twelve years.', intro: o.intro + ' You are small, but the kind Ox is going too...' });
   if (a.id === 'ox') Object.assign(o, { legend: 'The kind Ox carried the little Rat across the river and came second.' });
   if (a.id === 'goat') return clone(a, Object.assign(o, { get legend() { return 'The ' + YANG.name + ' was eighth to arrive at the gathering, so the eighth year was named after it.'; } }));
   return clone(a, o);
@@ -1020,7 +1023,7 @@ const TELLINGS = [
     mushel: 'Ages 13, 25, 37, 49, 61 and 73, when your own animal year comes round, are called mushel jas. Tradition says to give a favourite piece of clothing to a friend or relative, wishing them safely through the year.',
     lead: 'Long ago the animals agreed that whoever saw the sunrise first would begin the count of years. Play as any of them, race east through real places in Kazakhstan, and find out how the mushel came to be.',
     stagesP: 'The race runs east from the golden steppe, through Charyn Canyon, across the Ili River and the Tian Shan, to the ridge where the sun comes up.',
-    minute: ['The animals agreed that whoever saw the sunrise first would begin the count of years. The proud Camel was sure it would win, because it was the tallest. But the clever Mouse climbed up onto the Camel’s head and saw the sun first. The other animals saw it in turn, and the Camel was left without a year.', 'Another Kazakh legend tells of a khan who drove the animals into the Ili River: the first twelve to swim across gave their names to the years.'],
+    minute: ['The animals agreed that whoever saw the sunrise first would begin the count of years. The proud Camel was sure it would win, because it was the tallest. But the clever Mouse climbed up onto the Camel’s head and saw the sun first. The other animals saw it in turn, and the Camel was left without a year.', 'Another Kazakh legend tells of a khagan, a great ruler, who drove the animals into the Ili River: the first twelve to swim across gave their names to the years.'],
     places: 'Stages: the golden steppe at dawn, Charyn Canyon, the Ili River, the Tian Shan mountains, a yurt camp, and the sunrise ridge.' },
 
   { id: 'tamu', ready: false, nostory: true, name: 'Tamu (Gurung) telling', native: 'तमु', festival: 'Tamu Lhosar', greet: ['तमु ल्होसारको शुभकामना', 'Best wishes for Tamu Lhosar'],

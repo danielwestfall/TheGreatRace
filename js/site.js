@@ -121,6 +121,8 @@
     $('#src-fb').innerHTML = fbHTML('Sources page');
   }
   const an = w => (/^[AEIOU]/.test(w) ? 'an ' : 'a ') + w;
+  // Tibetan years say iron where the Chinese ones say metal. The Chinese character of an element goes only in front of another one.
+  const elName = el => TELL.T.elements === 'tibetan' && el === 'Metal' ? 'Iron' : el, elHan = (a, el) => /^[\u3400-\u9fff]/.test(a.han) ? ELEMENTS[el].han : '';
   const pairLine = (id, el) => { const m = PAIR_AS[id]; let t = ((ELEMENT_PAIRS[m ? m[0] : id] || {})[el] || ''); if (m && m[1]) t = t.replace(m[1], m[2]); return t.replace(/\{N\}/g, YANG.name); };
   const yangSeg = () => '<div class="seg" role="group" aria-label="Show 羊 as">' + YANG.FORMS.map(f => '<button data-yang="' + f + '" aria-pressed="' + (YANG.form === f) + '">' + YANG.NAMES[f] + '</button>').join('') + '</div>';
 
@@ -479,19 +481,19 @@
       (extra ? '<p class="note">The ' + a.name + ' races in every chapter of this telling. Play the ' + byId('rat').name + '\u2019s chapter to ride it.</p>' : cat && !catOpen() ? '<p class="note">Finish the Rat\u2019s chapter to unlock the Cat\u2019s race.</p>' : '<a class="btn" href="#play" data-go="' + a.id + '">Play the ' + a.name + '\u2019s chapter</a>') +
       '</div></div></div>' +
       '<div class="band"><h2 class="sr">Facts about the ' + esc(a.name) + '</h2><div class="wrap facts">' +
-      (cat ? '' : noEl ? (T.mushel ? '<div><h3>Mushel</h3><p>' + esc(T.mushel) + '</p></div>' : '') : '<div><h3>Fixed element</h3><p class="big">' + a.el + ' ' + ELEMENTS[a.el].han + '</p><p>' + ELEMENTS[a.el].d + '</p></div>' +
+      (cat ? '' : noEl ? (T.mushel ? '<div><h3>Mushel</h3><p>' + esc(T.mushel) + '</p></div>' : '') : '<div><h3>Fixed element</h3><p class="big">' + elName(a.el) + ' ' + ELEMENTS[a.el].han + '</p><p>' + ELEMENTS[a.el].d + '</p></div>' +
         '<div><h3>Yin or yang</h3><p class="big">' + a.yy + '</p><p>' + (a.yy === 'Yang' ? 'Yang is bright, active energy.' : 'Yin is calm, gentle energy.') + '</p></div>' +
         '<div><h3>Its hours</h3><p class="big">' + a.hours + '</p><p>Each animal also rules two hours of the day.</p></div>' +
         '<div><h3>Best friends</h3><p class="big">' + fr + '</p><p>Animals four places apart are said to get along best.</p></div>') +
       '<div><h3>Said to be</h3><p class="big">' + a.traits.join(', ') + '</p></div>' +
       (T.temples && T.temples[a.id] ? '<div><h3>Birth-year temple</h3><p class="big">' + esc(T.temples[a.id]) + '</p><p>People born in this year visit its relic temple to make merit, often at the new year.</p></div>' : '') +
       (extra ? '' : '<div><h3>Special move in the game</h3><p class="big">' + esc(a.abN) + '</p><p>' + esc(a.abD) + '</p></div>') +
-      '</div></div>' +
+      '</div>' + (['bo', 'mn'].includes(T.id) && !noEl && !extra ? '<div class="wrap"><p class="small">The fixed element, yin or yang, hours and best friends here come from the Chinese calendar. We are still looking for sources on how this telling uses them.</p></div>' : '') + '</div>' +
       (cat ? '' : '<div class="band alt"><div class="wrap"><h2>Years of the ' + a.name + '</h2><ul class="years">' +
-        ys.map(y => { const l = T.start(T.prevYear ? y - 1 : y); return '<li><b>' + y + '</b> ' + (noEl ? '' : elementOf(y) + ' ') + a.name + '<span>from ' + MON[l.m - 1].slice(0, 3) + ' ' + l.d + (T.prevYear ? ', ' + (y - 1) : '') + '</span></li>'; }).join('') +
-        '</ul><p class="small">' + (noEl ? 'In this telling each year starts at ' + esc(T.festival) + ', so a birthday early in the year belongs to the year before. ' : 'Each zodiac year starts on Lunar New Year, so a birthday in January or early February may belong to the year before. ') + '<a href="#finder">Check a birthday</a>.</p></div></div>') +
-      (cat || noEl ? '' : '<div class="band"><div class="wrap"><h2>The ' + a.name + ' in each element</h2><p>Every year has an animal and one of the five elements, so each animal comes in five kinds. Its fixed element, ' + a.el + ', is its natural home.</p><div class="elrows">' +
-        EL_LIST.map(el => { const yrs = yearsOf(i).filter(y => elementOf(y) === el); return '<div class="elrow" style="--ec:' + ELEMENTS[el].c + '">' + pc(a.id, 'sm', el) + '<div><h3>' + el + ' ' + a.name + ' <span class="han">' + ELEMENTS[el].han + a.han + '</span>' + (el === a.el ? ' <span class="tag">fixed element</span>' : '') + '</h3><p>' + esc(pairLine(a.id, el)) + '</p><p class="small">Years: ' + yrs.join(', ') + '</p></div></div>'; }).join('') +
+        ys.map(y => { const l = T.start(T.prevYear ? y - 1 : y); return '<li><b>' + y + '</b> ' + (noEl ? '' : elName(elementOf(y)) + ' ') + a.name + '<span>from ' + MON[l.m - 1].slice(0, 3) + ' ' + l.d + (T.prevYear ? ', ' + (y - 1) : '') + '</span></li>'; }).join('') +
+        '</ul><p class="small">' + (T.id === 'jp' ? 'In this telling each year starts on January 1. ' : noEl || ['bo', 'mn'].includes(T.id) ? 'In this telling each year starts at ' + esc(T.festival) + ', so a birthday before that day belongs to the year before. ' : 'Each zodiac year starts on Lunar New Year, so a birthday in January or early February may belong to the year before. ') + '<a href="#finder">Check a birthday</a>.</p></div></div>') +
+      (cat || noEl ? '' : '<div class="band"><div class="wrap"><h2>The ' + a.name + ' in each element</h2><p>Every year has an animal and one of the five elements, so each animal comes in five kinds. Its fixed element, ' + elName(a.el) + ', is its natural home.</p><div class="elrows">' +
+        EL_LIST.map(el => { const yrs = yearsOf(i).filter(y => elementOf(y) === el); return '<div class="elrow" style="--ec:' + ELEMENTS[el].c + '">' + pc(a.id, 'sm', el) + '<div><h3>' + elName(el) + ' ' + a.name + ' <span class="han">' + elHan(a, el) + a.han + '</span>' + (el === a.el ? ' <span class="tag">fixed element</span>' : '') + '</h3><p>' + esc(pairLine(a.id, el)) + '</p><p class="small">Years: ' + yrs.join(', ') + '</p></div></div>'; }).join('') +
         '</div></div></div>') +
       '<div class="band"><div class="wrap two-t"><div><h2>Did you know?</h2><p>' + esc(a.fact) + '</p></div><div><h2>Other tellings</h2><p>' + esc(a.other) + '</p></div></div></div>' +
       '<div class="band"><div class="wrap">' + (/\*/.test(a.han + a.name + a.legend + a.py) || T.id === 'tamu' || T.id === 'dai' ? fnHTML(T) : '') + fbHTML('The ' + a.name + ' page', T) + '</div></div>' +
@@ -546,12 +548,12 @@
       '<p class="small">This telling does not use the five elements, so you race with a bonus power you choose.</p>' +
       '<p class="row"><a class="btn" href="#play" data-go="' + a.id + '">Race as the ' + a.name + '</a> <a class="btn ghost" href="#' + a.id + '">About the ' + a.name + '</a></p></div></div>' : '';
     out.innerHTML = main ? main + '<h3 class="others-h">Your animal in every telling</h3><p class="small">Each telling starts its year on its own day, so a birthday near a new year can belong to different years. Tellings that do not use the five elements show only the animal.</p>' + OTHERS() : '<div class="result">' + pc(a.id, 'mid', el) + '<div><p class="small">Born ' + MON[m - 1] + ' ' + d + ', ' + y + ' · in ' + esc(theName(T)) + '</p>' +
-      '<h2>You are ' + an(el) + ' ' + (a.short || a.name) + ' <span class="han">' + (T.latin ? '' : E.han) + a.han + '</span></h2>' +
+      '<h2>You are ' + an(elName(el)) + ' ' + (a.short || a.name) + ' <span class="han">' + elHan(a, el) + a.han + '</span></h2>' +
       '<p>Your zodiac year began on ' + MON[zl.m - 1] + ' ' + zl.d + ', ' + sy + '. ' + (before ? 'Your birthday comes before the ' + esc(T.festival) + ' new year of ' + y + ', so you belong to the year before.' : '') + '</p>' +
       '<p class="lead">' + esc(pairLine(a.id, el)) + '</p>' +
-      '<p><b>' + el + ' ' + E.han + ' (' + E.py + '):</b> ' + E.more + ' It is a <b>' + yy + '</b> year. The ' + a.name + ' is said to be ' + a.traits.join(', ').toLowerCase() + '.</p>' +
+      '<p><b>' + elName(el) + ' ' + E.han + ' (' + E.py + '):</b> ' + E.more + ' It is a <b>' + yy + '</b> year. The ' + a.name + ' is said to be ' + a.traits.join(', ').toLowerCase() + '.</p>' +
       '<ul class="elfacts"><li><b>Season</b> ' + E.season + '</li><li><b>Direction</b> ' + E.direction + '</li><li><b>Colour</b> ' + E.colour + '</li><li><b>Virtue</b> ' + E.virtue + '</li><li><b>Feeds</b> ' + E.feeds + '</li><li><b>Keeps in check</b> ' + E.checks + '</li></ul>' +
-      '<p class="small">In the race, ' + el + ' gives you <b>' + E.power.n + '</b>: ' + esc(E.power.d) + '</p>' +
+      '<p class="small">In the race, ' + elName(el) + ' gives you <b>' + E.power.n + '</b>: ' + esc(E.power.d) + '</p>' +
       '<p class="row"><a class="btn" href="#play" data-go="' + a.id + '" data-el="' + el + '">Race as your ' + el + ' ' + a.name + '</a> <a class="btn ghost" href="#' + a.id + '">About the ' + a.name + '</a></p></div></div>' +
       '<h3 class="others-h">Your animal in every telling</h3><p class="small">Each telling starts its year on its own day, so a birthday near a new year can belong to different years. Tellings that do not use the five elements show only the animal.</p>' + OTHERS();
     out.insertAdjacentHTML('beforeend', TELLINGS.some(t => (srcOf(t).notes || []).length) ? '<div class="fn"><p class="small">* and ** mark names we could only check against one source. <a href="#sources">See the footnotes and sources</a>.</p></div>' : '');
@@ -737,6 +739,8 @@
   }
   let lastP = -1;
   function meter(f, riding) { const v = runner() + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(runner()).abN; }
+  // The Jade Emperor is only in the Chinese, Vietnamese and Korean tellings, and Vietnam has a Water Buffalo where others have an Ox.
+  const endOf = f => TELL.T.id === 'vn' && !TELL.T.custom && ENDINGS[f + 'Vn'] ? f + 'Vn' : (TELL.T.custom || !['cn', 'vn', 'ko'].includes(TELL.T.id)) && ENDINGS[f + 'Own'] ? f + 'Own' : f;
   function end(r) {
     if (r.trial != null) return trialEnd(r);
     if (r.team) return relayEnd(r);
@@ -752,13 +756,13 @@
     const newCustom = nextCustom(TELL.T.custom ? TELL.T.course : TELL.T.id), found = r.cards.concat(r.p2 ? r.p2.cards : []), newCards = found.filter(c => !prog.cards.includes(c)); // a card found by either player is kept
     const hadGhost = !!ghosts[ghostKey(r.id)], prevBest = hadGhost ? ghosts[ghostKey(r.id)].t : 0, newBest = saveGhost(r.id, r.time, r.trail);
     found.forEach(c => { if (!prog.cards.includes(c)) prog.cards.push(c); }); save();
-    const lines = Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => '<p>' + esc(ENDINGS[f]) + '</p>').join('');
+    const ends = Object.keys(r.flags).filter(f => ENDINGS[f]).map(endOf), lines = ends.map(f => '<p>' + esc(ENDINGS[f]) + '</p>').join('');
     const legendPlace = TELL.T.fatePlace ? TELL.T.fatePlace[r.id] : ANIMALS.indexOf(a) + 1;
     const fateLine = r.mode !== 'legend' ? '' : r.place < r.fate ? 'You defied fate! The legend says ' + GAME.ord(r.fate) + ', but you came ' + GAME.ord(r.place) + '.' : r.place === r.fate ? 'Fate held. You came ' + GAME.ord(r.place) + ', just as the legend says' + (r.tied ? ' (a tied place).' : '.') : 'Fate slipped away from you. The legend says ' + GAME.ord(r.fate) + (r.tied ? ' (tied).' : '.');
     const idleLine = r.acts < 4 && r.mode !== 'easy' ? 'You hardly pressed a key! Jump (Space), use your power (E) and sprint (F) to race faster.' : '';
     const fins = r.all.filter(e => !e.asleep && !e.you).map(e => e.t), together = fins.length && Math.max(...fins) - r.time < 20;
     const gatherLine = (TELL.T.course || TELL.T.id) === 'buddha' ? '<p class="unlock">You cheered on ' + r.helped + (r.helped === 1 ? ' friend' : ' friends') + ' along the way.' + (together ? ' Everyone arrived at the gathering together!' : ' Help more friends, and everyone will arrive together.') + '</p>' : '';
-    const chaseLine = TELL.T.chase ? (r.caught ? 'You caught the Rat! Japanese tellings say that is why cats chase mice to this day.' : 'The Rat reached the palace first. Try again: sprint, and jump the obstacles!') : '';
+    const chaseLine = TELL.T.chase ? (r.caught ? 'You caught the Rat! Japanese tellings say that is why cats chase rats to this day.' : 'The Rat reached the palace first. Try again: sprint, and jump the obstacles!') : '';
     const twoLine = r.p2 ? '<p class="unlock">Player 1 (' + esc(a.name) + ') came ' + GAME.ord(r.place) + ', Player 2 (' + esc(byId(r.p2.id).name) + ') came ' + GAME.ord(r.p2.place) + '. ' + (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') + '</p><p class="small">Player 2 found ' + r.p2.got + ' of ' + r.nItems + ' gifts and cards.</p>' : '';
     const cmp = chaseLine ? chaseLine : idleLine ? idleLine : fateLine || r.id === 'cat' ? fateLine : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
     $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>' + (r.p2 ? (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') : TELL.T.chase ? (r.caught ? 'You caught the Rat!' : 'The Rat got away!') : 'You came ' + GAME.ord(r.place) + '!') + '</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' ' + esc(TELL.T.envName ? TELL.T.envName : 'red envelopes') + ' · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
@@ -768,7 +772,7 @@
       '</div><ol class="rank">' + r.all.map(e => '<li' + (e.you || e.p2 ? ' class="you"' : e.asleep ? ' class="zz"' : '') + '><b>' + byId(e.id).name + '</b> ' + byId(e.id).han + (e.you ? (r.p2 ? ' (Player 1)' : ' (you)') : e.p2 ? ' (Player 2)' : '') + '<span>' + (e.asleep ? (byId(e.id).outLabel || 'Fell asleep') : GAME.fmt(e.t)) + '</span></li>').join('') + '</ol></div>' +
       (TELL.T.id === 'jp' && !TELL.T.custom ? '<p class="unlock">Epilogue: the Cat arrives a day late. <button class="btn sm-btn" id="chase" type="button">Play the Cat\u2019s chase</button></p>' : '') + '<p class="row"><button class="btn" id="again">Race again</button> <button class="btn ghost" id="other">Choose another animal</button> <a class="btn ghost" href="#' + r.id + '">About the ' + a.name + '</a> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; newCard(); paintPortraits($('#ov'));
-    const rp = () => NARRATE.say([{ key: 'place-' + r.place, text: 'You came ' + GAME.ord(r.place) + '!' }, { key: nk(r.id + '-end'), text: a.end }, ...Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => ({ key: 'end-' + f, text: ENDINGS[f] }))]); bindNar(rp); rp();
+    const rp = () => NARRATE.say([{ key: 'place-' + r.place, text: 'You came ' + GAME.ord(r.place) + '!' }, { key: nk(r.id + '-end'), text: a.end }, ...ends.map(f => ({ key: 'end-' + f, text: ENDINGS[f] }))]); bindNar(rp); rp();
     $('#again').onclick = () => intro(r.id); { const ch = $('#chase'); if (ch) ch.onclick = chaseStart; }
     if (TELL.T.custom && !TELL.T.chase) { const ff = TELL.T.fateFrom[r.id]; $('#ov .two-t > div').insertAdjacentHTML('beforeend', '<p class="small">Custom race on the ' + esc(short(TELLINGS.find(t => t.id === TELL.T.course))) + ' course. Your place in the legend came from the ' + esc(ff.tn) + (ff.pos ? ' version (' + GAME.ord(ff.pos) + ')' : ' version, where the ' + esc(ff.name) + ' has no place') + (TELL.T.ties(r.id) ? ', tied with another animal' : '') + '.</p><p class="row"><a class="btn ghost" href="#custom">Change the custom race</a></p>'); }
     $('#other').onclick = () => { NARRATE.stop(); GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); };
