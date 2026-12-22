@@ -297,14 +297,14 @@
   async function invShare() {
     drawInvite(); const url = INVITE.link(invOpts()), text = invText(), blob = await invBlob(), file = blob && new File([blob], 'great-race-invitation.png', { type: 'image/png' });
     try {
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: 'The Great Race', text: text + ' ' + url });
-      if (navigator.share) return await navigator.share({ title: 'The Great Race', text, url });
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'The Great Race', text: text + ' ' + url }); dispatchEvent(new Event('card:sent')); return; }
+      if (navigator.share) { await navigator.share({ title: 'The Great Race', text, url }); dispatchEvent(new Event('card:sent')); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
     invCopy(); $('#inv-note').textContent = 'This browser cannot share directly, so the link was copied. Paste it anywhere, and download the card to send with it.';
   }
-  async function invDownload() { drawInvite(); const blob = await invBlob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'great-race-invitation.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
-  function invMail() { const o = invOpts(); location.href = 'mailto:?subject=' + encodeURIComponent((o.from ? o.from + ' invites you to ' : 'Come and play ') + 'The Great Race') + '&body=' + encodeURIComponent(invText() + '\n\nPlay here: ' + INVITE.link(o) + '\n\n(The invitation card is attached.)'); }
-  async function invCopy() { const url = INVITE.link(invOpts()); try { await navigator.clipboard.writeText(invText() + ' ' + url); $('#inv-note').textContent = 'Copied! Paste the message and link anywhere.'; } catch (e) { prompt('Copy this link:', url); } }
+  async function invDownload() { drawInvite(); const blob = await invBlob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'great-race-invitation.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); dispatchEvent(new Event('card:sent')); }
+  function invMail() { const o = invOpts(); location.href = 'mailto:?subject=' + encodeURIComponent((o.from ? o.from + ' invites you to ' : 'Come and play ') + 'The Great Race') + '&body=' + encodeURIComponent(invText() + '\n\nPlay here: ' + INVITE.link(o) + '\n\n(The invitation card is attached.)'); dispatchEvent(new Event('card:sent')); }
+  async function invCopy() { const url = INVITE.link(invOpts()); try { await navigator.clipboard.writeText(invText() + ' ' + url); $('#inv-note').textContent = 'Copied! Paste the message and link anywhere.'; dispatchEvent(new Event('card:sent')); } catch (e) { prompt('Copy this link:', url); } }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-inv]'); if (b) { const id = b.dataset.inv; if (inv.animals.includes(id)) inv.animals = inv.animals.filter(x => x !== id); else { inv.animals.push(id); if (inv.animals.length > 3) inv.animals.shift(); } renderInvite(); }
     if (e.target.id === 'inv-share') invShare(); if (e.target.id === 'inv-dl') invDownload(); if (e.target.id === 'inv-mail') invMail(); if (e.target.id === 'inv-copy') invCopy();
@@ -321,12 +321,9 @@
   setTimeout(inviteGreeting, 0);
   setTimeout(loadSaveFromUrl, 0);
   document.addEventListener('click', e => { if (e.target.id === 'save-copy') { const u = saveUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { e.target.textContent = 'Copied!'; setTimeout(() => { e.target.textContent = 'Copy my save link'; }, 1600); }).catch(() => prompt('Copy your save link:', u)); } });
-  // Donation box (shown only when a donation page is set in js/invite.js). It must always be plain that this is real
-  // money, that it is optional, and that it unlocks nothing: red envelopes are also gifts inside the races.
-  const showDonate = window.showDonate = () => { const D = INVITE.DONATE, el = $('#support'), links = D.links.filter(l => /^https:\/\//.test(l.url));
-    if (links.length) { el.hidden = false;
-      el.innerHTML = '<h2 id="don-h"><span class="env" aria-hidden="true">\u798f</span>' + esc(D.title) + '</h2><p>' + esc(D.note) + '</p><p class="row">' + links.map(l => '<a class="hongbao" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' <span class="small">(opens ' + esc(new URL(l.url).hostname.replace(/^www\./, '')) + ')</span></a>').join(' ') + '</p><p class="small">Donated by mistake? <a href="mailto:' + esc(FEEDBACK.email) + '?subject=' + encodeURIComponent('Refund for a donation to The Great Race') + '">Email us</a> and we will refund you.</p>';
-      const pv = $('#priv-don'); if (pv) pv.hidden = false; } }; showDonate();
+  // The donation line (see DONATE in js/invite.js): in the footer, and once under a card that has just been sent.
+  if (INVITE.DONATE.line()) { $('#support').innerHTML = INVITE.DONATE.line(); $('#support').hidden = false; $('#priv-don').hidden = false; }
+  addEventListener('card:sent', () => { const row = $$('#inv-share, #pc-dl').map(b => b.closest('.row') || b.parentElement).find(r => r.offsetParent); if (!row || !INVITE.DONATE.line() || row.parentElement.querySelector('.after-card')) return; const p = document.createElement('p'); p.className = 'small after-card'; p.innerHTML = INVITE.DONATE.line(); (row.parentElement.querySelector('#inv-note') || row).after(p); });
   // delete everything this game keeps on this device
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
     for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); try { history.replaceState(null, '', location.pathname + '#home'); } catch (e2) {} location.reload(); });
