@@ -12,6 +12,7 @@ function paint({ TAU, make, animal, cloud, blossom }) {
     const [a, d] = make(S, S); d.imageSmoothingQuality = 'high'; d.drawImage(cv, 0, 0, S, S); out[name + '.png'] = a; };
   const WARM = ['#fff3cf', '#ffd98a', '#f7b04a'], TEAL = ['#e6fbf4', '#a9e2d6', '#58b3ae'], PINK = ['#fff1f4', '#ffd0db', '#f39ab3'], BLUE = ['#eef8ff', '#b9def6', '#6fb0df'], GREEN = ['#f6fbe0', '#cfe8a4', '#8cc06a'], RED = ['#f04a4c', '#cf1a30', '#9c0a22'];
   avatar('facebook-profile', 'goat', 1024, RED, { z: 1.62, x: -40, y: 175 }); avatar('youtube-profile', 'dragon', 800, TEAL, { z: 1.42, x: -95, y: 95 }); avatar('instagram-profile', 'rabbit', 1024, PINK, { z: 1.66, x: -50, y: 215 });
+  avatar('google-profile', 'tiger', 1024, TEAL, { z: 1.55, x: -95, y: 165 });
   avatar('tiktok-profile', 'monkey', 1024, GREEN, { z: 1.72, x: -70, y: 200 }); avatar('threads-profile', 'cat', 1024, BLUE, { z: 1.62, x: -110, y: 175 }); avatar('x-profile', 'rooster', 1024, WARM, { z: 1.5, x: -30, y: 185 });
 
   // ---- covers: a real place from the game, animals running along the ground
