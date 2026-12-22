@@ -2732,5 +2732,11 @@
     "The Cat’s chase": "貓的追趕",
     "Only very old save links are different.": "只有很舊的保存鏈接不一樣。",
     "{0} They have {1} in the address. Opening one sends its code to our web host, and the game then moves the code behind {2} at once.": "{0}它們的網址裡有 {1}。打開時，代碼會發送給我們的網站託管商，然後遊戲會立刻把代碼移到 {2} 後面。",
+    "Turn off the letter keys in races": "比賽時關閉字母鍵",
+    "Space, Enter, Shift and the arrow keys still work.": "空格鍵、Enter、Shift 和方向鍵仍然有效。",
+    "Paused. Tap the race or press any key to go on.": "已暫停。點一下比賽畫面或按任意鍵繼續。",
+    "You crossed the finish line!": "你衝過了終點線！",
+    "earned": "已得到",
+    "not yet": "還沒得到",
   });
 }
