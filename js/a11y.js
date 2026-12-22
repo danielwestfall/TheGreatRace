@@ -51,15 +51,25 @@ const A11Y = (() => {
     '<p class="row a-end"><button class="btn" type="button" data-close>Done</button> <button class="btn ghost" type="button" id="a-reset">Reset these settings</button></p><p class="sr" role="status" id="a-said"></p>';
   const LANGP = '<h2 id="l-h" tabindex="-1">Language</h2><fieldset><legend>Read the site in</legend>' + READY.map(([id, n], i) => '<label class="a-check"><input type="radio" name="lang" value="' + id + '"' + (id === L10N.text ? ' checked' : '') + '><span lang="' + id + '"><b>' + n + '</b>' + (L10N.DRAFT.includes(id) ? '<span class="small">试用版</span>' : '') + '</span></label>').join('') + '</fieldset>' +
     (READY.length > 1 ? '<fieldset><legend>Two languages at once</legend><label class="a-row"><b>Second language, written underneath</b><select id="l-second"><option value="">None</option>' + READY.map(([id, n]) => '<option value="' + id + '" lang="' + id + '">' + n + '</option>').join('') + '</select></label><p class="small">In stories, stage cards and page text. The race itself shows one language, as there is no time to read two.</p>' +
-    '<label class="a-row"><b>Narrator speaks</b><select id="l-voice"><option value="">Same as the page</option>' + READY.map(([id, n]) => '<option value="' + id + '" lang="' + id + '">' + n + '</option>').join('') + '</select></label><p class="small" id="l-novoice" role="status"></p></fieldset><p class="small">The page starts again to change language, so finish your race first.</p>' : '') +
-    '<h3>On the way</h3><p class="langs">' + COMING.map(([id, n]) => '<span lang="' + id + '">' + n + '</span>').join('') + '</p><p>Each language opens here once a fluent reader has checked it. If you read one of these and would like to help, <a href="mailto:hello@greatzodiacrace.com?subject=' + encodeURIComponent('The Great Race: help with a language') + '">write to us</a>.</p><p class="row a-end"><button class="btn" type="button" data-close id="l-done">Done</button></p>';
+    '<label class="a-row"><b>Narrator speaks</b><select id="l-voice"><option value="">Same as the page</option>' + READY.map(([id, n]) => '<option value="' + id + '" lang="' + id + '">' + n + '</option>').join('') + '</select></label><p class="small" id="l-novoice" role="status"></p></fieldset>' : '') +
+    (READY.length > 1 ? '<p class="small">The page changes as soon as you choose. Press Done to keep it. If you close this menu any other way, it goes back to how it was.</p>' : '') +
+    '<h3>On the way</h3><p class="langs">' + COMING.map(([id, n]) => '<span lang="' + id + '">' + n + '</span>').join('') + '</p><p>Each language opens here once a fluent reader has checked it. If you read one of these and would like to help, <a href="mailto:hello@greatzodiacrace.com?subject=' + encodeURIComponent('The Great Race: help with a language') + '">write to us</a>.</p><p class="row a-end"><button class="btn" type="button" data-close id="l-done"><span aria-hidden="true">\u2713</span> Done</button></p><p class="sr" role="status" id="l-said"></p>';
+  // Choosing a language changes the whole page at once, this menu too. Done keeps it; any other way of closing puts back
+  // what was there when the menu opened. So nobody has to find a button in a language they cannot read.
   function langPanel() {
-    const n = $('#lang-btn'), nm = L10N.NAMES[L10N.text]; n.querySelector('span').textContent = nm; n.setAttribute('aria-label', 'Language: ' + nm);
-    if (L10N.draft) { const p = document.createElement('p'); p.className = 'draft'; p.innerHTML = 'This translation is still being checked, and some pages are in English. Spotted a mistake? <a href="mailto:hello@greatzodiacrace.com?subject=' + encodeURIComponent('The Great Race: 翻译') + '">Tell us</a>.'; $('main').before(p); }
-    const s = $('#l-second'), v = $('#l-voice'), pick = () => $('#dlg-lang input[name=lang]:checked').value; if (!s) { return; } s.value = L10N.second; v.value = L10N.voice;
-    const look = () => { const t = pick(), l = v.value || t; s.querySelectorAll('option').forEach(o => { o.disabled = o.value === t; }); if (s.value === t) s.value = ''; $('#l-novoice').textContent = NARRATE.available && !NARRATE.has(l) ? 'This device has no voice for that language, so the narrator will be silent. The words are still on the screen.' : ''; };
-    $('#dlg-lang').addEventListener('change', look); $('[data-panel="dlg-lang"]').addEventListener('click', look);
-    $('#l-done').addEventListener('click', () => { if (pick() !== L10N.text || s.value !== L10N.second || v.value !== L10N.voice) L10N.put({ text: pick(), second: s.value, voice: v.value }); });
+    const dl = $('#dlg-lang'), s = $('#l-second'), v = $('#l-voice'), radio = id => dl.querySelector('input[name=lang][value="' + id + '"]'), pick = () => dl.querySelector('input[name=lang]:checked').value;
+    const now = () => ({ text: L10N.text, second: L10N.second, voice: L10N.voice }); let saved = now(), done = false, bar = null;
+    const look = () => { // the button in the top bar, the yellow bar and the menu follow the language in use
+      const n = $('#lang-btn'), nm = L10N.NAMES[L10N.text]; n.querySelector('span').textContent = nm; n.setAttribute('aria-label', 'Language: ' + nm);
+      if (bar) { bar.remove(); bar = null; } if (L10N.draft) { bar = document.createElement('p'); bar.className = 'draft'; bar.innerHTML = 'This translation is still being checked, and some pages are in English. Spotted a mistake? <a href="mailto:hello@greatzodiacrace.com?subject=' + encodeURIComponent('The Great Race: \u7ffb\u8bd1') + '">Tell us</a>.'; $('main').before(bar); }
+      radio(L10N.text).checked = true; if (!s) return; s.value = L10N.second; v.value = L10N.voice; s.querySelectorAll('option').forEach(o => { o.disabled = o.value === L10N.text; });
+      $('#l-novoice').textContent = NARRATE.available && !NARRATE.has(L10N.speak) ? 'This device has no voice for that language, so the narrator will be silent. The words are still on the screen.' : '';
+    };
+    const swap = async o => { const ok = await L10N.use(o); look(); $('#l-said').textContent = ok ? L10N.NAMES[L10N.text] : 'That language could not be fetched. Check your connection and try again.'; };
+    dl.addEventListener('change', () => swap({ text: pick(), second: s ? s.value : '', voice: v ? v.value : '' }));
+    $('#l-done').addEventListener('click', () => { done = true; });
+    dl.addEventListener('close', () => { if (done) { L10N.keep(); saved = now(); } else if (JSON.stringify(saved) !== JSON.stringify(now())) L10N.use(saved).then(look); done = false; });
+    look();
   }
 
   function fill() {

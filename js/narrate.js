@@ -5,8 +5,8 @@ const NARRATE = (() => {
   let on = true, voice = null, cur = null, turn = 0;
   try { on = localStorage.getItem('gr-narrate') !== '0'; } catch (e) {}
   const ss = window.speechSynthesis;
-  const LANG = L10N.speak; // the narrator's language
-  function pickVoice(lang = LANG) {
+  let LANG = L10N.speak; // the narrator's language, read again for every page
+  function pickVoice(lang = L10N.speak) {
     voice = null; if (!ss) return; const vs = ss.getVoices().filter(v => v.localService && !/online/i.test(v.name)), by = f => vs.find(f);
     if (lang === 'zh-Hans') { voice = by(v => /^zh[-_](Hans[-_])?SG/i.test(v.lang)) || by(v => /^(zh|cmn)[-_](Hans[-_])?CN/i.test(v.lang)) || by(v => /^(zh|cmn)[-_](Hant[-_])?TW/i.test(v.lang)) || by(v => /^(zh|cmn)$/i.test(v.lang)) || null; return; } // Hong Kong voices speak Cantonese, so they are left out
     voice = by(v => /en[-_]SG/i.test(v.lang)) || by(v => /singapore/i.test(v.name)) || by(v => /en[-_](MY|IN|GB)/i.test(v.lang)) || by(v => /^en/i.test(v.lang)) || null;
@@ -27,7 +27,7 @@ const NARRATE = (() => {
   // parts: one or more { key, text }, read one after another. Recordings are used only when every part has one, so
   // the voice never changes halfway. done (optional) is called at the end, or straight away if nothing is read.
   function say(parts, done) {
-    stop(); if (!on) { done && done(); return; }
+    stop(); if (!on) { done && done(); return; } if (LANG !== L10N.speak) { LANG = L10N.speak; pickVoice(); }
     if (LANG !== 'en') { parts = parts.map(p => ({ key: p.key, text: L10N.into(LANG, p.text) })); if (parts.some(p => p.text == null)) { done && done(); return; } } // no words in this language yet: stay quiet, never read English with a Chinese voice
     const mine = turn, rec = parts.map(p => file(p.key));
     const speak = i => tts(parts.slice(i).map(p => p.text).join(LANG === 'en' ? ' ' : ''), done);

@@ -15,7 +15,7 @@ const L10N = (() => {
   const asked = new URLSearchParams(location.search).get('lang'); // ?lang=zh-Hans opens a language that is still being checked
   if (NAMES[asked]) { set = Object.assign({}, set, { text: asked, draft: set.draft || DRAFT.includes(asked) }); try { localStorage.setItem('gr-lang', JSON.stringify(set)); } catch (e) {} }
   const ok = l => Object.prototype.hasOwnProperty.call(NAMES, l) && (!DRAFT.includes(l) || set.draft === true);
-  const text = ok(set.text) ? set.text : 'en', second = ok(set.second) && set.second !== text ? set.second : '', voice = ok(set.voice) ? set.voice : '';
+  let text = ok(set.text) ? set.text : 'en', second = ok(set.second) && set.second !== text ? set.second : '', voice = ok(set.voice) ? set.voice : '';
   let rawInk = false; // true while drawing words that must stay as they are (the second language)
   const D = {}, P = {}, memo = {}, missing = new Map();
 
@@ -49,17 +49,19 @@ const L10N = (() => {
   const words = s => (s.match(/[\u3400-\u9FFF]/g) || []).length * .62 + (s.replace(/[\u3000-\uFFEF]/g, ' ').match(/\S+/g) || []).length;
 
   // ---- the page
-  const on = text !== 'en' || !!second, SKIP = 'script,style,textarea,code,[data-l10n=off],[data-l10n=off] *', ATTR = ['aria-label', 'title', 'placeholder', 'alt'];
-  const BLOCK = /^(P|H1|H2|H3|LI|LEGEND|BLOCKQUOTE)$/, made = new WeakMap(), before = new WeakMap(); // before: a sentence's English, read before its links are translated
-  const sig = el => el.innerHTML.length + '|' + el.textContent;
+  const SKIP = 'script,style,textarea,code,[data-l10n=off],[data-l10n=off] *', ATTR = ['aria-label', 'title', 'placeholder', 'alt'];
+  const BLOCK = /^(P|H1|H2|H3|LI|LEGEND|BLOCKQUOTE)$/, was = new WeakMap(), wasA = new WeakMap(), before = new WeakMap(); // before: a sentence's English, read before its links are translated
+  // was: how each changed element looked in English, so that a language can be taken off again without loading the page
+  const l2 = el => [...el.children].find(n => n.classList.contains('l2')), sig = (el, k) => k + (l2(el) ? '|2' : '');
   function key(el) { let i = 0; const kids = []; const k = [...el.childNodes].map(n => n.nodeType === 3 ? n.data : n.nodeType === 1 && !n.classList.contains('l2') ? (kids.push(n), '{' + i++ + '}') : '').join(''); return [flat(k), kids]; }
   function rebuild(el, s, kids) { // the same child elements, moved to where the new sentence wants them
     const seen = new Set(), nodes = s.split(/(\{\d+\})/).map(x => { const m = x.match(/^\{(\d+)\}$/); if (m && kids[+m[1]]) { seen.add(+m[1]); return kids[+m[1]]; } return document.createTextNode(x); });
     kids.forEach((n, i) => { if (!seen.has(i)) nodes.push(n); }); el.replaceChildren(...nodes);
   }
   function one(el) {
-    if (![...el.childNodes].some(n => n.nodeType === 3 && latin(n.data)) || el.matches(SKIP) || made.get(el) === sig(el)) return;
-    const [k, kids] = key(el), plain = before.get(el) || flat(el.textContent), small = !el.closest('nav,.bar,.tchip,.wheel,.pad,table') && BLOCK.test(el.tagName);
+    if (![...el.childNodes].some(n => n.nodeType === 3 && latin(n.data)) || el.matches(SKIP)) return;
+    const [k, kids] = key(el), had = was.get(el); if (had && had.out === sig(el, k)) return; // already done
+    const nodes = [...el.childNodes].filter(n => n.nodeType !== 1 || !n.classList.contains('l2')).map(n => n.nodeType === 3 ? n.data : n), plain = before.get(el) || flat(el.textContent), small = !el.closest('nav,.bar,.tchip,.wheel,.pad,table') && BLOCK.test(el.tagName);
     let r = text === 'en' ? null : find(text, k); const two = small && second && !el.querySelector('.l2') ? (second === 'en' ? plain : kids.length ? null : find(second, k)) : null;
     if (r != null) { rebuild(el, r, kids); if (el.lang === 'en' && el.dataset.l10n === 'en') { el.removeAttribute('lang'); delete el.dataset.l10n; } }
     else if (text !== 'en') { // no whole sentence: try each piece of text, then give up and say it is English
@@ -67,9 +69,9 @@ const L10N = (() => {
       if (!any && !el.lang && !el.closest('[lang]:not(html)')) { el.lang = 'en'; el.dataset.l10n = 'en'; }
     }
     if (two && (r != null || text === 'en')) { const b = document.createElement('span'); b.className = 'l2'; b.lang = second; b.textContent = two; el.append(b); }
-    before.delete(el); made.set(el, sig(el));
+    before.delete(el); was.set(el, { nodes, out: sig(el, key(el)[0]) });
   }
-  function attrs(el) { if (text === 'en') return; for (const a of ATTR) { const v = el.getAttribute(a); if (v && latin(v) && !(el.matches('.l2') || el.matches(SKIP))) { const r = find(text, v); if (r != null) { if (r !== v) el.setAttribute(a, r); } else miss(v, el); } } }
+  function attrs(el) { if (text === 'en') return; for (const a of ATTR) { const v = el.getAttribute(a); if (v && latin(v) && !(el.matches('.l2') || el.matches(SKIP))) { const r = find(text, v); if (r != null) { if (r !== v) { const o = wasA.get(el) || {}; o[a] = [v, r]; wasA.set(el, o); el.setAttribute(a, r); } } else miss(v, el); } } }
   function walk(el) { if (el.nodeType !== 1 || el.classList.contains('l2') || el.closest('.l2')) return; // children first, so a sentence moves finished links
     if (second && BLOCK.test(el.tagName) && el.children.length && !el.querySelector('.l2')) before.set(el, flat(el.textContent));
     for (const n of [...el.children]) walk(n); one(el); attrs(el); }
@@ -79,18 +81,40 @@ const L10N = (() => {
     for (const e of els) if (![...els].some(o => o !== e && o.contains(e) && list.length < 60 && [...list].some(m => [...m.addedNodes].includes(o)))) walkSoft(e, list); eye.takeRecords(); });
   // An element whose own text changed is redone alone; new elements are walked in full.
   function walkSoft(e, list) { const fresh = list.some(m => m.type === 'childList' && [...m.addedNodes].some(n => n === e)); if (fresh) walk(e); else if (!e.closest('.l2')) { one(e); attrs(e); } }
-  function title() { const t = document.querySelector('title'); if (!t || text === 'en') return; const f = () => { const r = find(text, t.textContent); if (r != null && r !== t.textContent) t.textContent = r; }; f(); new MutationObserver(f).observe(t, { childList: true }); }
+  let name = null; // the page's title: [English, as shown]
+  function title() { const t = document.querySelector('title'); if (!t || (name && t.textContent === name[1])) return; const en = t.textContent, r = text === 'en' ? null : find(text, en); name = [en, r == null ? en : r]; if (r != null) t.textContent = r; }
+  function on() { root.lang = text; if (text !== 'en' || second) { walk(document.body); eye.observe(document.body, opt); } title(); }
+  function off() { // everything back to English
+    eye.disconnect(); eye.takeRecords();
+    for (const el of [document.body, ...document.body.querySelectorAll('*')]) {
+      const w = was.get(el), a = wasA.get(el);
+      if (w && w.out === sig(el, key(el)[0])) { const x = l2(el), now = [...el.childNodes].filter(n => n !== x); if (now.length !== w.nodes.length || now.some((n, i) => n.nodeType === 3 ? n.data !== w.nodes[i] : n !== w.nodes[i])) el.replaceChildren(...w.nodes.filter(n => typeof n === 'string' || n.parentNode === el)); else if (x) x.remove(); }
+      if (a) for (const k of Object.keys(a)) if (el.getAttribute(k) === a[k][1]) el.setAttribute(k, a[k][0]);
+      if (el.dataset && el.dataset.l10n === 'en') { el.removeAttribute('lang'); delete el.dataset.l10n; }
+      was.delete(el); wasA.delete(el);
+    }
+    const t = document.querySelector('title'); if (t && name && t.textContent === name[1]) t.textContent = name[0]; name = null;
+  }
   function start() { // after the page's own code has drawn itself
-    root.lang = text; if (on) { walk(document.body); eye.observe(document.body, opt); title(); }
+    on(); const t = document.querySelector('title'); if (t) new MutationObserver(title).observe(t, { childList: true });
     delete root.dataset.lwait;
   }
-  if (text !== 'en') { // words drawn on a canvas
+  const src = id => 'js/lang/' + id + '.js' + VER;
+  const load = id => D[id] || id === 'en' || !id ? Promise.resolve(true) : new Promise(done => { const s = document.createElement('script'); s.src = src(id); s.onload = () => done(!!D[id]); s.onerror = () => { s.remove(); done(false); }; document.head.append(s); });
+  // Changes the language of the open page straight away, without saving it. False if the words could not be fetched.
+  let turn = 0;
+  async function use(o) {
+    const mine = ++turn, n = { text, second, voice, ...o }; if (n.second === n.text) n.second = '';
+    const got = await Promise.all([n.text, n.second, n.voice].map(load)); if (mine !== turn) return true; if (got.includes(false)) return false;
+    off(); ({ text, second, voice } = n); on(); return true;
+  }
+  function keep() { set = Object.assign({}, set, { text, second, voice }); try { localStorage.setItem('gr-lang', JSON.stringify(set)); } catch (e) {} }
+  { // words drawn on a canvas, and the browser's own questions (T leaves them alone in English)
     const C = CanvasRenderingContext2D.prototype; for (const f of ['fillText', 'strokeText', 'measureText']) { const o = C[f]; C[f] = function (s, ...a) { return o.call(this, T(String(s)), ...a); }; }
     for (const f of ['confirm', 'alert', 'prompt']) { const o = window[f].bind(window); window[f] = (s, ...a) => o(T(String(s)), ...a); }
   }
-  for (const id of new Set([text, second, voice])) if (id && id !== 'en') document.write('<script src="js/lang/' + id + '.js' + VER + '"><\/script>');
-  function put(o) { set = Object.assign({}, set, o); try { localStorage.setItem('gr-lang', JSON.stringify(set)); } catch (e) {} location.reload(); }
+  for (const id of new Set([text, second, voice])) if (id && id !== 'en') document.write('<script src="' + src(id) + '"><\/script>');
   // The words of an element without the second language, for page titles and so on.
   const read = el => { const c = el.cloneNode(true); c.querySelectorAll('.l2').forEach(n => n.remove()); return c.textContent.trim(); };
-  return { add, T, sub, wrap, words, start, put, read, text, second, voice, on, NAMES, DRAFT, into: (id, s) => id === 'en' ? s : find(id, s), plain: f => { rawInk = true; try { f(); } finally { rawInk = false; } }, names: () => Object.keys(NAMES).filter(ok), draft: DRAFT.includes(text), get speak() { return voice || text; }, get missing() { return [...missing]; } };
+  return { add, T, sub, wrap, words, start, use, keep, read, get text() { return text; }, get second() { return second; }, get voice() { return voice; }, NAMES, DRAFT, into: (id, s) => id === 'en' ? s : find(id, s), plain: f => { rawInk = true; try { f(); } finally { rawInk = false; } }, names: () => Object.keys(NAMES).filter(ok), get draft() { return DRAFT.includes(text); }, get speak() { return voice || text; }, get missing() { return [...missing]; } };
 })();
