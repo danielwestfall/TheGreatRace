@@ -12,6 +12,11 @@ const MINI = (() => {
   // small pictures of the plush animals, for game pieces
   const PIC = {}, PIC_EXT = {};
   function pic(id) {
+    if (id === 'lion') {
+      if (PIC.lion) return PIC.lion;
+      try { const cv = document.createElement('canvas'); cv.width = cv.height = 96; drawPlushLionPortrait(cv); PIC.lion = cv.toDataURL(); } catch (e) { PIC.lion = ''; }
+      return PIC.lion;
+    }
     const hasExt = typeof ASSETS !== 'undefined' && !!ASSETS.sprite(id);
     if (PIC[id] && (PIC_EXT[id] === hasExt)) return PIC[id];
     try { const cv = document.createElement('canvas'); cv.width = cv.height = 96; PLUSH.portrait(cv, id); PIC[id] = cv.toDataURL(); PIC_EXT[id] = hasExt; } catch (e) { PIC[id] = ''; }
@@ -72,7 +77,7 @@ const MINI = (() => {
       about: ['Food is at the heart of every New Year in this game\u2019s tellings. Each dish here is made for the holiday, and each has its own meaning.'],
       ours: 'The steps are simplified for the game. Every family has its own recipe.',
       src: [] },
-    { id: 'lion', name: 'Lion dance', han: '舞狮', from: 'Southern China and Chinese communities worldwide', pic: 'tiger',
+    { id: 'lion', name: 'Lion dance', han: '舞狮', from: 'Southern China and Chinese communities worldwide', pic: 'lion',
       blurb: 'Play the drum, cymbals and gong in time, wake the lion, and help it pluck the greens.',
       about: ['The lion dance is performed at the New Year and other festivals to bring good luck. There are two main styles, the Northern lion and the Southern lion. The Southern lion is also called 醒狮 (xǐngshī), the \u201cawakened lion\u201d.',
         'The dancers follow the music: a big drum leads, with cymbals and a gong. The drummer and the dancers watch each other, and the rhythm tells the lion when to wake, explore, pounce or rest.',
@@ -544,6 +549,416 @@ const MINI = (() => {
   }
 
   // =====================================================================
+  // Kawaii Stuffed-Animal Southern Lion Dance Lion (醒狮) — shared by #g-lion & #games card portrait
+  const LION_INK = '#2a1712', LION_SEAM = 'rgba(58,28,18,0.38)';
+  let lionBodyCv = null, lionSilCv = null;
+  function pEll(c, x, y, rx, ry, fill, rot = 0) {
+    c.beginPath(); c.ellipse(x, y, Math.max(0.1, Math.abs(rx)), Math.max(0.1, Math.abs(ry)), rot, 0, Math.PI * 2);
+    c.fillStyle = fill; c.fill();
+  }
+  function pFill(c, x, y, r, col) {
+    const g = c.createRadialGradient(x - r * .38, y - r * .44, r * .08, x, y, r * 1.18);
+    g.addColorStop(0, PLUSH.mix(col, '#ffffff', .46));
+    g.addColorStop(.56, col);
+    g.addColorStop(1, PLUSH.mix(col, '#1e0e0a', .22));
+    return g;
+  }
+  function pSheen(c, x, y, rx, ry, rot = -.32) {
+    c.save(); c.globalAlpha = .22;
+    pEll(c, x - rx * .28, y - ry * .34, rx * .42, ry * .22, '#ffffff', rot);
+    c.restore();
+  }
+  function pSeam(c, x0, y0, cx, cy, x1, y1, w = 2.2) {
+    c.save(); c.setLineDash([4.2, 4.6]); c.strokeStyle = LION_SEAM; c.lineWidth = w; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); c.stroke();
+    c.restore();
+  }
+  function paintLionParts(bc, st, headOnly) {
+    // Chibi 3/4 Plush Lion-Dance Cub (oversized expressive 3/4 face, big amber-ringed kawaii eyes,
+    // fluffy cream eyebrows & moustache, joyful open mouth, short conical striped horn, flower-jade medallion,
+    // dangling cheek bells, layered scalloped teal/gold/red cape, fur-cuffed limbs & chubby golden animal paws!)
+    const open = st.sleepy ? .04 : (.28 + Math.max(0, Math.min(1.15, st.mouth || 0)) * .78);
+    const stepT = st.step || 0;
+    const RED = '#dc1f2e', DARK_RED = '#a41220', GOLD = '#f5b82e', PAW = '#f2ad32', PAW_DARK = '#c98218';
+    const TEAL = '#38a89d', CREAM = '#fff8ea', CREAM_SHADE = '#e5cfa8';
+
+    // Fluffy plush fur-cuff helper (overlapping soft tufts with warm cream shading)
+    const furBand = (pts, r = 5.6, shade = true) => {
+      const dense = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+        const steps = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (r * .7)));
+        for (let s = 0; s < steps; s++) {
+          const k = s / steps;
+          dense.push([x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, i + k]);
+        }
+      }
+      dense.push([...pts[pts.length - 1], pts.length]);
+      if (shade) {
+        bc.fillStyle = 'rgba(92,14,20,0.34)';
+        for (const [px, py, idx] of dense) {
+          const rr = r * (.94 + Math.sin(idx * 4.7) * .1);
+          bc.beginPath(); bc.arc(px, py + 2.2, rr + .5, 0, Math.PI * 2); bc.fill();
+        }
+      }
+      bc.fillStyle = CREAM_SHADE;
+      for (const [px, py, idx] of dense) {
+        const rr = r * (.94 + Math.sin(idx * 4.7) * .1);
+        bc.beginPath(); bc.arc(px, py + 1.1, rr, 0, Math.PI * 2); bc.fill();
+      }
+      for (const [px, py, idx] of dense) {
+        const rr = r * (.84 + Math.sin(idx * 4.7) * .1);
+        pEll(bc, px, py - .2, rr, rr * .92, pFill(bc, px, py - .2, rr, CREAM));
+      }
+    };
+
+    // Chubby golden animal paw with cute rounded toes!
+    const drawGoldenPaw = (x, y, rx, ry, rot, dark, showPad) => {
+      bc.save(); bc.translate(x, y); bc.rotate(rot);
+      const col = dark ? PAW_DARK : PAW;
+      pEll(bc, 0, 0, rx, ry, pFill(bc, 0, 0, rx, col));
+      if (showPad) {
+        // Raised waving paw showing cute brown toe-beans!
+        pEll(bc, -1, 2, rx * .46, ry * .38, '#7a3e18');
+        for (const [tx, ty] of [[-rx * .42, -ry * .34], [0, -ry * .48], [rx * .42, -ry * .32]]) {
+          pEll(bc, tx, ty, rx * .19, ry * .19, '#7a3e18');
+        }
+      } else {
+        bc.strokeStyle = '#8c4e14'; bc.lineWidth = 1.9; bc.lineCap = 'round';
+        for (const dx of [rx * .18, rx * .48]) {
+          bc.beginPath(); bc.moveTo(dx, ry * .15); bc.quadraticCurveTo(dx + 2, ry * .62, dx - 1, ry * .85); bc.stroke();
+        }
+      }
+      bc.restore();
+    };
+
+    // Little golden jingle bell + silk tassel helper
+    const drawBell = (bx, by, r, sway = 0) => {
+      bc.save(); bc.translate(bx, by); bc.rotate(sway);
+      pEll(bc, 0, 0, r, r, pFill(bc, 0, 0, r, GOLD));
+      bc.strokeStyle = '#7a4410'; bc.lineWidth = 1.5;
+      bc.beginPath(); bc.moveTo(-r * .85, r * .1); bc.quadraticCurveTo(0, r * .35, r * .85, r * .1); bc.stroke();
+      pEll(bc, 0, r * .45, r * .24, r * .24, '#4a2210');
+      bc.restore();
+    };
+
+    if (!headOnly) {
+      const sw = Math.sin(stepT);
+
+      // 1. Perky Upward Flame/Brush Tail at the rump (fluffy cream outer fur + crimson inner tuft!)
+      const tw = Math.sin(stepT * 1.4) * .12;
+      bc.save(); bc.translate(-98, 22); bc.rotate(-.25 + tw);
+      bc.fillStyle = pFill(bc, -10, -16, 22, CREAM);
+      bc.beginPath();
+      bc.moveTo(4, 6);
+      bc.quadraticCurveTo(-22, 4, -22, -26);
+      bc.quadraticCurveTo(-12, -18, -10, -32);
+      bc.quadraticCurveTo(4, -18, 8, 2);
+      bc.closePath(); bc.fill();
+      bc.fillStyle = RED;
+      bc.beginPath();
+      bc.moveTo(2, 4); bc.quadraticCurveTo(-13, 2, -13, -15); bc.quadraticCurveTo(-2, -10, 4, 2);
+      bc.closePath(); bc.fill();
+      bc.restore();
+
+      // 2. Far Hind Leg & Far Front Arm (dancing prance!)
+      const drawHindLeg = (lx, ly, ph, dark) => {
+        const dx = Math.sin(stepT + ph) * 4.5, dy = Math.max(0, -Math.cos(stepT + ph)) * 4.5;
+        const col = dark ? DARK_RED : RED;
+        bc.save(); bc.translate(lx + dx, ly - dy);
+        bc.fillStyle = pFill(bc, 0, 14, 16, col);
+        bc.beginPath(); bc.roundRect(-13, -4, 25, 32, 10); bc.fill();
+        furBand([[-13, 12], [0, 16], [12, 12]], 4.4, true);
+        furBand([[-12, 26], [0, 30], [11, 26]], 4.4, false);
+        drawGoldenPaw(3, 35, 14.5, 8.2, .04, dark, false);
+        bc.restore();
+      };
+      drawHindLeg(-48, 52, Math.PI, true);
+
+      // Compact Plush Cub Torso & Turquoise-Gold Belly Sash
+      pEll(bc, -46, 36, 46, 26, pFill(bc, -46, 36, 46, RED));
+      // Decorative teal & gold scalloped waist sash peeking under chest
+      bc.strokeStyle = TEAL; bc.lineWidth = 5; bc.lineCap = 'round';
+      bc.beginPath(); bc.moveTo(-54, 48); bc.quadraticCurveTo(-30, 54, -10, 44); bc.stroke();
+      bc.strokeStyle = GOLD; bc.lineWidth = 2.2;
+      bc.beginPath(); bc.moveTo(-54, 45); bc.quadraticCurveTo(-30, 51, -10, 41); bc.stroke();
+
+      // Near Hind Leg
+      drawHindLeg(-78, 52, 0, false);
+
+      // 3. Layered Scalloped / Rippled Cape draping down the back (Crimson, Teal & Gold wave-ripples + Thick Fluffy Cream Border!)
+      bc.save();
+      // Thick fluffy cream-fleece outer cape border
+      furBand([[-34, 4], [-38, 22], [-44, 40], [-68, 50], [-96, 50], [-104, 34]], 6.2, true);
+      // Main cape body
+      bc.beginPath();
+      bc.moveTo(-28, 2);
+      bc.quadraticCurveTo(-66, 4, -96, 18);
+      bc.quadraticCurveTo(-104, 32, -96, 45);
+      bc.quadraticCurveTo(-66, 47, -40, 37);
+      bc.quadraticCurveTo(-32, 20, -28, 2);
+      bc.closePath();
+      bc.fillStyle = pFill(bc, -66, 26, 44, RED);
+      bc.fill();
+
+      // 3 Overlapping Scalloped Wave-Ripple Tiers on the Cape (Gold, Teal & Crimson scale ripples!)
+      bc.save(); bc.clip();
+      const capeRipple = (yBase, col, trimCol, lobes) => {
+        bc.beginPath();
+        bc.moveTo(-106, yBase - 24); bc.lineTo(-24, yBase - 24);
+        for (let i = lobes; i >= 0; i--) {
+          const x1 = -104 + (i / lobes) * 78;
+          const xm = -104 + ((i - .5) / lobes) * 78;
+          if (i === lobes) bc.lineTo(x1, yBase);
+          else bc.quadraticCurveTo(xm + 78 / lobes, yBase + 10, x1, yBase);
+        }
+        bc.closePath();
+        bc.fillStyle = col; bc.fill();
+        bc.strokeStyle = trimCol; bc.lineWidth = 2.6; bc.stroke();
+      };
+      capeRipple(36, RED, GOLD, 4);
+      capeRipple(25, TEAL, GOLD, 4);
+      capeRipple(15, RED, GOLD, 3);
+      bc.restore();
+
+      // Fluffy neck-shingle fur flaps behind the cheek
+      for (const [fx, fy] of [[-28, 8], [-31, 18], [-34, 28]]) {
+        pEll(bc, fx, fy, 10, 6, pFill(bc, fx, fy, 10, RED), .3);
+        furBand([[fx - 7, fy + 2], [fx, fy + 6], [fx + 7, fy + 2]], 3.8, false);
+      }
+      pSeam(bc, -88, 38, -64, 34, -44, 26, 1.8);
+      bc.restore();
+
+      // 4. Playful Dancing Front Arms with Fur-Cuffed Red Sleeves & Chubby Golden Paws!
+      // Lower/Left-side Front Arm (stepping/pouncing forward)
+      {
+        const lift = Math.sin(stepT) * 5;
+        bc.save(); bc.translate(-16, 36 + lift * .5); bc.rotate(.25 - sw * .12);
+        bc.fillStyle = pFill(bc, 8, 8, 16, RED);
+        bc.beginPath(); bc.roundRect(-10, -8, 28, 20, 9); bc.fill();
+        furBand([[4, -8], [7, 2], [4, 12]], 4.2, true);
+        furBand([[16, -7], [19, 2], [16, 11]], 4.4, false);
+        drawGoldenPaw(26, 3, 12.5, 9.8, .15, false, false);
+        bc.restore();
+      }
+      // Raised Cheerful Waving / Reaching Right-side Front Paw (reaching toward the greens with cute toe-beans & golden tassel!)
+      {
+        const wave = Math.sin(stepT * 1.2) * .16;
+        bc.save(); bc.translate(28, 24); bc.rotate(-.45 + wave);
+        bc.fillStyle = pFill(bc, 8, 0, 15, DARK_RED);
+        bc.beginPath(); bc.roundRect(-6, -9, 26, 18, 8); bc.fill();
+        furBand([[16, -9], [19, 0], [16, 9]], 4.4, false);
+        drawGoldenPaw(28, -1, 11.5, 11, .35, false, true);
+        bc.restore();
+      }
+    }
+
+    // =========================================================================
+    // OVERSIZED CHIBI 3/4 PLUSH LION DANCE HEAD (Matches reference b23b064a.jpg!)
+    // =========================================================================
+    bc.save();
+    bc.translate(4, -18);
+    bc.rotate(-(st.tilt || 0));
+
+    // Pointed Fluffy Cream Chin Beard Tuft + Red Collar beneath the smiling mouth!
+    const chinY = 21 + open * 9;
+    bc.fillStyle = pFill(bc, 12, chinY + 12, 22, CREAM);
+    bc.beginPath();
+    bc.moveTo(-10, chinY - 2);
+    bc.quadraticCurveTo(-8, chinY + 16, 2, chinY + 18);
+    bc.quadraticCurveTo(8, chinY + 26, 13, chinY + 29); // cute pointed center beard tip!
+    bc.quadraticCurveTo(19, chinY + 24, 24, chinY + 17);
+    bc.quadraticCurveTo(32, chinY + 14, 33, chinY - 2);
+    bc.closePath(); bc.fill();
+    bc.strokeStyle = CREAM_SHADE; bc.lineWidth = 1.8; bc.lineCap = 'round';
+    for (const bx of [5, 13, 21]) {
+      bc.beginPath(); bc.moveTo(bx, chinY + 4); bc.lineTo(bx + (bx - 13) * .15, chinY + (bx === 13 ? 22 : 16)); bc.stroke();
+    }
+
+    // Dangling Golden Pom-Poms & Little Golden Jingle Bells on BOTH cheeks!
+    const bellSway = Math.sin(stepT * 1.5) * .18;
+    pEll(bc, -34, -2, 8.5, 8.5, pFill(bc, -34, -2, 8.5, GOLD));
+    bc.strokeStyle = RED; bc.lineWidth = 2; bc.beginPath(); bc.moveTo(-36, 5); bc.lineTo(-40, 12); bc.stroke();
+    drawBell(-41, 15, 6.2, bellSway + .2);
+
+    pEll(bc, 47, 1, 7.5, 7.5, pFill(bc, 47, 1, 7.5, GOLD));
+    bc.strokeStyle = RED; bc.lineWidth = 2; bc.beginPath(); bc.moveTo(48, 7); bc.lineTo(51, 14); bc.stroke();
+    drawBell(52, 17, 5.6, -bellSway - .15);
+
+    // Pointed Fur-Trimmed Plush Cat/Lion Ears (Left & Right of Crown!)
+    const drawPlushEar = (ex, ey, rot, flip) => {
+      bc.save(); bc.translate(ex, ey); bc.rotate(rot); if (flip) bc.scale(-1, 1);
+      // Fluffy cream fur outer ear silhouette
+      bc.fillStyle = pFill(bc, 0, -12, 18, CREAM);
+      bc.beginPath();
+      bc.moveTo(-13, 4); bc.quadraticCurveTo(-17, -16, -6, -28); bc.quadraticCurveTo(8, -22, 13, 2); bc.closePath();
+      bc.fill();
+      // Red & gold inner ear flame
+      bc.fillStyle = RED;
+      bc.beginPath();
+      bc.moveTo(-8, 2); bc.quadraticCurveTo(-10, -13, -4, -21); bc.quadraticCurveTo(5, -15, 8, 1); bc.closePath();
+      bc.fill();
+      bc.fillStyle = GOLD;
+      bc.beginPath();
+      bc.moveTo(-4, 2); bc.quadraticCurveTo(-5, -8, -2, -13); bc.quadraticCurveTo(3, -9, 4, 1); bc.closePath();
+      bc.fill();
+      bc.restore();
+    };
+    drawPlushEar(-24, -34, -.28, false);
+    drawPlushEar(36, -31, .34, true);
+
+    // Main Chubby 3/4 Chibi Plush Head Mask (rich crimson plush with soft top-left sheen & stitch seam!)
+    pEll(bc, 8, -12, 41, 33, pFill(bc, 8, -12, 42, RED));
+    pSheen(bc, -4, -28, 22, 10, -.25);
+    pSeam(bc, 9, -42, 7, -28, 9, -14, 1.7);
+
+    // Short Conical Red-and-Gold Striped Crown Horn (compact, cute pointed cone right at top center!)
+    bc.save(); bc.translate(9, -42); bc.rotate(.06);
+    bc.fillStyle = pFill(bc, 0, -10, 14, GOLD);
+    bc.beginPath();
+    bc.moveTo(-10, 2); bc.quadraticCurveTo(-6, -18, 1, -22); bc.quadraticCurveTo(8, -18, 10, 2); bc.closePath();
+    bc.fill();
+    bc.strokeStyle = RED; bc.lineWidth = 3.2; bc.lineCap = 'round';
+    bc.beginPath();
+    bc.moveTo(-7.5, -3); bc.quadraticCurveTo(0, -1, 7.5, -3);
+    bc.moveTo(-5, -10); bc.quadraticCurveTo(0, -8.5, 5, -10);
+    bc.stroke();
+    bc.restore();
+
+    // Ornate Turquoise-Jade & Gold Forehead Swirls + Flower-Petal Jade Medallion between the eyebrows!
+    bc.strokeStyle = TEAL; bc.lineWidth = 2.6; bc.lineCap = 'round';
+    bc.beginPath();
+    bc.moveTo(-6, -34); bc.quadraticCurveTo(-1, -40, 4, -35);
+    bc.moveTo(24, -33); bc.quadraticCurveTo(20, -39, 15, -34);
+    bc.stroke();
+    // Golden 6-petal flower bezel + glossy turquoise jewel at forehead center (x = 11, y = -27)
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      pEll(bc, 11 + Math.cos(a) * 6.2, -27 + Math.sin(a) * 6.2, 4.2, 4.2, GOLD);
+    }
+    pEll(bc, 11, -27, 6.4, 6.4, pFill(bc, 11, -27, 6.5, TEAL));
+    pEll(bc, 12.6, -28.8, 2.1, 1.8, '#ffffff');
+
+    // =========================================================================
+    // TWO BIG WARM GOLDEN-IRIS KAWAII EYES (3/4 perspective: Left eye & Right eye!)
+    // =========================================================================
+    const drawChibiLionEye = (ex, ey, rx, ry, rot) => {
+      bc.save(); bc.translate(ex, ey); bc.rotate(rot);
+      if (st.blink || st.sleepy) {
+        pEll(bc, 0, 0, rx, ry * .85, CREAM);
+        bc.strokeStyle = '#2a1712'; bc.lineWidth = 3.2; bc.lineCap = 'round';
+        bc.beginPath(); bc.arc(0, 1, rx * .68, .2, Math.PI - .2); bc.stroke();
+        bc.restore(); return;
+      }
+      // Crisp white outer eye shape
+      pEll(bc, 0, 0, rx, ry, '#ffffff');
+      // Warm golden-amber iris ring!
+      pEll(bc, 1.0, .4, rx * .76, ry * .80, '#e8981e');
+      pEll(bc, 1.2, .4, rx * .66, ry * .70, '#f7be3c');
+      // Big lovable dark-espresso kawaii pupil
+      pEll(bc, 1.5, .5, rx * .48, ry * .54, '#241210');
+      // Bright kawaii catchlights!
+      pEll(bc, 3.6, -ry * .26, rx * .21, rx * .21, '#ffffff');
+      pEll(bc, -1.5, ry * .26, rx * .10, rx * .10, 'rgba(255,255,255,0.8)');
+      bc.restore();
+    };
+    drawChibiLionEye(-9, -12, 12.5, 11.8, .10);  // Near-left big kawaii eye
+    drawChibiLionEye(30, -11, 11.0, 10.8, -.10); // Front-right big kawaii eye
+
+    // Decorative Teal & Gold Cheek Stripes under both eyes + Rosy Kawaii Blush!
+    bc.strokeStyle = GOLD; bc.lineWidth = 2.6; bc.lineCap = 'round';
+    bc.beginPath(); bc.arc(-9, -11, 14.2, .45, 2.45); bc.stroke();
+    bc.beginPath(); bc.arc(30, -10, 12.6, .7, 2.65); bc.stroke();
+    pEll(bc, -22, -1, 7.5, 4.5, 'rgba(255,112,128,0.45)');
+    pEll(bc, 40, 0, 6.5, 4.2, 'rgba(255,112,128,0.45)');
+
+    // =========================================================================
+    // BIG CHUNKY FLUFFY CREAM-WHITE EYEBROW RIDGES (arching over each eye & flaring into outer tufts!)
+    // =========================================================================
+    furBand([[3, -18], [-3, -25], [-14, -26], [-26, -21], [-31, -26]], 5.5, true); // Left eyebrow ridge
+    furBand([[19, -18], [25, -24], [35, -25], [44, -20], [48, -25]], 5.0, true);   // Right eyebrow ridge
+
+    // =========================================================================
+    // WIDE, JOYFUL KAWAII OPEN MOUTH (Under the moustache: white teeth rim + deep red mouth + cute pink tongue!)
+    // =========================================================================
+    const mw = 21, mh = 6 + open * 11, my = 12;
+    // Red lower lip cushion
+    pEll(bc, 12, my + 2, mw + 3, mh + 3, RED);
+    // Crisp white teeth / inner mouth rim
+    pEll(bc, 12, my + 1, mw, mh + .8, '#ffffff');
+    // Deep berry-velvet mouth interior
+    pEll(bc, 12, my + 1, mw - 2.4, Math.max(2, mh - 1.4), '#7a1222');
+    // Happy coral-pink plush tongue!
+    pEll(bc, 12, my + mh * .36, (mw - 4) * .78, Math.max(1.8, mh * .56), pFill(bc, 12, my + 4, 14, '#ff7d96'));
+
+    // =========================================================================
+    // CUTE RED-AND-GOLD STRIPED BUTTON NOSE + TURQUOISE/GOLD CHEEK CURLS
+    // =========================================================================
+    // Flanking turquoise-and-gold nostril/cheek curls
+    for (const [cx, cy, r0] of [[0, -1, 5.4], [24, 0, 5.0]]) {
+      pEll(bc, cx, cy, r0, r0 * .82, GOLD);
+      pEll(bc, cx, cy - .5, r0 * .62, r0 * .52, TEAL);
+    }
+    // Central plump red-and-gold striped plush lion nose!
+    pEll(bc, 12, -3, 8.5, 6.8, pFill(bc, 12, -3, 9, RED));
+    bc.strokeStyle = GOLD; bc.lineWidth = 2.4; bc.lineCap = 'round';
+    bc.beginPath();
+    bc.moveTo(9.5, -8.5); bc.quadraticCurveTo(8.5, -3, 9.5, 2.5);
+    bc.moveTo(14.5, -8.5); bc.quadraticCurveTo(15.5, -3, 14.5, 2.5);
+    bc.stroke();
+    pSheen(bc, 12, -5, 5.5, 2.8, 0);
+
+    // =========================================================================
+    // BIG FLUFFY CREAM-WHITE HANDLEBAR MOUSTACHE (arching proudly across the whole face!)
+    // =========================================================================
+    furBand([[-29, 2], [-18, 9], [-3, 9], [12, 5], [26, 9], [39, 10], [46, 4]], 6.2, true);
+
+    bc.restore();
+  }
+  function renderPlushLion(c, x, y, s, st = {}, headOnly = false) {
+    if (!lionBodyCv) {
+      lionBodyCv = document.createElement('canvas'); lionBodyCv.width = 420; lionBodyCv.height = 300;
+      lionSilCv = document.createElement('canvas'); lionSilCv.width = 420; lionSilCv.height = 300;
+    }
+    const W2 = 420, H2 = 300, OX = headOnly ? 198 : 236, OY = headOnly ? 174 : 158;
+    const bc = lionBodyCv.getContext('2d'), lc = lionSilCv.getContext('2d');
+    bc.setTransform(1, 0, 0, 1, 0, 0); bc.clearRect(0, 0, W2, H2);
+    bc.setTransform(1, 0, 0, 1, OX, OY);
+    paintLionParts(bc, st, headOnly);
+
+    // Stamp crisp #2a1712 plush toy silhouette outline around the unified stuffed lion
+    lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, W2, H2);
+    lc.drawImage(lionBodyCv, 0, 0);
+    lc.globalCompositeOperation = 'source-in';
+    lc.fillStyle = LION_INK; lc.fillRect(0, 0, W2, H2);
+    lc.globalCompositeOperation = 'source-over';
+
+    c.save();
+    c.translate(x, y);
+    const k = headOnly ? s : s * 1.24;
+    c.scale(k, k);
+    if (!headOnly) {
+      c.fillStyle = 'rgba(20,4,8,0.28)';
+      c.beginPath(); c.ellipse(-44, 92, 76, 10, 0, 0, Math.PI * 2); c.fill();
+    }
+    const R = 5.6;
+    for (const rad of [R, R * .55]) {
+      const steps = rad === R ? 20 : 10;
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        c.drawImage(lionSilCv, -OX + Math.cos(a) * rad, -OY + Math.sin(a) * rad);
+      }
+    }
+    c.drawImage(lionBodyCv, -OX, -OY);
+    c.restore();
+  }
+  function drawPlushLionPortrait(cv) {
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+    c.clearRect(0, 0, W, H);
+    renderPlushLion(c, W * .46, H * .60, W / 116, { mouth: .15, blink: false, tilt: 0 }, true);
+  }
+
+  // =====================================================================
   // Lion dance rhythm
   function lion(root) {
     const LANES = [['cym', 'Cymbals', '钹', 'F'], ['drum', 'Drum', '鼓', 'J'], ['gong', 'Gong', '锣', 'G']];
@@ -622,18 +1037,25 @@ const MINI = (() => {
       const W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
       const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a1020'); g.addColorStop(1, '#7a1c24'); c.fillStyle = g; c.fillRect(0, 0, W, H);
       // lanterns along the top
-      for (let i = 0; i < 9; i++) { const x = 60 + i * 105, y = 26 + Math.sin(t * 1.5 + i) * (RM() ? 0 : 3); c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(x, y, 18, 15, 0, 0, 7); c.fill(); c.fillStyle = '#ffd34a'; c.fillRect(x - 6, y - 17, 12, 4); c.fillRect(x - 6, y + 13, 12, 4); }
+      for (let i = 0; i < 9; i++) { const x = 60 + i * 105, y = 26 + Math.sin(t * 1.5 + i) * (RM() ? 0 : 3);
+        c.strokeStyle = LION_INK; c.lineWidth = 2.6; c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(x, y, 18, 15, 0, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = '#ffd34a'; c.fillRect(x - 6, y - 17, 12, 4); c.strokeRect(x - 6, y - 17, 12, 4); c.fillRect(x - 6, y + 13, 12, 4); c.strokeRect(x - 6, y + 13, 12, 4); }
       // the greens, hung from a pole on the right
       const fin = S.done ? Math.min(1, (t - S.len) / 2.5) : 0, gx = 800, gy = 150;
       c.strokeStyle = '#d4a017'; c.lineWidth = 4; c.beginPath(); c.moveTo(gx, 40); c.lineTo(gx, gy - 28); c.stroke();
-      if (!(S.done && S.win && fin > .6)) { c.fillStyle = '#5bb04a'; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(gx + Math.cos(i * 1.3) * 12, gy - 10 + Math.sin(i * 1.3) * 8, 18, 12, i, 0, 7); c.fill(); } c.fillStyle = '#d4101e'; c.fillRect(gx - 9, gy + 4, 18, 26); c.fillStyle = '#ffd34a'; c.font = '14px serif'; c.textAlign = 'center'; c.fillText('福', gx, gy + 22); }
-      else for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, r = 40 + (fin - .6) * 260; c.fillStyle = '#5bb04a'; c.beginPath(); c.ellipse(gx - 60 + Math.cos(a) * r, gy + 40 + Math.sin(a) * r * .6 + (fin - .6) * 120, 10, 6, a, 0, 7); c.fill(); }
+      if (!(S.done && S.win && fin > .6)) {
+        c.strokeStyle = LION_INK; c.lineWidth = 2.8;
+        for (let i = 0; i < 5; i++) { c.fillStyle = i % 2 ? '#6ec458' : '#52a642'; c.beginPath(); c.ellipse(gx + Math.cos(i * 1.3) * 12, gy - 10 + Math.sin(i * 1.3) * 8, 18, 12, i, 0, 7); c.fill(); c.stroke(); }
+        c.fillStyle = '#dc1422'; c.beginPath(); c.roundRect(gx - 10, gy + 4, 20, 28, 3); c.fill(); c.stroke();
+        c.fillStyle = '#ffd34a'; c.font = '700 14px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText('福', gx, gy + 23);
+      }
+      else for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, r = 40 + (fin - .6) * 260; c.fillStyle = '#68be52'; c.strokeStyle = LION_INK; c.lineWidth = 2; c.beginPath(); c.ellipse(gx - 60 + Math.cos(a) * r, gy + 40 + Math.sin(a) * r * .6 + (fin - .6) * 120, 10, 6, a, 0, 7); c.fill(); c.stroke(); }
       // the lion: moves toward the greens as its energy rises
       const e = S.energy, bob = RM() ? 0 : Math.sin(t * 6) * 4 * (.4 + e);
       let lx = 230 + e * 330, ly = 188 - e * 20 + bob;
       if (S.done && S.win) { lx += (gx - 64 - lx) * Math.min(1, fin * 2); ly -= Math.sin(Math.min(1, fin * 1.5) * Math.PI) * 50; }
       if (S.done && !S.win) { lx -= fin * 120; ly += fin * 10; }
-      drawLion(c, lx, ly, .72, { mouth: Math.max(S.mouth, S.done && S.win && fin > .4 && fin < .7 ? 1 : 0), blink: (t % 3.7) < .12 || e < .15, tilt: (RM() ? 0 : Math.sin(t * 3) * .05 * (.3 + e)) + S.shake * .08 * Math.sin(t * 40), sleepy: t < 2.4 });
+      drawLion(c, lx, ly, .72, { mouth: Math.max(S.mouth, S.done && S.win && fin > .4 && fin < .7 ? 1 : 0), blink: (t > 0 && (t % 3.7) < .12) || (t >= 0 && e < .15), tilt: (RM() || t < 0 ? 0 : Math.sin(t * 3) * .05 * (.3 + e)) + S.shake * .08 * Math.sin(Math.max(0, t) * 40), sleepy: t >= 0 && t < 2.4, step: RM() || t < 0 ? 0 : t * 7 });
       // lanes
       const top = 300, lh = 50, hx = 110, SPD = 330;
       LANES.forEach((l, i) => { const y = top + i * lh; c.fillStyle = i % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.18)'; c.fillRect(0, y, W, lh); c.fillStyle = '#ffe9b0'; c.font = '600 14px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText(l[2] + ' ' + l[1], 8, y + 30); });
@@ -644,40 +1066,11 @@ const MINI = (() => {
       // hud
       c.fillStyle = '#fff'; c.font = '600 18px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText('Score ' + Math.round(S.score), 16, 76); c.fillText('Streak ' + S.combo, 16, 100);
       c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(16, 112, 200, 12); c.fillStyle = '#ffd34a'; c.fillRect(16, 112, 200 * e, 12); c.fillStyle = '#fff'; c.font = '600 13px Fredoka, sans-serif'; c.fillText('Lion\u2019s energy', 16, 142);
-      if (t < 2.4) { c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 48px Fredoka, sans-serif'; c.fillText(String(4 - Math.max(1, Math.ceil(t / .6))), W / 2, 150); }
+      if (t >= 0 && t < 2.4) { c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 48px Fredoka, sans-serif'; c.fillText(String(4 - Math.max(1, Math.ceil(t / .6))), W / 2, 150); }
       if (S.part && !S.done) { c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.font = '600 18px Fredoka, sans-serif'; c.fillText(S.part, W / 2, 285); }
     }
     function drawLion(c, x, y, s, st) {
-      c.save(); c.translate(x, y); c.scale(-s, s); // faces right, toward the greens
-      // cloth body behind the head
-      c.fillStyle = '#c8102e'; c.beginPath(); c.moveTo(20, -40); c.bezierCurveTo(120, -70, 200, -30, 230, 20); c.lineTo(210, 70); c.bezierCurveTo(150, 50, 80, 60, 20, 60); c.closePath(); c.fill();
-      c.fillStyle = '#ffd34a'; for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(60 + i * 26, -20 + j * 24 + (i % 2) * 6, 5, 0, 7); c.fill(); }
-      c.fillStyle = '#fff'; for (let i = 0; i < 10; i++) { c.beginPath(); c.arc(40 + i * 18, 64 - Math.sin(i) * 3, 9, 0, 7); c.fill(); }
-      c.fillStyle = '#f5f0e6'; c.beginPath(); c.ellipse(232, 22, 16, 26, .5, 0, 7); c.fill();
-      // dancers' legs
-      c.fillStyle = '#c8102e'; [[30, 60], [70, 60], [160, 62], [200, 62]].forEach(([lx, ly], i) => { const k = RM() ? 0 : Math.sin(performance.now() / 160 + i) * 4; c.fillRect(lx - 9, ly, 18, 46 + k); c.fillStyle = '#fff'; c.fillRect(lx - 11, ly + 40 + k, 22, 8); c.fillStyle = '#c8102e'; });
-      c.rotate(st.tilt || 0);
-      // head
-      c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(-10, -30, 78, 66, 0, 0, 7); c.fill();
-      c.strokeStyle = '#ffd34a'; c.lineWidth = 6; c.stroke();
-      c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(-74 + i * 16, -82 + Math.abs(i - 4) * 3, 10, 0, 7); c.fill(); } // brow fur
-      c.fillStyle = '#ffd34a'; c.beginPath(); c.moveTo(-16, -96); c.quadraticCurveTo(-10, -128, 0, -100); c.closePath(); c.fill(); // horn
-      c.fillStyle = '#d9e3ea'; c.beginPath(); c.arc(-10, -64, 11, 0, 7); c.fill(); c.strokeStyle = '#ffd34a'; c.lineWidth = 3; c.stroke(); // mirror
-      // eyes
-      [-44, 22].forEach(ex => { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, -36, 17, 15, 0, 0, 7); c.fill(); c.strokeStyle = '#1a1a1a'; c.lineWidth = 2; c.stroke();
-        if (st.blink || st.sleepy) { c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(ex, -38, 18, 16, 0, Math.PI, 0); c.fill(); c.fillRect(ex - 18, -40, 36, 6); }
-        else { c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(ex + 4, -34, 7, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + 6, -37, 2.2, 0, 7); c.fill(); } });
-      // nose
-      c.fillStyle = '#ffd34a'; c.beginPath(); c.ellipse(-12, -8, 22, 12, 0, 0, 7); c.fill();
-      // mouth and jaw
-      const m = (st.mouth || 0) * 22;
-      c.fillStyle = '#5a0a12'; c.beginPath(); c.ellipse(-12, 14 + m * .3, 46, 8 + m * .6, 0, 0, 7); c.fill();
-      c.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(-48 + i * 14, 8); c.lineTo(-42 + i * 14, 16); c.lineTo(-36 + i * 14, 8); c.fill(); }
-      c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(-12, 26 + m, 48, 14, 0, 0, 7); c.fill(); c.strokeStyle = '#ffd34a'; c.lineWidth = 4; c.stroke();
-      c.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(-44 + i * 13, 44 + m + (i % 2) * 5, 9, 0, 7); c.fill(); } // beard
-      // ears
-      c.fillStyle = '#fff'; c.beginPath(); c.arc(-84, -52, 14, 0, 7); c.fill(); c.beginPath(); c.arc(62, -54, 14, 0, 7); c.fill();
-      c.restore();
+      renderPlushLion(c, x, y, s, st, false);
     }
     // draw a still lion before the start
     S = { notes: [], marks: [], len: 0, t0: now(), score: 0, combo: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: true, win: false, part: '' };
@@ -747,7 +1140,7 @@ const MINI = (() => {
   }
   Object.assign(FN, { yut: yunnori, shagai, riddles, kitchen, lion });
   TUTORIALS();
-  return { hub, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, store: data, current: () => cur, data: () => data,
+  return { hub, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
     // What goes into a save link: results only. The postcard draft can hold people's names, so it stays on this device.
     forLink: () => Object.fromEntries(Object.entries(data).filter(([k]) => k !== 'card')),
     // A link can come from anyone, so only known games and plain numbers are taken from it.
