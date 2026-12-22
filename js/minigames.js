@@ -1139,7 +1139,7 @@ const MINI = (() => {
   }
   Object.assign(FN, { yut: yunnori, shagai, riddles, kitchen, lion });
   TUTORIALS();
-  return { hub, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
+  return { hub, best, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
     // What goes into a save link: results only. The postcard draft can hold people's names, so it stays on this device.
     forLink: () => Object.fromEntries(Object.entries(data).filter(([k]) => k !== 'card')),
     set onSave(f) { hook = f; } };

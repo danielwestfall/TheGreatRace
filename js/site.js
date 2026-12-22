@@ -63,22 +63,25 @@
   // invitation's name and animals) live there, after a '!': #play!s=CODE. The part before '!' is the page.
   const routeOf = () => location.hash.slice(1).split('!')[0];
   const hashParams = () => new URLSearchParams(location.hash.split('!')[1] || '');
-  function withCode() { if (!saveCode || leaving) return; const want = '#' + routeOf() + '!s=' + saveCode; if (location.hash !== want) try { history.replaceState(history.state, '', location.pathname + (FEST_Q ? '?fest=' + encodeURIComponent(FEST_Q) : '') + want); } catch (e) {} }
+  // An address this page wrote itself is marked in the history, so that opening a bookmark in the same tab can be told from pressing Back.
+  const ownEntry = () => !!(history.state && history.state.gr);
+  function withCode() { if (!saveCode || leaving) return; const want = '#' + routeOf() + '!s=' + saveCode; if (location.hash !== want || !ownEntry()) try { history.replaceState({ gr: 1 }, '', location.pathname + (FEST_Q ? '?fest=' + encodeURIComponent(FEST_Q) : '') + want); } catch (e) {} }
   const FEST_Q = new URLSearchParams(location.search).get('fest') || '';
   const INV0 = hashParams(); // an invitation's name and animals, read before the save code takes their place
   function saveLinkSoon() { clearTimeout(linkT); linkT = setTimeout(updateSaveLink, 300); }
   async function updateSaveLink() {
     try { saveCode = await encodeProg(); } catch (e) { return; }
-    withCode();
+    withCode(); SAVED.tick();
     const el = document.getElementById('save-link'); if (el) el.value = saveUrl();
   }
   // Very old links had the code after ?, which is sent to the web host. Move it behind # before anything else happens.
   { const qs = new URLSearchParams(location.search), old = qs.get('s'); if (old != null) { qs.delete('s'); const h = location.hash, code = /^[zj][\w-]+$/.test(old) && !hashParams().get('s') ? (h.includes('!') ? '&' : (h ? '' : '#home') + '!') + 's=' + old : ''; try { history.replaceState(history.state, '', location.pathname + (String(qs) ? '?' + qs : '') + h + code); } catch (e) {} } }
-  const saveUrl = () => INVITE.SITE_URL + '#home!s=' + saveCode;
+  const saveUrl = () => INVITE.SITE_URL + '#save!s=' + saveCode;
   async function loadSaveFromUrl() {
     const code = hashParams().get('s');
     if (!code) return updateSaveLink();
-    try { KEEP.addLink(await decodeProg(code)); route(); } catch (e) { /* an old or damaged link: keep what is here */ }
+    const mine = ownEntry(); // the page was only loaded again: its own code, not one that was opened
+    try { const o = await decodeProg(code); KEEP.addLink(o); if (!mine) SAVED.link(o); route(); } catch (e) { /* an old or damaged link: keep what is here, and say so */ if (!mine) { SAVED.link('bad'); if (routeOf() === 'save') SAVED.render(); SAVED.home(); } }
     updateSaveLink();
   }
   // Progress is kept per telling (the Chinese telling keeps the old keys so earlier progress stays).
@@ -115,8 +118,13 @@
   const fbURL = (ctx, T) => FEEDBACK.issues + '?title=' + encodeURIComponent('Correction or source: ' + (T ? T.name + ' \u2014 ' : '') + ctx) +
     '&body=' + encodeURIComponent('Telling: ' + (T ? T.name : '') + '\nPage: ' + ctx + '\n\nWhat should change?\n\n\nYour source (a link, a book, or who told you):\n\n');
   const fbMail = (ctx, T) => FEEDBACK.email ? 'mailto:' + FEEDBACK.email + '?subject=' + encodeURIComponent('The Great Race: ' + (T ? T.name + ', ' : '') + ctx) + '&body=' + encodeURIComponent('What should change?\n\n\nYour source (a link, a book, or who told you):\n') : '';
+  // Feedback on a translation: the mail already asks for what we need to correct it.
+  const trMail = id => 'mailto:' + FEEDBACK.email + '?subject=' + encodeURIComponent('The Great Race: translation, ' + L10N.NAMES[id || L10N.text]) + '&body=' + encodeURIComponent('Language: ' + L10N.NAMES[id || L10N.text] + '\nPage: ' + (routeOf() || 'home') + '\n\nThe words that are wrong:\n\n\nWhat they should say:\n');
+  function renderTranslations() { $('#tr-langs').innerHTML = L10N.DRAFT.map(id => '<li><b lang="' + id + '">' + L10N.NAMES[id] + '</b> <a class="btn ghost sm-btn" href="?lang=' + id + '#home" aria-label="Open the site in ' + TR_EN[id] + '">Open in ' + TR_EN[id] + '</a> <a href="' + trMail(id) + '" aria-label="Email a correction for ' + TR_EN[id] + '">Email a correction</a></li>').join(''); }
+  const TR_EN = { 'zh-Hans': 'Mandarin', 'yue-Hant': 'Cantonese', 'nan-Hant': 'Hokkien', 'nan-Hant-TW': 'Taiwanese' };
   const fbHTML = (ctx, T) => '<p class="fb">Spot a mistake, or know a better source? <a href="' + fbURL(ctx, T) + '" target="_blank" rel="noopener">Suggest a correction or source</a>' +
-    (FEEDBACK.email ? ' or <a href="' + fbMail(ctx, T) + '">email us</a>' : '') + '. <a href="#sources">See all our sources</a>.</p>';
+    (FEEDBACK.email ? ' or <a href="' + fbMail(ctx, T) + '">email us</a>' : '') + '. <a href="#sources">See all our sources</a>.</p>' +
+    '<p class="fb">' + (L10N.text === 'en' ? 'Do you read Chinese, Cantonese, Hokkien or Taiwanese? <a href="#translations">Help us check our AI translations</a>.' : 'This translation was made with AI. <a href="' + trMail() + '">Tell us about a wrong word</a>, and we will correct it.') + '</p>';
   function renderSources() {
     $('#src-list').innerHTML = TELLINGS.map(t => { const S = srcOf(t);
       return '<div class="srcblock" id="src-' + t.id + '" data-tl="' + t.id + '"><h2>' + esc(t.name) + '</h2>' +
@@ -166,10 +174,11 @@
     if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); return; }
     if (h === 'classroom') { QUIZ.classroom(); return show('classroom'); }
     if (h === 'invite') { renderInvite(); return show('invite'); }
+    if (h === 'save') { SAVED.render(); show('save'); document.title = SAVED.title(); return; }
     if (h === 'stickers') { renderStickers(); return show('stickers'); }
     if (h === 'custom') { TELL.clearCustom(); refreshAll(); renderCustom(); return show('custom'); }
     if (h === 'newyear' || h.startsWith('ny-')) { renderNewYear(); show('newyear'); if (h !== 'newyear') toPart(h); return; }
-    if (h === 'sources' || h.startsWith('src-')) { renderSources(); show('sources'); if (h !== 'sources') toPart(h); return; }
+    if (h === 'sources' || h === 'translations' || h.startsWith('src-')) { renderSources(); renderTranslations(); show('sources'); if (h !== 'sources') toPart(h); return; }
     if ((h === 'watch' || h === 'play') && !TELL.chosen && homeT().ready) TELL.set(homeT().id); // the telling shown on the home page counts as chosen
     if ((h === 'watch' || h === 'play') && !TELL.chosen) { needTell = h; renderTellings(true); return show('tellings'); }
     if (h === 'watch') { show('play'); return watch(); }
@@ -348,19 +357,19 @@
     try { if (f.size > 2e7) throw new Error('too big'); all = KEEP.fromFile(await f.text()); } catch (err) { all = null; } e.target.value = ''; // the same file can be chosen again
     if (!all) return alert('That file is not a Great Race progress file.');
     if (!confirm('Replace all the progress in this browser with the progress and settings in this file?')) return;
-    if (KEEP.replace(all)) reopen('#stickers'); else alert('This browser could not store that file. There may not be enough room. Nothing was changed.');
+    if (KEEP.replace(all)) reopen('#save'); else alert('This browser could not store that file. There may not be enough room. Nothing was changed.');
   });
   // ---- a save that did not work: say so once, and point to the save link
   let noted = false;
   function saveNote(text, link) {
     const n = $('#save-note'), b = document.createElement('button'), p = document.createElement('p'); b.type = 'button'; b.className = 'btn sm-btn'; b.textContent = 'OK'; b.onclick = () => { n.replaceChildren(); const t = $('#ov').hidden ? $$('main h1').find(x => x.offsetParent) : $('#ov button, #ov a[href]'); if (t) { if (t.matches('h1')) t.tabIndex = -1; t.focus({ preventScroll: true }); } };
-    p.textContent = text; if (link) { const a = document.createElement('a'); a.href = '#stickers'; a.textContent = link; p.append(' ', a); } n.replaceChildren(p, b);
+    p.textContent = text; if (link) { const a = document.createElement('a'); a.href = '#save'; a.textContent = link; p.append(' ', a); } n.replaceChildren(p, b);
   }
   KEEP.onFail = () => { if (noted) return; noted = true; saveNote('This browser could not save your progress.', 'Keep it with your save link'); };
   // Another open tab saved, replaced or deleted progress: this tab has taken it in, so its address and its open page follow.
   KEEP.onChange = () => {
     updateSaveLink(); const h = routeOf(); if (GAME.state && !GAME.state.done && !$('#stage').hidden) return;
-    if (!h || h === 'home') { renderHome(); paintPortraits(); } if (h === 'stickers') renderStickers(); if (h === 'games') MINI.hub($('#mg')); if (h === 'play' && !$('#pick').hidden && $('#ov').hidden) renderPick();
+    if (!h || h === 'home') { renderHome(); paintPortraits(); } if (h === 'stickers') renderStickers(); if (h === 'save') SAVED.render(); if (h === 'games') MINI.hub($('#mg')); if (h === 'play' && !$('#pick').hidden && $('#ov').hidden) renderPick();
   };
   function renderStickers() {
     let got = 0, all = 0;
@@ -377,6 +386,8 @@
     requestAnimationFrame(() => paintScenes($('#stk-list')));
   }
   // each finished race on a course reveals that telling's next New Year custom
+  SAVED.init({ esc, pc, starHTML, theName, LOOKS, paint: paintPortraits, pack: packProg, url: () => saveCode && saveUrl(),
+    go(tid, aid) { TELL.set(tid); if (TELL.isCustom) TELL.clearCustom(); refreshAll(); mode = mode === 'legend' ? 'normal' : mode; pick = aid; location.hash = 'play'; setTimeout(() => intro(aid), 60); } });
   function nextCustom(tid) { const ny = NEWYEAR[tid] && NEWYEAR[tid].items; if (!ny) return null; const n = prog.ny[tid] || 0; if (n >= ny.length) return null; prog.ny[tid] = n + 1; return ny[n]; }
   function renderTellings(need) {
     $('#tell-need').hidden = !need;
@@ -426,7 +437,7 @@
   }
   function renderHome() {
     try { renderDaily(); } catch (e) {}
-    renderElements(); renderFest(); renderChip();
+    renderElements(); renderFest(); renderChip(); SAVED.home();
     const T = homeT(), preview = !T.ready;
     $('#t-name').textContent = T.name + (preview ? ' (coming soon)' : '');
     $('#t-dots').innerHTML = HT.map((t, i) => '<i class="' + (i === homeIdx ? 'on' : '') + (t.ready ? '' : ' soon') + '"></i>').join('');
@@ -904,7 +915,8 @@
   const narLabel = () => $$('#w-nar, #nar').forEach(b => { b.textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; b.setAttribute('aria-pressed', NARRATE.on); });
   addEventListener('a11y:narrator', narLabel);
   document.fonts?.addEventListener?.('loadingdone', () => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); if (!$('#v-invite').hidden) drawInvite(); }, 150); }); // canvases drawn before a font arrived
-  addEventListener('hashchange', route);
+  // A bookmark opened in a tab that already shows the game only changes the part after #, so its save is taken in here.
+  addEventListener('hashchange', () => { if (hashParams().get('s') && !ownEntry()) loadSaveFromUrl(); route(); });
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
   let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);
   addEventListener('assets:ready', () => { paintPortraits(); paintScenes(document, true); if (!$('#v-invite').hidden) drawInvite(); });

@@ -38,8 +38,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=art42">
-<link rel="stylesheet" href="css/style.css?v=art42">
+<link rel="stylesheet" href="css/fonts.css?v=art43">
+<link rel="stylesheet" href="css/style.css?v=art43">
 </head>
 <body>
 <header class="top">
@@ -51,7 +51,7 @@
     </div>
   </div>
   <a class="tchip" id="tchip" href="#tellings"></a>
-  <nav class="scroll"><a href="#">Home</a><a href="#tellings">Tellings</a><a href="#play">Play</a><a href="#animals">Animals</a><a href="#watch">Story</a><a href="#places">Places</a><a href="#finder">Birthday</a><a href="#newyear">New Year</a><a href="#games">Games</a><a href="#stickers">Stickers</a><a href="#invite">Invite</a><a href="#sources">Sources</a></nav>
+  <nav class="scroll"><a href="#">Home</a><a href="#save">Saved game</a><a href="#tellings">Tellings</a><a href="#play">Play</a><a href="#animals">Animals</a><a href="#watch">Story</a><a href="#places">Places</a><a href="#finder">Birthday</a><a href="#newyear">New Year</a><a href="#games">Games</a><a href="#stickers">Stickers</a><a href="#invite">Invite</a><a href="#sources">Sources</a></nav>
 </header>
 <main>
   <div id="fest" hidden></div>
@@ -68,6 +68,7 @@
         <div class="wheel" id="wheel"></div>
       </div>
     </div>
+    <div class="band alt sv-home" id="sv-home" hidden></div>
     <div class="band">
       <div class="wrap">
         <h2 id="stages-h">Six stages through China</h2>
@@ -242,7 +243,7 @@
       <p>After every race, your progress is packed into a short code at the end of the page address, after <code>#</code>, like this: <code>greatzodiacrace.com/#play!s=z4kT…</code></p>
       <ul>
         <li><b>Bookmark the page</b> to keep your progress. A bookmark remembers the progress from the moment you made it, so bookmark again after a good session.</li>
-        <li><b>Use another device</b> by copying your save link (on the <a href="#stickers">Stickers</a> page) and opening it there.</li>
+        <li><b>Use another device</b> by copying your save link (on the <a href="#save">Saved game</a> page) and opening it there.</li>
         <li><b>Nothing is lost:</b> opening a save link adds its progress to what is already on that device and keeps the best of both. An old or damaged link changes nothing.</li>
         <li><b>The code never reaches any server.</b> Browsers never send the part of an address after <code>#</code> to the website, so the code goes nowhere: not to us, not to our web host.</li>
         <li><b>Only very old save links are different.</b> They have <code>?s=</code> in the address. Opening one sends its code to our web host, and the game then moves the code behind <code>#</code> at once.</li>
@@ -266,10 +267,10 @@
         <li>Tap <b>Add to Home screen</b> (some phones say <b>Install app</b>).</li>
         <li>Tap <b>Add</b> or <b>Install</b>. Other browsers, such as Samsung Internet, have the same option in their menu.</li>
       </ol>
-      <p><b>Your progress in the home-screen app:</b> the app keeps its own progress, separate from the browser, and especially on iPhone and iPad it does not share progress with Safari. To bring progress across, copy your save link on the <a href="#stickers">Stickers</a> page in one and open it in the other. The app has no address bar, so instead of bookmarking, use <b>Copy my save link</b> now and then and keep the link somewhere safe, such as your notes.</p>
+      <p><b>Your progress in the home-screen app:</b> the app keeps its own progress, separate from the browser, and especially on iPhone and iPad it does not share progress with Safari. To bring progress across, copy your save link on the <a href="#save">Saved game</a> page in one and open it in the other. The app has no address bar, so instead of bookmarking, use <b>Copy my save link</b> now and then and keep the link somewhere safe, such as your notes.</p>
 
       <h2>A save file, if you prefer</h2>
-      <p>On the <a href="#stickers">Stickers</a> page you can save everything, ghosts included, to a file on your device, and load it again later or somewhere else. The file stays wherever you put it.</p>
+      <p>On the <a href="#save">Saved game</a> page you can save everything, ghosts included, to a file on your device, and load it again later or somewhere else. The file stays wherever you put it.</p>
 
       <h2>Deleting your progress</h2>
       <p>You can clear this site’s data in your browser’s settings at any time, or press this button to delete everything this game has kept on this device. Bookmarks and save files you made are yours to keep or delete.</p>
@@ -355,15 +356,68 @@
     <div class="wrap" id="cl-sheet"></div>
   </section>
 
+  <section id="v-save" hidden>
+    <div class="band hero">
+      <div class="wrap">
+        <h1>Your saved game</h1>
+        <div class="sv-state" id="sv-state" role="status"></div>
+        <ul class="sv-sum" id="sv-sum"></ul>
+      </div>
+    </div>
+    <div class="band"><div class="wrap">
+      <h2>What to do next</h2>
+      <ul class="sv-next" id="sv-next"></ul>
+    </div></div>
+    <div class="band alt"><div class="wrap">
+      <h2 id="sv-update">Update your save</h2>
+      <p>The game saves by itself in this browser after every race. In the same browser you never need to update anything: even an old bookmark opens your newest game. A bookmark is also a spare copy, and the way to move to another device. That copy keeps the progress from the moment you made it, so make a new one after a good session.</p>
+      <div class="two-t">
+        <div class="savebox"><h3>With a bookmark</h3>
+          <ol class="sv-steps">
+            <li><b>Stay on this page.</b> Its address already holds your newest progress.</li>
+            <li><b>Bookmark it.</b>
+              <ul>
+                <li>Windows: press Ctrl and D.</li>
+                <li>Mac: press Command and D.</li>
+                <li>iPhone or iPad: tap Share, then Add Bookmark.</li>
+                <li>Android: open the browser menu, then tap the star.</li>
+              </ul></li>
+            <li><b>Delete your old bookmark.</b> The new one has today&rsquo;s date in its name.</li>
+          </ol>
+          <p>Next time, open the bookmark and your game loads by itself. Opening an old one is safe: the game always keeps the best of both.</p></div>
+        <div class="savebox"><h3>With a save link</h3>
+          <p>Use this for another phone or computer, or if you put the game on your home screen. Copy the link, then send it to yourself or keep it in your notes. After you play more, copy it again: the old link does not change.</p>
+          <p class="row"><input id="save-link" readonly aria-label="Your save link" onclick="this.select()"> <button class="btn sm-btn" id="save-copy" type="button">Copy my save link</button></p>
+          <h3>With a file</h3>
+          <p>A file also keeps your ghosts, the recordings of your best runs. They are too big for a link. Loading a file replaces the progress in this browser.</p>
+          <p class="row"><button class="btn sm-btn" id="bk-save" type="button">Save to a file</button> <button class="btn ghost sm-btn" id="bk-load" type="button">Load a file</button><input type="file" id="bk-file" accept=".json,application/json" hidden></p></div>
+      </div>
+      <p class="small">There is no sign-in, and nothing is sent to any server. <a href="#privacy">How saving works, and what we never collect</a>.</p>
+    </div></div>
+    <div class="band"><div class="wrap">
+      <h2>What you have unlocked</h2>
+      <p id="sv-first">Your stars, stickers and charms will show here after your first race.</p>
+      <div id="sv-all">
+        <p>Open a telling to see each animal&rsquo;s stars and what it still needs. Choose an animal to race.</p>
+        <div id="sv-tells"></div>
+        <p class="row"><a class="btn ghost" href="#stickers">Open the sticker book</a></p>
+        <h3 class="sv-h">Charms</h3>
+        <p>Each animal can earn four charms to wear in a race.</p>
+        <ul class="sv-charms" id="sv-charms"></ul>
+        <h3 class="sv-h">New Year games</h3>
+        <ul class="sv-list" id="sv-games"></ul>
+        <h3 class="sv-h">Other races</h3>
+        <ul class="sv-list" id="sv-more"></ul>
+      </div>
+    </div></div>
+  </section>
+
   <section id="v-stickers" hidden>
     <div class="band hero">
       <div class="wrap">
         <h1>Sticker book</h1>
         <p>Every treasure card you find in a race becomes a place sticker, and every race you finish on a course reveals one of that place's New Year customs. <b id="stk-count"></b></p>
-        <div class="savebox"><h2>Keep your progress</h2>
-          <p>There is no sign-in. Your stars, best places, stickers and charms are packed into the page address, which updates after every race, so <b>bookmark this page</b> to keep them. To carry on with another device, copy your save link and open it there. Nothing is sent to any server.</p>
-          <p class="row"><input id="save-link" readonly aria-label="Your save link" onclick="this.select()"> <button class="btn sm-btn" id="save-copy" type="button">Copy my save link</button></p>
-          <p class="small"><a href="#privacy">How saving works, and what we never collect</a>. Ghosts (recordings of your best runs) stay on each device; they are too big for a link. You can also <button class="btn ghost sm-btn" id="bk-save" type="button">save everything to a file</button>, ghosts included, and <button class="btn ghost sm-btn" id="bk-load" type="button">load a file</button>.<input type="file" id="bk-file" accept=".json,application/json" hidden></p></div>
+        <p><a href="#save">Your saved game: see what to unlock next, and keep your progress</a></p>
       </div>
     </div>
     <div class="wrap" id="stk-list"></div>
@@ -398,6 +452,13 @@
         <div id="src-fb"></div>
       </div>
     </div>
+    <div class="band alt"><div class="wrap prose" id="translations">
+      <h2>Help us check our translations</h2>
+      <p>The game is written in English. The other languages were translated with AI, and no fluent reader has checked them all the way through yet. Some words will be wrong, sound odd, or not be what your family says.</p>
+      <p>If you spot one, please tell us. We will correct wrong words, names and terms. It helps most if you send the words you saw and what they should say.</p>
+      <ul class="sv-list" id="tr-langs"></ul>
+      <p class="small">To go back to English, open the language menu at the top of the page.</p>
+    </div></div>
     <div class="band"><div class="wrap srcs" id="src-list"></div></div>
   </section>
   <section id="v-animal" hidden></section>
@@ -411,7 +472,7 @@
     <p class="small support" id="support" hidden></p>
     <p class="themepick" id="themepick"><label for="theme">Colours</label> <select id="theme"><option value="">Auto (match my device)</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option><option value="contrast-dark">High contrast dark</option></select></p>
     <p><button class="btn ghost sm-btn" type="button" data-panel="dlg-a11y" aria-haspopup="dialog">Colours, text size and accessibility</button></p>
-    <p class="small"><a href="#privacy">Privacy and saving: we keep no data</a> · <a href="#homescreen">Add the game to your home screen</a> · <a href="#invite">Invite a friend</a> · <a href="#stickers">Keep your progress</a> · <a href="#classroom">For classrooms</a></p>
+    <p class="small"><a href="#privacy">Privacy and saving: we keep no data</a> · <a href="#homescreen">Add the game to your home screen</a> · <a href="#invite">Invite a friend</a> · <a href="#save">Your saved game</a> · <a href="#classroom">For classrooms</a></p>
     <!-- Plain links only: no buttons, scripts or pictures from these companies, so nothing is sent to them unless a link is followed. -->
     <p class="small" id="social">Follow us on <a href="https://www.facebook.com/greatzodiacrace" rel="me noopener">Facebook</a> · <a href="https://www.youtube.com/@GreatZodiacRace" rel="me noopener">YouTube</a> · <a href="https://www.instagram.com/greatzodiacrace/" rel="me noopener">Instagram</a> · <a href="https://www.tiktok.com/@greatzodiacrace" rel="me noopener">TikTok</a> · <a href="https://www.threads.com/@greatzodiacrace" rel="me noopener">Threads</a> · <a href="https://x.com/GreatZodiacRace" rel="me noopener">X</a></p>
   </div>
@@ -421,26 +482,27 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
   var b = document.createElement('div'); b.id = 'load-err'; b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;padding:14px 18px;background:#5a0f1a;color:#fff;font:600 18px/1.5 sans-serif;text-align:center';
   b.innerHTML = '<span>Part of the game did not load. Check your internet connection, then press Reload.</span> <button type="button" style="min-height:44px;min-width:44px;margin:4px 8px;padding:8px 20px;border:2px solid #fff;border-radius:12px;background:#fff;color:#5a0f1a;font:inherit">Reload</button>';
   b.querySelector('button').onclick = function () { location.reload(); }; document.body.appendChild(b); }, true);</script>
-<script src="js/i18n.js?v=art42"></script>
-<script src="js/lny.js?v=art42"></script>
-<script src="js/yang.js?v=art42"></script>
-<script src="js/data.js?v=art42"></script>
-<script src="js/tellings.js?v=art42"></script>
-<script src="js/invite.js?v=art42"></script>
-<script src="js/custom.js?v=art42"></script>
-<script src="js/keep.js?v=art42"></script>
-<script src="js/assets.js?v=art42"></script>
-<script src="js/plush.js?v=art42"></script>
-<script src="js/scenes.js?v=art42"></script>
-<script src="js/a11y.js?v=art42"></script>
-<script src="js/audio.js?v=art42"></script>
-<script src="js/game.js?v=art42"></script>
-<script src="js/story.js?v=art42"></script>
-<script src="js/narrate.js?v=art42"></script>
-<script src="js/minigames.js?v=art42"></script>
-<script src="js/storygames.js?v=art42"></script>
-<script src="js/moregames.js?v=art42"></script>
-<script src="js/quiz.js?v=art42"></script>
-<script src="js/site.js?v=art42"></script>
+<script src="js/i18n.js?v=art43"></script>
+<script src="js/lny.js?v=art43"></script>
+<script src="js/yang.js?v=art43"></script>
+<script src="js/data.js?v=art43"></script>
+<script src="js/tellings.js?v=art43"></script>
+<script src="js/invite.js?v=art43"></script>
+<script src="js/custom.js?v=art43"></script>
+<script src="js/keep.js?v=art43"></script>
+<script src="js/assets.js?v=art43"></script>
+<script src="js/plush.js?v=art43"></script>
+<script src="js/scenes.js?v=art43"></script>
+<script src="js/a11y.js?v=art43"></script>
+<script src="js/audio.js?v=art43"></script>
+<script src="js/game.js?v=art43"></script>
+<script src="js/story.js?v=art43"></script>
+<script src="js/narrate.js?v=art43"></script>
+<script src="js/minigames.js?v=art43"></script>
+<script src="js/storygames.js?v=art43"></script>
+<script src="js/moregames.js?v=art43"></script>
+<script src="js/quiz.js?v=art43"></script>
+<script src="js/saved.js?v=art43"></script>
+<script src="js/site.js?v=art43"></script>
 </body>
 </html>

@@ -614,7 +614,7 @@ const GAME = (() => {
     if (who === S.p && S.p.gust) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(x, y - 26, 30 + i * 8, 10 + i * 3, 0, S.t * 7 + i * 2, S.t * 7 + i * 2 + 3.6); c.stroke(); } }
     if (who === S.p && (S.p.flyT > 0 || S.p.sprT > 0)) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x - 40 - i * 14, y - 20 + i * 8); c.lineTo(x - 70 - i * 14, y - 20 + i * 8); c.stroke(); } }
     c.restore();
-    S.labels.push({ x: x + 6, y: y - (FLY(id) ? 64 : id === 'camel' ? 112 : id === 'ox' || id === 'horse' ? 70 : 54), txt: who === S.p ? (S.two ? 'P1' : 'You') : S.two && who === S.two.p ? 'P2' : byId(id).name, you: who === S.p || (S.two && who === S.two.p) });
+    S.labels.push({ x: x + 6, y: y - (FLY(id) ? 64 : id === 'camel' ? 112 : id === 'ox' || id === 'horse' ? 70 : 54), txt: who === S.p ? (S.two ? 'P1' : 'You') : S.two && who === S.two.p ? 'P2' : (byId(id) || { name: '' }).name, you: who === S.p || (S.two && who === S.two.p) });
   }
   function bubble(x, y, txt) {
     c.font = '600 14px Fredoka, sans-serif'; const w = c.measureText(txt).width + 18;
