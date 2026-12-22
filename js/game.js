@@ -111,7 +111,7 @@ const GAME = (() => {
     const find = id => id === o.id ? 'player' : rivals.find(r => r.id === id);
     for (const r of rivals) {
       const host = TELL.T.ratHost || 'ox';
-      if (r.id === 'rat') { const h = find(host); if (h && !(o.id === host && o.flags.noCarry)) { r.host = h; r.mode = 'beside'; } }
+      if (r.id === 'rat') { const h = find(host); if (h && L.water.length && /* with no river to cross, it simply races */ !(o.id === host && o.flags.noCarry)) { r.host = h; r.mode = 'beside'; } }
       if (r.id === 'snake' && TELL.T.snakeHoof !== false) { const h = find('horse'); if (h) { r.host = h; r.mode = 'hoof'; } }
     }
     // Legendary: everyone's place in the legend. You start at your own and must defy fate to move up.
@@ -241,6 +241,8 @@ const GAME = (() => {
     }
     for (const r of S.rivals) updateRival(r, dt * ff, L);
     if (S.mode === 'legend') updateFate();
+    if (p.fin && (!P2 || P2.fin) && !S.done && (S.waitT = (S.waitT || 0) + dt) > 20) // a safety net: after 20 seconds (160 of race time) nobody waits any longer, and the rest are placed where they are
+      S.rivals.filter(r => !r.fin && !r.asleep && !r.out).sort((a, b) => b.x - a.x).forEach((r, i) => { r.fin = S.raceT + i * .05; });
     if (p.fin && (!P2 || P2.fin) && !S.done && S.rivals.every(r => r.fin || r.asleep || r.out)) finish();
   }
   // Two players: player 2 has its own animal, body and element, and runs the same player code with the state swapped in.
@@ -416,6 +418,7 @@ const GAME = (() => {
     if (r.sayT > 0) r.sayT -= dt;
     if (r.fight > 0) r.fight -= dt;
     const host = r.host === 'player' ? S.p : r.host;
+    if (r.mode === 'beside' && host && (host.fin || host.x > L.fin - 220)) r.mode = 'dash'; // its host is about to finish: never wait beside it for ever
     if (r.mode === 'beside' && host) { r.x = host.x - 26; r.y = host.y; if (inWater(L, r.x + 30)) { r.mode = 'ride'; say(r, 'Thank you, ' + byId(host.id || S.o.id).name + '!'); } r.y = rivalY(r, L); return; }
     if (r.asleep) { r.y = rivalY(r, L); return; }
     if (r.mode === 'ride' && host) { r.x = host.x - 2; r.y = host.y - PLUSH.back(host === S.p ? S.o.id : host.id); if (host.x > L.fin - 220 || host.fin) { r.mode = 'dash'; say(r, TELL.T.gate === 'sun' ? 'I see the sun!' : 'Wheee! First!'); if (host === S.p) toast('The ' + byId('rat').name + ' leaps off your head and races ahead!'); } return; }
