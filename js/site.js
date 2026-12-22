@@ -134,6 +134,7 @@
   const yangSeg = () => '<div class="seg" role="group" aria-label="Show 羊 as">' + YANG.FORMS.map(f => '<button data-yang="' + f + '" aria-pressed="' + (YANG.form === f) + '">' + YANG.NAMES[f] + '</button>').join('') + '</div>';
 
   // ---- views
+  const toPick = () => { if (GAME.state && !GAME.state.done) return; if (GAME.state) GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; }; // no race is running: back to the animals
   function show(v) {
     NARRATE.stop();
     MINI.stop();
@@ -141,6 +142,7 @@
     $$('main > section').forEach(s => s.hidden = true);
     const el = $('#v-' + v); if (el) el.hidden = false;
     $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v || (v === 'home' && a.getAttribute('href') === '#')));
+    if (v === 'play') toPick();
     if (v !== 'play') { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); } }
     if (STORYMODE.state) { STORYMODE.stop(); $('#watch').hidden = true; $('#pick').hidden = false; }
     paintPortraits(el || document);
@@ -599,7 +601,7 @@
       const cv = $('#ov canvas.pt'); cv.dataset.el = e; PLUSH.portrait(cv, id, e);
     };
     $$('#ov [data-el]').forEach(b => b.onclick = () => setEl(b.dataset.el));
-    const close = () => { NARRATE.stop(); $('#ov').hidden = true; renderPick(); };
+    const close = () => { NARRATE.stop(); $('#ov').hidden = true; toPick(); renderPick(); };
     $('#x').onclick = close; $('#back').onclick = close;
     $('#ov').hidden = false; paintPortraits($('#ov')); setEl(el); $('#go').focus(); const rp = () => NARRATE.say([{ key: nk(id + '-intro'), text: a.intro }]); bindNar(rp); rp();
     $('#go').onclick = () => { NARRATE.stop(); const ch = CHOICES[id]; if (ch && ch.r === 0 && ch.f === 0) choice(ch, a2 => begin(id, { [a2.flag]: true })); else begin(id, {}); };
@@ -828,7 +830,7 @@
   const mute = $('#mute'); const setM = () => { mute.textContent = AUDIO.muted ? 'Sound off' : 'Sound on'; mute.setAttribute('aria-pressed', !AUDIO.muted); };
   mute.addEventListener('click', () => { AUDIO.setMuted(!AUDIO.muted); setM(); }); setM();
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !$('#ov').hidden && $('#ov .intro')) { NARRATE.stop(); $('#ov').hidden = true; renderPick(); return; }
+    if (e.key === 'Escape' && !$('#ov').hidden && $('#ov .intro')) { NARRATE.stop(); $('#ov').hidden = true; toPick(); renderPick(); return; }
     if (STORYMODE.state && !$('#watch').hidden && $('#ov').hidden) { if (STORYMODE.asking && ['Space', 'Enter'].includes(e.code) && !(e.target.closest && e.target.closest('button:not(#w-do), a, input, select'))) { e.preventDefault(); STORYMODE.help(); return; } if (e.code === 'ArrowRight') STORYMODE.next(); if (e.code === 'ArrowLeft') STORYMODE.prev(); if (e.code === 'Space' || e.code === 'KeyP') { e.preventDefault(); $('#w-pause').click(); } if (e.code === 'Escape') leaveWatch(); return; }
     if (e.key === 'Escape' && !$('#ov').hidden) { const x = $('#relay-x') || $('#tr-x') || $('#tr-done') || $('#rl-done') || $('#other'); if (x && $('#ov').contains(x)) x.click(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser and screen-reader shortcuts (Ctrl+F, Ctrl+D...) alone
