@@ -65,7 +65,7 @@ const PLUSH = (() => {
   function badge(c, el, p, t, flip) {
     const L = EL_LOOK[el], h = hgt(p), bx = (flip ? 1 : -1) * Math.max(14, (p.bw || 16) * p.s * .7), by = -h - 4 + Math.sin(t * 3) * 1.5;
     c.fillStyle = L.c; c.strokeStyle = OUTLINE; c.lineWidth = 1.8; c.beginPath(); c.arc(bx, by, 8, 0, 7); c.fill(); c.stroke();
-    c.fillStyle = '#ffffff'; c.font = '700 10px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(L.han, bx, by + 3.5); c.textAlign = 'start';
+    c.fillStyle = '#ffffff'; c.font = '700 10px "Ma Shan Zheng", Fredoka, serif'; c.textAlign = 'center'; c.fillText(L.han, bx, by + 3.5); c.textAlign = 'start';
   }
 
   function ell(c, x, y, rx, ry, fill, rot = 0) { c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, 7); c.fillStyle = fill; c.fill(); }

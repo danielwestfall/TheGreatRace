@@ -1554,7 +1554,7 @@ const SCENE = (() => {
     c.beginPath(); c.roundRect(cx - pw / 2, GY - 183, pw, 30, 4); c.stroke();
     c.fillStyle = '#142e70'; c.strokeStyle = '#f2c234'; c.lineWidth = 2.2;
     c.beginPath(); c.roundRect(cx - pw / 2, GY - 183, pw, 30, 4); c.fill(); c.stroke();
-    c.fillStyle = '#ffe074'; c.font = latin ? '700 15px Fredoka, sans-serif' : '700 20px "Ma Shan Zheng", serif';
+    c.fillStyle = '#ffe074'; c.font = latin ? '700 15px Fredoka, sans-serif' : '700 20px "Ma Shan Zheng", Fredoka, serif';
     c.textAlign = 'center'; c.fillText(label, cx, GY - 162); c.textAlign = 'start';
 
     // The Jade Emperor, seated small inside the central bay. Only the Chinese, Vietnamese and Korean tellings have him.
