@@ -628,6 +628,9 @@
     [re('(.+) of the twelve animals'), (m, T) => { const t = T(m[1]); return t === m[1] ? null : '十二種動物：' + t; }],
     [re('(\\{\\d\\} )?(1 .+, 12 .+)\\.'), (m, T) => (m[1] || '') + m[2].split(', ').map(x => x.replace(/^(\d+) (.+)$/, (a, n, w) => n + ' ' + T(w))).join('、') + '。'],
     [re('Year of the ' + an), m => sh(m[1]) + '年'],
+    [re('Player 2 found (\\d+) of (\\d+) gifts and cards\\.'), m => '玩家二找到了 ' + m[1] + ' / ' + m[2] + ' 個禮物和卡片。'],
+    [re('First light! The ' + an + ' sees the sun first!'), m => '第一縷陽光！' + A[m[1]] + '最先看見太陽！'],
+    [re('The three friends reached the bank together! Score (\\d+)\\.?(.*)'), (m, T) => '三個朋友一起到岸了！得分 ' + m[1] + (m[2] ? T(m[2].trim()) : '')],
     [re('In this telling each year starts at (.+), so a birthday before that day belongs to the year before\\.'), (m, T) => '在這個版本里，每一年從' + T(m[1]) + '開始，所以那天以前的生日屬於前一年。'],
     [re('(\\d+:\\d\\d) (.+) (\\d+) (★ \\d+/\\d+)'), (m, T) => { const t = T(m[2]); return t === m[2] ? null : m[1] + '   ' + t + ' ' + m[3] + '   ' + m[4]; }],
     [re(an + ' (\\S+)'), m => /[^\x00-\x7F]/.test(m[2]) && !/[·→（）]/.test(m[2]) ? A[m[1]] + ' ' + m[2] : null],
@@ -1354,7 +1357,7 @@
     [re('▶ (.+)'), (m, T) => { const t = T(m[1]); return t === m[1] ? null : '▶ ' + t; }],
     [re('Card (\\d+) of (\\d+)'), m => '第' + m[1] + '張，共' + m[2] + '張'], [re('You got (\\d+) of (\\d+)!'), m => '你答對了 ' + m[1] + ' / ' + m[2] + '！'], [re('Best: (\\d+) of 10 right'), m => '最好：答對 ' + m[1] + ' / 10'], [re('Answer: (\\{\\d\\})'), m => '答案：' + m[1]],
     [re('Which animal is number (\\d+) of the twelve\\?'), m => '十二種動物裡，第' + m[1] + '位是誰？'], [re('Which animal comes straight after the (.+)\\?'), (m, T) => '緊跟在' + T(m[1]) + '後面的是誰？'], [re('In order: (.+)\\.'), (m, T) => '先後順序：' + m[1].split(', ').map(T).join('、') + '。'], [re('The (.+) is (\\d+)\\w\\w and the (.+) is (\\d+)\\w\\w\\.'), (m, T) => T(m[1]) + '第' + m[2] + '，' + T(m[3]) + '第' + m[4] + '。'],
-    [re('Which of these animals is not in the Chinese telling\\?'), () => '哪種動物不在中國版本里？'], [re('The Chinese telling has the (.+) in this place\\.'), (m, T) => '中國版本里，這個位置是' + T(m[1]) + '。'], [re('Where is this stage of the race: (.+)\\?'), (m, T) => { const t = T(m[1]); return t === m[1] ? null : '這一站在哪裡：' + t + '？'; }], [re('Which New Year custom is this\\? (.+)'), (m, T) => { const t = T(m[1]); return t === m[1] ? null : '這是哪種新年習俗？' + t; }], [re('It is one of the customs of (.+)\\.'), (m, T) => { const t = T(m[1]); return t === m[1] ? null : '這是' + t + '的習俗之一。'; }], [re('Which element do years ending in (\\d) or (\\d) have\\?'), m => '年份末尾是' + m[1] + '或' + m[2] + '，五行屬什麼？']
+    [re('Which of these is not one of the twelve in the Chinese telling\\?'), () => '哪一種不是中國版本的十二種動物之一？'], [re('The Chinese telling has the (.+) in this place\\.'), (m, T) => '中國版本里，這個位置是' + T(m[1]) + '。'], [re('Where is this stage of the race: (.+)\\?'), (m, T) => { const t = T(m[1]); return t === m[1] ? null : '這一站在哪裡：' + t + '？'; }], [re('Which New Year custom is this\\? (.+)'), (m, T) => { const t = T(m[1]); return t === m[1] ? null : '這是哪種新年習俗？' + t; }], [re('It is one of the customs of (.+)\\.'), (m, T) => { const t = T(m[1]); return t === m[1] ? null : '這是' + t + '的習俗之一。'; }], [re('Which element do years ending in (\\d) or (\\d) have\\?'), m => '年份末尾是' + m[1] + '或' + m[2] + '，五行屬什麼？']
   ]);
 }
 { // ---- the other tellings: stories, races, animals, places and new years
@@ -2703,5 +2706,31 @@
     "In the Japanese legend, the Rooster came tenth.": "在日本的傳說裡，公雞得了第十名。",
     "In the Japanese legend, the Dog came eleventh.": "在日本的傳說裡，狗得了第十一名。",
     "In our game the race ends at a golden hall in the clouds. You are small, but you are clever. The Ox is big, strong and kind. Stay close to it...": "在我們的遊戲裡，終點是雲端裡的金色殿堂。你個子雖小，卻很聰明。牛又大又壯又善良。緊緊跟着它……",
+    "Match the legend: finish first": "和傳說一樣：得第一名",
+    "Help the Mouse jump!": "幫老鼠跳！",
+    "Part of the game did not load. Check your internet connection, then press Reload.": "遊戲的一部分沒有載入。請檢查網絡，然後按「重新載入」。",
+    "Reload": "重新載入",
+    "The Cat woke up and hurried to the palace, but it was a day too late: the Rat had told it the wrong day!": "貓醒來後急忙趕到宮殿，可是晚了一天：老鼠告訴了它錯誤的日子！",
+    "In our game, the Cat chases the Rat. Catch it before it reaches the gate.": "在我們的遊戲裡，貓追老鼠。在它到達大門以前抓住它。",
+    "Win a Legendary race": "贏一場「傳說」難度的比賽",
+    "Eek! You caught me!": "哎呀！你抓到我了！",
+    "Faster, Cat! The Rat is almost at the palace gate.": "快點，貓！老鼠快到宮殿大門了。",
+    "First light! You see the sun first!": "第一縷陽光！你最先看見太陽！",
+    "First light! The sun rises over the ridge.": "第一縷陽光！太陽從山脊上升起。",
+    "Keep it with your save link": "用保存鏈接來保留",
+    "Replace all the progress in this browser with the progress and settings in this file?": "用這個文件裡的進度和設置，替換這個瀏覽器裡的全部進度嗎？",
+    "That file is not a Great Race progress file.": "這個文件不是《生肖大賽跑》的進度文件。",
+    "This browser could not save your progress. {0}": "這個瀏覽器無法保存你的進度。{0}",
+    "This browser could not save your progress.": "這個瀏覽器無法保存你的進度。",
+    "This browser could not store that file. There may not be enough room. Nothing was changed.": "這個瀏覽器無法存儲那個文件，可能空間不夠。什麼都沒有改變。",
+    "This browser did not let the game delete your progress. You can delete it in your browser’s own settings, by clearing the data of this site.": "這個瀏覽器不讓遊戲刪除你的進度。你可以在瀏覽器設置裡清除本網站的數據來刪除它。",
+    "You matched your best time exactly!": "你和自己的最好成績一模一樣！",
+    "Your first time on this stage. Race again to beat your ghost!": "你第一次跑這一站。再跑一次，打敗你的影子！",
+    "The Rat reached the palace first. Try again: sprint, and jump the obstacles!": "老鼠先到了宮殿。再試一次：衝刺，跳過障礙！",
+    "You caught the Rat!": "你抓到老鼠了！",
+    "The Rat got away!": "老鼠逃走了！",
+    "The Cat’s chase": "貓的追趕",
+    "Only very old save links are different.": "只有很舊的保存鏈接不一樣。",
+    "{0} They have {1} in the address. Opening one sends its code to our web host, and the game then moves the code behind {2} at once.": "{0}它們的網址裡有 {1}。打開時，代碼會發送給我們的網站託管商，然後遊戲會立刻把代碼移到 {2} 後面。",
   });
 }

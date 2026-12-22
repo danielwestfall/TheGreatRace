@@ -11,6 +11,8 @@
   let pick = null, mode = 'normal', players = 1, pick2 = null;
   // Unlockable charms for each animal (in any telling), worn in place of the telling's own charm.
   const LOOKS = [['coin', 'Lucky coin', 'Win a race as this animal'], ['lantern', 'Red lantern', 'Earn all three stars with this animal'], ['blossom', 'Plum blossom', 'Defy fate in a Legendary race'], ['bell', 'Gold bell', 'Finish a daily race as this animal']];
+  // The Rat (or Mouse) is already first in the legend, so its Plum blossom is for winning a Legendary race.
+  const howLook = (id, k, how) => k === 'blossom' && (TELL.T.fatePlace ? TELL.T.fatePlace[id] : ANIMALS.findIndex(a => a.id === id) + 1) === 1 ? 'Win a Legendary race' : how;
   const hasLook = (id, k) => LOOKS.some(l => l[0] === k) && (prog.looks[id] || []).includes(k);
   const lookOf = id => { const k = prog.look[id]; return k && hasLook(id, k) ? k : ''; };
   // Three stars per animal per telling: 1 = a top-three finish, 2 = every gift and card, 4 = beating the legend.
@@ -597,7 +599,7 @@
       '<h3 class="elh">' + (TELL.T.elements === 'none' ? 'Choose a bonus power' : 'Choose your element') + '</h3>' + (TELL.T.elements === 'tibetan' ? '<p class="small">Tibetan years also have five elements: wood, fire, earth, iron and water, each year male or female.</p>' : '') + (TELL.T.elements === 'none' ? '<p class="small">This telling does not use the five elements. In the game you can still pick one of these five bonus powers, which come from the Chinese elements.</p>' : '') + '<div class="seg elpick" role="group" aria-label="Element">' + EL_LIST.map(e => '<button data-el="' + e + '" style="--ec:' + ELEMENTS[e].c + '">' + (TELL.T.elements === 'tibetan' ? (e === 'Metal' ? 'Iron' : e) : '<span class="han">' + ELEMENTS[e].han + '</span> ' + e) + '</button>').join('') + '</div>' +
       '<p class="pair" id="pair"></p>' +
       (players === 2 ? (() => { const opts = ALL.filter(x => x !== TELL.T.extra && x.id !== id && !(x.id === 'cat' && !catOpen() && !TELL.T.custom)); if (!pick2 || pick2 === id || !opts.some(x => x.id === pick2)) pick2 = opts[0] && opts[0].id; return '<h3 class="elh">Player 2\u2019s animal</h3><div class="seg p2pick" role="group" aria-label="Player 2">' + opts.map(x => '<button data-p2="' + x.id + '" aria-pressed="' + (x.id === pick2) + '">' + esc(x.name) + '</button>').join('') + '</div>'; })() : '') +
-      '<h3 class="elh">Charm</h3><div class="seg lookpick" role="group" aria-label="Charm"><button data-look="" aria-pressed="' + !lookOf(id) + '">This telling\u2019s charm</button>' + LOOKS.map(([k, n, how]) => '<button data-look="' + k + '" aria-pressed="' + (lookOf(id) === k) + '"' + (hasLook(id, k) ? '' : ' disabled title="' + how + '"') + '>' + (hasLook(id, k) ? '' : '\uD83D\uDD12 ') + n + '</button>').join('') + '</div><p class="small">' + (LOOKS.every(([k]) => hasLook(id, k)) ? 'Every charm unlocked!' : 'Locked charms: ' + LOOKS.filter(([k]) => !hasLook(id, k)).map(([, n, how]) => n + ' (' + how.toLowerCase() + ')').join('; ') + '.') + '</p>' +
+      '<h3 class="elh">Charm</h3><div class="seg lookpick" role="group" aria-label="Charm"><button data-look="" aria-pressed="' + !lookOf(id) + '">This telling\u2019s charm</button>' + LOOKS.map(([k, n, how]) => '<button data-look="' + k + '" aria-pressed="' + (lookOf(id) === k) + '"' + (hasLook(id, k) ? '' : ' disabled title="' + howLook(id, k, how) + '"') + '>' + (hasLook(id, k) ? '' : '\uD83D\uDD12 ') + n + '</button>').join('') + '</div><p class="small">' + (LOOKS.every(([k]) => hasLook(id, k)) ? 'Every charm unlocked!' : 'Locked charms: ' + LOOKS.filter(([k]) => !hasLook(id, k)).map(([, n, how]) => n + ' (' + how.toLowerCase() + ')').join('; ') + '.') + '</p>' +
       '<p class="small">Jump: Space, Up arrow or tap the game. Element power: F or Right arrow. Animal power: E or Shift. Pause: P.</p><p class="row"><button class="btn" id="go">Start the race</button> <button class="btn ghost" id="back">Choose another animal</button> ' + narBtn() + '</p></div>';
     const setEl = e => {
       setElFor(id, e); const E = ELEMENTS[e];
@@ -752,7 +754,7 @@
     if (TELL.T.daily) prog.daily[TELL.T.daily] = Math.min(prog.daily[TELL.T.daily] || 99, r.place);
     const lk = prog.looks[r.id] || (prog.looks[r.id] = []), newLooks = [];
     const earn = (k, ok) => { if (ok && !lk.includes(k)) { lk.push(k); newLooks.push(LOOKS.find(l => l[0] === k)[1]); } };
-    earn('coin', r.place === 1); earn('lantern', prog.stars[pk(r.id)] === 7); earn('blossom', r.mode === 'legend' && r.place < r.fate); earn('bell', !!TELL.T.daily);
+    earn('coin', r.place === 1); earn('lantern', prog.stars[pk(r.id)] === 7); earn('blossom', r.mode === 'legend' && (r.place < r.fate || r.fate === 1 && r.place === 1)); earn('bell', !!TELL.T.daily);
     const newCustom = nextCustom(TELL.T.custom ? TELL.T.course : TELL.T.id), found = r.cards.concat(r.p2 ? r.p2.cards : []), newCards = found.filter(c => !prog.cards.includes(c)); // a card found by either player is kept
     const hadGhost = !!ghosts[ghostKey(r.id)], prevBest = hadGhost ? ghosts[ghostKey(r.id)].t : 0, newBest = saveGhost(r.id, r.time, r.trail);
     found.forEach(c => { if (!prog.cards.includes(c)) prog.cards.push(c); }); save();
