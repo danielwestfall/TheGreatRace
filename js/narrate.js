@@ -9,6 +9,8 @@ const NARRATE = (() => {
   function pickVoice(lang = L10N.speak) {
     voice = null; if (!ss) return; const vs = ss.getVoices().filter(v => v.localService && !/online/i.test(v.name)), by = f => vs.find(f);
     if (lang === 'zh-Hans') { voice = by(v => /^zh[-_](Hans[-_])?SG/i.test(v.lang)) || by(v => /^(zh|cmn)[-_](Hans[-_])?CN/i.test(v.lang)) || by(v => /^(zh|cmn)[-_](Hant[-_])?TW/i.test(v.lang)) || by(v => /^(zh|cmn)$/i.test(v.lang)) || null; return; } // Hong Kong voices speak Cantonese, so they are left out
+    if (lang === 'yue-Hant') { voice = by(v => /^yue|^zh[-_](Hant[-_])?HK/i.test(v.lang)) || null; return; }
+    if (/^nan/.test(lang)) { voice = by(v => /^nan/i.test(v.lang)) || null; return; } // Hokkien and Taiwanese: a Mandarin voice would read them wrongly
     voice = by(v => /en[-_]SG/i.test(v.lang)) || by(v => /singapore/i.test(v.name)) || by(v => /en[-_](MY|IN|GB)/i.test(v.lang)) || by(v => /^en/i.test(v.lang)) || null;
   }
   if (ss) { pickVoice(); ss.addEventListener?.('voiceschanged', () => pickVoice()); }

@@ -561,7 +561,10 @@ p > a[href$="#games"]:first-child,.crumb a{display:inline-flex;align-items:cente
 html[data-lwait] body{visibility:hidden}
 .l2{display:block;font-size:.84em;line-height:1.4;font-weight:400;margin-top:.15em}
 h1 .l2,h2 .l2{font-size:.55em;font-family:Nunito,sans-serif;font-weight:600}h3 .l2{font-size:.78em;font-family:Nunito,sans-serif}
-:lang(zh-Hans) .lead,:lang(zh-Hans) p{line-height:1.75}
+:lang(zh) .lead,:lang(zh) p,:lang(yue) .lead,:lang(yue) p,:lang(nan) .lead,:lang(nan) p{line-height:1.75}
+/* Traditional Chinese sets 。， in the middle of their square; the TC font holds only those marks */
+:is(html,span):is(:lang(zh-Hant),:lang(yue),:lang(nan)){--fd:TC,Fredoka,Nunito,sans-serif;--ft:TC,Nunito,system-ui,sans-serif}
+:root[data-font=easy]:is(:lang(yue),:lang(nan)){--fd:TC,Atkinson,Fredoka,Nunito,sans-serif;--ft:TC,Atkinson,Nunito,system-ui,sans-serif}
 .draft{background:#fff3c4;color:#3a2a22;text-align:center;font-size:calc(15px*var(--ts));padding:8px 16px;margin:0}html .draft a{color:#8a0f22 !important;font-weight:700}
 
 /* ---- quiz cards and the class sheet (js/quiz.js) */

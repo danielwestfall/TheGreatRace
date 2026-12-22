@@ -630,6 +630,7 @@
     [re('(.+) of the twelve animals'), (m, T) => { const t = T(m[1]); return t === m[1] ? null : '十二种动物：' + t; }],
     [re('(\\{\\d\\} )?(1 .+, 12 .+)\\.'), (m, T) => (m[1] || '') + m[2].split(', ').map(x => x.replace(/^(\d+) (.+)$/, (a, n, w) => n + ' ' + T(w))).join('、') + '。'],
     [re('Year of the ' + an), m => sh(m[1]) + '年'],
+    [re('(\\d+:\\d\\d) (.+) (\\d+) (★ \\d+/\\d+)'), (m, T) => { const t = T(m[2]); return t === m[2] ? null : m[1] + '   ' + t + ' ' + m[3] + '   ' + m[4]; }],
     [re(an + ' (\\S+)'), m => /[^\x00-\x7F]/.test(m[2]) && !/[·→（）]/.test(m[2]) ? A[m[1]] + ' ' + m[2] : null],
     [re('([^{]+\\?) ?(\\{0\\})( .+)?'), (m, T) => { const t = T(m[1]), w = m[3] ? T(m[3].trim()) : ''; return t === m[1] ? null : t + ' ' + m[2] + (w && ' ' + w); }],
     [re('(An?) ' + el + ' Water Buffalo (.+)'), (m, T) => { const k = m[1] + ' ' + m[2] + ' Ox ' + m[3], t = T(k); return t === k ? null : t.replace('牛', '水牛'); }],
@@ -2477,5 +2478,12 @@
     "In Japan the zodiac year starts on January 1.": "在日本，生肖年从一月一日开始。",
     "In our game, the stages are real places in India and Nepal linked to the Buddha’s life.": "在我们的游戏里，每一站都是印度和尼泊尔的真实地点，和佛陀的一生有关。",
     "The stories do not say where the animals travelled from.": "故事里没有说动物们从哪里出发。",
+    "Choose a bonus power": "选择额外能量",
+    "Bonus power {0}": "额外能量 {0}",
+    "Bonus power": "额外能量",
+    "Bonus power · F": "额外能量 · F",
+    "Tibetan years also have five elements: wood, fire, earth, iron and water, each year male or female.": "藏历的年份也有五行：木、火、土、铁、水，每一年还分阳年和阴年。",
+    "This telling does not use the five elements. In the game you can still pick one of these five bonus powers, which come from the Chinese elements.": "这个版本不用五行。在游戏里，你仍然可以从五种额外能量里选一种，它们来自中国的五行。",
+    "Iron": "铁",
   });
 }

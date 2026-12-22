@@ -1,6 +1,6 @@
 # Languages and accessibility panel: plan
 
-Asked for by Daniel on 21 December 2026. **Done:** fonts, the top bar, the Accessibility panel (`js/a11y.js`). **In place, waiting for a fluent reader:** Mandarin (Simplified) for the whole site, all eight tellings included, and the optional second written language. **Next:** Cantonese, Taiwanese and Hokkien.
+Asked for by Daniel on 21 December 2026. **Done:** fonts, the top bar, the Accessibility panel (`js/a11y.js`). **In place, waiting for a fluent reader:** Mandarin (Simplified) for the whole site, all eight tellings included, and the optional second written language. Drafts of Cantonese, Taiwanese and Hokkien are in place too, for the same check. **Next:** a fluent reader's corrections, then Malay and Tamil.
 
 ## Where they live
 
@@ -31,6 +31,10 @@ Asked for by Daniel on 21 December 2026. **Done:** fonts, the top bar, the Acces
 - If an English sentence is edited, its translation stops matching and the English shows until the key in `js/lang/` is changed too.
 - **A draft language** (in `DRAFT` in `js/i18n.js`) is not in the menu. It opens from its link, https://greatzodiacrace.com/?lang=zh-Hans, and then stays available on that device. When a fluent reader has approved it, take it out of `DRAFT`.
 - Mandarin covers every page and all eight tellings: menus, both panels, races, Story mode, animals, places, New Year customs, games, quiz cards, the classroom and privacy pages. Still English on purpose: the names of the sources we link to and each telling's own words (such as Tết or Losar). Still English for now: the picture on the invitation card.
+- Cantonese (`yue-Hant`), Taiwanese (`nan-Hant-TW`) and Hokkien (`nan-Hant`): about 700 texts each. Every story, race line, animal introduction and ending in all eight tellings, the menus and both panels are in the spoken language. The information pages borrow written Chinese (`zh-Hant.js`), are marked `lang="zh-Hant"` for screen readers, and the yellow bar says so.
+- How they were written: Cantonese and Taiwanese were each written from the English. Taiwanese uses the characters recommended by Taiwan's Ministry of Education. **Hokkien started from the Taiwanese list** with the everyday words of Singapore and Malaysia put in (甘榜, 伊儂, 安怎, 好彩), so it needs the closest check. `zh-Hant.js` is made from `zh-Hans.js` by a converter.
+- To open one while it is being checked: `?lang=yue-Hant`, `?lang=nan-Hant-TW`, `?lang=nan-Hant`, `?lang=zh-Hans`. When one has been checked, take it out of `DRAFT` in `js/i18n.js` and everyone will see it in the Language panel.
+- Voices: Cantonese uses a Hong Kong voice if the device has one. Devices rarely have a Hokkien or Taiwanese voice, and a Mandarin voice would read the words wrongly, so the narrator stays silent there until there are recordings.
 - The narrator reads Mandarin with a voice stored on the device, if there is one. Hong Kong voices are skipped, because they speak Cantonese. Recordings go under `zh-Hans/`, for example `zh-Hans/rat-end`.
 - The characters are Chiron GoRound, drawn for Traditional Chinese, so a few Simplified characters may look slightly different from mainland print. The commas and full stops come from Noto Sans SC.
 
