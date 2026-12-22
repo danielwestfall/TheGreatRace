@@ -166,12 +166,13 @@ Track ids: `menu`, and one per backdrop id above (`terraces`, `bamboo`, … `vnH
 
 ### Narration
 
-- The script is **`docs/narration_script.csv`**: one row per recording, each text once. Columns: file name, telling, kind, words to read, direction, word count, and how many places in the game use it. Regenerate it after any text change with `node tools/export-narration.js`, before booking a session.
-- `docs/narration_map.json` says which recording each part of the game plays. It becomes the `narration` part of `assets/manifest.json`.
-- **From the studio:** one mono WAV per row, 48 kHz, 24-bit, named exactly as in the first column (`rat-intro.wav`). Dry (no music, reverb or effects), noise floor at or below −60 dBFS, peaks no higher than −3 dBFS, 150 ms of silence at the start and 300 ms at the end. The same voice, microphone and distance throughout.
-- **In the game:** `.mp3` and `.ogg` made from those WAVs, mono, 44.1 kHz, −16 LUFS (−1 dBTP).
-- Lines that name the Goat, Sheep or Ram have a row for each, ending `-goat`, `-sheep` and `-ram`.
-- **Other languages:** the same file names in one folder per language tag: `en-SG/`, `cmn-Hans/`, `yue-Hant/`, `nan-Hant-TW/` (Taiwanese), `ms/`, `ta/` and so on. The script gets one text column per language, on the same row, so spoken and written lines always match, and two written languages can be shown together. Record a language only after a native reader has approved its text.
+- The script to read from is **`docs/narration_script.html`** (open it in a browser, or print it). `docs/narration_script.csv` is the same script as a table: take, line number, file name, telling, kind, words to read, direction, word count, and how many places in the game use it. After any text change, run `node tools/export-narration.js` before booking a session.
+- **Nine recordings, not 339.** The script is grouped into takes: one for lines that several tellings share, then one for each telling. The narrator reads a take in one go, with two full seconds of silence between lines, and saves it as `take-1.wav` and so on.
+- **From the studio:** mono WAV, 48 kHz, 24-bit. Dry (no music, reverb or effects), noise floor at or below −60 dBFS, peaks no higher than −3 dBFS. The same voice, microphone and distance throughout.
+- **In the game:** `python3 tools/split-narration.py 2 take-2.wav` finds the silences, checks the pieces against the script, writes each line as `.mp3` and `.ogg` (mono, 44.1 kHz, about −16 LUFS) and adds them to `assets/manifest.json`. If the numbers do not match it writes nothing and says which pieces to listen to; `--drop 14,37` leaves out false starts.
+- `docs/narration_map.json` says which recording each part of the game plays.
+- Lines that name the Goat are recorded only with the Goat. If a player has chosen the Sheep or the Ram, the device's own voice reads those lines.
+- **Other languages:** the same file names in one folder per language, named as in `js/lang/`: `zh-Hans/` (made with `--lang zh-Hans`), `yue-Hant/`, `nan-Hant-TW/` (Taiwanese), `ms/`, `ta/` and so on. The script gets one text column per language, on the same row, so spoken and written lines always match, and two written languages can be shown together. Record a language only after a native reader has approved its text.
 - **For learners:** a `.vtt` or TextGrid with the start time of each sentence, for story pages, lets the words light up as they are read. It can also be made later from the recordings.
 - **Rights, in writing:** use in the game and its videos, on every platform, worldwide, without an end date; the right to edit; whether the voice may be used to train or clone a synthetic voice (say no by default); and how the actor is credited.
 

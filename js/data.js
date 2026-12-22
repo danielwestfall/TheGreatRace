@@ -186,7 +186,7 @@ let STORY = {
     all:'At dawn the Jade Emperor\u2019s messengers called out: the first twelve animals to reach his palace will each give their name to a year. The race begins in the rice terraces of Yunnan!',
     rat:'You are the smallest animal in the race, but you are also the cleverest. The Ox is big and strong. Stay close to it.',
     ox:'You are slow, but you never give up. You set off before sunrise and keep on plodding, step after step.',
-    dragon:'You could fly straight to the palace. But down below, the farmers\u2019 rice fields are cracked and dry...',
+    dragon:'You could fly straight to the palace. But down below, the farmers\u2019 fields are dry...',
     snake:'You are not the fastest, but you are the sneakiest. You can hear the Horse galloping up behind you...',
     cat:'Zzz... The Cat is still fast asleep. The Rat promised to wake it. Did the Rat forget?'
   },
@@ -197,15 +197,15 @@ let STORY = {
   },
   river: {
     all:'Now comes the hardest part: the great river. It is wide, fast and cold, and every animal must find its own way across.',
-    rat:'You cannot swim this river alone. The kind Ox is wading in. Maybe it will let you ride on its back?',
-    ox:'You are a strong swimmer. A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
-    tiger:'You are strong, but the current is stronger. It keeps pushing you back downstream. Fight it with all your might!',
-    rabbit:'Rabbits cannot swim! You will have to hop from stone to stone and log to log.',
+    rat:'You cannot swim this river alone. The kind Ox is wading in. Maybe it will carry you?',
+    ox:'A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
+    tiger:'You are strong, but the current is stronger. Swim with all your might!',
+    rabbit:'You cannot swim! Hop from stone to stone and log to log.',
     dragon:'From the sky you see the little Rabbit clinging to a log. A puff of your breath could blow it safely to shore.',
-    goat:'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft. Climb aboard!',
+    goat:'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft!',
     monkey:'Your friends have a raft, but the river is choked with weeds and branches. You have quick hands. Clear the way!',
     rooster:'You spotted a raft by the bank. With the {N} and the Monkey, you push off into the current.',
-    dog:'The water is cool and sparkling. You love water more than anything. Just a quick splash would not hurt...',
+    dog:'The water is cool and sparkling. Just a quick splash would not hurt...',
     pig:'The river looks very wet. And very far. You start to paddle, slowly.',
     cat:'Cats hate getting wet! The stones in the river are your only way across.'
   },
@@ -222,7 +222,7 @@ let STORY = {
   },
   palace: {
     all:'The Jade Emperor\u2019s palace floats in the clouds ahead. One last dash! Who will reach the gate first?',
-    rat:'The Ox is almost at the gate. This is your moment. Leap off and dash for the finish!',
+    rat:'The Ox is almost there. Jump down and dash ahead!',
     snake:'The gate is right ahead. Uncoil and surprise the Horse!',
     horse:'So close! Nobody is faster than you... are they?',
     cat:'The palace gate! But have the twelve places already been taken?'

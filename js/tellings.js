@@ -63,18 +63,18 @@ const VN_STORY = {
     rat: 'You are the smallest animal in the race, and the cleverest. The Water Buffalo is big, kind and a strong swimmer. Stay close to it.',
     buffalo: 'You are not fast, but you are strong and patient, and you love the water. You set off before sunrise.',
     vcat: 'You are quick and clever, and unlike most cats, you are not afraid of a little water. Today you will prove it!',
-    dragon: 'You could fly straight to the palace. But below you, the farmers\u2019 fields are dry...' },
+    dragon: 'You could fly straight to the palace. But down below, the farmers\u2019 fields are dry...' },
   'vn-village': { all: 'The path runs through a village in the Red River Delta, past bamboo hedges, lotus ponds and the curved roof of the đình, the village communal house.',
     pig: 'Mmm, what is that smell? Someone in the village is cooking. Your tummy rumbles.' },
   'vn-river': { all: 'Now comes the hardest part: the great river, winding between the limestone peaks of Tam Cốc. Every animal must find its own way across.',
     rat: 'You cannot swim this river alone. The kind Water Buffalo is wading in. Maybe it will carry you?',
-    buffalo: 'The water is cool and you are a strong swimmer. A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
+    buffalo: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
     vcat: 'This is your moment! Other cats would turn back, but you dive in and swim with all your might.',
-    tiger: 'You are strong, but the current keeps pushing you downstream. Fight it with all your might!',
-    goat: 'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft. Climb aboard!',
+    tiger: 'You are strong, but the current is stronger. Swim with all your might!',
+    goat: 'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft!',
     dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
   'vn-hagiang': { all: 'On the far bank, the trail climbs the Đồng Văn karst plateau, where the road twists along the edge of deep gorges. Mind the gaps!',
-    horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. Shh!' },
+    horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. It has no idea you are there. Shh!' },
   'vn-hoian': { all: 'The race rushes through Hội An, past yellow walls and glowing silk lanterns. The palace is close now!' },
   'vn-hue': { all: 'The Jade Emperor\u2019s palace floats in the clouds above Huế. One last dash! Who will reach the gate first?',
     rat: 'The Water Buffalo is almost at the gate. Leap off and dash for the finish!', snake: 'The gate is right ahead. Uncoil and surprise the Horse!' }
@@ -149,12 +149,12 @@ const JP_STORY = {
     boar: 'You charge straight ahead. Turning is for other animals!' },
   'jp-bamboo': { all: 'The path winds through the bamboo grove of Arashiyama. The tall stalks creak and rustle in the wind.' },
   'jp-river': { all: 'The Katsura River flows under the long wooden Togetsukyō bridge. The fastest way is straight across the water!',
-    tiger: 'You are strong, but the current pushes hard. Swim with all your might!' },
+    tiger: 'You are strong, but the current is stronger. Swim with all your might!' },
   'jp-alps': { all: 'The path climbs into the snowy Japanese Alps. Somewhere below, snow monkeys are warming up in the hot springs. Mind the gaps!',
     monkey: 'The Dog keeps arguing with you! Luckily the Rooster walks between you.', dog: 'The Monkey keeps arguing with you! Luckily the Rooster walks between you.', rooster: 'The Monkey and the Dog will not stop quarrelling, so you walk between them to keep the peace.' },
   'jp-shirakawa': { all: 'Snow lies deep around the thatched farmhouses of Shirakawa-gō. The god\u2019s hall is close now!' },
   'jp-hall': { all: 'The sun is rising, and a path of vermilion torii gates leads up to the god\u2019s hall in the clouds. Who will greet the god first?',
-    rat: 'The Ox is almost at the gate. Now! Jump down and dash ahead!' }
+    rat: 'The Ox is almost there. Jump down and dash ahead!' }
 };
 const JP_MOMENTS = {
   dragon: [{ r: 0, f: .45, dur: 3, say: 'Rain for the rice fields!' }], dog: [{ r: 3, f: .4, dur: 0, say: 'Grr, Monkey!' }], monkey: [{ r: 3, f: .42, dur: 0, say: 'Hmph, Dog!' }],
@@ -210,20 +210,20 @@ const KO_REGIONS = [
 ];
 const KO_STORY = {
   'ko-jeju': { all: 'Okhwang Sangje, the Jade Emperor, announced a great race: the first twelve animals to reach his palace would each give their name to a year. Off they went, between the black stone walls of Jeju!',
-    ox: 'You are slow but steady, and you never give up. You set off before sunrise.', dragon: 'You could fly straight to the palace. But the farmers\u2019 fields below are dry...',
+    ox: 'You are slow, but you never give up. You set off before sunrise and keep on plodding, step after step.', dragon: 'You could fly straight to the palace. But down below, the farmers\u2019 fields are dry...',
     snake: 'You are not the fastest, but you are the sneakiest. You can hear the Horse galloping up behind you...' },
   'ko-bamboo': { all: 'The path winds through the cool bamboo groves of Damyang, past little wooden pavilions.',
     pig: 'Mmm, what is that smell? Someone has left a steaming basket of mandu dumplings by the path.' },
   'ko-han': { all: 'Now comes the hardest part: the wide Han River. Every animal must find its own way across.',
     rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will carry you?', ox: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
-    tiger: 'You are strong, but the current keeps pushing you back. Fight it with all your might!', rabbit: 'You cannot swim! Hop from stone to stone and log to log.',
+    tiger: 'You are strong, but the current is stronger. Swim with all your might!', rabbit: 'You cannot swim! Hop from stone to stone and log to log.',
     sheep: 'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft!', dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
   'ko-seorak': { all: 'Across the river, the trail climbs the granite peaks of Seoraksan, bright with autumn maples. Mind the gaps!',
-    horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. Shh!' },
+    horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. It has no idea you are there. Shh!' },
   'ko-hanok': { all: 'The race rushes through a hanok village, past curved tiled roofs and courtyards full of onggi jars. The palace is close!',
     pig: 'You are so full of dumplings. Maybe just a little nap? No! Keep going!' },
   'ko-palace': { all: 'Okhwang Sangje\u2019s palace floats in the clouds above Gyeongbokgung. One last dash! Who will reach the gate first?',
-    rat: 'The Ox is almost at the gate. Leap off and dash for the finish!', snake: 'The gate is right ahead. Uncoil and surprise the Horse!' }
+    rat: 'The Ox is almost there. Jump down and dash ahead!', snake: 'The gate is right ahead. Uncoil and surprise the Horse!' }
 };
 const KO_MOMENTS = Object.fromEntries(Object.entries(CN.moments).map(([k, v]) => [k === 'goat' ? 'sheep' : k, v]));
 const KO_CHOICES = { ox: CN.choices.ox, dragon: CN.choices.dragon, dog: CN.choices.dog,
@@ -378,12 +378,12 @@ const TH_STORY = {
     naga: 'You could swim straight up the river to the hall. But the farmers\u2019 rice fields are cracked and dry...' },
   'th-teak': { all: 'The path winds through a tall teak forest, where elephants are hauling logs.', pig: 'Mmm, what is that smell? Someone is cooking sticky rice and mango. Your tummy rumbles.' },
   'th-river': { all: 'Now comes the hardest part: the wide Chao Phraya River, busy with long-tail boats. Every animal must find its own way across.',
-    rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will let you ride on its back?', ox: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
-    tiger: 'You are strong, but the current keeps pushing you back. Fight it with all your might!', rabbit: 'Rabbits cannot swim! Hop from stone to stone and log to log.',
+    rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will carry you?', ox: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.',
+    tiger: 'You are strong, but the current is stronger. Swim with all your might!', rabbit: 'Rabbits cannot swim! Hop from stone to stone and log to log.',
     naga: 'This is your river! But the little Rabbit is clinging to a log. One wave from you could push it safely to shore.', goat: 'You do not like getting wet. Luckily, the Monkey and the Rooster have found a raft!',
     dog: 'The water is cool and sparkling. Just a quick splash would not hurt...' },
   'th-doi': { all: 'Across the river, the trail climbs the misty slopes of Doi Inthanon, high above the clouds. Mind the gaps!',
-    horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. Shh!' },
+    horse: 'You are galloping well ahead. But something is tickling your hoof...', snake: 'You are coiled tight around the Horse\u2019s hoof. It has no idea you are there. Shh!' },
   'th-sukhothai': { all: 'The race rushes through the old city of Sukhothai, past lotus-bud chedis and ponds full of lotus flowers. The golden hall is close!',
     pig: 'You are so full of sticky rice. Maybe just a little nap? No! Keep going!' },
   'th-hall': { all: 'The golden hall of Ngek Sian Hongte floats in the clouds. One last dash! Who will reach it first?',
@@ -515,12 +515,12 @@ const BO_REGIONS = [
 ];
 const BO_STORY = {
   'bo-barley': { all: 'On the last day of the year, a god told the animals: whoever wishes me a happy New Year first, on the morning of the first day, will be king of the animals for a year. Before dawn, they set off across the barley fields!',
-    ox: 'You walk slowly, so you set off before dawn, while the others are still asleep.', rat: 'You are riding quietly on the Ox\u2019s back. It has no idea you are there. Shh!' },
+    ox: 'You walk slowly, so you set off before dawn, while the others are still asleep.', rat: 'You are riding quietly on the Ox\u2019s back. The Ox has no idea you are there. Shh!' },
   'bo-rhodo': { all: 'In our story the way to the palace crosses the Himalaya. First comes a forest of rhododendrons, bright with red flowers.' },
-  'bo-river': { all: 'The great Yarlung Tsangpo river lies ahead. Every animal must find its own way across.', tiger: 'You are strong, but the current pushes hard. Swim with all your might!', dog: 'The water is icy cold! Paddle fast!' },
+  'bo-river': { all: 'The great Yarlung Tsangpo river lies ahead. Every animal must find its own way across.', tiger: 'You are strong, but the current is stronger. Swim with all your might!', dog: 'The water is icy cold! Paddle fast!' },
   'bo-peaks': { all: 'The path climbs over the high passes of the Himalaya, past cairns and fluttering prayer flags. Mind the gaps!' },
   'bo-village': { all: 'The race hurries through a village of white houses with firewood stacked on their roofs. The god\u2019s palace is close now!' },
-  'bo-palace': { all: 'New Year\u2019s morning! The palace gate is opening. Who will greet the god first?', rat: 'The Ox is almost at the gate. Now! Jump down and dash ahead!' }
+  'bo-palace': { all: 'New Year\u2019s morning! The palace gate is opening. Who will greet the god first?', rat: 'The Ox is almost there. Jump down and dash ahead!' }
 };
 const BO_MOMENTS = { tiger: [{ r: 2, f: .3, dur: 0, say: 'This current is strong!' }], rabbit: [{ r: 2, f: .2, dur: 0, say: 'Hop, hop, hop!' }], horse: [{ r: 3, f: .5, dur: 0, say: 'Nobody is faster!' }], dog: [{ r: 2, f: .45, dur: 0, say: 'Brrr, cold!' }] };
 const BO_CHOICES = {
@@ -711,7 +711,7 @@ const BD_REGIONS = [
 const BD_STORY = {
   'bd-lumbini': { all: 'The Buddha has asked all the animals to come and say goodbye. In our game, the twelve set off from Lumbini, where he was born.', rat: 'You are small, but the kind Ox is going too. Stay close to it.' },
   'bd-sal': { all: 'The path winds through a forest of tall sal trees, sacred to Buddhists.' },
-  'bd-ganga': { all: 'In some tellings, a wide river lay in the way. Every animal must find its own way across the Ganges.', rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will carry you?', ox: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.', tiger: 'The current is strong. Swim with all your might!' },
+  'bd-ganga': { all: 'In some tellings, a wide river lay in the way. Every animal must find its own way across the Ganges.', rat: 'You cannot swim this river alone. The kind Ox is wading in. Maybe it will carry you?', ox: 'A tiny voice squeaks behind you. It is the Rat, asking for a ride.', tiger: 'You are strong, but the current is stronger. Swim with all your might!' },
   'bd-vulture': { all: 'The path climbs over the rocky hills around Vulture Peak, where the Buddha often taught. Mind the gaps!' },
   'bd-bodhgaya': { all: 'On through Bodh Gaya, past the great Mahabodhi Temple and the Bodhi tree. The grove is close now!' },
   'bd-kushi': { all: 'The grove of sal trees at Kushinagar is just ahead, glowing with a soft golden light. Hurry to say goodbye!', rat: 'The Ox is almost there. Jump down and dash ahead!' }

@@ -25,9 +25,9 @@ function lines(form) {
   }
   return rows;
 }
-// A line that names the Goat, Sheep or Ram becomes three rows, one for each.
-const [goat, sheep, ram] = ['goat', 'sheep', 'ram'].map(lines), rows = [HEAD];
-goat.forEach((r, i) => r[3] === sheep[i][3] ? rows.push(r) : [['goat', r], ['sheep', sheep[i]], ['ram', ram[i]]].forEach(([f, x]) => rows.push([x[0] + '-' + f, ...x.slice(1)])));
+// Lines that name the Goat, Sheep or Ram are recorded once, with the Goat. When a player has chosen the Sheep or the Ram,
+// the device's own voice reads those few lines instead.
+const goat = lines('goat'), sheep = lines('sheep'), rows = [HEAD, ...goat.map((r, i) => r[3] === sheep[i][3] ? r : [r[0] + '-goat', ...r.slice(1)])];
 const DIR = { place: 'Bright and pleased, whatever the place: 12th is as warm as 1st', 'choice result': 'Kind and storybook-like, never scolding', intro: 'Inviting and excited, as if starting a story', ending: 'Celebratory and warm', choice: 'Curious: a real question to the listener', stage: 'Lively and descriptive, a kind sports commentator', 'story page': 'Calm storybook voice, small pauses for the pictures' };
 // Many animals and tellings share the same words. Each text is recorded once; the map says every place it is used.
 const byText = new Map(), map = {};
@@ -36,7 +36,20 @@ for (const r of rows.slice(1)) {
   if (had) { had.used++; if (had.r[1] !== r[1]) had.r[1] = 'shared'; map[r[0]] = had.r[0]; }
   else { byText.set(r[3], { r, used: 1 }); map[r[0]] = r[0]; }
 }
-const out = [HEAD, ...[...byText.values()].map(({ r, used }) => [...r, DIR[r[2]] || '', r[3].split(/\s+/).length, used])];
-fs.writeFileSync('docs/narration_script.csv', '\ufeff' + out.map(r => r.map(q).join(',')).join('\n') + '\n');
+// One long recording ("take") for each telling, and one for the lines that several tellings share. The narrator reads a
+// take straight through with a pause of two seconds between lines, and tools/split-narration.py cuts it into the files.
+const TAKES = [['shared', 'Lines used in more than one telling'], ...ctx.TELLINGS.filter(t => t.ready).map(t => [t.id, t.name.replace(/^./, c => c.toUpperCase())])];
+const ORDER = ['story page', 'intro', 'choice', 'stage', 'ending', 'choice result', 'place'], PART = { 'story page': 'The story, page by page', intro: 'Before the race: meet the animal', choice: 'A question for the player', stage: 'During the race', ending: 'After the race', 'choice result': 'What your choice led to', place: 'Your place' };
+const all = [...byText.values()].map(({ r, used }) => ({ file: r[0], take: r[1] === 'all' ? 'shared' : r[1], kind: r[2], text: r[3], words: r[3].split(/\s+/).length, used }));
+let n = 0; const takes = TAKES.map(([id, name], t) => ({ n: t + 1, id, name, lines: ORDER.flatMap(k => all.filter(l => l.take === id && l.kind === k)).map(l => Object.assign(l, { n: ++n })) }));
+if (n !== all.length) throw new Error('a line is in no take');
+fs.writeFileSync('docs/narration_script.csv', '\ufeff' + [['take', 'line', 'file', 'telling', 'kind', 'text', 'direction', 'words', 'used'], ...takes.flatMap(t => t.lines.map(l => [t.n, l.n, l.file, t.name, l.kind, l.text, DIR[l.kind], l.words, l.used]))].map(r => r.map(q).join(',')).join('\n') + '\n');
 fs.writeFileSync('docs/narration_map.json', JSON.stringify(map, null, 1) + '\n');
-console.log((out.length - 1) + ' lines to record, ' + out.slice(1).reduce((n, r) => n + r[5], 0) + ' words, used in ' + (rows.length - 1) + ' places. Wrote docs/narration_script.csv and docs/narration_map.json');
+const H = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), sum = L => L.reduce((a, l) => a + l.words, 0), mins = L => Math.max(1, Math.round((sum(L) / 140 * 60 + L.length * 2) / 60)); // 140 words a minute, two seconds between lines
+const NAMES = { shared: 'Jade Emperor, Okhwang Sangje', cn: 'Yunnan, Sichuan, Huangshan', vn: 'Ngọc Hoàng, Sa Pa, Tam Cốc, Đồng Văn, Hà Giang, Hội An, Huế, đình, Tết', ko: 'Okhwang Sangje, Jeju, Damyang, Han, Seoraksan, hanok, onggi, mandu, Gyeongbokgung', jp: 'Arashiyama, Katsura, Togetsukyō, Shirakawa-gō, torii', bo: 'Yarlung Tsangpo, Himalaya', mn: 'Gobi, Orkhon, Altai, ger, buuz, Tsagaan Sar', kz: 'Charyn, Ili, Tian Shan, aul, baursak, Nauryz, mushel, khagan', buddha: 'Lumbini, sal, Vulture Peak, Bodh Gaya, Mahabodhi, Bodhi, Kushinagar, Ganges' };
+const every = takes.flatMap(t => t.lines), tpl = fs.readFileSync('tools/narration-page.html', 'utf8');
+fs.writeFileSync('docs/narration_script.html', tpl.replace(/%TAKES%/g, takes.length).replace(/%LINES%/g, n).replace(/%WORDS%/g, sum(every).toLocaleString('en-US')).replace(/%MINS%/g, takes.reduce((a, t) => a + mins(t.lines), 0))
+  .replace('%LIST%', () => takes.map(t => '<li><a href="#take-' + t.n + '"><b>Take ' + t.n + '</b> ' + H(t.name) + '</a><span class="bar" style="width:' + Math.round(mins(t.lines) / 12 * 100) + '%"></span><span>' + t.lines.length + ' lines, ' + mins(t.lines) + ' min</span></li>').join(''))
+  .replace('%BODY%', () => takes.map(t => '<section id="take-' + t.n + '"><h2>Take ' + t.n + ': ' + H(t.name) + '</h2><p>Save as <code>take-' + t.n + '.wav</code>. ' + t.lines.length + ' lines, about ' + mins(t.lines) + ' minutes. Names to practise: ' + H(NAMES[t.id] || '') + '.</p>' +
+    ORDER.filter(k => t.lines.some(l => l.kind === k)).map(k => '<h3>' + PART[k] + '</h3><p class="dir">' + DIR[k] + '.</p><ol start="' + t.lines.find(l => l.kind === k).n + '">' + t.lines.filter(l => l.kind === k).map(l => '<li value="' + l.n + '">' + H(l.text) + '</li>').join('') + '</ol>').join('') + '</section>').join('')));
+console.log(n + ' lines, ' + sum(every) + ' words, ' + takes.length + ' takes, used in ' + (rows.length - 1) + ' places'); takes.forEach(t => console.log('  take ' + t.n, t.id, t.lines.length + ' lines', mins(t.lines) + ' min'));
