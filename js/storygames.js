@@ -17,7 +17,7 @@
     const api = { say, end(t) { S.run = false; S.over = true; say(t); hit('chime'); } };
     function reset(opts) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, { in: {}, tap: {}, t: 0, run: true, over: false, fx: [] }, opts || {}); cfg.init(S); }
     function loop(now) {
-      const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+      const dt = Math.min(.05, (now - (last || now)) / 1000) * A11Y.speed(); last = now;
       if (S.run) { S.t += dt; cfg.step(S, dt, api); }
       S.tap = {}; S.fx = (S.fx || []).filter(f => (f.life -= dt) > 0);
       cfg.draw(c, S, now / 1000); raf = requestAnimationFrame(loop);

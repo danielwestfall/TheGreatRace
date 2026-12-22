@@ -130,8 +130,8 @@ const GAME = (() => {
   function say(who, txt, dur = 2.6) { who.say = txt; who.sayT = dur; }
   function toast(t, d = 2.8) { S.toast = t; S.toastT = d; ui.say && ui.say(t); }
   // People who ask their device to reduce motion get far fewer particles and no flashes.
-  const RM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function puff(x, y, n, col, vy = -80) { if (RM) n = Math.min(n, 2); for (let i = 0; i < n; i++) S.parts.push({ x, y, vx: R(-60, 60), vy: R(vy, vy * .3), life: R(.4, .8), col, r: R(2, 4) }); }
+  const RM = () => A11Y.calm();
+  function puff(x, y, n, col, vy = -80) { if (RM()) n = Math.min(n, 2); for (let i = 0; i < n; i++) S.parts.push({ x, y, vx: R(-60, 60), vy: R(vy, vy * .3), life: R(.4, .8), col, r: R(2, 4) }); }
 
   // ---- input
   function jump() {
@@ -179,12 +179,35 @@ const GAME = (() => {
   const placeOf = p => S.rivals.filter(r => !r.asleep && !r.out && (r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x)).length + 1;
   function dismount() { const p = S.p; const h = p.ride; p.ride = null; p.y = h.y - PLUSH.back(h.id); p.vy = -480; p.ground = false; p.leap = true; p.surf = 'land'; toast(S.o.id === 'rat' ? 'You leap off!' : 'You spring out!', 1.6); }
 
+  // ---- help chosen in the Accessibility panel
+  // The next thing to jump over: a rock, puddle, whirlpool or gap starting within `ahead` seconds of running.
+  function hazard(p, L, ahead) {
+    const v = p.vx || 170, d = Math.max(16, v * ahead);
+    return L.obs.find(o => !o.hit && o.x + o.w > p.x && o.x - p.x < d + 12 && (o.kind === 'whirl' ? p.surf === 'water' : true)) || L.gaps.find(g => g.x1 > p.x && g.x0 - p.x < Math.min(d, ahead > .25 ? 60 : 18));
+  }
+  function assist(p, L) {
+    if (S.two || p.sleepT > 0 || p.pause > 0 || p.gust) return;
+    const place = placeOf(p);
+    if (A11Y.get('places') && S.saidPlace !== place && S.t - (S.saidAt || 0) > 4) { if (S.saidPlace) ui.say && ui.say('You are ' + ord(place) + '.'); S.saidPlace = place; S.saidAt = S.t; }
+    if (p.ride) return;
+    if (A11Y.get('cue') && p.ground) { const h = hazard(p, L, .34); if (h && !h.cued) { h.cued = true; AUDIO.fx('cue'); } }
+    if (A11Y.get('autoJump') && p.ground) {
+      const v = p.vx || 170, high = L.items.some(i => !i.got && i.y < p.y - 58 && i.x > p.x && i.x - p.x < v * .32);
+      if (high || hazard(p, L, .2)) jump();
+    }
+    if (A11Y.get('autoPower')) {
+      const wet = inWater(L, p.x), near = S.rivals.find(r => r.id === S.A.abT);
+      if (p.cd <= 0 && (S.A.ab === 'swim' ? wet : S.A.ab === 'raft' ? wet || !L.water.some(w => w.x0 > p.x) : S.A.ab === 'ride' ? (near && Math.abs(near.x - p.x) < 340) || !L.water.some(w => w.x1 > p.x) : true)) power();
+      if (p.spr >= 1 && p.sprT <= 0 && !leading(p) && !(S.el === 'Water' && !wet && L.water.some(w => w.x0 > p.x))) sprint();
+    }
+  }
+
   // ---- update
   function update(dt) {
     S.t += dt; const L = S.L, p = S.p, A = S.A;
     if (S.toastT > 0) S.toastT -= dt;
     for (const q of S.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; q.life -= dt; }
-    S.parts = S.parts.filter(q => q.life > 0); if (RM && S.parts.length > 24) S.parts.length = 24;
+    S.parts = S.parts.filter(q => q.life > 0); if (RM() && S.parts.length > 24) S.parts.length = 24;
     if (S.phase === 'count') { const before = Math.ceil(S.count); S.count -= dt; if (Math.ceil(S.count) !== before && S.count > 0) AUDIO.fx('beep'); if (S.count <= 0) { S.phase = 'race'; S.goT = 1; AUDIO.fx('go'); } return; }
     if (S.phase === 'choice' || S.phase === 'stage') return;
     if (S.goT > 0) S.goT -= dt;
@@ -199,7 +222,7 @@ const GAME = (() => {
     // choices
     const ch = CHOICES[S.o.id];
     if (ch && S.trial == null && !S.choiceDone[S.o.id] && L.regs[ch.r] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
-    if (!p.fin) updatePlayer(dt, A, L, p);
+    if (!p.fin) { assist(p, L); updatePlayer(dt, A, L, p); }
     if (P2 && !P2.fin) asTwo(() => updatePlayer(dt, S.A, L, S.p));
     if (P2) { // keep the two players on one screen: the wind carries whoever falls far behind
       const lead = Math.max(p.fin ? -1e9 : p.x, P2.fin ? -1e9 : P2.x), lag = !p.fin && lead - p.x > W * .72 ? p : !P2.fin && lead - P2.x > W * .72 ? P2 : null;
@@ -338,14 +361,14 @@ const GAME = (() => {
       if (p.y > 395 && inGap(L, p.x)) {
         const g = L.gaps.find(g => p.x > g.x0 - 10 && p.x < g.x1 + 10) || L.gaps.find(g => g.x0 > p.safe - 5 && g.x0 < p.safe + 200);
         p.falls = (p.lastGap === g ? (p.falls || 0) : 0) + 1; p.lastGap = g;
-        const across = g && p.falls >= 2;
+        const across = g && (p.falls >= 2 || A11Y.get('gentle'));
         p.gust = { t: 0, dur: 1.5, x0: p.x, y0: p.y, x1: across ? g.x1 + 34 : Math.min(p.safe, g ? g.x0 - 24 : p.safe) };
         AUDIO.fx('splash'); toast(across ? 'Whoosh! The wind carries you all the way across!' : 'Whoosh! A gust of wind lifts you back up. Jump at the very edge!', 2.4);
       }
     }
     // obstacles
     const ep = p.sprT > 0 ? S.el : '';
-    if (p.flyT <= 0) for (const o of L.obs) {
+    if (p.flyT <= 0 && !A11Y.get('gentle')) for (const o of L.obs) {
       if (o.hit || p.x + 10 < o.x || p.x - 10 > o.x + o.w) continue;
       if (p.abT > 0 && p.kind === 'shell') { if (!o.hit && o.h > 0) puff(o.x + o.w / 2, GY - 6, 5, '#d9b48a'); o.hit = true; continue; } // the Snail rolls over it in its shell
       if (ep === 'Metal' && o.h > 0 && p.y > GY - o.h + 3) { o.hit = true; o.smashed = true; AUDIO.fx('bump'); puff(o.x + o.w / 2, GY - o.h / 2, 12, '#c9c0d4', -160); continue; }
@@ -711,7 +734,7 @@ const GAME = (() => {
       c.restore();
     }
     else { const g = c.createRadialGradient(it.x, y, 2, it.x, y, 30); g.addColorStop(0, 'rgba(255,230,120,.9)'); g.addColorStop(1, 'rgba(255,230,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(it.x, y, 30, 0, 7); c.fill();
-      c.fillStyle = '#fffaf0'; c.strokeStyle = '#c8102e'; c.lineWidth = 2; c.beginPath(); c.roundRect(it.x - 12, y - 16, 24, 32, 3); c.fill(); c.stroke(); c.fillStyle = '#c8102e'; c.font = '700 14px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(cardGlyph(), it.x, y + 5); c.textAlign = 'start'; }
+      c.fillStyle = '#fffaf0'; c.strokeStyle = '#c8102e'; c.lineWidth = 2; c.beginPath(); c.roundRect(it.x - 12, y - 16, 24, 32, 3); c.fill(); c.stroke(); c.fillStyle = '#c8102e'; c.font = '700 14px "Ma Shan Zheng", Fredoka, serif'; c.textAlign = 'center'; c.fillText(cardGlyph(), it.x, y + 5); c.textAlign = 'start'; }
   }
   function gates(c, L, t, x0, x1) {
     const eastGate = ['cn', 'vn', 'ko'].includes(TELL.T.id);
@@ -758,7 +781,7 @@ const GAME = (() => {
       c.save(); c.globalAlpha = Math.max(0, a); c.textAlign = 'center'; c.fillStyle = 'rgba(40,20,10,.6)'; c.beginPath(); c.roundRect(W / 2 - 190, 86, 380, 54, 16); c.fill();
       c.fillStyle = '#ffe08a'; c.font = '600 13px Fredoka, sans-serif'; c.fillText(S.banner.a, W / 2, 106); c.fillStyle = '#fffaf0'; c.font = '700 20px Fredoka, sans-serif'; c.fillText(S.banner.b, W / 2, 130); c.restore();
     }
-    if (S.lightT > 0 && !RM) { c.fillStyle = 'rgba(255,236,170,' + (S.lightT / 1.8 * .55).toFixed(3) + ')'; c.fillRect(0, 0, W, 400); }
+    if (S.lightT > 0 && !RM()) { c.fillStyle = 'rgba(255,236,170,' + (S.lightT / 1.8 * .55).toFixed(3) + ')'; c.fillRect(0, 0, W, 400); }
     // route strip
     const x0 = 16, w = W - 32, y = 12, total = L.fin;
     c.fillStyle = 'rgba(40,20,10,.45)'; c.beginPath(); c.roundRect(x0 - 6, y - 4, w + 12, 26, 13); c.fill();
@@ -803,7 +826,7 @@ const GAME = (() => {
   function loop(now) {
     raf = requestAnimationFrame(loop); // asked for first, so one mistake in a frame can never freeze the race
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-    if (S && !S.paused) update(dt);
+    if (S && !S.paused && !A11Y.open) update(dt * A11Y.speed());
     if (S) draw();
     if (S && S.paused && S.phase === 'race' && !S.done) { // show that the race is paused, and how to go on
       c.save(); c.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); c.fillStyle = 'rgba(20,12,8,.45)'; c.fillRect(0, 0, W, 400);

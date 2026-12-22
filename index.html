@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>try{var t=localStorage.getItem("gr-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* saved colours and text settings, before the page draws */
+(function(r,a,z){try{var t=localStorage.getItem("gr-theme");if(t)r.dataset.theme=t;a=JSON.parse(localStorage.getItem("gr-a11y"))||{}}catch(e){a={}}z=a.size>=100&&a.size<=200?a.size/100:1;r.style.setProperty("--ts",z);if(a.space===true)r.dataset.space="wide";if(a.font===true)r.dataset.font="easy";r.dataset.bar=innerWidth<=(z>1?900*z:760)||innerHeight<=500?"slim":"full"})(document.documentElement)</script>
 <title>The Great Race: the zodiac animals’ New Year story</title>
 <meta name="claude:search" content="A free browser game and storybook about the race of the twelve zodiac animals, as the New Year story is told in China, Vietnam, Korea, Japan, Tibet, Mongolia and Kazakhstan, and in the Buddha's gathering. Play as plush-toy animals through real places, learn each place's New Year customs, collect stickers, race your ghost, take the daily race, build custom races with animals from every version, play with a friend on one keyboard, and find your own zodiac animal and element.">
 <meta name="description" content="A free browser game and storybook about the race of the twelve zodiac animals, as the New Year story is told across China, Vietnam, Korea, Japan, Tibet, Mongolia and Kazakhstan. Race, learn the customs, and find your own animal.">
@@ -32,12 +33,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=art24">
-<link rel="stylesheet" href="css/style.css?v=art24">
+<link rel="stylesheet" href="css/fonts.css?v=art26">
+<link rel="stylesheet" href="css/style.css?v=art26">
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#"><span class="han">十二生肖</span> The Great Race</a>
+  <div class="bar">
+    <a class="logo" href="#"><span class="han">十二生肖</span> The Great Race</a>
+    <div class="bar-btns">
+      <button class="barb" type="button" data-panel="dlg-lang" aria-haspopup="dialog" aria-label="Language: English"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9S15 18 12 21c-3-3-3.8-6-3.8-9S9 6 12 3Z"/></svg><span>English</span></button>
+      <button class="barb" type="button" data-panel="dlg-a11y" aria-haspopup="dialog" aria-label="Accessibility"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><circle cx="12" cy="7.2" r="1.3" fill="currentColor"/><path d="M7 10.2c3.2 1 6.8 1 10 0M12 11v3.2M12 14l-2.4 4.4M12 14l2.4 4.4"/></svg><span>Accessibility</span></button>
+    </div>
+  </div>
   <a class="tchip" id="tchip" href="#tellings"></a>
   <nav class="scroll"><a href="#">Home</a><a href="#tellings">Tellings</a><a href="#play">Play</a><a href="#animals">Animals</a><a href="#watch">Story</a><a href="#places">Places</a><a href="#finder">Birthday</a><a href="#newyear">New Year</a><a href="#games">Games</a><a href="#stickers">Stickers</a><a href="#invite">Invite</a><a href="#sources">Sources</a></nav>
 </header>
@@ -220,7 +227,7 @@
         <li>your best results in the New Year games, time trials and relay races, and which game guides you have already seen;</li>
         <li>the postcard you are making, including any names you type on it. It stays on this device and is never put in a save link;</li>
         <li>ghosts: recordings of your fastest run for each animal and course;</li>
-        <li>settings: sound, narrator, colours, stage cards, ghosts, element choices and goat, sheep or ram.</li>
+        <li>settings: sound, narrator, colours, everything in the Accessibility panel, stage cards, ghosts, element choices and goat, sheep or ram.</li>
       </ul>
       <p>This means your progress belongs to one browser on one device. If you clear your browser’s data for this site, use a private window, or switch to another device or browser, it will not be there, unless you have kept a save link or a save file.</p>
 
@@ -350,30 +357,33 @@
   <section id="v-animal" hidden></section>
   <section id="v-region" hidden></section>
 </main>
+<p class="captions" id="captions" aria-hidden="true" hidden></p>
 <footer class="band foot">
   <div class="wrap">
     <p>The Great Race retells the legends of the twelve-year animal cycle as they are told across Asia, each telling in its own way. Each telling’s years begin on its own new year: Lunar New Year dates come from the Chinese lunar calendar, and the others follow their own calendars. <a href="#sources">Our sources, open questions, and how to suggest a correction</a>.</p>
     <section class="support" id="support" aria-labelledby="don-h" hidden></section>
-    <p class="themepick"><label for="theme">Colours</label> <select id="theme"><option value="">Auto (match my device)</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option><option value="contrast-dark">High contrast dark</option></select></p>
+    <p class="themepick" id="themepick"><label for="theme">Colours</label> <select id="theme"><option value="">Auto (match my device)</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option><option value="contrast-dark">High contrast dark</option></select></p>
+    <p><button class="btn ghost sm-btn" type="button" data-panel="dlg-a11y" aria-haspopup="dialog">Colours, text size and accessibility</button></p>
     <p class="small"><a href="#privacy">Privacy and saving: we keep no data</a> · <a href="#homescreen">Add the game to your home screen</a> · <a href="#invite">Invite a friend</a> · <a href="#stickers">Keep your progress</a></p>
   </div>
 </footer>
-<script src="js/lny.js?v=art24"></script>
-<script src="js/yang.js?v=art24"></script>
-<script src="js/data.js?v=art24"></script>
-<script src="js/tellings.js?v=art24"></script>
-<script src="js/invite.js?v=art24"></script>
-<script src="js/custom.js?v=art24"></script>
-<script src="js/assets.js?v=art24"></script>
-<script src="js/plush.js?v=art24"></script>
-<script src="js/scenes.js?v=art24"></script>
-<script src="js/audio.js?v=art24"></script>
-<script src="js/game.js?v=art24"></script>
-<script src="js/story.js?v=art24"></script>
-<script src="js/narrate.js?v=art24"></script>
-<script src="js/minigames.js?v=art24"></script>
-<script src="js/storygames.js?v=art24"></script>
-<script src="js/moregames.js?v=art24"></script>
-<script src="js/site.js?v=art24"></script>
+<script src="js/lny.js?v=art26"></script>
+<script src="js/yang.js?v=art26"></script>
+<script src="js/data.js?v=art26"></script>
+<script src="js/tellings.js?v=art26"></script>
+<script src="js/invite.js?v=art26"></script>
+<script src="js/custom.js?v=art26"></script>
+<script src="js/assets.js?v=art26"></script>
+<script src="js/plush.js?v=art26"></script>
+<script src="js/scenes.js?v=art26"></script>
+<script src="js/a11y.js?v=art26"></script>
+<script src="js/audio.js?v=art26"></script>
+<script src="js/game.js?v=art26"></script>
+<script src="js/story.js?v=art26"></script>
+<script src="js/narrate.js?v=art26"></script>
+<script src="js/minigames.js?v=art26"></script>
+<script src="js/storygames.js?v=art26"></script>
+<script src="js/moregames.js?v=art26"></script>
+<script src="js/site.js?v=art26"></script>
 </body>
 </html>

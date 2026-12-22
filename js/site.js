@@ -331,7 +331,7 @@
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
     for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); try { history.replaceState(null, '', location.pathname + '#home'); } catch (e2) {} location.reload(); });
   // ---- back up and restore progress (everything is kept in this browser; there is no account)
-  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme', 'gr-mini', 'gr-muted', 'gr-narrate'];
+  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme', 'gr-mini', 'gr-muted', 'gr-narrate', 'gr-a11y'];
   document.addEventListener('click', e => {
     if (e.target.id === 'bk-save') { const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const k of BK) { const v = localStorage.getItem(k); if (v != null) o.data[k] = v; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'great-race-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
@@ -853,6 +853,11 @@
   // colour mode: Auto (device), Light, Dark, High contrast, High contrast dark
   { const sel = $('#theme'); if (sel) { sel.value = document.documentElement.dataset.theme || '';
     sel.addEventListener('change', () => { const v = sel.value; if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; try { v ? localStorage.setItem('gr-theme', v) : localStorage.removeItem('gr-theme'); } catch (e) {} }); } }
+  A11Y.start();
+  addEventListener('a11y:open', () => { if (GAME.state && !GAME.state.done && !$('#stage').hidden) { paused = true; GAME.pause(true); } if (STORYMODE.state && !$('#watch').hidden && !STORYMODE.state.paused) $('#w-pause').click(); });
+  const narLabel = () => $$('#w-nar, #nar').forEach(b => { b.textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; b.setAttribute('aria-pressed', NARRATE.on); });
+  addEventListener('a11y:narrator', narLabel);
+  document.fonts?.addEventListener?.('loadingdone', () => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); if (!$('#v-invite').hidden) drawInvite(); }, 150); }); // canvases drawn before a font arrived
   addEventListener('hashchange', route);
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
   let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);

@@ -25,8 +25,8 @@ const AUDIO = (() => {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ctx.destination);
-    music = ctx.createGain(); music.gain.value = .38; music.connect(master);
-    sfx = ctx.createGain(); sfx.gain.value = .6; sfx.connect(master);
+    music = ctx.createGain(); music.gain.value = .38 * A11Y.get('music') / 100; music.connect(master);
+    sfx = ctx.createGain(); sfx.gain.value = .6 * A11Y.get('fx') / 100; sfx.connect(master);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -75,10 +75,11 @@ const AUDIO = (() => {
       step++; next += e;
     }
   }
-  let file = null;
-  function playFile(src) { if (file && file.dataset.src === src) return; stopFile(); file = new Audio(src + (new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? '.ogg' : '.mp3')); file.dataset.src = src; file.loop = true; file.volume = muted ? 0 : .5; file.play().catch(() => {}); }
+  let file = null, heardId = '';
+  function playFile(src) { if (file && file.dataset.src === src) return; stopFile(); file = new Audio(src + (new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? '.ogg' : '.mp3')); file.dataset.src = src; file.loop = true; file.volume = muted ? 0 : .5 * A11Y.get('music') / 100; file.play().catch(() => {}); }
   function stopFile() { if (file) { file.pause(); file = null; } }
   function play(id) {
+    if (id !== heardId) { heardId = id; A11Y.heard('music:' + id); }
     const ext = typeof ASSETS !== 'undefined' && ASSETS.music(id);
     if (ext) { stop(); playFile(ext); return; } stopFile();
     init(); if (!ctx) return;
@@ -87,8 +88,9 @@ const AUDIO = (() => {
   }
   function stop() { if (timer) clearInterval(timer); timer = null; }
   function fx(kind) {
+    A11Y.heard(kind);
     const ext = typeof ASSETS !== 'undefined' && ASSETS.sfx(kind);
-    if (ext) { if (!muted) { const a = ext.cloneNode(); a.volume = .7; a.play().catch(() => {}); } return; }
+    if (ext) { if (!muted) { const a = ext.cloneNode(); a.volume = .7 * A11Y.get('fx') / 100; a.play().catch(() => {}); } return; }
     if (!ctx || muted) return; const t = ctx.currentTime + .01;
     if (kind === 'jump') { I.zheng(f(5), t, .2, .14, sfx); I.zheng(f(7), t + .05, .2, .1, sfx); }
     if (kind === 'coin') { I.zheng(f(8), t, .2, .18, sfx); I.zheng(f(10), t + .07, .2, .14, sfx); }
@@ -99,9 +101,11 @@ const AUDIO = (() => {
     if (kind === 'sprint') { noise(t, .45, 'bandpass', 1800, .22, sfx); [7, 9, 12].forEach((n, i) => I.zheng(f(n), t + i * .05, .15, .1, sfx)); }
     if (kind === 'cheer') { for (let i = 0; i < 10; i++) noise(t + i * .03 + Math.random() * .05, .12, 'bandpass', 1200 + Math.random() * 900, .18, sfx); [5, 8, 10, 12].forEach((n, i) => I.zheng(f(n), t + .1 + i * .06, .2, .12, sfx)); }
     if (kind === 'go') { I.gong(t, .35, sfx); }
+    if (kind === 'cue') { for (const d of [0, .09]) { const g = ctx.createGain(); env(g, t + d, .004, .5, .07); osc('square', 1760, t + d, t + d + .1, sfx, g); } }
     if (kind === 'beep') { I.block(t, .3, sfx); }
     if (kind === 'finish') { I.gong(t, .4, sfx); for (let i = 0; i < 18; i++) noise(t + .3 + i * .06 + Math.random() * .04, .05, 'highpass', 2500, .25, sfx); }
   }
-  function setMuted(m) { muted = m; try { localStorage.setItem('gr-muted', m ? '1' : '0'); } catch (e) {} if (master) master.gain.value = m ? 0 : .8; if (file) file.volume = m ? 0 : .5; }
+  function setMuted(m) { muted = m; try { localStorage.setItem('gr-muted', m ? '1' : '0'); } catch (e) {} if (master) master.gain.value = m ? 0 : .8; if (file) file.volume = m ? 0 : .5 * A11Y.get('music') / 100; }
+  A11Y.on(s => { if (music) music.gain.value = .38 * s.music / 100; if (sfx) sfx.gain.value = .6 * s.fx / 100; if (file && !muted) file.volume = .5 * s.music / 100; });
   return { play, stop, fx, init, setMuted, get muted() { return muted; } };
 })();

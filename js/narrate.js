@@ -17,7 +17,7 @@ const NARRATE = (() => {
     if (!ss || !voice) { done && done(); return; }
     const u = new SpeechSynthesisUtterance(text);
     if (done) { u.onend = done; u.onerror = done; }
-    u.voice = voice; u.lang = voice.lang; u.rate = .92; u.pitch = 1.05; ss.speak(u);
+    u.voice = voice; u.lang = voice.lang; u.rate = .92 * A11Y.get('nspeed') / 100; u.pitch = 1.05; ss.speak(u);
   }
   // Lines that name the Goat, Sheep or Ram are recorded once for each: rat-end-goat, rat-end-sheep, rat-end-ram.
   const file = key => ASSETS.narration(key + '-' + YANG.form) || ASSETS.narration(key);
@@ -31,7 +31,7 @@ const NARRATE = (() => {
     const ext = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? '.ogg' : '.mp3';
     const next = i => {
       if (mine !== turn) return; if (i >= rec.length) { cur = null; done && done(); return; }
-      const a = cur = new Audio(rec[i] + ext); a.onended = () => next(i + 1);
+      const a = cur = new Audio(rec[i] + ext); a.playbackRate = A11Y.get('nspeed') / 100; a.onended = () => next(i + 1);
       a.play().catch(() => { if (mine === turn && cur === a) { cur = null; speak(i); } });
     };
     next(0);

@@ -1,6 +1,6 @@
 # Languages and accessibility panel: plan
 
-Asked for by Daniel on 21 December 2026. Not started.
+Asked for by Daniel on 21 December 2026. **Done:** fonts, the top bar, the Accessibility panel (`js/a11y.js`). **Next:** Mandarin, with an optional second written language.
 
 ## Where they live
 
@@ -24,10 +24,14 @@ Asked for by Daniel on 21 December 2026. Not started.
 - Two lines of text need room: first in Story mode and stage cards, then menus. In the race itself only one language is shown, because there is no time to read two.
 - Recording: see Narration in ASSET_SPEC.md.
 
-## Fonts (a step of its own, useful for the English site too)
+## Fonts (done)
 
-The site's fonts have no Thai, Korean, Japanese, Tamil or Tibetan letters, and Fredoka lacks some Vietnamese ones. Candidates, all under the Open Font License and self-hosted: Mitr (Thai), Baloo 2 (Vietnamese), Baloo Thambi 2 (Tamil), Jua (Korean), M PLUS Rounded 1c (Japanese), Noto Serif Tibetan. Canvas text (gates, banners, item names) needs them as well.
+`tools/build-fonts.py` lends Fredoka, Nunito and Ma Shan Zheng the scripts they lack, under the same family names, so pages and canvases need no changes and only the scripts on screen are downloaded. Chinese, Japanese, Korean and Tibetan files hold only the letters the site uses: **run the script again after adding text in those languages**, or some letters will fall back to the device's own font.
 
-## Accessibility panel
+## Accessibility panel (done)
 
-Colours, text size and spacing, easy-to-read font, reduce motion, game speed, one-button play, never fail, separate music, effects and narrator controls, captions for sounds, spoken race updates.
+Colours, text size up to 200%, spacing, easy-to-read letters, reduce motion; race speed, no obstacles, powers used automatically, automatic jumping; music, effects and narrator controls, captions for sounds, a note when it is time to jump, spoken places. None of it changes stars or unlocks. Not yet covered: the text size does not enlarge the words drawn inside the race and story pictures.
+
+## Adding a language to the menu
+
+Add it to `READY` in `js/a11y.js` (and take it out of `COMING`) only when all of its words are in place and a fluent reader has checked them.

@@ -2,7 +2,7 @@
 // lion dance (China), and a New Year kitchen (five dishes). Best results are kept on this device only.
 const MINI = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RM = () => A11Y.calm();
   let data = {}; try { data = JSON.parse(localStorage.getItem('gr-mini') || '{}') || {}; } catch (e) {}
   let hook = null, cur = null;
   const keep = () => { try { localStorage.setItem('gr-mini', JSON.stringify(data)); } catch (e) {} hook && hook(); };
@@ -24,16 +24,16 @@ const MINI = (() => {
   let AC = null, OUT = null, NB = null;
   function snd() {
     if (typeof AUDIO !== 'undefined' && AUDIO.muted) return null;
-    if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); OUT = AC.createGain(); OUT.gain.value = .7; OUT.connect(AC.destination);
+    if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); OUT = AC.createGain(); OUT.connect(AC.destination);
       NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-    if (AC.state === 'suspended') AC.resume();
+    OUT.gain.value = .7 * A11Y.get('fx') / 100; if (AC.state === 'suspended') AC.resume();
     return AC;
   }
   function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); }
   function noise(a, t, type, f, q, peak, dec) { const s = a.createBufferSource(); s.buffer = NB; const fl = a.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = a.createGain(); env(g, t, .002, peak, dec); s.connect(fl); fl.connect(g); g.connect(OUT); s.start(t); s.stop(t + dec + .05); }
   function tone(a, t, type, f0, f1, peak, dec) { const o = a.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dec * .6); const g = a.createGain(); env(g, t, .004, peak, dec); o.connect(g); g.connect(OUT); o.start(t); o.stop(t + dec + .05); }
   function hit(kind, v = 1) {
-    const a = snd(); if (!a) return; const t = a.currentTime + .005;
+    A11Y.heard(kind); const a = snd(); if (!a) return; const t = a.currentTime + .005;
     if (kind === 'drum') { tone(a, t, 'sine', 170, 52, .9 * v, .42); noise(a, t, 'lowpass', 900, .7, .35 * v, .12); }
     else if (kind === 'cym') { noise(a, t, 'highpass', 5200, .6, .32 * v, .5); noise(a, t, 'bandpass', 8200, 2, .18 * v, .28); }
     else if (kind === 'gong') { [[1, .5], [2.02, .2], [2.76, .14], [3.9, .08]].forEach(([m, p]) => tone(a, t, 'sine', 92 * m, 0, p * v, 2.2)); noise(a, t, 'lowpass', 400, .5, .12 * v, .3); }
@@ -561,7 +561,7 @@ const MINI = (() => {
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) press(+b.dataset.l); })); // screen readers, switches and voice control
     const key = e => { if (e.repeat || !(e.code in KEYS) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('lion-pad')) return; if (!S || S.done) return; e.preventDefault(); press(KEYS[e.code]); };
     document.addEventListener('keydown', key);
-    const now = () => performance.now() / 1000;
+    const now = () => A11Y.clock() / 1000; // follows the chosen game speed, and stops while a panel is open
     function chart() {
       // three parts: waking (slow), exploring, plucking the greens (fast); patterns made for this game
       const parts = [{ bpm: 92, bars: 4, name: 'The lion wakes' }, { bpm: 108, bars: 6, name: 'The lion explores' }, { bpm: 124, bars: 6, name: 'Plucking the greens' }];

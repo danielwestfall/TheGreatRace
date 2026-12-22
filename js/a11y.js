@@ -1,0 +1,80 @@
+// The Language and Accessibility buttons in the top bar, and every setting behind them.
+// Settings stay in this browser (localStorage, key gr-a11y). The first line of index.html applies them before the page draws.
+const A11Y = (() => {
+  const DEF = { size: 100, space: false, font: false, motion: null, speed: 100, gentle: false, autoPower: false, autoJump: false, cue: false, places: false, captions: false, music: 100, fx: 100, nspeed: 100 };
+  const root = document.documentElement, subs = [], device = matchMedia('(prefers-reduced-motion: reduce)');
+  const NUM = { size: [100, 200], speed: [50, 100], music: [0, 100], fx: [0, 100], nspeed: [60, 100] };
+  const clean = v => { const o = Object.assign({}, DEF); if (v && typeof v === 'object') for (const k of Object.keys(DEF)) { if (NUM[k]) { if (Number.isFinite(v[k])) o[k] = Math.min(NUM[k][1], Math.max(NUM[k][0], v[k])); } else if (typeof v[k] === 'boolean') o[k] = v[k]; } return o; };
+  let set = clean(); try { set = clean(JSON.parse(localStorage.getItem('gr-a11y') || '{}')); } catch (e) {}
+  const slim = () => innerWidth <= (set.size > 100 ? 9 * set.size : 760) || innerHeight <= 500; // only one row stays in view on small screens
+  const calm = () => set.motion == null ? device.matches : set.motion;
+  function apply() {
+    root.style.setProperty('--ts', set.size / 100); root.dataset.motion = calm() ? 'less' : 'full';
+    set.space ? root.dataset.space = 'wide' : delete root.dataset.space; set.font ? root.dataset.font = 'easy' : delete root.dataset.font;
+    root.dataset.bar = slim() ? 'slim' : 'full';
+    subs.forEach(f => f(set));
+  }
+  function put(k, v) { set = clean(Object.assign({}, set, { [k]: v })); try { localStorage.setItem('gr-a11y', JSON.stringify(set)); } catch (e) {} apply(); }
+  device.addEventListener?.('change', apply); addEventListener('resize', () => { const b = slim() ? 'slim' : 'full'; if (root.dataset.bar !== b) root.dataset.bar = b; });
+
+  // Time for races and timed games: slower when asked, and stopped while a panel is open.
+  let open = null, vt = 0, vl = performance.now();
+  const speed = () => open ? 0 : set.speed / 100;
+  const clock = () => { const n = performance.now(); vt += Math.min(250, n - vl) * speed(); vl = n; return vt; }; // milliseconds
+
+  // Captions for sounds
+  const SAYS = { splash: 'Splash', coin: 'Chime', card: 'Rising chimes', bump: 'Thump', power: 'Gong and wind', sprint: 'Whoosh', cheer: 'The crowd cheers', beep: 'Tick', go: 'Big gong', finish: 'Gong and firecrackers', cue: 'High note: jump!',
+    chime: 'Chime', low: 'Low note', tick: 'Tick', drum: 'Drum', cym: 'Cymbals', gong: 'Gong', click: 'Click', sticks: 'Sticks clatter', 'music:river': '\u266a Fast drums and fiddle', 'music:palace': '\u266a Festival drums', 'music:peaks': '\u266a Slow lute and gongs', 'music:wall': '\u266a Flute and drums', 'music:bamboo': '\u266a Flute and zither', 'music:terraces': '\u266a Gentle zither' };
+  let capT = 0;
+  function heard(kind) { if (!set.captions || !SAYS[kind]) return; const el = document.getElementById('captions'); if (!el) return; el.textContent = kind.startsWith('music:') ? SAYS[kind] : '[' + SAYS[kind] + ']'; el.hidden = false; clearTimeout(capT); capT = setTimeout(() => { el.hidden = true; }, 1600); }
+
+  // Which language is this name in? Screen readers use it to pick the right voice.
+  function langOf(t, telling) {
+    if (/[\u0E00-\u0E7F]/.test(t)) return telling === 'tai' ? 'nod' : 'th'; if (/[\u0F00-\u0FFF]/.test(t)) return 'bo'; if (/[\u0900-\u097F]/.test(t)) return 'ne'; if (/[\u0B80-\u0BFF]/.test(t)) return 'ta'; if (/[\uAC00-\uD7AF]/.test(t)) return 'ko'; if (/[\u3041-\u30FF]/.test(t)) return 'ja';
+    if (/[\u0400-\u052F]/.test(t)) return /[қңғәіұһ]/i.test(t) || telling === 'kz' ? 'kk' : 'mn';
+    if (/[\u3400-\u9FFF]/.test(t)) return telling === 'jp' ? 'ja' : 'zh'; if (telling === 'vn' && /^[\p{Script=Latin}\s,.!'’-]+$/u.test(t)) return 'vi'; return '';
+  }
+  const stamp = el => { if (!el.lang) { const l = langOf(el.textContent, root.dataset.telling || ''); if (l) el.lang = l; } };
+
+  // Languages. A language is offered only when all of its words are in place; the rest are listed as on the way.
+  const READY = [['en', 'English']], COMING = [['zh-Hans', '简体中文'], ['yue-Hant', '廣東話'], ['nan-Hant', '福建話'], ['nan-Hant-TW', '臺語'], ['ms', 'Bahasa Melayu'], ['ta', 'தமிழ்'], ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['ko', '한국어'], ['ja', '日本語'], ['kk', 'Қазақша'], ['mn', 'Монгол'], ['bo', 'བོད་སྐད།']];
+
+  const $ = s => document.querySelector(s);
+  const check = (k, label, note) => '<label class="a-check"><input type="checkbox" data-k="' + k + '"><span><b>' + label + '</b>' + (note ? '<span class="small">' + note + '</span>' : '') + '</span></label>';
+  const pick = (k, label, opts) => '<label class="a-row"><b>' + label + '</b><select data-k="' + k + '">' + opts.map(([v, n]) => '<option value="' + v + '">' + n + '</option>').join('') + '</select></label>';
+  const slide = (k, label) => '<label class="a-row"><b>' + label + '</b><input type="range" min="0" max="100" step="10" data-k="' + k + '"></label>';
+  const PANEL = '<h2 id="a-h" tabindex="-1">Accessibility</h2><p class="small">Changes apply straight away and are kept on this device only. None of them affects your stars, stickers or scores.</p>' +
+    '<fieldset><legend>Looks</legend><div id="a-theme"></div>' + pick('size', 'Text size', [[100, 'Normal'], [125, 'Large'], [150, 'Larger'], [200, 'Largest']]) + check('space', 'More space between letters and lines') + check('font', 'Easy-to-read letters', 'Uses Atkinson Hyperlegible, made so that similar letters are hard to mix up.') + check('motion', 'Reduce motion', 'Starts with your device\u2019s own setting.') + '</fieldset>' +
+    '<fieldset><legend>Race help</legend>' + pick('speed', 'Speed of races and timed games', [[100, 'Normal'], [85, 'A little slower'], [70, 'Slower'], [50, 'Half speed']]) + check('gentle', 'Nothing slows me down', 'Rocks, puddles and whirlpools have no effect, and the wind carries you over every gap.') + check('autoPower', 'Use my powers for me', 'Then you only need one button: jump.') + check('autoJump', 'Jump for me', 'With both of these on, the race plays with no buttons at all.') + '</fieldset>' +
+    '<fieldset><legend>Sound and speech</legend>' + slide('music', 'Music') + slide('fx', 'Sound effects') + '<label class="a-check"><input type="checkbox" id="a-nar"><span><b>Narrator reads the story aloud</b></span></label>' + pick('nspeed', 'Narrator speed', [[100, 'Normal'], [80, 'Slower'], [60, 'Slowest']]) + check('captions', 'Captions for sounds') + check('cue', 'High note when it is time to jump', 'Plays just before each rock, puddle, whirlpool and gap.') + check('places', 'Tell me my place during the race', 'For screen readers: says when your place changes.') + '</fieldset>' +
+    '<p class="row a-end"><button class="btn" type="button" data-close>Done</button> <button class="btn ghost" type="button" id="a-reset">Reset these settings</button></p><p class="sr" role="status" id="a-said"></p>';
+  const LANGP = '<h2 id="l-h" tabindex="-1">Language</h2><fieldset><legend>Read the site in</legend>' + READY.map(([id, n], i) => '<label class="a-check"><input type="radio" name="lang" value="' + id + '"' + (i ? '' : ' checked') + '><span lang="' + id + '"><b>' + n + '</b></span></label>').join('') + '</fieldset>' +
+    '<h3>On the way</h3><p class="langs">' + COMING.map(([id, n]) => '<span lang="' + id + '">' + n + '</span>').join('') + '</p><p>Each language opens here once a fluent reader has checked it. If you read one of these and would like to help, <a href="mailto:hello@greatzodiacrace.com?subject=' + encodeURIComponent('The Great Race: help with a language') + '">write to us</a>.</p><p class="row a-end"><button class="btn" type="button" data-close>Done</button></p>';
+
+  function fill() {
+    document.querySelectorAll('#dlg-a11y [data-k]').forEach(e => { const v = e.dataset.k === 'motion' ? calm() : set[e.dataset.k]; if (e.type === 'checkbox') e.checked = v; else e.value = v; });
+    $('#a-nar').checked = NARRATE.on;
+  }
+  function show(id, btn) {
+    const d = $('#' + id); if (d.open) return; if (id === 'dlg-a11y') fill(); clock(); open = d; NARRATE.stop();
+    dispatchEvent(new Event('a11y:open')); d.showModal(); d.scrollTop = 0; d.querySelector('h2').focus();
+    d.addEventListener('close', () => { clock(); open = null; dispatchEvent(new Event('a11y:close')); btn && btn.focus({ preventScroll: true }); }, { once: true });
+  }
+  function start() {
+    for (const [id, h, html] of [['dlg-a11y', 'a-h', PANEL], ['dlg-lang', 'l-h', LANGP]]) {
+      const d = document.createElement('dialog'); d.id = id; d.className = 'panel'; d.setAttribute('aria-labelledby', h); d.innerHTML = '<button class="x" type="button" data-close aria-label="Close">\u00d7</button>' + html; document.body.append(d);
+      d.addEventListener('keydown', e => e.stopPropagation()); // keys typed here never steer the race behind
+      d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+    }
+    const th = $('#themepick'); if (th) $('#a-theme').append(th); // the Colours menu lives here now; the footer opens this panel
+    document.addEventListener('click', e => { const b = e.target.closest('[data-panel]'); if (b) show(b.dataset.panel, b); });
+    $('#dlg-a11y').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; put(k, e.target.type === 'checkbox' ? e.target.checked : +e.target.value); });
+    $('#dlg-a11y').addEventListener('change', e => { if (e.target.dataset.k === 'fx') AUDIO.fx('coin'); if (e.target.id === 'a-nar') { NARRATE.set(e.target.checked); dispatchEvent(new Event('a11y:narrator')); } });
+    $('#a-reset').addEventListener('click', () => { set = clean(); try { localStorage.removeItem('gr-a11y'); } catch (e) {} const t = $('#theme'); t.value = ''; t.dispatchEvent(new Event('change')); apply(); fill(); $('#a-said').textContent = 'Settings are back to normal.'; });
+    const hd = $('header.top'), bar = $('.bar'), size = () => { const r = (root.dataset.bar === 'slim' ? bar : hd).getBoundingClientRect(); root.style.setProperty('--bar', Math.round(r.height) + 'px'); }; new ResizeObserver(size).observe(hd); new ResizeObserver(size).observe(bar); subs.push(size);
+    new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('.han,.nat')) stamp(n); n.querySelectorAll('.han,.nat').forEach(stamp); } }).observe(document.body, { childList: true, subtree: true }); document.querySelectorAll('.han,.nat').forEach(stamp);
+    apply();
+  }
+  apply();
+  return { get: k => set[k], put, on: f => { subs.push(f); f(set); }, calm, speed, clock, heard, start, langOf, get open() { return !!open; } };
+})();
