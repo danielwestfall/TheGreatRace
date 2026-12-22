@@ -2958,5 +2958,7 @@
     "Back to the page before": "回到上一頁",
     "Fill every step first, then check your order.": "先排好每一個步驟，再檢查順序。",
     "Press {0}. Steps that are right from the start stay in place and show what they mean; the rest go back to the pile. Put those in order and check again, as many times as you like.": "按{0}。從頭開始排對的步驟會留在原位，並告訴你它的含義；其餘的會放回去。把它們重新排好再檢查，試多少次都可以。",
+    "Read it as one page:": "在一個頁面上閱讀：",
+    "The stories to read": "可以閱讀的故事",
   });
 }

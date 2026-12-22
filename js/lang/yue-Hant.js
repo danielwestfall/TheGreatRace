@@ -726,6 +726,8 @@ L10N.add('yue-Hant', {
   "Back to the page before": "返去上一頁",
   "Fill every step first, then check your order.": "排晒所有步驟先，再檢查次序。",
   "Press {0}. Steps that are right from the start stay in place and show what they mean; the rest go back to the pile. Put those in order and check again, as many times as you like.": "撳{0}。由頭開始排啱嘅步驟會留喺原位，仲會話你知係咩意思；其餘嘅會放返去。再排過佢哋，再檢查，試幾多次都得。",
+  "Read it as one page:": "喺一頁睇晒：",
+  "The stories to read": "可以睇嘅故事",
   "In the legend, the Rat rode across the river on the Water Buffalo’s back and leapt ahead to come first.": "喺傳說入面，老鼠騎喺水牛背脊過河，最後跳前去，攞咗第一。",
   "In the legend, the Water Buffalo came second after carrying the Rat across the river.": "喺傳說入面，水牛載老鼠過河，攞咗第二。",
   "In the Vietnamese legend, the Cat swam the river and came fourth.": "喺越南嘅傳說入面，貓游過大河，攞咗第四。",

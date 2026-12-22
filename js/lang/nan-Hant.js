@@ -733,6 +733,8 @@ L10N.add('nan-Hant', {
   "Back to the page before": "轉去頂一頁",
   "Fill every step first, then check your order.": "先共逐个步驟排予好，才檢查順序。",
   "Press {0}. Steps that are right from the start stay in place and show what they mean; the rest go back to the pile. Put those in order and check again, as many times as you like.": "揤{0}。對頭開始排了著的步驟會留佇原位，閣會講是甚物意思；其他的會囥轉去。閣排一遍，閣檢查，欲試幾擺攏會使。",
+  "Read it as one page:": "佇一頁讀透透：",
+  "The stories to read": "會當讀的故事",
   "In the legend, the Rat rode across the river on the Water Buffalo’s back and leapt ahead to come first.": "佇傳說內底，鳥鼠坐佇水牛的尻脊骿過河，最後跳去頭前，得著第一名。",
   "In the legend, the Water Buffalo came second after carrying the Rat across the river.": "佇傳說內底，水牛載鳥鼠過河，得著第二名。",
   "In the Vietnamese legend, the Cat swam the river and came fourth.": "佇越南的傳說內底，貓泅過大河，得著第四名。",

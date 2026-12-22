@@ -285,6 +285,8 @@
   SAVED.init({ esc, pc, starHTML, theName, LOOKS, paint: paintPortraits, pack: SAVELINK.pack, url: SAVELINK.url,
     go(tid, aid) { TELL.set(tid); if (TELL.isCustom) TELL.clearCustom(); refreshAll(); mode = mode === 'legend' ? 'normal' : mode; pick = aid; location.hash = 'play'; setTimeout(() => intro(aid), 60); } });
   function nextCustom(tid) { const ny = NEWYEAR[tid] && NEWYEAR[tid].items; if (!ny) return null; const n = prog.ny[tid] || 0; if (n >= ny.length) return null; prog.ny[tid] = n + 1; return ny[n]; }
+  // Each telling's own page (made by tools/build-pages.js from tools/page-data.js; a test checks that the two lists match).
+  const PAGE = { cn: ['chinese-zodiac', 'The Chinese zodiac story'], vn: ['vietnamese-zodiac', 'The Vietnamese zodiac story'], ko: ['korean-zodiac', 'The Korean zodiac story'], jp: ['japanese-zodiac', 'The Japanese zodiac story'], bo: ['tibetan-zodiac', 'The Tibetan zodiac story'], mn: ['mongolian-zodiac', 'The Mongolian zodiac story'], kz: ['kazakh-zodiac', 'The Kazakh zodiac story'], buddha: ['buddhas-gathering', 'The Buddha\u2019s gathering'], th: ['thai-zodiac', 'The Thai zodiac'], tai: ['lanna-zodiac', 'The Lanna zodiac'], dai: ['dai-zodiac', 'The Dai zodiac'], tamu: ['tamu-gurung-zodiac', 'The Tamu (Gurung) zodiac'] };
   function renderTellings(need) {
     $('#tell-need').hidden = !need;
     const fest = festToday().map(t => t.id);
@@ -298,7 +300,7 @@
         fnHTML(t) + (t.nostory ? '' : '<p class="small"><b>Where the race goes:</b> ' + esc(placesNote(t)) + '</p>') + '<p class="small"><b>Followed in:</b> ' + esc(t.where) + '</p><p class="small"><b>The year starts:</b> ' + esc(t.starts) + '</p>' +
         ((srcOf(t).gaps || []).length ? '<p class="small gapnote"><b>Still to check:</b> ' + esc(srcOf(t).gaps[0]) + ' <a href="#src-' + t.id + '">Sources and open questions</a></p>' : '') +
         (t.places && !t.ready && !t.nostory ? '<p class="small">' + esc(t.places) + '</p>' : '') +
-        (t.ready ? '<p class="row"><button class="btn" data-tell="' + t.id + '">' + (TELL.id === t.id ? 'Chosen' : 'Choose this telling') + '</button></p>' : '') + '</div>';
+        (t.ready ? '<p class="row"><button class="btn" data-tell="' + t.id + '">' + (TELL.id === t.id ? 'Chosen' : 'Choose this telling') + '</button></p>' : '') + (PAGE[t.id] ? '<p class="small tell-page"><span>Read it as one page:</span> <a href="tellings/' + PAGE[t.id][0] + '/">' + esc(PAGE[t.id][1]) + '</a></p>' : '') + '</div>';
     };
     $('#tells').innerHTML = TELLINGS.filter(t => !t.nostory).map(card).join('') +
       '<div class="nostory" id="nostory"><h2>We have no story for these</h2><p>These traditions count the years with the same twelve-year cycle, but their animals, names or new year are different. We have not found a story of how their animals were chosen, so there is no race or story to play for them. If you know one, please <a href="#sources">send us a source</a>.</p></div>' +

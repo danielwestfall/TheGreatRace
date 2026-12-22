@@ -2960,5 +2960,7 @@
     "Back to the page before": "回到上一页",
     "Fill every step first, then check your order.": "先排好每一个步骤，再检查顺序。",
     "Press {0}. Steps that are right from the start stay in place and show what they mean; the rest go back to the pile. Put those in order and check again, as many times as you like.": "按{0}。从头开始排对的步骤会留在原位，并告诉你它的含义；其余的会放回去。把它们重新排好再检查，试多少次都可以。",
+    "Read it as one page:": "在一个页面上阅读：",
+    "The stories to read": "可以阅读的故事",
   });
 }
