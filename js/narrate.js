@@ -1,32 +1,40 @@
-// Storybook narration. Plays a recorded file from audio/narration/<key>.mp3 when one exists,
-// otherwise reads aloud with the device's speech voices, preferring Singaporean English (en-SG).
-// List the keys of recorded files here, e.g. ['rat-intro', 'rat-end'], once they are added.
-const RECORDED = [];
+// Storybook narration. Plays a recording when assets/manifest.json lists one for the line, otherwise reads the line
+// aloud with a voice stored on the device, preferring Singaporean English (en-SG). Online voices are never used,
+// because they send the words being read to the company that makes the voice.
 const NARRATE = (() => {
-  let on = true, voice = null, cur = null;
+  let on = true, voice = null, cur = null, turn = 0;
   try { on = localStorage.getItem('gr-narrate') !== '0'; } catch (e) {}
   const ss = window.speechSynthesis;
   function pickVoice() {
-    if (!ss) return; const vs = ss.getVoices(); if (!vs.length) return;
-    const by = f => vs.find(f);
-    voice = by(v => /en[-_]SG/i.test(v.lang) && /natural|online/i.test(v.name)) || by(v => /en[-_]SG/i.test(v.lang)) || by(v => /singapore/i.test(v.name))
-      || by(v => /en[-_](MY|IN|GB)/i.test(v.lang)) || by(v => /^en/i.test(v.lang)) || vs[0];
+    voice = null; if (!ss) return; const vs = ss.getVoices().filter(v => v.localService && !/online/i.test(v.name)), by = f => vs.find(f);
+    voice = by(v => /en[-_]SG/i.test(v.lang)) || by(v => /singapore/i.test(v.name)) || by(v => /en[-_](MY|IN|GB)/i.test(v.lang)) || by(v => /^en/i.test(v.lang)) || null;
   }
   if (ss) { pickVoice(); ss.addEventListener?.('voiceschanged', pickVoice); }
-  function stop() { if (cur) { cur.pause(); cur = null; } if (ss) ss.cancel(); }
-  function tts(text, done) {
-    if (!ss) { done && done(); return; } const u = new SpeechSynthesisUtterance(text);
+  function stop() { turn++; if (cur) { cur.pause(); cur = null; } if (ss) ss.cancel(); }
+  async function tts(text, done) {
+    const mine = turn;
+    for (let i = 0; ss && !voice && i < 8; i++) { await new Promise(r => setTimeout(r, 120)); if (mine !== turn) return; pickVoice(); } // some browsers list their voices late
+    if (!ss || !voice) { done && done(); return; }
+    const u = new SpeechSynthesisUtterance(text);
     if (done) { u.onend = done; u.onerror = done; }
-    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-SG';
-    u.rate = .92; u.pitch = 1.05; ss.speak(u);
+    u.voice = voice; u.lang = voice.lang; u.rate = .92; u.pitch = 1.05; ss.speak(u);
   }
-  // done (optional) is called when the line has finished being read, or straight away if nothing will be read.
-  function say(key, text, done) {
+  // Lines that name the Goat, Sheep or Ram are recorded once for each: rat-end-goat, rat-end-sheep, rat-end-ram.
+  const file = key => ASSETS.narration(key + '-' + YANG.form) || ASSETS.narration(key);
+  // parts: one or more { key, text }, read one after another. Recordings are used only when every part has one, so
+  // the voice never changes halfway. done (optional) is called at the end, or straight away if nothing is read.
+  function say(parts, done) {
     stop(); if (!on) { done && done(); return; }
-    const rec = typeof ASSETS !== 'undefined' && ASSETS.narration(key);
-    if (!rec && !RECORDED.includes(key)) { tts(text, done); return; }
-    const a = new Audio(rec ? rec + (new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? '.ogg' : '.mp3') : 'audio/narration/' + key + '.mp3'); cur = a; if (done) a.onended = done;
-    a.play().catch(() => { if (cur === a) { cur = null; tts(text, done); } });
+    const mine = turn, rec = parts.map(p => file(p.key));
+    const speak = i => tts(parts.slice(i).map(p => p.text).join(' '), done);
+    if (rec.some(r => !r)) { speak(0); return; }
+    const ext = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? '.ogg' : '.mp3';
+    const next = i => {
+      if (mine !== turn) return; if (i >= rec.length) { cur = null; done && done(); return; }
+      const a = cur = new Audio(rec[i] + ext); a.onended = () => next(i + 1);
+      a.play().catch(() => { if (mine === turn && cur === a) { cur = null; speak(i); } });
+    };
+    next(0);
   }
   function set(v) { on = v; try { localStorage.setItem('gr-narrate', v ? '1' : '0'); } catch (e) {} if (!v) stop(); }
   return { say, stop, set, get on() { return on; }, get voiceName() { return voice ? voice.name + ' (' + voice.lang + ')' : ''; }, get available() { return !!ss; } };

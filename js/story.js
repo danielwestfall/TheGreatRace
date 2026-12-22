@@ -415,7 +415,7 @@ const STORYMODE = (() => {
     AUDIO.play(sc.bg);
     for (const n of BY().slice(S.i, S.i + 2)) { ASSETS.bg(n.bg, cv); ASSETS.warmSprites((n.cast || []).map(m => m.id)); }
     const me = S.i;
-    NARRATE.say('story-' + (TELL.id || 'cn') + '-' + S.i, N(sc.text), () => { if (S && S.i === me) S.spoken = true; });
+    NARRATE.say([{ key: 'story-' + (TELL.id || 'cn') + '-' + S.i, text: N(sc.text) }], () => { if (S && S.i === me) S.spoken = true; });
     ui.scene && ui.scene(S.i, BY().length, N(sc.text));
   }
   function update(dt) {

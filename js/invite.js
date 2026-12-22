@@ -3,9 +3,10 @@
 const INVITE = (() => {
   // Where the public site lives (GitHub Pages). Invitation links and share previews point here.
   const SITE_URL = 'https://greatzodiacrace.com/';
-  // Support the site: a red envelope (hongbao) button. Set url to a tip page (for example Ko-fi, Buy Me a Coffee,
-  // GitHub Sponsors or Liberapay) to show it; while it is empty, no button appears.
-  const SUPPORT = { url: '', label: 'Give the site a red envelope', note: 'A little lucky money helps pay for new tellings, art and fixes.' };
+  // Donations. Add one or more pages to links to show the donation box in the footer; while the list is empty,
+  // nothing appears. Example: { url: 'https://donate.stripe.com/...', label: 'Donate by card, Alipay or WeChat Pay' }
+  const DONATE = { links: [], title: 'Donate to keep this site going',
+    note: 'This is a real-money donation, given like a red envelope at New Year. It is completely optional and does not unlock anything: every animal, story and game is free for everyone. Children, please ask a grown-up first.' };
   const W = 1200, H = 630;
   function wrapText(c, text, x, y, maxW, lh, maxLines) {
     const words = String(text).split(/\s+/); let line = '', n = 0;
@@ -51,5 +52,5 @@ const INVITE = (() => {
     const q = new URLSearchParams(); if (o.from) q.set('from', o.from.slice(0, 40)); if (o.animals && o.animals.length) q.set('a', o.animals.slice(0, 3).join(','));
     return SITE_URL + '#home' + (q.toString() ? '!' + q.toString() : ''); // after #, so it never reaches the web host
   }
-  return { draw, link, W, H, SITE_URL, SUPPORT };
+  return { draw, link, W, H, SITE_URL, DONATE };
 })();

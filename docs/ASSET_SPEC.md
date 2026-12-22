@@ -166,9 +166,14 @@ Track ids: `menu`, and one per backdrop id above (`terraces`, `bamboo`, … `vnH
 
 ### Narration
 
-- The full script is in **`docs/narration_script.csv`**, one row per line, with the exact file name in the first column. Regenerate it after text changes with `node tools/export-narration.js`.
-- Deliver one file per row: `assets/narration/<file>.ogg` and `.mp3`, mono, 44.1 kHz, −16 LUFS, 150 ms of silence at the start and 300 ms at the end. Also keep 48 kHz 24-bit WAV masters in case of re-edits.
-- Lines that contain `{N}` have been exported with "Goat". The Goat, Sheep or Ram choice in the game changes this word, so record those lines three times with the suffixes `-goat`, `-sheep` and `-ram` on the file name if possible.
+- The script is **`docs/narration_script.csv`**: one row per recording, each text once. Columns: file name, telling, kind, words to read, direction, word count, and how many places in the game use it. Regenerate it after any text change with `node tools/export-narration.js`, before booking a session.
+- `docs/narration_map.json` says which recording each part of the game plays. It becomes the `narration` part of `assets/manifest.json`.
+- **From the studio:** one mono WAV per row, 48 kHz, 24-bit, named exactly as in the first column (`rat-intro.wav`). Dry (no music, reverb or effects), noise floor at or below −60 dBFS, peaks no higher than −3 dBFS, 150 ms of silence at the start and 300 ms at the end. The same voice, microphone and distance throughout.
+- **In the game:** `.mp3` and `.ogg` made from those WAVs, mono, 44.1 kHz, −16 LUFS (−1 dBTP).
+- Lines that name the Goat, Sheep or Ram have a row for each, ending `-goat`, `-sheep` and `-ram`.
+- **Other languages:** the same file names in one folder per language tag: `en-SG/`, `cmn-Hans/`, `yue-Hant/`, `nan-Hant-TW/` (Taiwanese), `ms/`, `ta/` and so on. The script gets one text column per language, on the same row, so spoken and written lines always match, and two written languages can be shown together. Record a language only after a native reader has approved its text.
+- **For learners:** a `.vtt` or TextGrid with the start time of each sentence, for story pages, lets the words light up as they are read. It can also be made later from the recordings.
+- **Rights, in writing:** use in the game and its videos, on every platform, worldwide, without an end date; the right to edit; whether the voice may be used to train or clone a synthetic voice (say no by default); and how the actor is credited.
 
 ---
 
@@ -283,11 +288,9 @@ You are recording the narration for "The Great Race", a free educational browser
 
 VOICE: a warm, friendly storyteller with a natural Singaporean English accent, like a favourite primary-school teacher in Singapore reading aloud: clear, gentle and smiling, unhurried (about 140 to 150 words a minute), with light character for animal lines. Standard English grammar (not Singlish), with the natural Singaporean rhythm and intonation. Please cast a native speaker of Singaporean English, or a voice model made with such a speaker's consent; do not imitate or exaggerate an accent. Say every place, festival and foreign word the way people there say it (pronunciation lists are in ASSET_PROMPTS.md) and have a native speaker check them.
 
-SCRIPT: The attached docs/narration_script.csv has one line per row. Column 1 is the exact file name, column 4 the words, column 5 a short direction for the line. Read the words exactly as written. Where a line says "Goat", also record it with "Sheep" and with "Ram", adding -goat, -sheep or -ram to the file name.
+SCRIPT: The attached docs/narration_script.csv has one line per row. Column 1 is the exact file name, column 4 the words, column 5 a short direction for the line. Read the words exactly as written.
 
-TECHNICAL (must follow exactly):
-- One file per row. Deliver .ogg AND .mp3, mono, 44.1 kHz, -16 LUFS, 150 ms of silence at the start and 300 ms at the end, no breaths or clicks between sentences.
-- Also deliver 48 kHz 24-bit WAV masters.
+TECHNICAL (must follow exactly): one mono WAV per row, 48 kHz, 24-bit, dry, peaks no higher than -3 dBFS, noise floor at or below -60 dBFS, 150 ms of silence at the start and 300 ms at the end, no clicks.
 
-DELIVER: a zip with assets/narration/<file>.ogg and .mp3, a manifest.json "narration" object mapping each file name to itself, the WAV masters in a separate folder, and a CREDITS.md naming the voice artist and the licence.
+DELIVER: a zip of the WAV files named as in column 1, and a CREDITS.md naming the voice artist and the licence.
 ```

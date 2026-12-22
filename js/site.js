@@ -321,8 +321,12 @@
   setTimeout(inviteGreeting, 0);
   setTimeout(loadSaveFromUrl, 0);
   document.addEventListener('click', e => { if (e.target.id === 'save-copy') { const u = saveUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { e.target.textContent = 'Copied!'; setTimeout(() => { e.target.textContent = 'Copy my save link'; }, 1600); }).catch(() => prompt('Copy your save link:', u)); } });
-  // red-envelope support button (shown only when a tip page is set in js/invite.js)
-  { const S = INVITE.SUPPORT, el = $('#support'); if (el && S.url) { el.hidden = false; el.innerHTML = '<a class="hongbao" href="' + esc(S.url) + '" target="_blank" rel="noopener"><span class="env" aria-hidden="true">\u798f</span>' + esc(S.label) + '</a> <span class="small">' + esc(S.note) + '</span>'; } }
+  // Donation box (shown only when a donation page is set in js/invite.js). It must always be plain that this is real
+  // money, that it is optional, and that it unlocks nothing: red envelopes are also gifts inside the races.
+  const showDonate = window.showDonate = () => { const D = INVITE.DONATE, el = $('#support'), links = D.links.filter(l => /^https:\/\//.test(l.url));
+    if (links.length) { el.hidden = false;
+      el.innerHTML = '<h2 id="don-h"><span class="env" aria-hidden="true">\u798f</span>' + esc(D.title) + '</h2><p>' + esc(D.note) + '</p><p class="row">' + links.map(l => '<a class="hongbao" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' <span class="small">(opens ' + esc(new URL(l.url).hostname.replace(/^www\./, '')) + ')</span></a>').join(' ') + '</p>';
+      const pv = $('#priv-don'); if (pv) pv.hidden = false; } }; showDonate();
   // delete everything this game keeps on this device
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
     for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); try { history.replaceState(null, '', location.pathname + '#home'); } catch (e2) {} location.reload(); });
@@ -594,12 +598,12 @@
     $$('#ov [data-el]').forEach(b => b.onclick = () => setEl(b.dataset.el));
     const close = () => { NARRATE.stop(); $('#ov').hidden = true; renderPick(); };
     $('#x').onclick = close; $('#back').onclick = close;
-    $('#ov').hidden = false; paintPortraits($('#ov')); setEl(el); $('#go').focus(); const rp = () => NARRATE.say(nk(id + '-intro'), a.intro); bindNar(rp); rp();
+    $('#ov').hidden = false; paintPortraits($('#ov')); setEl(el); $('#go').focus(); const rp = () => NARRATE.say([{ key: nk(id + '-intro'), text: a.intro }]); bindNar(rp); rp();
     $('#go').onclick = () => { NARRATE.stop(); const ch = CHOICES[id]; if (ch && ch.r === 0 && ch.f === 0) choice(ch, a2 => begin(id, { [a2.flag]: true })); else begin(id, {}); };
   }
   function choice(ch, cb) {
     $('#ov').innerHTML = '<div class="book"><h2>' + esc(ch.q) + '</h2><p class="row">' + ch.a.map((a, i) => '<button class="btn' + (i ? ' ghost' : '') + '" data-i="' + i + '">' + esc(a.t) + '</button>').join(' ') + '</p></div>';
-    $('#ov').hidden = false; GAME.pause(true); NARRATE.say(nk((pick || '') + '-choice'), ch.q);
+    $('#ov').hidden = false; GAME.pause(true); NARRATE.say([{ key: nk((pick || '') + '-choice'), text: ch.q }]);
     $$('#ov [data-i]').forEach(b => b.onclick = () => { NARRATE.stop(); $('#ov').hidden = true; GAME.pause(false); cb(ch.a[+b.dataset.i]); });
     $('#ov [data-i]').focus();
   }
@@ -704,7 +708,7 @@
       '<p class="kicker">' + (s.trial ? 'Time trial' : 'Stage ' + s.n + ' of ' + s.total) + ' · ' + esc(s.place) + (s.relay ? ' · Runner: the ' + esc(a.name) : '') + '</p><h2>' + esc(s.name) + '</h2><p class="lead">' + esc(s.text) + '</p><p class="tip">' + esc(s.hint) + '</p>' + where + pn + skip +
       '<p class="row"><button class="btn" id="cont">' + (s.n === 1 ? 'Start the race' : 'Continue the race') + '</button> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; paintScenes($('#ov')); $('#cont').focus();
-    const rp = () => NARRATE.say(s.key, s.text); bindNar(rp); rp();
+    const rp = () => NARRATE.say([{ key: s.key, text: s.text }]); bindNar(rp); rp();
     $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; GAME.resume(); $('#cv').focus({ preventScroll: true }); };
   }
   let lastP = -1;
@@ -740,7 +744,7 @@
       '</div><ol class="rank">' + r.all.map(e => '<li' + (e.you || e.p2 ? ' class="you"' : e.asleep ? ' class="zz"' : '') + '><b>' + byId(e.id).name + '</b> ' + byId(e.id).han + (e.you ? (r.p2 ? ' (Player 1)' : ' (you)') : e.p2 ? ' (Player 2)' : '') + '<span>' + (e.asleep ? (byId(e.id).outLabel || 'Fell asleep') : GAME.fmt(e.t)) + '</span></li>').join('') + '</ol></div>' +
       (TELL.T.id === 'jp' && !TELL.T.custom ? '<p class="unlock">Epilogue: the Cat arrives a day late. <button class="btn sm-btn" id="chase" type="button">Play the Cat\u2019s chase</button></p>' : '') + '<p class="row"><button class="btn" id="again">Race again</button> <button class="btn ghost" id="other">Choose another animal</button> <a class="btn ghost" href="#' + r.id + '">About the ' + a.name + '</a> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; paintPortraits($('#ov'));
-    const rp = () => NARRATE.say(nk(r.id + '-end'), 'You came ' + GAME.ord(r.place) + '! ' + a.end + ' ' + Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => ENDINGS[f]).join(' ')); bindNar(rp); rp();
+    const rp = () => NARRATE.say([{ key: 'place-' + r.place, text: 'You came ' + GAME.ord(r.place) + '!' }, { key: nk(r.id + '-end'), text: a.end }, ...Object.keys(r.flags).filter(f => ENDINGS[f]).map(f => ({ key: 'end-' + f, text: ENDINGS[f] }))]); bindNar(rp); rp();
     $('#again').onclick = () => intro(r.id); { const ch = $('#chase'); if (ch) ch.onclick = chaseStart; }
     if (TELL.T.custom && !TELL.T.chase) { const ff = TELL.T.fateFrom[r.id]; $('#ov .two-t > div').insertAdjacentHTML('beforeend', '<p class="small">Custom race on the ' + esc(short(TELLINGS.find(t => t.id === TELL.T.course))) + ' course. Your place in the legend came from the ' + esc(ff.tn) + (ff.pos ? ' version (' + GAME.ord(ff.pos) + ')' : ' version, where the ' + esc(ff.name) + ' has no place') + (TELL.T.ties(r.id) ? ', tied with another animal' : '') + '.</p><p class="row"><a class="btn ghost" href="#custom">Change the custom race</a></p>'); }
     $('#other').onclick = () => { NARRATE.stop(); GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); };

@@ -12,8 +12,17 @@ Asked for by Daniel on 21 December 2026. Not started.
 - Hub: Singapore. Start with its four official languages (English, Mandarin, Malay, Tamil), then the story languages, then Cantonese and Hokkien.
 - Order of work: buttons, menus and the race; then each story in its own language; then the reference pages. About 35,000 English words in all.
 - Every page that no native speaker has read says so, with the feedback address.
-- Needs a native reader before launch: Tamil, Cantonese, Kazakh, Mongolian, Tibetan, Hokkien. Daniel's wife speaks Hokkien. Still to ask: does she read it (characters or Latin letters), and which variety?
-- Hokkien may work best as short recorded greetings and lines. `assets/narration/` already supports recordings.
+- Native reader available for English, Mandarin, Cantonese, Hokkien and Taiwanese. Still needed before launch: Tamil, Kazakh, Mongolian, Tibetan, and a check of Malay, Thai, Vietnamese, Korean and Japanese.
+- Hokkien and Taiwanese are separate choices: the words and the usual way of writing them differ.
+
+## Spoken and written languages are separate settings
+
+- **Voice:** which language is read aloud, or off.
+- **Text:** which language is on screen.
+- **Second text (optional):** a second written language under the first, for learners and bilingual families, for example Mandarin with English underneath. Pinyin, Jyutping or Pe̍h-ōe-jī can be another choice for this line.
+- The three are independent, so someone can listen in Hokkien and read Mandarin and English. Each line of text has one id shared by every language and every recording, so they always match.
+- Two lines of text need room: first in Story mode and stage cards, then menus. In the race itself only one language is shown, because there is no time to read two.
+- Recording: see Narration in ASSET_SPEC.md.
 
 ## Fonts (a step of its own, useful for the English site too)
 
