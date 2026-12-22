@@ -266,11 +266,11 @@
     const d = CUSTOM.daily(), P = CUSTOM.pool(), a = P[d.player].a, C = TELLINGS.find(t => t.id === d.course), best = prog.daily[d.key];
     const bits = [esc(a.name) + ' on the ' + esc(short(C)) + ' course'];
     if (d.remix === 'shuffle') bits.push('stages shuffled'); if (d.remix === 'mix') bits.push('stages from every telling'); if (d.twist && d.twist !== 'none') bits.push(esc(CUSTOM.TWISTS[d.twist].name.toLowerCase()));
-    return (where === 'home' ? '<h2>' + esc(d.title) + '</h2>' : '<b>' + esc(d.title) + ':</b> ') + '<span>' + pc(d.player) + bits.join(' · ') + '. A new race every day, the same for everyone.' + (best ? ' Your best today: ' + GAME.ord(best) + '.' : '') + '</span> <button class="btn' + (where === 'home' ? '' : ' sm-btn') + '" data-daily="1" type="button">' + (best ? 'Race again' : 'Race today\u2019s race') + '</button>';
+    return (where === 'home' ? '<h2>' + esc(d.title) + '</h2>' : '<b>' + esc(d.title) + ':</b> ') + '<span>' + pc(d.player) + bits.join(' · ') + '. A new race every day, the same for everyone.' + (best ? ' Your best today: ' + GAME.ord(best) + '.' : '') + '</span> <button class="btn' + (where === 'home' ? '' : ' sm-btn') + '" data-daily="' + d.key + '" type="button">' + (best ? 'Race again' : 'Race today\u2019s race') + '</button>';
   }
   function renderDaily() { for (const [id, w] of [['#daily-home', 'home'], ['#daily-play', 'play']]) { const el = $(id); if (el) { el.innerHTML = dailyHTML(w); paintPortraits(el); } } }
-  function dailyStart() { const d = CUSTOM.daily(); TELL.setCustom(CUSTOM.build(Object.assign({}, d, { rng: CUSTOM.seeded(d.key + 7), daily: d.key }))); mode = 'normal'; refreshAll(); pick = d.player; history.replaceState(null, '', '#play'); show('play'); renderPick(); intro(d.player); }
-  document.addEventListener('click', e => { if (e.target.closest('[data-daily]')) dailyStart(); });
+  function dailyStart(k) { const d = CUSTOM.daily(new Date(k / 1e4 | 0, (k / 100 | 0) % 100 - 1, k % 100, 12)); /* the race on the card, even if midnight has passed */ TELL.setCustom(CUSTOM.build(Object.assign({}, d, { rng: CUSTOM.seeded(d.key + 7), daily: d.key }))); mode = 'normal'; refreshAll(); pick = d.player; history.replaceState(null, '', '#play'); show('play'); renderPick(); intro(d.player); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-daily]'); if (b) dailyStart(+b.dataset.daily); });
   // ---- Japanese epilogue: the Cat, told the wrong day, chases the Rat
   function chaseStart() {
     const J = TELLINGS.find(t => t.id === 'jp'), regs = J.data.regions.slice(-2), rat = J.data.animals[0]; // the Cat's words here come from the Japanese telling, not from the Chinese Cat who overslept

@@ -18,6 +18,7 @@ const GAME = (() => {
   const nameOf = id => { const a = byId(id) || (CUSTOM.pool()[id] || {}).a; return a ? a.name : 'other animal'; };
 
   function build(only) {
+    const rnd = TELL.T.daily && only == null ? CUSTOM.seeded(TELL.T.daily + 13) : Math.random, R = (a, b) => a + rnd() * (b - a); // the daily race has the same obstacles and gifts for everyone
     let x = 0; const regs = (only == null ? REGIONS : [REGIONS[only]]).map(r => { const o = { ...r, mech: mech(r), bg: bgOf(r), x0: x, x1: x + r.len }; x += r.len; return o; });
     const L = { regs, fin: x - 260, water: [], gaps: [], plats: [], obs: [], items: [], springs: [], cur: [] };
     for (const r of regs) {
@@ -31,31 +32,31 @@ const GAME = (() => {
         let p = w0 + 140;
         while (p < w1 - 260) {
           const open = R(130, 300);
-          if (open > 200 && Math.random() < .75) L.obs.push({ x: p + open / 2 - 25, w: 50, h: 0, kind: 'whirl' });
-          if (Math.random() < .5) gift(p + open / 2, WS - 70);
+          if (open > 200 && rnd() < .75) L.obs.push({ x: p + open / 2 - 25, w: 50, h: 0, kind: 'whirl' });
+          if (rnd() < .5) gift(p + open / 2, WS - 70);
           if ((TELL.T.course || TELL.T.id) === 'vn' && open > 150) L.cur.push({ x0: p + 12, x1: p + open - 12 }); // Vietnamese river: fast currents, as the Cat swam the river
           p += open;
-          if (Math.random() < .55) { const n = 3 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const w = R(56, 76); L.plats.push({ x: p, w, top: GY + 6, kind: 'stone' }); p += w + R(40, 85); } }
+          if (rnd() < .55) { const n = 3 + (rnd() * 3 | 0); for (let i = 0; i < n; i++) { const w = R(56, 76); L.plats.push({ x: p, w, top: GY + 6, kind: 'stone' }); p += w + R(40, 85); } }
           else { const w = R(170, 230); L.plats.push({ x: p, w, top: GY + 12, kind: 'log' }); p += w + R(40, 70); }
         }
       } else if (r.mech === 'peaks') {
         let p = a + 80;
         while (p < b - 200) {
           p += R(260, 480); const gw = R(55, 88); if (p + gw > b) break; L.gaps.push({ x0: p, x1: p + gw });
-          if (Math.random() < .4) gift(p + gw / 2, GY - 70);
+          if (rnd() < .4) gift(p + gw / 2, GY - 70);
           p += gw;
         }
       } else {
         let p = a;
         while (p < b) {
           p += R(240, 420); if (p > b) break;
-          const k = Math.random();
+          const k = rnd();
           if (r.mech === 'terraces') L.obs.push(k < .65 ? { x: p, w: 28, h: 22, kind: 'rock' } : { x: p, w: 70, h: 0, kind: 'puddle' });
           if (r.mech === 'bamboo') { if (k < .6) L.obs.push({ x: p, w: 22, h: 26, kind: 'stump', tree: !BAMBOO.test(r.bg) }); else L.springs.push({ x: p, w: 40 }); }
           if (r.mech === 'wall') L.obs.push(k < .55 ? { x: p, w: 80, h: 0, kind: 'drift' } : { x: p, w: 30, h: 24, kind: 'brick' });
           if (r.mech === 'palace' && p < x - 700) L.obs.push({ x: p, w: 30, h: 26, kind: 'drum' });
           if (r.mech === 'town') L.obs.push(k < .6 ? { x: p, w: 30, h: 22, kind: 'basket' } : { x: p, w: 70, h: 0, kind: 'puddle' });
-          if (Math.random() < .55) gift(p + R(100, 160), GY - R(40, 80));
+          if (rnd() < .55) gift(p + R(100, 160), GY - R(40, 80));
         }
       }
       // one treasure card per region, up high
