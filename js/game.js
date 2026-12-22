@@ -226,7 +226,7 @@ const GAME = (() => {
     // region change
     const ri = regAt(L, P2 ? Math.max(p.x, P2.x) : p.x);
     if (ri > S.reg) { S.reg = ri; if (S.team) handoff(ri); const rg = L.regs[ri]; AUDIO.play(ASSETS.music(rg.bg) ? rg.bg : rg.mech); stageBreak(ri); return; }
-    if (TELL.T.gate === 'sun' && S.trial == null && S.reg === L.regs.length - 1 && !p.fin) firstLight(L, p);
+    if (TELL.T.gate === 'sun' && S.trial == null && S.reg === L.regs.length - 1 && (!p.fin || (P2 && !P2.fin))) firstLight(L, p);
     if (S.lightT > 0) S.lightT -= dt;
     if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;
     if (!p.fin) { const tr = S.trail || (S.trail = []); while (tr.length / 2 <= S.raceT * 10) tr.push(Math.round(p.x), Math.round(p.y)); } // record this run for the ghost
@@ -479,19 +479,19 @@ const GAME = (() => {
   // still racing is placed by how far up the ridge they are, and how high: jumping, or riding on a taller
   // animal's back (as the Mouse rides the Camel), lifts you into the light.
   function firstLight(L, p) {
-    const live = S.rivals.filter(r => !r.out && !r.asleep);
+    const live = S.rivals.filter(r => !r.out && !r.asleep), P2 = S.two && S.two.p, us = [p, P2].filter(q => q && !q.fin); // both players race for the light
     if (!S.light) {
-      const lead = Math.max(p.x, ...live.map(r => r.x));
+      const lead = Math.max(...us.map(q => q.x), ...live.map(r => r.x));
       S.light = { t: S.raceT + Math.max(9, (L.fin - 60 - lead) / 185) };
       toast('The race ends at first light! Whoever is highest when the first ray of sun lands sees it first. Climb, and jump just as it lands!', 3.6);
     }
     if (S.light.done || S.raceT < S.light.t) return;
     S.light.done = true; S.lightT = 1.8;
     const score = (x, y) => x + Math.max(0, GY - y) * 3;
-    const ents = [{ me: true, s: score(p.x, p.y) }, ...live.filter(r => !r.fin).map(r => ({ r, s: score(r.x, r.y) }))].sort((a, b) => b.s - a.s);
-    ents.forEach((e, i) => { const t = S.raceT + i * .05; if (e.me) p.fin = t; else e.r.fin = t; });
-    const top = ents[0], early = live.filter(r => r.fin && r.fin < S.raceT - .01).length;
-    toast(early ? 'First light! The sun rises over the ridge.' : top.me ? 'First light! You see the sun first!' : 'First light! The ' + top.r.a.name + ' sees the sun first!', 3);
+    const ents = [...us.map(q => ({ me: q, s: score(q.x, q.y) })), ...live.filter(r => !r.fin).map(r => ({ r, s: score(r.x, r.y) }))].sort((a, b) => b.s - a.s);
+    ents.forEach((e, i) => { const t = S.raceT + i * .05; (e.me || e.r).fin = t; });
+    const top = ents[0], early = [...live, p, P2].some(r => r && r.fin && r.fin < S.raceT - .01);
+    toast(early ? 'First light! The sun rises over the ridge.' : top.me && !P2 ? 'First light! You see the sun first!' : 'First light! The ' + (top.me === p ? S.A : top.me ? S.two.A : top.r.a).name + ' sees the sun first!', 3);
     AUDIO.fx('finish'); for (let i = 0; i < 50; i++) S.parts.push({ x: p.x + R(-300, 300), y: GY - R(80, 220), vx: R(-60, 60), vy: R(-120, 20), life: R(1, 2), col: ['#ffe08a', '#ffcc3a', '#fff6c8'][i % 3], r: R(2, 4) });
   }
   function finish() {
