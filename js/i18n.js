@@ -15,7 +15,7 @@ const L10N = (() => {
   const VER = ((document.currentScript && document.currentScript.src.match(/\?.*$/)) || [''])[0], root = document.documentElement;
   let set = {}; try { set = JSON.parse(localStorage.getItem('gr-lang')) || {}; } catch (e) {}
   const asked = new URLSearchParams(location.search).get('lang'); // ?lang=zh-Hans opens a language that is still being checked
-  if (NAMES[asked]) { set = Object.assign({}, set, { text: asked, draft: set.draft || DRAFT.includes(asked) }); try { localStorage.setItem('gr-lang', JSON.stringify(set)); } catch (e) {} }
+  if (Object.prototype.hasOwnProperty.call(NAMES, asked)) { set = Object.assign({}, set, { text: asked, draft: set.draft || DRAFT.includes(asked) }); try { localStorage.setItem('gr-lang', JSON.stringify(set)); } catch (e) {} }
   const ok = l => Object.prototype.hasOwnProperty.call(NAMES, l) && (!DRAFT.includes(l) || set.draft === true);
   let text = ok(set.text) ? set.text : 'en', second = ok(set.second) && set.second !== text ? set.second : '', voice = ok(set.voice) ? set.voice : '';
   let rawInk = false; // true while drawing words that must stay as they are (the second language)

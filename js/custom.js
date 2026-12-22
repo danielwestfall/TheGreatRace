@@ -9,7 +9,7 @@ const CUSTOM = (() => {
   let POOL = null;
   function pool() {
     if (POOL) return POOL;
-    POOL = {};
+    POOL = Object.create(null); // no built-in names: pool()['constructor'] is undefined
     const add = (a, T, pos) => {
       const e = POOL[a.id] || (POOL[a.id] = { id: a.id, a, from: [] });
       if (!e.from.length || (e.from.every(f => !TELLINGS.find(t => t.id === f.t).ready) && T.ready)) e.a = a; // prefer an animal from a telling with a story
