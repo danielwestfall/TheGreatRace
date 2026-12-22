@@ -22,13 +22,17 @@ const GAME = (() => {
     const L = { regs, fin: x - 260, water: [], gaps: [], plats: [], obs: [], items: [], springs: [], cur: [] };
     for (const r of regs) {
       const a = r.x0 + (r.x0 ? 480 : 420), b = r.x1 - 160;
+      // Every gift must be within reach: well before the finish line, and in a race that ends at first light,
+      // early enough on the last stage for the slowest animal to get there before the sun.
+      const lastReg = r === regs[regs.length - 1], reach = !lastReg ? r.x1 : TELL.T.gate === 'sun' && only == null ? r.x0 + 1050 : L.fin - 80;
+      const gift = (gx, gy) => { if (TELL.T.twist === 'low' && !inWater(L, gx) && !inGap(L, gx)) gy = Math.max(gy, GY - 54); /* low gravity makes jumps so long that high gifts close together cannot all be caught */ if (gx <= reach) L.items.push({ x: gx, y: gy, kind: 'env' }); };
       if (r.mech === 'river') {
         const w0 = r.x0 + 180, w1 = r.x1 - 180; L.water.push({ x0: w0, x1: w1 });
         let p = w0 + 140;
         while (p < w1 - 260) {
           const open = R(130, 300);
           if (open > 200 && Math.random() < .75) L.obs.push({ x: p + open / 2 - 25, w: 50, h: 0, kind: 'whirl' });
-          if (Math.random() < .5) L.items.push({ x: p + open / 2, y: WS - 70, kind: 'env' });
+          if (Math.random() < .5) gift(p + open / 2, WS - 70);
           if ((TELL.T.course || TELL.T.id) === 'vn' && open > 150) L.cur.push({ x0: p + 12, x1: p + open - 12 }); // Vietnamese river: fast currents, as the Cat swam the river
           p += open;
           if (Math.random() < .55) { const n = 3 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const w = R(56, 76); L.plats.push({ x: p, w, top: GY + 6, kind: 'stone' }); p += w + R(40, 85); } }
@@ -37,8 +41,8 @@ const GAME = (() => {
       } else if (r.mech === 'peaks') {
         let p = a + 80;
         while (p < b - 200) {
-          p += R(260, 480); const gw = R(55, 88); L.gaps.push({ x0: p, x1: p + gw });
-          if (Math.random() < .4) L.items.push({ x: p + gw / 2, y: GY - 70, kind: 'env' });
+          p += R(260, 480); const gw = R(55, 88); if (p + gw > b) break; L.gaps.push({ x0: p, x1: p + gw });
+          if (Math.random() < .4) gift(p + gw / 2, GY - 70);
           p += gw;
         }
       } else {
@@ -51,14 +55,22 @@ const GAME = (() => {
           if (r.mech === 'wall') L.obs.push(k < .55 ? { x: p, w: 80, h: 0, kind: 'drift' } : { x: p, w: 30, h: 24, kind: 'brick' });
           if (r.mech === 'palace' && p < x - 700) L.obs.push({ x: p, w: 30, h: 26, kind: 'drum' });
           if (r.mech === 'town') L.obs.push(k < .6 ? { x: p, w: 30, h: 22, kind: 'basket' } : { x: p, w: 70, h: 0, kind: 'puddle' });
-          if (Math.random() < .55) L.items.push({ x: p + R(100, 160), y: GY - R(40, 80), kind: 'env' });
+          if (Math.random() < .55) gift(p + R(100, 160), GY - R(40, 80));
         }
       }
       // one treasure card per region, up high
-      let cx = r.x0 + r.len * .6; while (inWater(L, cx) && !platAt(L, cx)) cx += 30;
-      L.items.push({ x: cx, y: GY - 105, kind: 'card', region: r.id });
+      let cx = Math.min(r.x0 + r.len * .6, reach - 40), cy = GY - 105;
+      if (inWater(L, cx)) { // over the middle of a log, or of a stepping stone if there is no log, never over open water
+        const near = L.plats.filter(q => q.x > r.x0 && q.x < r.x1).sort((q, u) => Math.abs(q.x - cx) - Math.abs(u.x - cx)), q = near.find(q => q.kind === 'log') || near[0];
+        if (q) { cx = q.x + q.w * .6; cy = q.top - 96; }
+      }
+      L.items.push({ x: cx, y: cy, kind: 'card', region: r.id });
     }
-    if (TELL.T.twist === 'gifts') for (const it of L.items.slice()) if (it.kind === 'env') L.items.push({ x: it.x + 70, y: it.y - 26, kind: 'env' }); // gift shower
+    if (TELL.T.twist === 'low') { // a low-gravity jump is long: leave room to land around cards, springs and cliffs
+      const high = [...L.items.filter(i => i.kind === 'card').map(i => i.x), ...L.springs.map(q => q.x), ...L.gaps.map(g => g.x0)];
+      L.items = L.items.filter(i => i.kind === 'card' || !high.some(h => i.x > h - 330 && i.x < h + 480));
+    }
+    if (TELL.T.twist === 'gifts') for (const it of L.items.slice()) if (it.kind === 'env' && it.x + 70 < L.fin - 60) L.items.push({ x: it.x + 70, y: inWater(L, it.x + 70) ? it.y : it.y - 26, kind: 'env' }); // gift shower
     return L;
   }
   const inWater = (L, x) => L.water.some(w => x > w.x0 && x < w.x1);
@@ -354,8 +366,9 @@ const GAME = (() => {
     if (p.x >= L.fin && !p.fin) { p.fin = S.raceT; AUDIO.fx('finish'); for (let i = 0; i < 40; i++) S.parts.push({ x: p.x + R(-80, 80), y: GY - 150, vx: R(-120, 120), vy: R(-200, 50), life: R(1, 2), col: ['#e0262e', '#ffcc3a', '#ff7a3a'][i % 3], r: R(2, 4) }); }
   }
   function checkItems(p) {
+    const tall = p.ride || p.flyT > 0 ? 95 : 34; // riding or flying, you cannot choose your height, so you pick up everything you pass
     for (const it of S.L.items) {
-      if (it.got || Math.abs(it.x - p.x) > 26 || Math.abs(it.y - (p.y - 22)) > 34) continue;
+      if (it.got || Math.abs(it.x - p.x) > 26 || Math.abs(it.y - (p.y - 22)) > tall) continue;
       it.got = true;
       if (it.kind === 'cheer') { p.spr = 1; AUDIO.fx('cheer'); puff(it.x, it.y, 10, '#ffcc3a'); { const CH = cheerOf(); toast(CH[0] + ' ' + CH[1] + ' The crowd cheers you on. Sprint is ready!', 2.4); } continue; }
       S.got++;
