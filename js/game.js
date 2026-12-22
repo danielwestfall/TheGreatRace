@@ -18,6 +18,7 @@ const GAME = (() => {
   const nameOf = id => { const a = byId(id) || (CUSTOM.pool()[id] || {}).a; return a ? a.name : 'other animal'; };
 
   function build(only) {
+    const rnd = TELL.T.daily && only == null ? CUSTOM.seeded(TELL.T.daily + 13) : Math.random, R = (a, b) => a + rnd() * (b - a); // the daily race has the same obstacles and gifts for everyone
     let x = 0; const regs = (only == null ? REGIONS : [REGIONS[only]]).map(r => { const o = { ...r, mech: mech(r), bg: bgOf(r), x0: x, x1: x + r.len }; x += r.len; return o; });
     const L = { regs, fin: x - 260, water: [], gaps: [], plats: [], obs: [], items: [], springs: [], cur: [] };
     for (const r of regs) {
@@ -31,31 +32,31 @@ const GAME = (() => {
         let p = w0 + 140;
         while (p < w1 - 260) {
           const open = R(130, 300);
-          if (open > 200 && Math.random() < .75) L.obs.push({ x: p + open / 2 - 25, w: 50, h: 0, kind: 'whirl' });
-          if (Math.random() < .5) gift(p + open / 2, WS - 70);
+          if (open > 200 && rnd() < .75) L.obs.push({ x: p + open / 2 - 25, w: 50, h: 0, kind: 'whirl' });
+          if (rnd() < .5) gift(p + open / 2, WS - 70);
           if ((TELL.T.course || TELL.T.id) === 'vn' && open > 150) L.cur.push({ x0: p + 12, x1: p + open - 12 }); // Vietnamese river: fast currents, as the Cat swam the river
           p += open;
-          if (Math.random() < .55) { const n = 3 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const w = R(56, 76); L.plats.push({ x: p, w, top: GY + 6, kind: 'stone' }); p += w + R(40, 85); } }
+          if (rnd() < .55) { const n = 3 + (rnd() * 3 | 0); for (let i = 0; i < n; i++) { const w = R(56, 76); L.plats.push({ x: p, w, top: GY + 6, kind: 'stone' }); p += w + R(40, 85); } }
           else { const w = R(170, 230); L.plats.push({ x: p, w, top: GY + 12, kind: 'log' }); p += w + R(40, 70); }
         }
       } else if (r.mech === 'peaks') {
         let p = a + 80;
         while (p < b - 200) {
           p += R(260, 480); const gw = R(55, 88); if (p + gw > b) break; L.gaps.push({ x0: p, x1: p + gw });
-          if (Math.random() < .4) gift(p + gw / 2, GY - 70);
+          if (rnd() < .4) gift(p + gw / 2, GY - 70);
           p += gw;
         }
       } else {
         let p = a;
         while (p < b) {
           p += R(240, 420); if (p > b) break;
-          const k = Math.random();
+          const k = rnd();
           if (r.mech === 'terraces') L.obs.push(k < .65 ? { x: p, w: 28, h: 22, kind: 'rock' } : { x: p, w: 70, h: 0, kind: 'puddle' });
           if (r.mech === 'bamboo') { if (k < .6) L.obs.push({ x: p, w: 22, h: 26, kind: 'stump', tree: !BAMBOO.test(r.bg) }); else L.springs.push({ x: p, w: 40 }); }
           if (r.mech === 'wall') L.obs.push(k < .55 ? { x: p, w: 80, h: 0, kind: 'drift' } : { x: p, w: 30, h: 24, kind: 'brick' });
           if (r.mech === 'palace' && p < x - 700) L.obs.push({ x: p, w: 30, h: 26, kind: 'drum' });
           if (r.mech === 'town') L.obs.push(k < .6 ? { x: p, w: 30, h: 22, kind: 'basket' } : { x: p, w: 70, h: 0, kind: 'puddle' });
-          if (Math.random() < .55) gift(p + R(100, 160), GY - R(40, 80));
+          if (rnd() < .55) gift(p + R(100, 160), GY - R(40, 80));
         }
       }
       // one treasure card per region, up high
@@ -111,7 +112,7 @@ const GAME = (() => {
     const find = id => id === o.id ? 'player' : rivals.find(r => r.id === id);
     for (const r of rivals) {
       const host = TELL.T.ratHost || 'ox';
-      if (r.id === 'rat') { const h = find(host); if (h && !(o.id === host && o.flags.noCarry)) { r.host = h; r.mode = 'beside'; } }
+      if (r.id === 'rat') { const h = find(host); if (h && L.water.length && /* with no river to cross, it simply races */ !(o.id === host && o.flags.noCarry)) { r.host = h; r.mode = 'beside'; } }
       if (r.id === 'snake' && TELL.T.snakeHoof !== false) { const h = find('horse'); if (h) { r.host = h; r.mode = 'hoof'; } }
     }
     // Legendary: everyone's place in the legend. You start at your own and must defy fate to move up.
@@ -120,6 +121,7 @@ const GAME = (() => {
     const nItems = L.items.length;
     S = { o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: TELL.T.fatePlace ? TELL.T.fatePlace[o.id] : order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' && !TELL.T.custom ? 10 : 0, spr: 1, sprT: 0 },
       reg: 0, trial: o.trial == null ? null : o.trial, team: o.team || null, els: o.els || {}, story: null, toast: '', toastT: 0, two: o.p2 ? mkTwo(o.p2) : null, parts: [], env: 0, cards: [], labels: [], events: {}, flags: o.flags, choiceDone: {}, done: false };
+    if (TELL.T.chase && S.two) S.two.p.x = S.two.p.safe = 320; // the Rat (Player 2) gets a head start on the Cat
     if (mode === 'legend') { // line up in legend order around you, ahead or behind
       const iP = order.indexOf('you');
       for (const r of rivals) { const iR = order.indexOf(r.id); if (r.mode === 'free') r.x = 60 + (iP - iR) * 22; r.side = iR < iP ? 1 : -1; }
@@ -226,27 +228,30 @@ const GAME = (() => {
     // region change
     const ri = regAt(L, P2 ? Math.max(p.x, P2.x) : p.x);
     if (ri > S.reg) { S.reg = ri; if (S.team) handoff(ri); const rg = L.regs[ri]; AUDIO.play(ASSETS.music(rg.bg) ? rg.bg : rg.mech); stageBreak(ri); return; }
-    if (TELL.T.gate === 'sun' && S.trial == null && S.reg === L.regs.length - 1 && !p.fin) firstLight(L, p);
+    if (TELL.T.gate === 'sun' && S.trial == null && S.reg === L.regs.length - 1 && (!p.fin || (P2 && !P2.fin))) firstLight(L, p);
     if (S.lightT > 0) S.lightT -= dt;
     if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;
     if (!p.fin) { const tr = S.trail || (S.trail = []); while (tr.length / 2 <= S.raceT * 10) tr.push(Math.round(p.x), Math.round(p.y)); } // record this run for the ghost
     // choices
     const ch = CHOICES[S.o.id];
-    if (ch && S.trial == null && !S.choiceDone[S.o.id] && L.regs[ch.r] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
+    if (ch && S.trial == null && !S.choiceDone[S.o.id] && L.regs[ch.r] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx && (!S.team || regAt(L, p.x) === ch.r)) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
     if (!p.fin) { assist(p, L); updatePlayer(dt, A, L, p); }
     if (P2 && !P2.fin) asTwo(() => updatePlayer(dt, S.A, L, S.p));
+    if (P2 && TELL.T.chase && !p.fin && !P2.fin && p.x >= P2.x - 22) { S.caught = true; p.fin = S.raceT; P2.fin = S.raceT + .1; say(P2, 'Eek! You caught me!', 3); toast('You caught the Rat!', 2.4); AUDIO.fx('finish'); }
     if (P2) { // keep the two players on one screen: the wind carries whoever falls far behind
       const lead = Math.max(p.fin ? -1e9 : p.x, P2.fin ? -1e9 : P2.x), lag = !p.fin && lead - p.x > W * .72 ? p : !P2.fin && lead - P2.x > W * .72 ? P2 : null;
       if (lag && !inWater(L, lead - 180) && !L.gaps.some(g => lead - 180 > g.x0 - 20 && lead - 180 < g.x1 + 20)) { lag.x = lead - 180; lag.y = GY; lag.vy = 0; lag.ground = true; lag.surf = 'land'; puff(lag.x, GY - 30, 10, '#ffffff'); toast((lag === p ? 'Player 1' : 'Player 2') + ' is carried along by the wind!', 1.6); }
     }
     for (const r of S.rivals) updateRival(r, dt * ff, L);
     if (S.mode === 'legend') updateFate();
+    if (p.fin && (!P2 || P2.fin) && !S.done && (S.waitT = (S.waitT || 0) + dt) > 20) // a safety net: after 20 seconds (160 of race time) nobody waits any longer, and the rest are placed where they are
+      S.rivals.filter(r => !r.fin && !r.asleep && !r.out).sort((a, b) => b.x - a.x).forEach((r, i) => { r.fin = S.raceT + i * .05; });
     if (p.fin && (!P2 || P2.fin) && !S.done && S.rivals.every(r => r.fin || r.asleep || r.out)) finish();
   }
   // Two players: player 2 has its own animal, body and element, and runs the same player code with the state swapped in.
   function mkTwo(o2) {
     const A2 = byId(o2.id), el2 = EP[o2.el] ? o2.el : defaultEl(o2.id);
-    return { o: Object.assign({}, o2, { flags: {} }), A: A2, el: el2, p: { x: 30, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 30, fin: 0, sleepT: 0, spr: 1, sprT: 0, two: true } };
+    return { o: Object.assign({}, o2, { flags: {} }), A: A2, el: el2, got: 0, env: 0, cards: [], p: { x: 30, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 30, fin: 0, sleepT: 0, spr: 1, sprT: 0, two: true } };
   }
   function asTwo(fn) { const T2 = S.two, keep = [S.p, S.A, S.o, S.el]; S.p = T2.p; S.A = T2.A; S.o = T2.o; S.el = T2.el; try { return fn(); } finally { [S.p, S.A, S.o, S.el] = keep; } }
   function pick(a) {
@@ -401,14 +406,14 @@ const GAME = (() => {
     if (p.x >= L.fin && !p.fin) { p.fin = S.raceT; AUDIO.fx('finish'); for (let i = 0; i < 40; i++) S.parts.push({ x: p.x + R(-80, 80), y: GY - 150, vx: R(-120, 120), vy: R(-200, 50), life: R(1, 2), col: ['#e0262e', '#ffcc3a', '#ff7a3a'][i % 3], r: R(2, 4) }); }
   }
   function checkItems(p) {
-    const tall = p.ride || p.flyT > 0 ? 95 : 34; // riding or flying, you cannot choose your height, so you pick up everything you pass
+    const mine = S.two && p === S.two.p ? S.two : S, tall = p.ride || p.flyT > 0 ? 95 : 34; // riding or flying, you cannot choose your height, so you pick up everything you pass
     for (const it of S.L.items) {
       if (it.got || Math.abs(it.x - p.x) > 26 || Math.abs(it.y - (p.y - 22)) > tall) continue;
       it.got = true;
       if (it.kind === 'cheer') { p.spr = 1; AUDIO.fx('cheer'); puff(it.x, it.y, 10, '#ffcc3a'); { const CH = cheerOf(); toast(CH[0] + ' ' + CH[1] + ' The crowd cheers you on. Sprint is ready!', 2.4); } continue; }
-      S.got++;
-      if (it.kind === 'env') { S.env++; p.boostT = Math.max(p.boostT, 1.2); p.cd = Math.max(0, p.cd - 1); p.spr = Math.min(1, p.spr + .2); AUDIO.fx('coin'); puff(it.x, it.y, 6, '#ffcc3a'); }
-      else { S.cards.push(it.region); AUDIO.fx('card'); toast('Treasure card found: ' + REGIONS.find(r => r.id === it.region).name + '!', 2.6); }
+      mine.got++; // each player's gifts and cards are their own
+      if (it.kind === 'env') { mine.env++; p.boostT = Math.max(p.boostT, 1.2); p.cd = Math.max(0, p.cd - 1); p.spr = Math.min(1, p.spr + .2); AUDIO.fx('coin'); puff(it.x, it.y, 6, '#ffcc3a'); }
+      else { mine.cards.push(it.region); AUDIO.fx('card'); toast('Treasure card found: ' + REGIONS.find(r => r.id === it.region).name + '!', 2.6); }
     }
   }
   function updateRival(r, dt, L) {
@@ -416,6 +421,7 @@ const GAME = (() => {
     if (r.sayT > 0) r.sayT -= dt;
     if (r.fight > 0) r.fight -= dt;
     const host = r.host === 'player' ? S.p : r.host;
+    if (r.mode === 'beside' && host && (host.fin || host.x > L.fin - 220)) r.mode = 'dash'; // its host is about to finish: never wait beside it for ever
     if (r.mode === 'beside' && host) { r.x = host.x - 26; r.y = host.y; if (inWater(L, r.x + 30)) { r.mode = 'ride'; say(r, 'Thank you, ' + byId(host.id || S.o.id).name + '!'); } r.y = rivalY(r, L); return; }
     if (r.asleep) { r.y = rivalY(r, L); return; }
     if (r.mode === 'ride' && host) { r.x = host.x - 2; r.y = host.y - PLUSH.back(host === S.p ? S.o.id : host.id); if (host.x > L.fin - 220 || host.fin) { r.mode = 'dash'; say(r, TELL.T.gate === 'sun' ? 'I see the sun!' : 'Wheee! First!'); if (host === S.p) toast('The ' + byId('rat').name + ' leaps off your head and races ahead!'); } return; }
@@ -476,19 +482,19 @@ const GAME = (() => {
   // still racing is placed by how far up the ridge they are, and how high: jumping, or riding on a taller
   // animal's back (as the Mouse rides the Camel), lifts you into the light.
   function firstLight(L, p) {
-    const live = S.rivals.filter(r => !r.out && !r.asleep);
+    const live = S.rivals.filter(r => !r.out && !r.asleep), P2 = S.two && S.two.p, us = [p, P2].filter(q => q && !q.fin); // both players race for the light
     if (!S.light) {
-      const lead = Math.max(p.x, ...live.map(r => r.x));
+      const lead = Math.max(...us.map(q => q.x), ...live.map(r => r.x));
       S.light = { t: S.raceT + Math.max(9, (L.fin - 60 - lead) / 185) };
       toast('The race ends at first light! Whoever is highest when the first ray of sun lands sees it first. Climb, and jump just as it lands!', 3.6);
     }
     if (S.light.done || S.raceT < S.light.t) return;
     S.light.done = true; S.lightT = 1.8;
     const score = (x, y) => x + Math.max(0, GY - y) * 3;
-    const ents = [{ me: true, s: score(p.x, p.y) }, ...live.filter(r => !r.fin).map(r => ({ r, s: score(r.x, r.y) }))].sort((a, b) => b.s - a.s);
-    ents.forEach((e, i) => { const t = S.raceT + i * .05; if (e.me) p.fin = t; else e.r.fin = t; });
-    const top = ents[0], early = live.filter(r => r.fin && r.fin < S.raceT - .01).length;
-    toast(early ? 'First light! The sun rises over the ridge.' : top.me ? 'First light! You see the sun first!' : 'First light! The ' + top.r.a.name + ' sees the sun first!', 3);
+    const ents = [...us.map(q => ({ me: q, s: score(q.x, q.y) })), ...live.filter(r => !r.fin).map(r => ({ r, s: score(r.x, r.y) }))].sort((a, b) => b.s - a.s);
+    ents.forEach((e, i) => { const t = S.raceT + i * .05; (e.me || e.r).fin = t; });
+    const top = ents[0], early = [...live, p, P2].some(r => r && r.fin && r.fin < S.raceT - .01);
+    toast(early ? 'First light! The sun rises over the ridge.' : top.me && !P2 ? 'First light! You see the sun first!' : 'First light! The ' + (top.me === p ? S.A : top.me ? S.two.A : top.r.a).name + ' sees the sun first!', 3);
     AUDIO.fx('finish'); for (let i = 0; i < 50; i++) S.parts.push({ x: p.x + R(-300, 300), y: GY - R(80, 220), vx: R(-60, 60), vy: R(-120, 20), life: R(1, 2), col: ['#ffe08a', '#ffcc3a', '#fff6c8'][i % 3], r: R(2, 4) });
   }
   function finish() {
@@ -496,7 +502,7 @@ const GAME = (() => {
     const all = [{ id: S.o.id, t: S.p.fin, you: true }, ...(S.two ? [{ id: S.two.o.id, t: S.two.p.fin, p2: true }] : []), ...S.rivals.filter(r => !r.asleep && !r.out).map(r => ({ id: r.id, t: r.fin }))].sort((a, b) => a.t - b.t);
     S.rivals.filter(r => r.asleep || r.out).forEach(r => all.push({ id: r.id, t: 0, asleep: true }));
     const place = all.findIndex(e => e.you) + 1, place2 = all.findIndex(e => e.p2) + 1;
-    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: S.fate, acts: S.acts || 0, allItems: S.got >= S.nItems, caught: !!S.caught, p2: S.two ? { id: S.two.o.id, place: place2, time: S.two.p.fin } : null, helped: S.helped || 0, trail: S.trail || [], got: S.got, nItems: S.nItems, tied: !!(TELL.T.ties && TELL.T.ties(S.o.id)), team: S.team, trial: S.trial, stageId: S.trial != null ? S.L.regs[0].id : null };
+    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: S.fate, acts: S.acts || 0, allItems: S.got >= S.nItems, caught: !!S.caught, p2: S.two ? { id: S.two.o.id, place: place2, time: S.two.p.fin, got: S.two.got, cards: S.two.cards } : null, helped: S.helped || 0, trail: S.trail || [], got: S.got, nItems: S.nItems, tied: !!(TELL.T.ties && TELL.T.ties(S.o.id)), team: S.team, trial: S.trial, stageId: S.trial != null ? S.L.regs[0].id : null };
     setTimeout(() => { if (S === R0) ui.end(res); }, 1400); // skip if the race was left in the meantime
   }
 
@@ -805,7 +811,7 @@ const GAME = (() => {
     const ahead = S.rivals.filter(r => !r.asleep && !r.out && (r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x)).length + 1;
     c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 4;
     const pl = ord(ahead) + ' of ' + (S.rivals.filter(r => !r.out).length + 1); c.strokeText(pl, 16, 62); c.fillText(pl, 16, 62);
-    c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   ' + (TELL.T.envName || '红包') + ' ' + S.env + '   ' + cardGlyph() + ' ' + S.cards.length + '/' + L.regs.length;
+    c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   ' + (TELL.T.envName || '红包') + ' ' + (S.env + (S.two ? S.two.env : 0)) + '   ' + cardGlyph() + ' ' + (S.cards.length + (S.two ? S.two.cards.length : 0)) + '/' + L.regs.length;
     c.strokeText(tm, 16, 84); c.fillText(tm, 16, 84);
     if (S.mode === 'legend') { // fate and how far you've gone in defying it
       const f = S.fate; c.font = '600 14px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; const tx = 'Legend: ' + ord(f) + (TELL.T.ties && TELL.T.ties(S.o.id) ? ' (tied)' : '') + '   Defy fate';
@@ -840,7 +846,7 @@ const GAME = (() => {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (S && !S.paused && !A11Y.open) update(dt * A11Y.speed());
     if (S) draw();
-    if (S && S.paused && S.phase === 'race' && !S.done) { // show that the race is paused, and how to go on
+    if (S && S.paused && (S.phase === 'race' || S.phase === 'count') && !S.done) { // show that the race is paused, and how to go on
       c.save(); c.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); c.fillStyle = 'rgba(20,12,8,.45)'; c.fillRect(0, 0, W, 400);
       c.fillStyle = '#fffaf0'; c.textAlign = 'center'; c.font = '700 34px Fredoka, sans-serif'; c.fillText('Paused', W / 2, 185);
       c.font = '600 16px Fredoka, sans-serif'; c.fillText('Tap the race or press any key to go on', W / 2, 215); c.restore(); }

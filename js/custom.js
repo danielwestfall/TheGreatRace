@@ -64,7 +64,7 @@ const CUSTOM = (() => {
     const storyAll = {}; for (const r of regions) { const v = storyOf(r.id); if (v && v.all) storyAll[r.id] = { all: v.all }; }
     const animals = chosen.map(e => P[e.id].a);
     return Object.assign({}, C, {
-      custom: true, course: C.id, courseKey: C.id + (cfg.remix && cfg.remix !== 'none' ? ':' + regions.map(r => r.id).join('-') : ''), name: cfg.title || 'Custom race', twist: cfg.twist && cfg.twist !== 'none' ? cfg.twist : null, daily: cfg.daily || null, catBonus: false, extra: null, snakeHoof: false,
+      custom: true, course: C.id, courseKey: C.id + (cfg.remix && cfg.remix !== 'none' ? ':' + regions.map(r => r.id).join('-') : '') + (cfg.twist && cfg.twist !== 'none' ? '~' + cfg.twist : ''), name: cfg.title || 'Custom race', twist: cfg.twist && cfg.twist !== 'none' ? cfg.twist : null, daily: cfg.daily || null, catBonus: false, extra: null, snakeHoof: false,
       data: { animals, regions, story: storyAll, moments: {}, choices: {}, cat: null },
       sprites: animals.map(a => a.id), lineup: animals.map(a => a.name), names: null, fatePlace, fateFrom,
       ties: id => Object.values(fatePlace).filter(p => p === fatePlace[id]).length > 1
@@ -79,7 +79,8 @@ const CUSTOM = (() => {
     for (const T of TELLINGS.filter(t => t.ready && t.fest)) {
       let f; try { f = T.fest(date.getFullYear()); } catch (e) { continue; }
       if (f && day >= new Date(f[0].getFullYear(), f[0].getMonth(), f[0].getDate()) && day <= f[1]) {
-        const slot = TELL.slotOf(TELL.yearOf(T, date)), a = T.data.animals[slot];
+        // The last day of the festival is always in the new year; on New Year's Eve the date itself is still in the old one.
+        const slot = TELL.slotOf(TELL.yearOf(T, f[1])), a = T.data.animals[slot];
         return { key, festival: T, player: a.id, course: T.id, remix: 'none', twist: 'none', title: 'New Year race: ' + T.festival, rivals: T.data.animals.filter(x => x.id !== a.id).map(x => x.id) };
       }
     }

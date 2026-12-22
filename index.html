@@ -416,6 +416,11 @@
     <p class="small" id="social">Follow us on <a href="https://www.facebook.com/greatzodiacrace" rel="me noopener">Facebook</a> · <a href="https://www.youtube.com/@GreatZodiacRace" rel="me noopener">YouTube</a> · <a href="https://www.instagram.com/greatzodiacrace/" rel="me noopener">Instagram</a> · <a href="https://www.tiktok.com/@greatzodiacrace" rel="me noopener">TikTok</a> · <a href="https://www.threads.com/@greatzodiacrace" rel="me noopener">Threads</a> · <a href="https://x.com/GreatZodiacRace" rel="me noopener">X</a></p>
   </div>
 </footer>
+<script>/* If one of the game's own files does not load, say so: otherwise the page looks right but nothing works. (A language file may fail: the page then stays in English.) */
+addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !== 'SCRIPT' || !/\/js\/[^\/]+$/.test(t.src) || document.getElementById('load-err')) return;
+  var b = document.createElement('div'); b.id = 'load-err'; b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;padding:14px 18px;background:#5a0f1a;color:#fff;font:600 18px/1.5 sans-serif;text-align:center';
+  b.innerHTML = '<span>Part of the game did not load. Check your internet connection, then press Reload.</span> <button type="button" style="min-height:44px;min-width:44px;margin:4px 8px;padding:8px 20px;border:2px solid #fff;border-radius:12px;background:#fff;color:#5a0f1a;font:inherit">Reload</button>';
+  b.querySelector('button').onclick = function () { location.reload(); }; document.body.appendChild(b); }, true);</script>
 <script src="js/i18n.js?v=art39"></script>
 <script src="js/lny.js?v=art39"></script>
 <script src="js/yang.js?v=art39"></script>

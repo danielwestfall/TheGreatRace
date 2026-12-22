@@ -81,7 +81,7 @@
         S.obs.forEach(o => { o.x -= sp0 * mv * dt; if (o.done) o.dt += dt;
           if (!o.done && !o.hit && o.x < ZX0 - 40) { o.hit = true; S.hits++; if (o.type === 'fog') { S.fog = 4; api.say('The fog rolled over the raft. The Rooster can help next time.'); } else { S.slow = 1.2; hit('low'); api.say('Bump! The raft lurches; the friends hold on tight.'); } } });
         S.obs = S.obs.filter(o => o.x > -80 && !(o.done && o.dt > .6));
-        if (!S.practice && S.dist >= 100) { const nb = save('raft', S.score); api.end('The three friends reached the bank together! Score ' + S.score + (nb ? ' (a new best!)' : '') + ': ' + (S.clears.weed + S.clears.log + S.clears.fog) + ' jobs done, ' + S.hits + ' bumps.'); }
+        if (!S.practice && S.dist >= 100) { const nb = S.score > 0 && save('raft', S.score); api.end('The three friends reached the bank together! Score ' + S.score + (nb ? ' (a new best!)' : '') + ': ' + (S.clears.weed + S.clears.log + S.clears.fog) + ' jobs done, ' + S.hits + ' bumps.'); }
       },
       draw(c, S, t) {
         river(c, t, 250, { flow: 40 + (S.run ? 60 : 0) });
