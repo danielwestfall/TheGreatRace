@@ -81,10 +81,10 @@
     root.innerHTML = '<div class="pc-wrap"><div class="pc-tools">' +
       '<label>Background <select id="pc-bg">' + BGS.map(([k, n]) => '<option value="' + k + '">' + n + '</option>').join('') + '</select></label>' +
       '<label>Greeting <select id="pc-gr">' + GREET.map((g, i) => '<option value="' + i + '"' + (A11Y.mostly(g[0]) ? ' lang="' + A11Y.mostly(g[0]) + '"' : '') + '>' + esc(g[2] + ': ' + g[0]) + '</option>').join('') + '</select></label>' +
-      '<label>To <input id="pc-to" maxlength="30" placeholder="Grandma"></label><label>Your message <input id="pc-line" maxlength="70" placeholder="Wishing you a lucky year!"></label><label>From <input id="pc-from" maxlength="30" placeholder="Your name"></label>' +
+      '<label>To <input id="pc-to" maxlength="30" placeholder="Grandma"></label><label>Your message <input id="pc-line" maxlength="70" placeholder="Wishing you a lucky year!"></label><label>From <input id="pc-from" autocomplete="nickname" maxlength="30" placeholder="Your name"></label>' +
       '<h3>Add an animal</h3><div class="pc-add" id="pc-an">' + animals.map(id => '<button data-add="a:' + id + '" title="' + esc(nameOf(id)) + '"><img alt="' + esc(nameOf(id)) + '" src="' + M.pic(id) + '"></button>').join('') + '</div>' +
       '<h3>Add a New Year sticker</h3><div class="pc-add" id="pc-sy">' + SYMS.map(([k, n]) => '<button data-add="s:' + k + '" title="' + esc(n) + '"><canvas width="64" height="64" data-sym="' + k + '" aria-hidden="true"></canvas><span class="sr">' + esc(n) + '</span></button>').join('') + '</div>' +
-      '</div><div class="pc-main"><canvas class="pc-cv" width="' + CW + '" height="' + CH + '" role="img" aria-label="Your New Year postcard"></canvas>' +
+      '</div><div class="pc-main"><canvas class="pc-cv" width="' + CW + '" height="' + CH + '" role="application" aria-label="Your New Year postcard. The arrow keys move the selected sticker."></canvas><p class="sr" role="status" id="pc-said"></p>' +
       '<div class="pc-sel row" aria-live="polite"></div>' +
       '<p class="row"><button class="btn" id="pc-dl">Download the picture</button> <button class="btn ghost" id="pc-share" hidden>Share</button> <button class="btn ghost" id="pc-new">Start a new card</button></p>' +
       '<p class="small">Drag stickers to move them. Select one to make it bigger or smaller, flip it or remove it; with a keyboard, the arrow keys move it too. Your card stays on this device.</p></div></div>';
@@ -127,12 +127,12 @@
     $('#pc-gr').onchange = e => { card.greet = +e.target.value; store(); draw(); };
     [['#pc-to', 'to'], ['#pc-from', 'from'], ['#pc-line', 'line']].forEach(([q, k]) => $(q).oninput = e => { card[k] = e.target.value; store(); draw(); });
     const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * CW / r.width, (e.clientY - r.top) * CH / r.height]; };
-    cv.tabIndex = 0;
+    cv.tabIndex = 0; let said = 0; // the same words twice are read again only if the text differs
     cv.addEventListener('pointerdown', e => { const [x, y] = pt(e); sel = -1; for (let i = card.items.length - 1; i >= 0; i--) { const r = box(card.items[i]); if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) { sel = i; drag = { dx: x - card.items[i].x, dy: y - card.items[i].y }; cv.setPointerCapture(e.pointerId); break; } } draw(); });
     cv.addEventListener('pointermove', e => { if (!drag || sel < 0) return; const [x, y] = pt(e), it = card.items[sel]; it.x = Math.max(0, Math.min(CW, x - drag.dx)); it.y = Math.max(0, Math.min(CH, y - drag.dy)); draw(); });
     cv.addEventListener('pointerup', () => { if (drag) store(); drag = null; });
     cv.addEventListener('keydown', e => { const it = card.items[sel]; if (!it) return; const st = e.shiftKey ? 40 : 10, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
-      if (mv) { e.preventDefault(); it.x += mv[0]; it.y += mv[1]; store(); draw(); } if (e.key === '+' || e.key === '=') act('big'); if (e.key === '-') act('small'); if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); act('del'); } });
+      if (mv) { e.preventDefault(); it.x += mv[0]; it.y += mv[1]; store(); draw(); $('#pc-said').textContent = ({ ArrowLeft: 'Moved left', ArrowRight: 'Moved right', ArrowUp: 'Moved up', ArrowDown: 'Moved down' })[e.key] + (said++ % 2 ? '\u00a0' : ''); } if (e.key === '+' || e.key === '=') act('big'); if (e.key === '-') act('small'); if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); act('del'); } });
     const blob = () => new Promise(r => { const was = sel; sel = -1; draw(); cv.toBlob(b => { sel = was; draw(); r(b); }, 'image/png'); });
     $('#pc-dl').onclick = async () => { INVITE.send.download(await blob(), 'new-year-card.png'); data.card = card; data.postcard = { best: (data.postcard && data.postcard.best || 0) + 1 }; M.keep(); dispatchEvent(new Event('card:sent')); };
     if (navigator.canShare && navigator.share) { $('#pc-share').hidden = false; $('#pc-share').onclick = async () => { const b = await blob(), f = new File([b], 'new-year-card.png', { type: 'image/png' }); if (navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'A New Year card' }).then(() => dispatchEvent(new Event('card:sent'))).catch(() => {}); }; }

@@ -70,7 +70,7 @@
   const fbMail = (ctx, T) => FEEDBACK.email ? 'mailto:' + FEEDBACK.email + '?subject=' + encodeURIComponent('The Great Race: ' + (T ? T.name + ', ' : '') + ctx) + '&body=' + encodeURIComponent('What should change?\n\n\nYour source (a link, a book, or who told you):\n') : '';
   // Feedback on a translation: the mail already asks for what we need to correct it.
   const trMail = id => 'mailto:' + FEEDBACK.email + '?subject=' + encodeURIComponent('The Great Race: translation, ' + L10N.NAMES[id || L10N.text]) + '&body=' + encodeURIComponent('Language: ' + L10N.NAMES[id || L10N.text] + '\nPage: ' + (routeOf() || 'home') + '\n\nThe words that are wrong:\n\n\nWhat they should say:\n');
-  function renderTranslations() { $('#tr-langs').innerHTML = L10N.DRAFT.map(id => '<li><b lang="' + id + '">' + L10N.NAMES[id] + '</b> <a class="btn ghost sm-btn" href="?lang=' + id + '#home" aria-label="Open the site in ' + TR_EN[id] + '">Open in ' + TR_EN[id] + '</a> <a href="' + trMail(id) + '" aria-label="Email a correction for ' + TR_EN[id] + '">Email a correction</a></li>').join(''); }
+  function renderTranslations() { $('#tr-langs').innerHTML = L10N.DRAFT.map(id => '<li><b lang="' + id + '">' + L10N.NAMES[id] + '</b> <a class="btn ghost sm-btn" href="?lang=' + id + '#home">Open in ' + TR_EN[id] + '</a> <a href="' + trMail(id) + '" aria-label="Email a correction for ' + TR_EN[id] + '">Email a correction</a></li>').join(''); }
   const TR_EN = { 'zh-Hans': 'Mandarin', 'yue-Hant': 'Cantonese', 'nan-Hant': 'Hokkien', 'nan-Hant-TW': 'Taiwanese' };
   const fbHTML = (ctx, T) => '<p class="fb">Spot a mistake, or know a better source? <a href="' + fbURL(ctx, T) + '" target="_blank" rel="noopener">Suggest a correction or source</a>' +
     (FEEDBACK.email ? ' or <a href="' + fbMail(ctx, T) + '">email us</a>' : '') + '. <a href="#sources">See all our sources</a>.</p>' +
@@ -105,13 +105,15 @@
     window.scrollTo(0, 0);
     $$('nav a').forEach(a => a.classList.contains('on') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     // Tell screen readers about the new page: its title, and focus on its heading (not on the first load).
-    const h1 = el && el.querySelector('h1'), name = v === 'home' || !h1 ? '' : L10N.read(h1);
+    delete document.documentElement.dataset.title; const h1 = el && el.querySelector('h1'), name = v === 'home' || !h1 ? '' : L10N.read(h1);
     document.title = (name ? name + ' · ' : '') + 'The Great Race' + (name ? '' : ': the zodiac animals\u2019 New Year story');
     if (show.shown && show.shown !== routeOf() && h1 && $('#ov').hidden) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
     show.shown = routeOf() || 'home';
   }
   // A link to a part of a page: shows it, and moves the focus to its heading.
   const toPart = id => setTimeout(() => { const e = document.getElementById(id); if (!e) return; e.scrollIntoView(); const h = e.matches('h2') ? e : e.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }, 30);
+  // A page that shares its heading with another gets a title of its own.
+  const own = name => { document.documentElement.dataset.title = 'own'; document.title = name + ' \u00b7 The Great Race'; };
   function route() {
     const h = routeOf(); setTimeout(SAVELINK.stamp, 0);
     if (!h) return show('home');
@@ -121,7 +123,7 @@
     if (h === 'relay' || h === 'trials') { if (TELL.isCustom && (TELL.T.chase || ANIMALS.length < 3)) { TELL.clearCustom(); refreshAll(); } // a relay needs three animals
       renderPick(); show('play'); history.replaceState(null, '', '#play' + (SAVELINK.code ? '!s=' + SAVELINK.code : '')); setTimeout(() => h === 'relay' ? openRelay() : openTrials(), 0); return; }
     if (h === 'games') { show('games'); MINI.hub($('#mg')); return; }
-    if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); return; }
+    if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); const g = MINI.GAMES.find(x => x.id === h.slice(2)); if (g) own(g.name); return; }
     if (h === 'classroom') { QUIZ.classroom(); return show('classroom'); }
     if (h === 'challenge') { CHALLENGE.render(); return show('challenge'); }
     if (h === 'invite') { INVITES.render(); return show('invite'); }
@@ -132,7 +134,7 @@
     if (h === 'sources' || h === 'translations' || h.startsWith('src-')) { renderSources(); renderTranslations(); show('sources'); if (h !== 'sources') toPart(h); return; }
     if ((h === 'watch' || h === 'play') && !TELL.chosen && homeT().ready) TELL.set(homeT().id); // the telling shown on the home page counts as chosen
     if ((h === 'watch' || h === 'play') && !TELL.chosen) { needTell = h; renderTellings(true); return show('tellings'); }
-    if (h === 'watch') { show('play'); return watch(); }
+    if (h === 'watch') { show('play'); own('Watch the story'); return watch(); }
     if (['play', 'animals', 'places', 'finder'].includes(h)) { if (h === 'play') renderPick(); return show(h); }
     if (byId(h)) { renderAnimal(byId(h)); return show('animal'); }
     { const e = CUSTOM.pool()[h]; if (e) { // an animal from another telling: say where it lives instead of quietly going home
@@ -345,7 +347,7 @@
     // Portraits first, then every label in a layer on top, so no white circle can cover a label.
     wheel.innerHTML = spokes.map((a, i) => {
       const img = PLUSH.has(a.id) ? pc(a.id) : '<span class="pt miss">' + esc(a.name[0]) + '</span>';
-      return '<a class="spoke' + (i === nowSlot ? ' now' : '') + '" href="' + a.href + '" style="' + pos(i) + '" aria-label="' + esc((i + 1) + '. ' + a.name + (i === nowSlot ? ', this year\u2019s animal' : '')) + '">' + img + (i === nowSlot ? '<em class="nowtag">' + nowY + '</em>' : '') + '</a>';
+      return '<a class="spoke' + (i === nowSlot ? ' now' : '') + '" href="' + a.href + '" style="' + pos(i) + '" aria-label="' + esc((i + 1) + '. ' + a.name + (i === nowSlot ? ', ' + nowY + ', this year\u2019s animal' : '')) + '">' + img + (i === nowSlot ? '<em class="nowtag">' + nowY + '</em>' : '') + '</a>';
     }).join('') + spokes.map((a, i) => '<span class="wlab' + (i === nowSlot ? ' now' : '') + '" style="' + pos(i) + '" aria-hidden="true">' + (i + 1) + '. ' + esc(a.name) + (a.nat ? ' <b>' + esc(a.nat) + '</b>' : '') + '</span>').join('') + '<div class="hub"><b' + (T.latin || T.hubLatin ? ' class="lat"' : '') + '>' + esc(T.hub || '十二生肖') + '</b><span>The twelve animals</span></div>';
     document.documentElement.dataset.homeTell = T.id;
     $('#stages-h').textContent = (preview ? 'Six planned stages through ' : 'Six stages through ') + (T.country || 'China');
@@ -379,15 +381,17 @@
   }
 
   // ---- animal page
+  // Vietnamese names use Latin letters, so nothing else can tell them from English.
+  const vi = s => TELL.T.id === 'vn' && s && s.trim() ? '<span lang="vi">' + esc(s) + '</span>' : s;
   function renderAnimal(a) {
     const i = ANIMALS.indexOf(a), extra = a === TELL.T.extra, cat = a.id === 'cat' || extra, noEl = TELL.T.elements === 'none', T = TELL.T;
     const ys = cat ? [] : yearsOf(i).slice(-8).reverse();
-    const fr = a.friends.map(f => '<a href="#' + f + '">' + byId(f).name + ' ' + byId(f).han + '</a>').join(' and ');
+    const fr = a.friends.map(f => '<a href="#' + f + '">' + byId(f).name + ' ' + vi(byId(f).han) + '</a>').join(' and ');
     $('#v-animal').innerHTML =
       '<div class="band hero-a"><div class="wrap two"><div>' + pc(a.id, 'big') + (a.id === 'goat' && TELL.T.yang !== false ? '<div class="yang-row">' + yangSeg() + '</div>' : '') + '</div><div>' +
       '<p class="crumb"><a href="#animals">All animals</a></p>' +
       '<h1>' + (a.id === 'cat' ? 'The Cat' : 'The ' + a.name) + ' <span class="han">' + a.han + '</span></h1>' +
-      '<p class="py">' + a.py + (extra ? ' · the animal left without a year' : cat ? ' · the animal that missed the race' : ' · number ' + (i + 1) + ' of 12') + '</p>' +
+      '<p class="py">' + vi(a.py) + (extra ? ' · the animal left without a year' : cat ? ' · the animal that missed the race' : ' · number ' + (i + 1) + ' of 12') + '</p>' +
       '<p class="lead">' + esc(a.legend) + '</p>' +
       (extra ? '<p class="note">The ' + a.name + ' races in every chapter of this telling. Play the ' + byId('rat').name + '\u2019s chapter to ride it.</p>' : cat && !catOpen() ? '<p class="note">Finish the Rat\u2019s chapter to unlock the Cat\u2019s race.</p>' : '<a class="btn" href="#play" data-go="' + a.id + '">Play the ' + a.name + '\u2019s chapter</a>') +
       '</div></div></div>' +
@@ -743,7 +747,7 @@
   $('#w-nar').addEventListener('click', () => { NARRATE.set(!NARRATE.on); $('#w-nar').textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; $('#w-nar').setAttribute('aria-pressed', NARRATE.on); });
   $('#w-join').addEventListener('click', () => { STORYMODE.join = !STORYMODE.join; joinLabel(); });
   $('#w-do').addEventListener('click', () => STORYMODE.help());
-  $('#scv').addEventListener('pointerdown', () => STORYMODE.help());
+  $('#scv').addEventListener('click', () => STORYMODE.help());
   $('#w-quit').addEventListener('click', leaveWatch);
   $('#bday').addEventListener('change', find);
   $('#jump').addEventListener('pointerdown', e => { e.preventDefault(); if (!wake()) GAME.jump(); });
@@ -757,18 +761,19 @@
   mute.addEventListener('click', () => { AUDIO.setMuted(!AUDIO.muted); setM(); }); setM();
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('#ov').hidden && $('#ov .intro')) { NARRATE.stop(); $('#ov').hidden = true; toPick(); renderPick(); return; }
+    if (A11Y.quiet(e)) return; // letter keys turned off in the Accessibility panel
     if (STORYMODE.state && !$('#watch').hidden && $('#ov').hidden) { if (STORYMODE.asking && ['Space', 'Enter'].includes(e.code) && !(e.target.closest && e.target.closest('button:not(#w-do), a, input, select'))) { e.preventDefault(); STORYMODE.help(); return; } if (e.code === 'ArrowRight') STORYMODE.next(); if (e.code === 'ArrowLeft') STORYMODE.prev(); if (e.code === 'Space' || e.code === 'KeyP') { e.preventDefault(); $('#w-pause').click(); } if (e.code === 'Escape') leaveWatch(); return; }
     if (e.key === 'Escape' && !$('#ov').hidden) { const x = $('#relay-x') || $('#tr-x') || $('#tr-done') || $('#rl-done') || $('#other'); if (x && $('#ov').contains(x)) x.click(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser and screen-reader shortcuts (Ctrl+F, Ctrl+D...) alone
     if (!GAME.state || $('#stage').hidden || !$('#ov').hidden) return;
-    if (A11Y.get('noKeys') && /^Key[A-Z]$/.test(e.code)) return; // letter keys turned off in the Accessibility panel
     if (['Space', 'Enter'].includes(e.code) && e.target.closest && e.target.closest('button, a, input, select')) return; // let keyboard users press Leave race and Sound
     if (paused && /^(Tab|Shift|Control|Alt|Meta|CapsLock|Insert|F\d+)$/.test(e.key)) return; // moving to a button, or a screen reader's own key, does not end the pause
     if (paused && e.code !== 'KeyP' && e.code !== 'Escape') { paused = false; GAME.pause(false); return; } // any key resumes a paused race
     if (GAME.state.two) {
       if (['Space', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(); }
       if (['KeyE', 'ShiftLeft'].includes(e.code)) { e.preventDefault(); GAME.power(); }
-      if (['KeyF', 'KeyD', 'Digit1'].includes(e.code)) { e.preventDefault(); GAME.sprint(); } // 1: for when the letter keys are off
+      if (['KeyF', 'KeyD'].includes(e.code)) { e.preventDefault(); GAME.sprint(); }
+      if (e.code === 'Enter' && A11Y.get('noKeys')) { e.preventDefault(); GAME.sprint(); return; } // without letters, Enter is Player 1's; Player 2 still has the Left arrow and the right Shift
       if (e.code === 'ArrowUp') { e.preventDefault(); GAME.jump2(); }
       if (['ArrowLeft', 'ShiftRight', 'Enter'].includes(e.code)) { e.preventDefault(); GAME.power2(); }
       if (['ArrowRight', 'ArrowDown'].includes(e.code)) { e.preventDefault(); GAME.sprint2(); }

@@ -57,7 +57,7 @@ const SAVELINK = (() => {
     try { const o = await decodeProg(code); KEEP.addLink(o); if (!mine) SAVED.link(o); route(); } catch (e) { /* an old or damaged link: keep what is here, and say so */ if (!mine) { SAVED.link('bad'); if (routeOf() === 'save') SAVED.render(); SAVED.home(); } }
     updateSaveLink();
   }
-  document.addEventListener('click', e => { if (e.target.id === 'save-copy') { const u = saveUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { e.target.textContent = 'Copied!'; setTimeout(() => { e.target.textContent = 'Copy my save link'; }, 1600); }).catch(() => prompt('Copy your save link:', u)); } });
+  document.addEventListener('click', e => { if (e.target.id === 'save-copy') { const u = saveUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { e.target.textContent = 'Copied!'; $('#save-said').textContent = 'Copied!'; setTimeout(() => { e.target.textContent = 'Copy my save link'; $('#save-said').textContent = ''; }, 1600); }).catch(() => prompt('Copy your save link:', u)); } });
   // delete everything this game keeps on this device
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
     if (!KEEP.wipe()) return saveNote('This browser did not let the game delete your progress. You can delete it in your browser\u2019s own settings, by clearing the data of this site.');

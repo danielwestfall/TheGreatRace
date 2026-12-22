@@ -973,7 +973,7 @@ const MINI = (() => {
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(+b.dataset.l); }));
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); press(+b.dataset.l); } }));
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) press(+b.dataset.l); })); // screen readers, switches and voice control
-    const key = e => { if (e.repeat || !(e.code in KEYS) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('lion-pad')) return; if (!S || S.done) return; e.preventDefault(); press(KEYS[e.code]); };
+    const key = e => { if (A11Y.quiet(e) || e.repeat || !(e.code in KEYS) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('lion-pad')) return; if (!S || S.done) return; e.preventDefault(); press(KEYS[e.code]); };
     document.addEventListener('keydown', key);
     const now = () => A11Y.clock() / 1000; // follows the chosen game speed, and stops while a panel is open
     function chart() {

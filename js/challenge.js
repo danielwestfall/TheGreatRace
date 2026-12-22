@@ -34,7 +34,7 @@ const CHALLENGE = (() => {
   }
   const picked = () => mine().filter(x => chosen.has(x.k));
   const opts = () => ({ title: 'Can you beat my time?', kicker: 'A challenge for you', from: $('#cg-from').value.trim(), animals: [...new Set(picked().map(x => x.a.id))], lines: picked().map(x => ['The ' + x.a.name + ', ' + (x.stage < 0 ? 'whole race' : x.place), H.fmt(x.time), x.t.name]) });
-  const card = () => { const c = $('#cg-card'); INVITE.draw(c.getContext('2d'), opts()); c.setAttribute('aria-label', 'Challenge card: ' + opts().lines.map(l => l[0] + ', ' + l[1]).join('. ')); };
+  const card = () => { const c = $('#cg-card'); INVITE.draw(c.getContext('2d'), opts()); c.setAttribute('aria-label', 'Challenge card: ' + opts().lines.map(l => l[0] + ', ' + l[1] + ', ' + l[2]).join('. ') + (opts().from ? '. From ' + opts().from : '')); };
   function draw() {
     const M = mine(); if (pre && M.some(x => x.k === pre)) { chosen.clear(); chosen.add(pre); } pre = ''; for (const k of [...chosen]) if (!M.some(x => x.k === k)) chosen.delete(k); if (!chosen.size && M.length) chosen.add(M[0].k);
     drawRival(); $('#cg-none').hidden = M.length > 0; $('#cg-make').hidden = !M.length; if (!M.length) return H.paint($('#v-challenge'));

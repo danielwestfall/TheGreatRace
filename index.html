@@ -38,8 +38,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=art46">
-<link rel="stylesheet" href="css/style.css?v=art46">
+<link rel="stylesheet" href="css/fonts.css?v=art47">
+<link rel="stylesheet" href="css/style.css?v=art47">
 </head>
 <body>
 <header class="top">
@@ -311,14 +311,14 @@
         <div class="czgrid" id="inv-animals"></div>
         <h2>2. Your message</h2>
         <label>To (optional) <input id="inv-to" maxlength="30" placeholder="Their name"></label>
-        <label>From <input id="inv-from" maxlength="30" placeholder="Your name"></label>
+        <label>From <input id="inv-from" autocomplete="nickname" maxlength="30" placeholder="Your name"></label>
         <label>Message <textarea id="inv-msg" maxlength="220" rows="3">Come and race with me! Pick your zodiac animal and see if you can beat the legend.</textarea></label>
       </div>
       <div class="inv-out">
         <h2>3. Your card</h2>
         <canvas id="inv-card" width="1200" height="630" role="img" aria-label="Invitation card preview"></canvas>
         <p class="row"><button class="btn" id="inv-share" type="button">Share</button> <button class="btn ghost" id="inv-dl" type="button">Download the card</button> <button class="btn ghost" id="inv-mail" type="button">Email it</button> <button class="btn ghost" id="inv-copy" type="button">Copy the link</button></p>
-        <p class="small" id="inv-note">On a phone, Share sends the card and the link to any app. By email: download the card first, then attach it to the email that opens.</p>
+        <p class="small" id="inv-note" role="status">On a phone, Share sends the card and the link to any app. By email: download the card first, then attach it to the email that opens.</p>
       </div>
     </div>
   </section>
@@ -341,7 +341,7 @@
         <h2>1. Your best times <span class="small" id="cg-count"></span></h2>
         <ul class="cg-pick" id="cg-times"></ul>
         <h2>2. Your name</h2>
-        <label>From (optional) <input id="cg-from" maxlength="30" autocomplete="off" placeholder="Your name"></label>
+        <label>From (optional) <input id="cg-from" maxlength="30" autocomplete="nickname" placeholder="Your name"></label>
       </div>
       <div class="inv-out">
         <h2>3. Your card</h2>
@@ -433,7 +433,7 @@
           <p>Next time, open the bookmark and your game loads by itself. Opening an old one is safe: the game always keeps the best of both.</p></div>
         <div class="savebox"><h3>With a save link</h3>
           <p>Use this for another phone or computer, or if you put the game on your home screen. Copy the link, then send it to yourself or keep it in your notes. After you play more, copy it again: the old link does not change.</p>
-          <p class="row"><input id="save-link" readonly aria-label="Your save link" onclick="this.select()"> <button class="btn sm-btn" id="save-copy" type="button">Copy my save link</button></p>
+          <p class="row"><input id="save-link" readonly aria-label="Your save link" onclick="this.select()"> <button class="btn sm-btn" id="save-copy" type="button">Copy my save link</button><span class="sr" role="status" id="save-said"></span></p>
           <h3>With a file</h3>
           <p>A file also keeps your ghosts, the recordings of your best runs. They are too big for a link. Loading a file replaces the progress in this browser.</p>
           <p class="row"><button class="btn sm-btn" id="bk-save" type="button">Save to a file</button> <button class="btn ghost sm-btn" id="bk-load" type="button">Load a file</button><input type="file" id="bk-file" accept=".json,application/json" hidden></p></div>
@@ -529,30 +529,30 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
   var b = document.createElement('div'); b.id = 'load-err'; b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;padding:14px 18px;background:#5a0f1a;color:#fff;font:600 18px/1.5 sans-serif;text-align:center';
   b.innerHTML = '<span>Part of the game did not load. Check your internet connection, then press Reload.</span> <button type="button" style="min-height:44px;min-width:44px;margin:4px 8px;padding:8px 20px;border:2px solid #fff;border-radius:12px;background:#fff;color:#5a0f1a;font:inherit">Reload</button>';
   b.querySelector('button').onclick = function () { location.reload(); }; document.body.appendChild(b); }, true);</script>
-<script src="js/i18n.js?v=art46"></script>
-<script src="js/lny.js?v=art46"></script>
-<script src="js/yang.js?v=art46"></script>
-<script src="js/data.js?v=art46"></script>
-<script src="js/tellings.js?v=art46"></script>
-<script src="js/invite.js?v=art46"></script>
-<script src="js/custom.js?v=art46"></script>
-<script src="js/keep.js?v=art46"></script>
-<script src="js/assets.js?v=art46"></script>
-<script src="js/plush.js?v=art46"></script>
-<script src="js/scenes.js?v=art46"></script>
-<script src="js/a11y.js?v=art46"></script>
-<script src="js/audio.js?v=art46"></script>
-<script src="js/game.js?v=art46"></script>
-<script src="js/story.js?v=art46"></script>
-<script src="js/narrate.js?v=art46"></script>
-<script src="js/minigames.js?v=art46"></script>
-<script src="js/storygames.js?v=art46"></script>
-<script src="js/moregames.js?v=art46"></script>
-<script src="js/quiz.js?v=art46"></script>
-<script src="js/savelink.js?v=art46"></script>
-<script src="js/saved.js?v=art46"></script>
-<script src="js/invites.js?v=art46"></script>
-<script src="js/challenge.js?v=art46"></script>
-<script src="js/site.js?v=art46"></script>
+<script src="js/i18n.js?v=art47"></script>
+<script src="js/lny.js?v=art47"></script>
+<script src="js/yang.js?v=art47"></script>
+<script src="js/data.js?v=art47"></script>
+<script src="js/tellings.js?v=art47"></script>
+<script src="js/invite.js?v=art47"></script>
+<script src="js/custom.js?v=art47"></script>
+<script src="js/keep.js?v=art47"></script>
+<script src="js/assets.js?v=art47"></script>
+<script src="js/plush.js?v=art47"></script>
+<script src="js/scenes.js?v=art47"></script>
+<script src="js/a11y.js?v=art47"></script>
+<script src="js/audio.js?v=art47"></script>
+<script src="js/game.js?v=art47"></script>
+<script src="js/story.js?v=art47"></script>
+<script src="js/narrate.js?v=art47"></script>
+<script src="js/minigames.js?v=art47"></script>
+<script src="js/storygames.js?v=art47"></script>
+<script src="js/moregames.js?v=art47"></script>
+<script src="js/quiz.js?v=art47"></script>
+<script src="js/savelink.js?v=art47"></script>
+<script src="js/saved.js?v=art47"></script>
+<script src="js/invites.js?v=art47"></script>
+<script src="js/challenge.js?v=art47"></script>
+<script src="js/site.js?v=art47"></script>
 </body>
 </html>

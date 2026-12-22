@@ -7,7 +7,7 @@
   const save = (id, v, low) => { data[id] = data[id] || {}; const b = data[id].best; const nb = b === undefined || (low ? v < b : v > b); if (nb) { data[id].best = v; M.keep(); } return nb; };
 
   function arcade(root, cfg) {
-    const pads = cfg.actions.map(a => '<button class="ar-pad" data-a="' + a.id + '">' + a.label + (a.kl ? ' <kbd>' + a.kl + '</kbd>' : '') + '</button>').join('');
+    const pads = cfg.actions.map(a => '<button class="ar-pad" data-a="' + a.id + '"' + (a.say ? ' aria-label="' + a.say + '"' : '') + '>' + a.label + (a.kl ? ' <kbd>' + a.kl + '</kbd>' : '') + '</button>').join('');
     root.innerHTML = '<div class="row"><button class="btn" data-start>Start</button></div><p class="small">' + cfg.help + '</p>' +
       '<canvas class="ar-cv" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(cfg.aria) + '"></canvas><div class="ar-pads" style="grid-template-columns:repeat(' + Math.min(cfg.actions.length, 5) + ',1fr)">' + pads + '</div><p class="ar-msg" aria-live="polite"></p>';
     const cv = root.querySelector('canvas'), c = cv.getContext('2d'), msgEl = root.querySelector('.ar-msg');
@@ -24,7 +24,7 @@
       cfg.draw(c, S, live); raf = requestAnimationFrame(loop);
     }
     const down = (a, rep) => { if (!S.run) return; S.in[a] = true; if (!rep) S.tap[a] = true; };
-    const key = e => { const a = KEY[e.code]; if (!a || !S.run || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('ar-pad')) return; e.preventDefault(); down(a, e.repeat); };
+    const key = e => { const a = KEY[e.code]; if (!a || A11Y.quiet(e) || !S.run || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('ar-pad')) return; e.preventDefault(); down(a, e.repeat); };
     const up = e => { const a = KEY[e.code]; if (a) S.in[a] = false; };
     document.addEventListener('keydown', key); document.addEventListener('keyup', up);
     root.querySelectorAll('.ar-pad').forEach(b => { const a = b.dataset.a;
@@ -221,7 +221,7 @@
       aria: 'The Dragon flies over dry fields and brings rain.',
       help: 'Fly with the arrow keys or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Hold <kbd>Space</kbd> or <kbd>J</kbd> to rain on the field below. Fly into a cloud to fill up with water again.',
       startMsg: 'The rice fields are dry. Bring rain to all six before the sun is high!',
-      actions: [{ id: 'l', label: '\u25c0', keys: ['ArrowLeft', 'KeyA'] }, { id: 'u', label: '\u25b2', keys: ['ArrowUp', 'KeyW'] }, { id: 'd', label: '\u25bc', keys: ['ArrowDown', 'KeyS'] }, { id: 'r', label: '\u25b6', keys: ['ArrowRight', 'KeyD'] }, { id: 'rain', label: 'Rain', kl: 'Space', keys: ['Space', 'KeyJ'] }],
+      actions: [{ id: 'l', say: 'Left', label: '\u25c0', keys: ['ArrowLeft', 'KeyA'] }, { id: 'u', say: 'Up', label: '\u25b2', keys: ['ArrowUp', 'KeyW'] }, { id: 'd', say: 'Down', label: '\u25bc', keys: ['ArrowDown', 'KeyS'] }, { id: 'r', say: 'Right', label: '\u25b6', keys: ['ArrowRight', 'KeyD'] }, { id: 'rain', label: 'Rain', kl: 'Space', keys: ['Space', 'KeyJ'] }],
       init(S) { Object.assign(S, { x: 480, y: 190, water: 1, fields: FX.map(x => ({ x, wet: S.practice ? 0 : rnd(0, .15), saved: false })), time: 60, clouds: [{ x: 140, y: 70 }, { x: 520, y: 60 }, { x: 860, y: 80 }], refills: 0, drops: [], moved: 0 }); },
       step(S, dt, api) {
         const v = 320; const mx = (S.in.r ? 1 : 0) - (S.in.l ? 1 : 0), my = (S.in.d ? 1 : 0) - (S.in.u ? 1 : 0);

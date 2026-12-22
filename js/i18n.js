@@ -91,7 +91,7 @@ const L10N = (() => {
   function walkSoft(e, list) { const fresh = list.some(m => m.type === 'childList' && [...m.addedNodes].some(n => n === e)); if (fresh) walk(e); else if (!e.closest('.l2')) { one(e); attrs(e); } }
   let name = null; // the page's title: [English, as shown]
   // Most titles are a page's heading and the name of the site. The heading is on the page, already translated, names and all.
-  function heading(en) { const m = en.match(/^(.+) \u00b7 (The Great Race)$/), h = m && document.querySelector('main > section:not([hidden]) h1'), s = h && was.get(h) ? read(h) : ''; return s && s !== m[1] ? s + ' \u00b7 ' + (get(text, m[2]) || m[2]) : null; }
+  function heading(en) { if (root.dataset.title) return null; const m = en.match(/^(.+) \u00b7 (The Great Race)$/), h = m && document.querySelector('main > section:not([hidden]) h1'), s = h && was.get(h) ? read(h) : ''; return s && s !== m[1] ? s + ' \u00b7 ' + (get(text, m[2]) || m[2]) : null; }
   function title() { const t = document.querySelector('title'); if (!t || (name && t.textContent === name[1])) return; const en = t.textContent, r = text === 'en' ? null : heading(en) || get(text, en); name = [en, r == null ? en : r]; if (r != null) t.textContent = r; }
   // Someone who chose a language here wants that language, so the browser's own translator is asked to leave the page alone.
   // In English it may still translate the page, for readers of languages we do not have.

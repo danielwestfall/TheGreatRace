@@ -699,6 +699,7 @@ L10N.add('yue-Hant', {
   "Change the team": "換隊員",
   "Race it again": "再跑過",
   "Another stage": "揀第二站",
+  "Space, Enter, Shift and the arrow keys still work. With two players, Player 1 sprints with Enter.": "空格掣、Enter、Shift 同方向掣仲用得。兩個人玩嗰陣，玩家一㩒 Enter 衝刺。",
   "In the legend, the Rat rode across the river on the Water Buffalo’s back and leapt ahead to come first.": "喺傳說入面，老鼠騎喺水牛背脊過河，最後跳前去，攞咗第一。",
   "In the legend, the Water Buffalo came second after carrying the Rat across the river.": "喺傳說入面，水牛載老鼠過河，攞咗第二。",
   "In the Vietnamese legend, the Cat swam the river and came fourth.": "喺越南嘅傳說入面，貓游過大河，攞咗第四。",
