@@ -448,7 +448,7 @@ const STORYMODE = (() => {
   let MECHS = null;
   function bgMech(bg) { if (!MECHS) { MECHS = {}; for (const t of TELLINGS) for (const r of ((t.data && t.data.regions) || [])) if (r.bg && !MECHS[r.bg]) MECHS[r.bg] = r.mech; } return MECHS[bg] || bg; }
   function draw() {
-    const sc = BY()[S.i], k = Math.min(1, S.t / S.T), now = performance.now() / 1000;
+    const sc = BY()[S.i], k = Math.min(1, S.t / S.T), now = live; // live stops with Pause, so nothing in the picture moves
     c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
     const camX = sc.cam[0] + (sc.cam[1] - sc.cam[0]) * k;
     SCENE.sky(c, W, sc.bg, sc.bg, 0); SCENE.far(c, camX, W, sc.bg, now);
@@ -558,7 +558,8 @@ const STORYMODE = (() => {
   }
 
   function resize() { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); scale = r.height / 400; W = r.width / scale; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
-  function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (S) { update(dt); draw(); } raf = requestAnimationFrame(loop); }
+  let live = 0;
+  function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (S) { if (!S.paused && !A11Y.open) live += dt; update(dt); draw(); } raf = requestAnimationFrame(loop); }
   function start(canvas, hooks) {
     ui = hooks || {}; cv = canvas; c = cv.getContext('2d'); S = { i: 0, t: 0, T: 1, paused: false, spoken: false, ended: false };
     resize(); if (!start.bound) { start.bound = 1; new ResizeObserver(() => cv && S && resize()).observe(cv); }
