@@ -775,13 +775,20 @@ const GAME = (() => {
     if (S.mode === 'legend') { // fate and how far you've gone in defying it
       const f = S.fate; c.font = '600 14px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; const tx = 'Legend: ' + ord(f) + (TELL.T.ties && TELL.T.ties(S.o.id) ? ' (tied)' : '') + '   Defy fate';
       c.strokeText(tx, 16, 106); c.fillText(tx, 16, 106); const bx = 16 + c.measureText(tx).width + 8;
-      c.fillStyle = 'rgba(40,20,10,.5)'; c.beginPath(); c.roundRect(bx, 96, 90, 12, 6); c.fill(); c.fillStyle = '#f2b822'; c.beginPath(); c.roundRect(bx, 96, Math.max(6, 90 * S.defy), 12, 6); c.fill(); }
+      bar(bx + 3, 93, 100, 14, S.defy); }
     if (S.phase === 'count' && S.reg >= 0) { const r = L.regs[S.reg]; c.textAlign = 'center'; c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 4; const tt = 'Stage ' + (S.reg + 1) + ': ' + r.name; c.strokeText(tt, W / 2, 130); c.fillText(tt, W / 2, 130); c.textAlign = 'start'; }
     if (S.toastT > 0) { c.globalAlpha = Math.min(1, S.toastT * 2); c.font = '600 16px Fredoka, sans-serif'; const tw = Math.min(W - 40, c.measureText(S.toast).width + 30); c.fillStyle = 'rgba(255,250,240,.95)'; c.beginPath(); c.roundRect(W / 2 - tw / 2, 336, tw, 36, 18); c.fill(); c.fillStyle = '#3a2a22'; c.textAlign = 'center'; c.fillText(S.toast, W / 2, 359, W - 60); c.textAlign = 'start'; c.globalAlpha = 1; }
     if (S.phase === 'count') { const n = Math.ceil(S.count); c.textAlign = 'center'; c.font = '700 96px Fredoka, sans-serif'; c.fillStyle = '#ffd24a'; c.strokeStyle = '#8a0f22'; c.lineWidth = 8; const txt = n > 3 ? '' : String(n); c.strokeText(txt, W / 2, 230); c.fillText(txt, W / 2, 230); c.textAlign = 'start'; }
     if (S.phase === 'race' && S.goT > 0) { c.textAlign = 'center'; c.font = '700 80px Fredoka, sans-serif'; c.fillStyle = '#ffd24a'; c.strokeStyle = '#8a0f22'; c.lineWidth = 8; c.strokeText('Go!', W / 2, 230); c.fillText('Go!', W / 2, 230); c.textAlign = 'start'; }
     ui.power(p.cd > 0 ? 1 - p.cd / 8 : 1, !!p.ride);
     if (ui.sprint) ui.sprint(p.spr, p.sprT > 0, leading(p));
+  }
+  // A meter that reads on any backdrop: solid colours (gold on dark is over 10:1), a light outline and a dark edge.
+  function bar(x, y, w, h, v) {
+    const box = d => { c.beginPath(); c.roundRect(x - d, y - d, w + d * 2, h + d * 2, h / 2 + d); };
+    c.save(); box(3.5); c.fillStyle = '#2a1712'; c.fill(); box(2); c.fillStyle = '#fffaf0'; c.fill(); box(0); c.fillStyle = '#2a1712'; c.fill();
+    if (v > 0) { box(0); c.clip(); const fw = Math.max(5, w * Math.min(1, v)); c.fillStyle = '#ffcc3a'; c.fillRect(x, y, fw, h); if (v < 1) { c.fillStyle = '#fffaf0'; c.fillRect(x + fw, y, 2, h); } }
+    c.restore();
   }
   function wrap(txt, w) { const out = []; let line = ''; for (const word of txt.split(' ')) { const tr = line ? line + ' ' + word : word; if (c.measureText(tr).width > w && line) { out.push(line); line = word; } else line = tr; } if (line) out.push(line); return out; }
   const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
