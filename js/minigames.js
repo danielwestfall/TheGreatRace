@@ -508,10 +508,10 @@ const MINI = (() => {
         const full = placed.length === n;
         w.querySelector('.kit-low').innerHTML = '<div class="kit-pool">' + pool.map(s => '<button class="kit-step" data-s="' + s + '"><b>' + esc(d.steps[s][0]) + '</b></button>').join('') + '</div>' +
           '<p class="row"><button class="btn" id="kcheck"' + (full ? '' : ' aria-disabled="true"') + '>Check my order</button> <button class="btn ghost" id="kback">Choose another dish</button></p>'; w.querySelector('.kit-msg').textContent = msg || '';
-        w.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if (performance.now() < calm) return; const s = +b.dataset.s; pool = pool.filter(x => x !== s); placed.push(s); hit('click'); draw(); const f = w.querySelector('[data-s]') || w.querySelector('#kcheck'); f && f.focus(); });
+        w.querySelectorAll('[data-s]').forEach(b => b.onclick = e => { if (e.detail && performance.now() < calm) return; const s = +b.dataset.s; pool = pool.filter(x => x !== s); placed.push(s); hit('click'); draw(); const f = w.querySelector('[data-s]') || w.querySelector('#kcheck'); f && f.focus(); });
         w.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { const i = +b.dataset.back; pool = pool.concat(placed.splice(i)); draw(); const f = w.querySelector('[data-s]'); f && f.focus(); });
         w.querySelector('#kcheck').onclick = () => { if (full) return check(); w.querySelector('.kit-msg').textContent = 'Fill every step first, then check your order.'; };
-        w.querySelector('#kback').onclick = () => { if (performance.now() >= calm) choose(d); };
+        w.querySelector('#kback').onclick = e => { if (!e.detail || performance.now() >= calm) choose(d); }; // detail 0: a key or a switch, not a tap
       }
       function check() {
         checks++; calm = performance.now() + 450; /* the page moves under the finger: a double tap must not press what comes next */ let i = 0; while (i < n && placed[i] === i) i++;
