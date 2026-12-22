@@ -402,6 +402,23 @@ const STORYMODE = (() => {
   const ease = k => k * k * (3 - 2 * k);
   const est = txt => 2.4 + (L10N.words(L10N.T(txt)) + L10N.words(L10N.sub(txt)) * .7) * .37; // both languages need reading time
 
+  // Joining in: on some pages the story waits a moment for a tap, then goes on. Worked out from what happens on the page,
+  // so every telling has them. After eight seconds it goes on by itself.
+  let join = true; try { join = localStorage.getItem('gr-join') !== '0'; } catch (e) {}
+  const has = (sc, id) => (sc.cast || []).some(m => m.id === id), fxOf = (sc, k) => (sc.fx || []).find(f => f[k]);
+  function askOf(sc) {
+    const rain = fxOf(sc, 'rain'), gust = fxOf(sc, 'gust'), leap = (sc.cast || []).find(m => m.y === 'leap' && m.until), sky = has(sc, 'naga') ? 'naga' : 'dragon';
+    if (rain && has(sc, sky)) return { id: sky, k: rain.t[0] - .02, t: 'Bring the rain!', fx: 'splash' };
+    if (gust && has(sc, sky)) return { id: sky, k: gust.t[0], t: 'Help the Dragon blow!', fx: 'sprint' };
+    if (fxOf(sc, 'basket') && has(sc, 'pig')) return { id: 'pig', k: .37, t: 'Give the Pig a snack!', fx: 'coin' };
+    if (leap) return { id: leap.ride, k: leap.until - .01, t: 'Help the Rat jump!', fx: 'cheer' };
+    if ((sc.cast || []).filter(m => m.y === 'raft').length > 1) return { id: 'rooster', k: .35, t: 'Help them paddle!', fx: 'splash' };
+    if (fxOf(sc, 'splash')) return has(sc, 'dog') ? { id: 'dog', k: .28, t: 'Splash with the Dog!', fx: 'splash' } : has(sc, 'vcat') ? { id: 'vcat', k: .3, t: 'Cheer for the Cat!', fx: 'cheer' } : null;
+    return null;
+  }
+  const asking = () => !!(S && S.ask && !S.did && S.t >= S.ask.k * S.T);
+  function help() { if (!asking()) return false; S.did = true; AUDIO.fx(S.ask.fx); ui.ask && ui.ask(null); return true; }
+
   function at(m, t) { // x (0..1) at scene time t from keyframes
     const k = m.k; if (!k.length) return null; if (t <= k[0][0]) return k[0][1];
     for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const a = k[i - 1], b = k[i], f = ease((t - a[0]) / Math.max(.001, b[0] - a[0])); return a[1] + (b[1] - a[1]) * f; }
@@ -410,8 +427,8 @@ const STORYMODE = (() => {
   const moving = (m, t) => m.k.some((p, i) => i && t > m.k[i - 1][0] && t < p[0] && p[1] !== m.k[i - 1][1]);
 
   function go(i) {
-    S.i = Math.max(0, Math.min(BY().length - 1, i)); S.t = 0; S.spoken = false;
-    const sc = BY()[S.i]; S.T = Math.max(sc.dur || 0, est(N(sc.text)));
+    S.i = Math.max(0, Math.min(BY().length - 1, i)); S.t = 0; S.spoken = false; S.did = false; S.held = 0; S.told = false;
+    const sc = BY()[S.i]; S.ask = join ? askOf(sc) : null; ui.ask && ui.ask(null); S.T = Math.max(sc.dur || 0, est(N(sc.text)));
     AUDIO.play(sc.bg);
     for (const n of BY().slice(S.i, S.i + 2)) { ASSETS.bg(n.bg, cv); ASSETS.warmSprites((n.cast || []).map(m => m.id)); }
     const me = S.i;
@@ -420,6 +437,7 @@ const STORYMODE = (() => {
   }
   function update(dt) {
     if (S.paused) return;
+    if (asking()) { if (!S.told) { S.told = true; ui.ask && ui.ask(S.ask.t); } S.held += dt; if (S.held < 8) return; S.did = true; ui.ask && ui.ask(null); }
     S.t += dt;
     const done = S.t >= S.T && (S.spoken || !NARRATE.on || !NARRATE.available || S.t > S.T * 2 + 4);
     if (done && S.t > S.T + .8) { if (S.i < BY().length - 1) go(S.i + 1); else if (!S.ended) { S.ended = true; ui.end && ui.end(); } }
@@ -486,6 +504,7 @@ const STORYMODE = (() => {
       if (f.splash) { c.fillStyle = 'rgba(220,240,255,.9)'; for (let i = 0; i < 10; i++) { const q = (now * 1.6 + i / 10) % 1, sx = f.splash * W + Math.cos(i * 2.4) * 30 * q, sy = WS - Math.sin(Math.PI * q) * 40; c.beginPath(); c.arc(sx, sy, 2.4, 0, 7); c.fill(); } }
       if (f.snow) { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { const sx = (SCENE.hash(i) * W + now * 20 * (1 + i % 3)) % W, sy = (SCENE.hash(i + 50) * 400 + now * 40 * (1 + i % 2)) % 400; c.beginPath(); c.arc(sx, sy, 1.5 + i % 2, 0, 7); c.fill(); } }
     }
+    if (asking()) { const e = list.find(o => o.m.id === S.ask.id); if (e) { const r = 46 + (A11Y.calm() ? 0 : Math.sin(now * 5) * 5), y = e.y - 24; for (const [w, col] of [[9, '#3a2a22'], [5, '#ffd24a']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(e.x, y, r, 0, 7); c.stroke(); } } }
     // names, place numbers, speech
     c.textAlign = 'center';
     for (const e of list) {
@@ -532,7 +551,7 @@ const STORYMODE = (() => {
     // chapter chip and page dots at the top
     c.font = '700 15px Fredoka, sans-serif'; const tw = c.measureText(sc.ch).width + 24;
     c.fillStyle = '#b3001b'; c.beginPath(); c.roundRect(14, 14, tw, 28, 14); c.fill(); c.fillStyle = '#ffe08a'; c.fillText(sc.ch, 26, 33);
-    const NS = BY().length; for (let i = 0; i < NS; i++) { c.fillStyle = i === S.i ? '#b3001b' : i < S.i ? 'rgba(179,0,27,.45)' : 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(W - 16 - (NS - 1 - i) * 13, 28, 4.5, 0, 7); c.fill(); }
+    const NS = BY().length, dy = 14 + tw > W - 28 - NS * 13 ? 56 : 28; for (let i = 0; i < NS; i++) { c.fillStyle = i === S.i ? '#b3001b' : i < S.i ? 'rgba(179,0,27,.45)' : 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(W - 16 - (NS - 1 - i) * 13, dy, 4.5, 0, 7); c.fill(); }
     // progress through this page
     c.fillStyle = 'rgba(179,0,27,.6)'; c.fillRect(cx + 10, cy + h - 3, (cw - 20) * Math.min(1, k), 2);
     c.globalAlpha = 1;
@@ -550,5 +569,5 @@ const STORYMODE = (() => {
   function next() { if (!S) return; if (S.i >= BY().length - 1) { if (!S.ended) { S.ended = true; ui.end && ui.end(); } return; } S.ended = false; go(S.i + 1); } // Next on the last page ends the story
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
   function replay() { if (S) { S.ended = false; go(0); } }
-  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : id === 'tamu' ? SCENES_TAMU : id === 'buddha' ? SCENES_BD : id === 'dai' ? SCENES_DAI : SCENES), start, stop, pause, next, prev, replay, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
+  return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : id === 'tamu' ? SCENES_TAMU : id === 'buddha' ? SCENES_BD : id === 'dai' ? SCENES_DAI : SCENES), start, stop, pause, next, prev, replay, help, askOf, get asking() { return asking(); }, get join() { return join; }, set join(v) { join = v; try { localStorage.setItem('gr-join', v ? '1' : '0'); } catch (e) {} if (S && !v) { S.ask = null; ui.ask && ui.ask(null); } else if (S) S.ask = askOf(BY()[S.i]); }, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

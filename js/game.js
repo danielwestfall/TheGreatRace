@@ -128,6 +128,17 @@ const GAME = (() => {
   }
 
   function say(who, txt, dur = 2.6) { who.say = txt; who.sayT = dur; }
+  // Each rival has its own character: a word when it passes you, and a word when you pass it. Never more than one every six seconds.
+  const TALK = {
+    rat: ['Quick and clever!', 'I have a plan...'], ox: ['Slow and steady.', 'Well run, friend.'], tiger: ['Make way for the Tiger!', 'I will catch you!'], rabbit: ['Hop, hop, bye!', 'Oh my, so fast!'], dragon: ['Lovely day to fly.', 'After you!'], snake: ['Sssee you later.', 'Sssneaky!'],
+    horse: ['Eat my dust!', 'Neigh! No fair!'], goat: ['Pardon me!', 'Oh, well done!'], monkey: ['Can\u2019t catch me!', 'Ooh, cheeky!'], rooster: ['Cock-a-doodle-do!', 'I saw that!'], dog: ['This is so fun!', 'Wait for me!'], pig: ['Snacks ahead!', 'No rush, no rush.'],
+    buffalo: ['Slow and steady.', 'Well run, friend.'], vcat: ['Nothing stops this Cat!', 'I will catch you!'], cat: ['I\u2019m awake now!', 'Just a stretch...'], camel: ['Tall and proud!', 'I can still see you.'], leopard: ['Rocks are easy!', 'I will catch you!'], snail: ['Never give up!', 'I will get there.'], boar: ['Straight ahead!', 'No turning back!'], bird: ['Light as air!', 'Good flying!'], hen: ['Coming through!', 'I saw that!']
+  }; TALK.sheep = TALK.goat;
+  function banter(r, p) {
+    if (r.fin || r.asleep || r.nap || r.out || r.mode === 'ride' || r.mode === 'hoof' || r.mode === 'beside' || p.ride || S.t < 3) { r.lead = undefined; return; }
+    const d = r.x - p.x, lead = d > 26 ? 1 : d < -26 ? 0 : r.lead; if (r.lead === undefined || lead === r.lead) { r.lead = lead; return; } r.lead = lead;
+    if (S.t - (S.talkAt || -9) < 6 || r.sayT > 0 || !TALK[r.id]) return; S.talkAt = S.t; say(r, TALK[r.id][lead ? 0 : 1], 1.8);
+  }
   function toast(t, d = 2.8) { S.toast = t; S.toastT = d; ui.say && ui.say(t); }
   // People who ask their device to reduce motion get far fewer particles and no flashes.
   const RM = () => A11Y.calm();
@@ -384,6 +395,7 @@ const GAME = (() => {
       const ahead = r.x > p.x; if (r.wasAhead && !ahead && !r.helped && p.x - r.x < 60) { r.helped = true; r.boostT = 2.6; S.helped = (S.helped || 0) + 1; say(r, ['Thank you, friend!', 'Let\u2019s go together!', 'You\u2019re kind!'][S.helped % 3], 1.8); for (let i = 0; i < 8; i++) S.parts.push({ x: r.x + R(-14, 14), y: r.y - R(20, 50), vx: R(-40, 40), vy: R(-90, -20), life: R(.7, 1.3), col: ['#ff9ac0', '#ffd6e6', '#ffe08a'][i % 3], r: R(2, 3.5) }); if (S.helped === 1) toast('At the gathering, everyone comes together: each animal you pass gets a cheer and a burst of speed.', 3.2); }
       r.wasAhead = ahead;
     }
+    if (S.trial == null && !p.fin) for (const r of S.rivals) banter(r, p);
     if (TELL.T.chase && !S.team && !p.fin && S.rivals[0]) { const rr = S.rivals[0]; if (rr.x - p.x < 110 && S.t > (rr.dodgeAt || 0)) { rr.dodgeAt = S.t + 6; rr.boostT = 1.3; say(rr, 'Can\u2019t catch me!', 1.3); } } // the Rat scampers off when the Cat gets close
     if (TELL.T.chase && !S.team && !p.fin) { const rr = S.rivals[0]; if (rr && !rr.fin && p.x >= rr.x - 22) { S.caught = true; p.fin = S.raceT; rr.fin = S.raceT + .1; say(rr, 'Eek! You caught me!', 3); toast('You caught the Rat!', 2.4); AUDIO.fx('finish'); } }
     if (p.x >= L.fin && !p.fin) { p.fin = S.raceT; AUDIO.fx('finish'); for (let i = 0; i < 40; i++) S.parts.push({ x: p.x + R(-80, 80), y: GY - 150, vx: R(-120, 120), vy: R(-200, 50), life: R(1, 2), col: ['#e0262e', '#ffcc3a', '#ff7a3a'][i % 3], r: R(2, 4) }); }

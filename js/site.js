@@ -158,6 +158,7 @@
       show('play'); history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); setTimeout(() => h === 'relay' ? openRelay() : openTrials(), 0); return; }
     if (h === 'games') { show('games'); MINI.hub($('#mg')); return; }
     if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); return; }
+    if (h === 'classroom') { QUIZ.classroom(); return show('classroom'); }
     if (h === 'invite') { renderInvite(); return show('invite'); }
     if (h === 'stickers') { renderStickers(); return show('stickers'); }
     if (h === 'custom') { TELL.clearCustom(); refreshAll(); renderCustom(); return show('custom'); }
@@ -249,7 +250,7 @@
     const C = TELLINGS.find(t => t.id === cz.course);
     $('#cz-remix').value = cz.remix;
     $('#cz-twist').innerHTML = Object.entries(CUSTOM.TWISTS).map(([k, v]) => '<option value="' + k + '"' + (k === cz.twist ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('');
-    $('#cz-course-p').textContent = (cz.remix === 'mix' ? 'Five stages picked at random from every telling, then the ' + C.data.regions[C.data.regions.length - 1].name + ' finish.' : cz.remix === 'shuffle' ? 'The stages of this course in a new order each race, ending at ' + C.data.regions[C.data.regions.length - 1].name + '.' : C.data.regions.map(r => r.name).join(' \u2192 ') + '.') + (cz.twist !== 'none' ? ' Twist: ' + CUSTOM.TWISTS[cz.twist].d : '');
+    $('#cz-course-p').textContent = (cz.remix === 'mix' ? 'Five stages picked at random from every telling, then the ' + C.data.regions[C.data.regions.length - 1].name.replace(/^The /, '') + ' finish.' : cz.remix === 'shuffle' ? 'The stages of this course in a new order each race, ending at ' + C.data.regions[C.data.regions.length - 1].name.replace(/^The /, 'the ') + '.' : C.data.regions.map(r => r.name).join(' \u2192 ') + '.') + (cz.twist !== 'none' ? ' Twist: ' + CUSTOM.TWISTS[cz.twist].d : '');
     $$('#cz-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
     $('#cz-mode-note').textContent = mode === 'legend' ? 'Legendary: each animal takes its place from one of its versions, chosen at random. Animals with the same place tie, and you must defy fate to finish higher.' : MODE_NOTE[mode];
     $('#cz-go').disabled = !cz.rivals.length;
@@ -328,7 +329,7 @@
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
     for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); try { history.replaceState(null, '', location.pathname + '#home'); } catch (e2) {} location.reload(); });
   // ---- back up and restore progress (everything is kept in this browser; there is no account)
-  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme', 'gr-mini', 'gr-muted', 'gr-narrate', 'gr-a11y', 'gr-lang'];
+  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme', 'gr-mini', 'gr-muted', 'gr-narrate', 'gr-a11y', 'gr-lang', 'gr-join'];
   document.addEventListener('click', e => {
     if (e.target.id === 'bk-save') { const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const k of BK) { const v = localStorage.getItem(k); if (v != null) o.data[k] = v; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'great-race-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
@@ -609,9 +610,10 @@
     GAME.stop(); $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = true; $('#watch').hidden = false;
     $('#watch').scrollIntoView({ block: 'start' });
     const nb = $('#w-nar'); nb.textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; nb.setAttribute('aria-pressed', NARRATE.on); nb.hidden = !NARRATE.available;
-    $('#w-pause').textContent = 'Pause';
-    STORYMODE.start($('#scv'), { scene: (i, n, text) => { $('#watch-text').textContent = 'Page ' + (i + 1) + ' of ' + n + '. ' + (text || ''); }, end: storyEnd });
+    $('#w-pause').textContent = 'Pause'; joinLabel();
+    STORYMODE.start($('#scv'), { ask: t => { const b = $('#w-do'), had = document.activeElement === b; b.hidden = !t; if (t) { b.textContent = t; if (!document.activeElement || document.activeElement === document.body) b.focus({ preventScroll: true }); } else if (had) $('#w-pause').focus({ preventScroll: true }); }, scene: (i, n, text) => { $('#watch-text').textContent = 'Page ' + (i + 1) + ' of ' + n + '. ' + (text || ''); }, end: storyEnd });
   }
+  const joinLabel = () => { const b = $('#w-join'); b.textContent = STORYMODE.join ? 'Join in: on' : 'Join in: off'; b.setAttribute('aria-pressed', STORYMODE.join); };
   function leaveWatch() { STORYMODE.stop(); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); renderPick(); }
   function storyEnd() {
     $('#ov').innerHTML = '<div class="book"><h2>The end</h2><p>' + (TELL.T.id === 'cn' ? 'That is the legend of the Great Race and the twelve animals of the Chinese zodiac.' : 'That is ' + esc(theName(TELL.T)) + ' of the twelve animals.' + (TELL.T.id === 'buddha' ? '' : ' The race is told our way, and the Sources page says which parts come from the tradition.')) + '</p><p class="row"><button class="btn" id="s-play">Play the race</button> <button class="btn ghost" id="s-again">Watch again</button> <a class="btn ghost" href="#finder">Find your animal</a></p></div>';
@@ -792,6 +794,9 @@
   $('#w-next').addEventListener('click', () => STORYMODE.next());
   $('#w-pause').addEventListener('click', () => { const s = STORYMODE.state; if (!s) return; STORYMODE.pause(!s.paused); $('#w-pause').textContent = s.paused ? 'Play' : 'Pause'; });
   $('#w-nar').addEventListener('click', () => { NARRATE.set(!NARRATE.on); $('#w-nar').textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; $('#w-nar').setAttribute('aria-pressed', NARRATE.on); });
+  $('#w-join').addEventListener('click', () => { STORYMODE.join = !STORYMODE.join; joinLabel(); });
+  $('#w-do').addEventListener('click', () => STORYMODE.help());
+  $('#scv').addEventListener('pointerdown', () => STORYMODE.help());
   $('#w-quit').addEventListener('click', leaveWatch);
   $('#bday').addEventListener('change', find);
   $('#jump').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
@@ -805,7 +810,7 @@
   mute.addEventListener('click', () => { AUDIO.setMuted(!AUDIO.muted); setM(); }); setM();
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('#ov').hidden && $('#ov .intro')) { NARRATE.stop(); $('#ov').hidden = true; renderPick(); return; }
-    if (STORYMODE.state && !$('#watch').hidden && $('#ov').hidden) { if (e.code === 'ArrowRight') STORYMODE.next(); if (e.code === 'ArrowLeft') STORYMODE.prev(); if (e.code === 'Space' || e.code === 'KeyP') { e.preventDefault(); $('#w-pause').click(); } if (e.code === 'Escape') leaveWatch(); return; }
+    if (STORYMODE.state && !$('#watch').hidden && $('#ov').hidden) { if (STORYMODE.asking && ['Space', 'Enter'].includes(e.code) && !(e.target.closest && e.target.closest('button:not(#w-do), a, input, select'))) { e.preventDefault(); STORYMODE.help(); return; } if (e.code === 'ArrowRight') STORYMODE.next(); if (e.code === 'ArrowLeft') STORYMODE.prev(); if (e.code === 'Space' || e.code === 'KeyP') { e.preventDefault(); $('#w-pause').click(); } if (e.code === 'Escape') leaveWatch(); return; }
     if (e.key === 'Escape' && !$('#ov').hidden) { const x = $('#relay-x') || $('#tr-x') || $('#tr-done') || $('#rl-done') || $('#other'); if (x && $('#ov').contains(x)) x.click(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser and screen-reader shortcuts (Ctrl+F, Ctrl+D...) alone
     if (!GAME.state || $('#stage').hidden || !$('#ov').hidden) return;

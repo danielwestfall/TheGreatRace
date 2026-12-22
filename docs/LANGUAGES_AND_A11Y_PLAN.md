@@ -30,7 +30,7 @@ Asked for by Daniel on 21 December 2026. **Done:** fonts, the top bar, the Acces
 - Text with no translation stays in English and is marked `lang="en"` for screen readers. To list it, open a page and type `L10N.missing` in the browser's console.
 - If an English sentence is edited, its translation stops matching and the English shows until the key in `js/lang/` is changed too.
 - **A draft language** (in `DRAFT` in `js/i18n.js`) is not in the menu. It opens from its link, https://greatzodiacrace.com/?lang=zh-Hans, and then stays available on that device. When a fluent reader has approved it, take it out of `DRAFT`.
-- Mandarin so far: menus, home, both panels, choosing an animal, race messages, stage cards, results, Story mode, the 13 animal pages, the 6 places, the birthday finder and China's New Year customs. Still English: the other seven tellings, the New Year games, the privacy and sources pages, and the picture on the invitation card.
+- Mandarin so far: menus, home, both panels, choosing an animal, race messages, stage cards, results, Story mode, the 13 animal pages, the 6 places, the birthday finder and China's New Year customs. The New Year games and quiz cards are in Mandarin too. Still English: the other seven tellings, the classroom, privacy and sources pages, and the picture on the invitation card.
 - The narrator reads Mandarin with a voice stored on the device, if there is one. Hong Kong voices are skipped, because they speak Cantonese. Recordings go under `zh-Hans/`, for example `zh-Hans/rat-end`.
 - The characters are Chiron GoRound, drawn for Traditional Chinese, so a few Simplified characters may look slightly different from mainland print. The commas and full stops come from Noto Sans SC.
 
