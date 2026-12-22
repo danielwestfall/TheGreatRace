@@ -121,20 +121,21 @@ const MINI = (() => {
       data.seen = data.seen || {}; const c0 = cur; if (!data.seen[id]) setTimeout(() => cur === c0 && coach(c0, tut, id), 50); // not if another game has been opened since
     }
   }
-  function stop() { endCoach(); if (cur && cur.stop) cur.stop(); cur = null; }
+  function stop() { endCoach(false, true); if (cur && cur.stop) cur.stop(); cur = null; }
   const FN = {}, TUT = {};
   function add(meta, fn, tut) { if (!byId(meta.id)) GAMES.push(meta); FN[meta.id] = fn; if (tut) TUT[meta.id] = tut; }
 
   // ---- the coach: a guided practice that walks through a game step by step.
   // Each step: { t: title, b: html, hl: selector to highlight, enter(ctl), until(ctl) -> true when the player has done it }
   let CO = null;
-  function endCoach(done) {
+  function endCoach(done, leaving) {
     if (!CO) return; clearInterval(CO.iv); document.removeEventListener('keydown', CO.esc);
     document.querySelectorAll('.coach-hl').forEach(e => e.classList.remove('coach-hl')); CO.el.remove();
     const c = CO; CO = null; if (c.ctl && c.ctl.endPractice) c.ctl.endPractice(done);
+    if (!leaving) A11Y.land(...(done ? ['#mg [data-start]', '#lgo', '#sgo', '#ygo', '.sp-c[data-i]', '.mg-body button'] : []), '#mg-how');
   }
   function coach(ctl, steps, id) {
-    endCoach(); data.seen = data.seen || {}; data.seen[id] = 1; keep();
+    endCoach(false, true); data.seen = data.seen || {}; data.seen[id] = 1; keep();
     const el = document.createElement('div'); el.className = 'coach'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'How to play');
     (ctl.slot || ctl.root).prepend(el);
     CO = { el, ctl, i: 0, ok: false, iv: 0, esc: e => { if (e.key === 'Escape') endCoach(); } };
@@ -145,7 +146,7 @@ const MINI = (() => {
       if (st.enter) st.enter(ctl);
       draw(); const h = st.hl && ctl.root.querySelector(st.hl); if (h) { h.classList.add('coach-hl'); }
       el.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' });
-      if (!st.until) el.querySelector('.co-next').focus(); else { const f = st.focus && ctl.root.querySelector(st.focus); f && f.focus({ preventScroll: true }); }
+      if (!st.until) el.querySelector('.co-next').focus(); else { const f = st.focus && ctl.root.querySelector(st.focus); f && f.focus({ preventScroll: true }); A11Y.land(el.querySelector('h3')); }
     };
     const draw = () => {
       const st = steps[CO.i], last = CO.i === steps.length - 1, wait = st.until && !CO.ok;
@@ -296,7 +297,7 @@ const MINI = (() => {
       svg.querySelectorAll('.yut-dest').forEach(c => c.onclick = () => choose(opts[+c.dataset.o]));
       $('.yut-sticks').innerHTML = S.sticks.map((f, i) => '<i class="' + (f ? 'flat' : 'round') + '">' + (f && i === 0 ? '\u2715' : '') + '</i>').join('');
       $('.yut-turn').innerHTML = S.over ? '<b>Game over</b>' : '<b class="pc' + S.turn + '">' + esc(sideName(S.turn)) + '</b> ' + (S.phase === 'throw' ? (S.turn === 0 || S.mode === 'two' ? '\u2014 throw the sticks' : 'is throwing\u2026') : '\u2014 ' + (human() ? 'choose a move' : 'is moving\u2026'));
-      $('#ythrow').disabled = !human() || S.phase !== 'throw';
+      { const t = $('#ythrow'); if (document.activeElement === t) S.kept = true; t.disabled = !human() || S.phase !== 'throw'; if (S.kept && !t.disabled) { S.kept = false; A11Y.land(t); } } // your turn again: the focus comes back
       $('.yut-q').innerHTML = S.q.length ? '<p class="small">Throws to use' + (S.q.length > 1 ? ' (pick one)' : '') + ':</p><div class="row">' + S.q.map((v, k) => { const [nm, ko, a, en] = TH[v]; return '<button class="yut-chip" data-k="' + k + '" aria-pressed="' + (k === S.sel) + '"' + (human() ? '' : ' disabled') + '><img alt="" src="' + pic(a) + '"><b>' + nm + '</b> <span lang="ko">' + ko + '</span> <span class="small">' + en + ' \u00b7 ' + (v > 0 ? v : '\u22121') + '</span></button>'; }).join('') + '</div>' : '';
       root.querySelectorAll('.yut-chip').forEach(b => b.onclick = () => { S.sel = +b.dataset.k; render(); });
       $('.yut-opts').innerHTML = human() && opts.length ? '<div class="row">' + opts.map((o, k) => '<button class="btn ghost small-btn" data-o="' + k + '">' + (o.from === null ? 'New piece' : (o.n > 1 ? o.n + ' pieces' : 'Piece') + ' on ' + where(o.from)) + ' \u2192 ' + where(o.to) + (o.r.sc ? ' (shortcut)' : '') + '</button>').join('') + '</div>' : '';
@@ -327,7 +328,7 @@ const MINI = (() => {
       '<label>Players <select id="sn"><option value="2">You and 1 more</option><option value="3">You and 2 more</option><option value="4">You and 3 more</option></select></label>' +
       '<label class="chk"><input type="checkbox" id="sreal"> Real bones (real odds)</label><button class="btn" id="sgo">Start</button></div>' +
       '<div class="sh-bones" aria-hidden="true"></div><p class="sh-faces" aria-live="polite"></p><canvas class="sh-track" width="900" height="260" role="img" aria-label="The race track"></canvas><div class="sh-scores"></div>' +
-      '<p class="row"><button class="btn" id="stoss" disabled>Toss the shagai</button> <span class="small">(Space)</span></p><p class="small sh-log" aria-live="polite"></p><p class="small sh-tally"></p>';
+      '<p class="row"><button class="btn" id="stoss" aria-disabled="true">Toss the shagai</button> <span class="small">(Space)</span></p><p class="small sh-log" aria-live="polite"></p><p class="small sh-tally"></p>';
     const $ = s => root.querySelector(s), cv = $('.sh-track'), c = cv.getContext('2d');
     root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.mode = b.dataset.g; root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); cv.hidden = S.mode !== 'race'; render(); });
     $('#sgo').onclick = () => { clearTimeout(timer); S.practice = false; S.script = []; S.n = +$('#sn').value; S.real = $('#sreal').checked; S.pl = [...Array(S.n)].map((_, i) => ({ name: NM[i], col: COL[i], pos: 0, score: 0 })); S.turn = 0; S.over = false; S.log = 'Your turn: toss the shagai.'; render(); $('#stoss').focus(); };
@@ -382,7 +383,7 @@ const MINI = (() => {
       const box = $('.sh-bones'); box.innerHTML = '';
       S.faces.forEach(k => { const d = document.createElement('div'); d.className = 'sh-bone' + (k === 'horse' && S.mode === 'race' ? ' hi' : ''); d.appendChild(bone(k)); const im = new Image(); im.alt = ''; im.src = pic(k); d.appendChild(im); d.insertAdjacentHTML('beforeend', '<b>' + F[k][0] + '</b><span lang="mn">' + F[k][1] + '</span>'); box.appendChild(d); });
       say($('.sh-faces'), 'The shagai landed: ' + S.faces.map(k => F[k][0].toLowerCase()).join(', ') + '.');
-      $('#stoss').disabled = S.over || S.turn !== 0;
+      $('#stoss').setAttribute('aria-disabled', S.over || S.turn !== 0); // not disabled, which would throw the focus off it while the others toss
       $('.sh-scores').innerHTML = S.pl.length ? '<p>' + S.pl.map((p, i) => '<b class="pc' + i + '">' + p.name + '</b>: ' + (S.mode === 'race' ? (p.pos >= 2 * LEN ? 'home' : p.pos < LEN ? p.pos + ' of ' + LEN + ' out' : (p.pos - LEN) + ' of ' + LEN + ' back') : p.score + ' points') + (i === S.turn && !S.over ? ' \u25c0' : '')).join(' \u00b7 ') + '</p>' : '<p class="small">Choose a game and press Start.</p>';
       say($('.sh-log'), S.log);
       const t = FK.reduce((a, k) => a + S.tally[k], 0);
@@ -494,22 +495,23 @@ const MINI = (() => {
       foot.innerHTML = aboutHTML(g, d.src);
       const n = d.steps.length; let pool = shuffle(d.steps.map((s, i) => i)); if (pool.every((v, i) => v === i)) pool.reverse();
       let placed = [], locked = new Set(), checks = 0;
-      const w = $('.kit-work');
+      const w = $('.kit-work'); w.innerHTML = '<div class="kit-card"><div class="kit-in"></div><p class="kit-msg" role="status"></p></div>'; // the message box stays while the card above it is drawn again
+      const out = (sel) => { w.innerHTML = ''; A11Y.land(sel); };
       function draw(msg) {
-        w.innerHTML = '<div class="kit-card"><h3>' + esc(d.name) + ' <span>' + esc(d.local) + '</span></h3><p class="small">' + esc(d.where) + '</p><p>Tap the steps in the order you would do them.</p>' +
+        w.querySelector('.kit-in').innerHTML = '<h3>' + esc(d.name) + ' <span>' + esc(d.local) + '</span></h3><p class="small">' + esc(d.where) + '</p><p>Tap the steps in the order you would do them.</p>' +
           '<ol class="kit-slots">' + [...Array(n)].map((_, i) => { const s = placed[i]; return '<li>' + (s === undefined ? '<span class="kit-empty">Step ' + (i + 1) + '</span>' : '<button class="kit-step' + (locked.has(i) ? ' ok' : '') + '" data-back="' + i + '"' + (locked.has(i) ? ' disabled' : '') + '><b>' + esc(d.steps[s][0]) + '</b>' + (locked.has(i) ? '<span class="small">' + esc(d.steps[s][1]) + '</span>' : '') + '</button>') + '</li>'; }).join('') + '</ol>' +
           '<div class="kit-pool">' + pool.map(s => '<button class="kit-step" data-s="' + s + '"><b>' + esc(d.steps[s][0]) + '</b></button>').join('') + '</div>' +
-          '<p class="row">' + (placed.length === n && locked.size < n ? '<button class="btn" id="kcheck">Check my order</button>' : '') + '<button class="btn ghost" id="kback">Choose another dish</button></p><p class="kit-msg" aria-live="polite">' + (msg || '') + '</p></div>';
+          '<p class="row">' + (placed.length === n && locked.size < n ? '<button class="btn" id="kcheck">Check my order</button>' : '') + '<button class="btn ghost" id="kback">Choose another dish</button></p>'; w.querySelector('.kit-msg').textContent = msg || '';
         w.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = +b.dataset.s; pool = pool.filter(x => x !== s); placed.push(s); hit('click'); draw(); const f = w.querySelector('[data-s]') || w.querySelector('#kcheck'); f && f.focus(); });
         w.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { const i = +b.dataset.back; pool = pool.concat(placed.splice(i)); draw(); const f = w.querySelector('[data-s]'); f && f.focus(); });
         const ck = w.querySelector('#kcheck'); if (ck) ck.onclick = check;
-        w.querySelector('#kback').onclick = () => { w.innerHTML = ''; foot.innerHTML = aboutHTML(g); $('.kit-dishes').scrollIntoView({ block: 'nearest' }); };
+        w.querySelector('#kback').onclick = () => { out('.kit-d[data-d="' + d.id + '"]'); foot.innerHTML = aboutHTML(g); $('.kit-dishes').scrollIntoView({ block: 'nearest' }); };
       }
       function check() {
         checks++; let i = 0; while (i < n && placed[i] === i) i++;
         if (i === n) return cook();
         pool = shuffle(pool.concat(placed.slice(i))); placed = placed.slice(0, i); locked = new Set([...Array(i).keys()]);
-        hit('low'); draw(i ? 'The first ' + (i > 1 ? i + ' steps are' : 'step is') + ' right. The rest are back in the pile: try again.' : 'The first step is not right yet. The steps are back in the pile: try again.');
+        hit('low'); draw(i ? 'The first ' + (i > 1 ? i + ' steps are' : 'step is') + ' right. The rest are back in the pile: try again.' : 'The first step is not right yet. The steps are back in the pile: try again.'); A11Y.land('.kit-pool [data-s]');
       }
       function cook() {
         hit('chime'); data.kitchen = data.kitchen || {}; const first = !data.kitchen[d.id]; data.kitchen[d.id] = Math.min(data.kitchen[d.id] || 99, checks); keep();
@@ -517,7 +519,7 @@ const MINI = (() => {
         const cv = w.querySelector('canvas'), cc = cv.getContext('2d'); let t0 = performance.now(), raf = 0;
         const loop = now => { const t = (now - t0) / 1000; cc.clearRect(0, 0, 360, 220); dish(cc, d.id, 360, 220, 1, t); if (!RM() && t < 6 && document.body.contains(cv)) raf = requestAnimationFrame(loop); };
         raf = requestAnimationFrame(loop);
-        w.querySelector('#kback2').onclick = () => { cancelAnimationFrame(raf); w.innerHTML = ''; kitchen(root, g, foot); };
+        w.querySelector('#kback2').onclick = () => { cancelAnimationFrame(raf); w.innerHTML = ''; kitchen(root, g, foot); A11Y.land('.kit-d[data-d="' + d.id + '"]'); };
         w.querySelector('h3').setAttribute('tabindex', '-1'); w.querySelector('h3').focus();
       }
       draw(); w.scrollIntoView({ block: 'nearest' }); const f = w.querySelector('[data-s]'); f && f.focus();
