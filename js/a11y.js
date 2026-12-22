@@ -37,7 +37,8 @@ const A11Y = (() => {
   const stamp = el => { if (!el.lang) { const l = langOf(el.textContent, root.dataset.telling || ''); if (l) el.lang = l; } };
 
   // Languages. A language is offered only when all of its words are in place; the rest are listed as on the way.
-  const READY = [['en', 'English']], COMING = [['zh-Hans', '简体中文'], ['yue-Hant', '廣東話'], ['nan-Hant', '福建話'], ['nan-Hant-TW', '臺語'], ['ms', 'Bahasa Melayu'], ['ta', 'தமிழ்'], ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['ko', '한국어'], ['ja', '日本語'], ['kk', 'Қазақша'], ['mn', 'Монгол'], ['bo', 'བོད་སྐད།']];
+  // A language that is still being checked (DRAFT in js/i18n.js) opens only from its link, for example ?lang=zh-Hans.
+  const READY = L10N.names().map(id => [id, L10N.NAMES[id]]), COMING = [['zh-Hans', '简体中文'], ['yue-Hant', '廣東話'], ['nan-Hant', '福建話'], ['nan-Hant-TW', '臺語'], ['ms', 'Bahasa Melayu'], ['ta', 'தமிழ்'], ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['ko', '한국어'], ['ja', '日本語'], ['kk', 'Қазақша'], ['mn', 'Монгол'], ['bo', 'བོད་སྐད།']].filter(([id]) => !READY.some(r => r[0] === id));
 
   const $ = s => document.querySelector(s);
   const check = (k, label, note) => '<label class="a-check"><input type="checkbox" data-k="' + k + '"><span><b>' + label + '</b>' + (note ? '<span class="small">' + note + '</span>' : '') + '</span></label>';
@@ -48,8 +49,18 @@ const A11Y = (() => {
     '<fieldset><legend>Race help</legend>' + pick('speed', 'Speed of races and timed games', [[100, 'Normal'], [85, 'A little slower'], [70, 'Slower'], [50, 'Half speed']]) + check('gentle', 'Nothing slows me down', 'Rocks, puddles and whirlpools have no effect, and the wind carries you over every gap.') + check('autoPower', 'Use my powers for me', 'Then you only need one button: jump.') + check('autoJump', 'Jump for me', 'With both of these on, the race plays with no buttons at all.') + '</fieldset>' +
     '<fieldset><legend>Sound and speech</legend>' + slide('music', 'Music') + slide('fx', 'Sound effects') + '<label class="a-check"><input type="checkbox" id="a-nar"><span><b>Narrator reads the story aloud</b></span></label>' + pick('nspeed', 'Narrator speed', [[100, 'Normal'], [80, 'Slower'], [60, 'Slowest']]) + check('captions', 'Captions for sounds') + check('cue', 'High note when it is time to jump', 'Plays just before each rock, puddle, whirlpool and gap.') + check('places', 'Tell me my place during the race', 'For screen readers: says when your place changes.') + '</fieldset>' +
     '<p class="row a-end"><button class="btn" type="button" data-close>Done</button> <button class="btn ghost" type="button" id="a-reset">Reset these settings</button></p><p class="sr" role="status" id="a-said"></p>';
-  const LANGP = '<h2 id="l-h" tabindex="-1">Language</h2><fieldset><legend>Read the site in</legend>' + READY.map(([id, n], i) => '<label class="a-check"><input type="radio" name="lang" value="' + id + '"' + (i ? '' : ' checked') + '><span lang="' + id + '"><b>' + n + '</b></span></label>').join('') + '</fieldset>' +
-    '<h3>On the way</h3><p class="langs">' + COMING.map(([id, n]) => '<span lang="' + id + '">' + n + '</span>').join('') + '</p><p>Each language opens here once a fluent reader has checked it. If you read one of these and would like to help, <a href="mailto:hello@greatzodiacrace.com?subject=' + encodeURIComponent('The Great Race: help with a language') + '">write to us</a>.</p><p class="row a-end"><button class="btn" type="button" data-close>Done</button></p>';
+  const LANGP = '<h2 id="l-h" tabindex="-1">Language</h2><fieldset><legend>Read the site in</legend>' + READY.map(([id, n], i) => '<label class="a-check"><input type="radio" name="lang" value="' + id + '"' + (id === L10N.text ? ' checked' : '') + '><span lang="' + id + '"><b>' + n + '</b>' + (L10N.DRAFT.includes(id) ? '<span class="small">试用版</span>' : '') + '</span></label>').join('') + '</fieldset>' +
+    (READY.length > 1 ? '<fieldset><legend>Two languages at once</legend><label class="a-row"><b>Second language, written underneath</b><select id="l-second"><option value="">None</option>' + READY.map(([id, n]) => '<option value="' + id + '" lang="' + id + '">' + n + '</option>').join('') + '</select></label><p class="small">In stories, stage cards and page text. The race itself shows one language, as there is no time to read two.</p>' +
+    '<label class="a-row"><b>Narrator speaks</b><select id="l-voice"><option value="">Same as the page</option>' + READY.map(([id, n]) => '<option value="' + id + '" lang="' + id + '">' + n + '</option>').join('') + '</select></label><p class="small" id="l-novoice" role="status"></p></fieldset><p class="small">The page starts again to change language, so finish your race first.</p>' : '') +
+    '<h3>On the way</h3><p class="langs">' + COMING.map(([id, n]) => '<span lang="' + id + '">' + n + '</span>').join('') + '</p><p>Each language opens here once a fluent reader has checked it. If you read one of these and would like to help, <a href="mailto:hello@greatzodiacrace.com?subject=' + encodeURIComponent('The Great Race: help with a language') + '">write to us</a>.</p><p class="row a-end"><button class="btn" type="button" data-close id="l-done">Done</button></p>';
+  function langPanel() {
+    const n = $('#lang-btn'), nm = L10N.NAMES[L10N.text]; n.querySelector('span').textContent = nm; n.setAttribute('aria-label', 'Language: ' + nm);
+    if (L10N.draft) { const p = document.createElement('p'); p.className = 'draft'; p.innerHTML = 'This translation is still being checked, and some pages are in English. Spotted a mistake? <a href="mailto:hello@greatzodiacrace.com?subject=' + encodeURIComponent('The Great Race: 翻译') + '">Tell us</a>.'; $('main').before(p); }
+    const s = $('#l-second'), v = $('#l-voice'), pick = () => $('#dlg-lang input[name=lang]:checked').value; if (!s) { return; } s.value = L10N.second; v.value = L10N.voice;
+    const look = () => { const t = pick(), l = v.value || t; s.querySelectorAll('option').forEach(o => { o.disabled = o.value === t; }); if (s.value === t) s.value = ''; $('#l-novoice').textContent = NARRATE.available && !NARRATE.has(l) ? 'This device has no voice for that language, so the narrator will be silent. The words are still on the screen.' : ''; };
+    $('#dlg-lang').addEventListener('change', look); $('[data-panel="dlg-lang"]').addEventListener('click', look);
+    $('#l-done').addEventListener('click', () => { if (pick() !== L10N.text || s.value !== L10N.second || v.value !== L10N.voice) L10N.put({ text: pick(), second: s.value, voice: v.value }); });
+  }
 
   function fill() {
     document.querySelectorAll('#dlg-a11y [data-k]').forEach(e => { const v = e.dataset.k === 'motion' ? calm() : set[e.dataset.k]; if (e.type === 'checkbox') e.checked = v; else e.value = v; });
@@ -73,7 +84,7 @@ const A11Y = (() => {
     $('#a-reset').addEventListener('click', () => { set = clean(); try { localStorage.removeItem('gr-a11y'); } catch (e) {} const t = $('#theme'); t.value = ''; t.dispatchEvent(new Event('change')); apply(); fill(); $('#a-said').textContent = 'Settings are back to normal.'; });
     const hd = $('header.top'), bar = $('.bar'), size = () => { const r = (root.dataset.bar === 'slim' ? bar : hd).getBoundingClientRect(); root.style.setProperty('--bar', Math.round(r.height) + 'px'); }; new ResizeObserver(size).observe(hd); new ResizeObserver(size).observe(bar); subs.push(size);
     new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('.han,.nat')) stamp(n); n.querySelectorAll('.han,.nat').forEach(stamp); } }).observe(document.body, { childList: true, subtree: true }); document.querySelectorAll('.han,.nat').forEach(stamp);
-    apply();
+    langPanel(); apply();
   }
   apply();
   return { get: k => set[k], put, on: f => { subs.push(f); f(set); }, calm, speed, clock, heard, start, langOf, get open() { return !!open; } };

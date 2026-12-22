@@ -143,7 +143,7 @@
     window.scrollTo(0, 0);
     $$('nav a').forEach(a => a.classList.contains('on') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     // Tell screen readers about the new page: its title, and focus on its heading (not on the first load).
-    const h1 = el && el.querySelector('h1'), name = v === 'home' || !h1 ? '' : h1.textContent.trim();
+    const h1 = el && el.querySelector('h1'), name = v === 'home' || !h1 ? '' : L10N.read(h1);
     document.title = (name ? name + ' · ' : '') + 'The Great Race' + (name ? '' : ': the zodiac animals\u2019 New Year story');
     if (show.shown && show.shown !== routeOf() && h1 && $('#ov').hidden) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
     show.shown = routeOf() || 'home';
@@ -328,7 +328,7 @@
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
     for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); try { history.replaceState(null, '', location.pathname + '#home'); } catch (e2) {} location.reload(); });
   // ---- back up and restore progress (everything is kept in this browser; there is no account)
-  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme', 'gr-mini', 'gr-muted', 'gr-narrate', 'gr-a11y'];
+  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme', 'gr-mini', 'gr-muted', 'gr-narrate', 'gr-a11y', 'gr-lang'];
   document.addEventListener('click', e => {
     if (e.target.id === 'bk-save') { const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const k of BK) { const v = localStorage.getItem(k); if (v != null) o.data[k] = v; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'great-race-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
@@ -840,7 +840,7 @@
   // The pop-up window behaves as a dialog: focus moves into it, Tab stays inside it, and focus returns when it closes.
   { const ov = $('#ov'); let back = null;
     new MutationObserver(() => {
-      if (!ov.hidden) { if (!ov.contains(document.activeElement)) back = document.activeElement; const h = ov.querySelector('h2'); ov.setAttribute('aria-label', h ? h.textContent : 'Game window');
+      if (!ov.hidden) { if (!ov.contains(document.activeElement)) back = document.activeElement; const h = ov.querySelector('h2'); ov.setAttribute('aria-label', h ? L10N.read(h) : 'Game window');
         setTimeout(() => { const f = ov.querySelector('#go, #cont, #again, [data-i], button:not([disabled]), a[href]'); if (f && !ov.contains(document.activeElement)) f.focus({ preventScroll: true }); }, 30); }
       else if (back && document.contains(back) && !(GAME.state && !GAME.state.done && !$('#stage').hidden)) { try { back.focus({ preventScroll: true }); } catch (e) {} back = null; }
     }).observe(ov, { attributes: true, attributeFilter: ['hidden'], childList: true });
@@ -863,4 +863,5 @@
   const boot = d => { if (d && ['easy', 'normal', 'legend'].includes(d.mode)) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };
   window.claude?.hot?.snapshot(() => ({ mode, pick }));
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+  L10N.start(); // last: from here on, new words are translated as they appear
 }

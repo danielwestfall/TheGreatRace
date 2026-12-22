@@ -5,11 +5,13 @@ const NARRATE = (() => {
   let on = true, voice = null, cur = null, turn = 0;
   try { on = localStorage.getItem('gr-narrate') !== '0'; } catch (e) {}
   const ss = window.speechSynthesis;
-  function pickVoice() {
+  const LANG = L10N.speak; // the narrator's language
+  function pickVoice(lang = LANG) {
     voice = null; if (!ss) return; const vs = ss.getVoices().filter(v => v.localService && !/online/i.test(v.name)), by = f => vs.find(f);
+    if (lang === 'zh-Hans') { voice = by(v => /^zh[-_](Hans[-_])?SG/i.test(v.lang)) || by(v => /^(zh|cmn)[-_](Hans[-_])?CN/i.test(v.lang)) || by(v => /^(zh|cmn)[-_](Hant[-_])?TW/i.test(v.lang)) || by(v => /^(zh|cmn)$/i.test(v.lang)) || null; return; } // Hong Kong voices speak Cantonese, so they are left out
     voice = by(v => /en[-_]SG/i.test(v.lang)) || by(v => /singapore/i.test(v.name)) || by(v => /en[-_](MY|IN|GB)/i.test(v.lang)) || by(v => /^en/i.test(v.lang)) || null;
   }
-  if (ss) { pickVoice(); ss.addEventListener?.('voiceschanged', pickVoice); }
+  if (ss) { pickVoice(); ss.addEventListener?.('voiceschanged', () => pickVoice()); }
   function stop() { turn++; if (cur) { cur.pause(); cur = null; } if (ss) ss.cancel(); }
   async function tts(text, done) {
     const mine = turn;
@@ -20,13 +22,15 @@ const NARRATE = (() => {
     u.voice = voice; u.lang = voice.lang; u.rate = .92 * A11Y.get('nspeed') / 100; u.pitch = 1.05; ss.speak(u);
   }
   // Lines that name the Goat, Sheep or Ram are recorded once for each: rat-end-goat, rat-end-sheep, rat-end-ram.
-  const file = key => ASSETS.narration(key + '-' + YANG.form) || ASSETS.narration(key);
+  // Recordings in another language have its code in front: zh-Hans/rat-end.
+  const file = key => LANG === 'en' ? ASSETS.narration(key + '-' + YANG.form) || ASSETS.narration(key) : ASSETS.narration(LANG + '/' + key);
   // parts: one or more { key, text }, read one after another. Recordings are used only when every part has one, so
   // the voice never changes halfway. done (optional) is called at the end, or straight away if nothing is read.
   function say(parts, done) {
     stop(); if (!on) { done && done(); return; }
+    if (LANG !== 'en') { parts = parts.map(p => ({ key: p.key, text: L10N.into(LANG, p.text) })); if (parts.some(p => p.text == null)) { done && done(); return; } } // no words in this language yet: stay quiet, never read English with a Chinese voice
     const mine = turn, rec = parts.map(p => file(p.key));
-    const speak = i => tts(parts.slice(i).map(p => p.text).join(' '), done);
+    const speak = i => tts(parts.slice(i).map(p => p.text).join(LANG === 'en' ? ' ' : ''), done);
     if (rec.some(r => !r)) { speak(0); return; }
     const ext = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? '.ogg' : '.mp3';
     const next = i => {
@@ -37,5 +41,5 @@ const NARRATE = (() => {
     next(0);
   }
   function set(v) { on = v; try { localStorage.setItem('gr-narrate', v ? '1' : '0'); } catch (e) {} if (!v) stop(); }
-  return { say, stop, set, get on() { return on; }, get voiceName() { return voice ? voice.name + ' (' + voice.lang + ')' : ''; }, get available() { return !!ss; } };
+  return { say, stop, set, get on() { return on; }, get voiceName() { return voice ? voice.name + ' (' + voice.lang + ')' : ''; }, has(lang) { pickVoice(lang); const v = !!voice; pickVoice(); return v; }, get available() { return !!ss; } };
 })();

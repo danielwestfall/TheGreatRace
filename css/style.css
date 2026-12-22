@@ -556,3 +556,10 @@ button.sp-c{cursor:pointer}button.sp-c:hover,button.sp-c:focus-visible{border-co
 :root[data-bar=slim] :is(.lion-pads,.ar-pads){grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(96px*var(--ts))),1fr))!important}
 :is(.cz,.sp-c,.card,.ch,.lion-pad,.ar-pad,.ctl,.btn,.nat,.wlab){overflow-wrap:anywhere}
 p > a[href$="#games"]:first-child,.crumb a{display:inline-flex;align-items:center;min-height:44px}
+
+/* ---- languages (js/i18n.js) */
+html[data-lwait] body{visibility:hidden}
+.l2{display:block;font-size:.84em;line-height:1.4;font-weight:400;margin-top:.15em}
+h1 .l2,h2 .l2{font-size:.55em;font-family:Nunito,sans-serif;font-weight:600}h3 .l2{font-size:.78em;font-family:Nunito,sans-serif}
+:lang(zh-Hans) .lead,:lang(zh-Hans) p{line-height:1.75}
+.draft{background:#fff3c4;color:#3a2a22;text-align:center;font-size:calc(15px*var(--ts));padding:8px 16px;margin:0}html .draft a{color:#8a0f22 !important;font-weight:700}

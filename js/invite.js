@@ -10,16 +10,13 @@ const INVITE = (() => {
   DONATE.line = () => /^https:\/\//.test(DONATE.url) ? 'Grown-ups: if you enjoy this site, you can <a href="' + DONATE.url + '" target="_blank" rel="noopener noreferrer">donate a red envelope on ' + DONATE.where + '</a>. It is real money, always optional, and unlocks nothing.' : '';
   const W = 1200, H = 630;
   function wrapText(c, text, x, y, maxW, lh, maxLines) {
-    const words = String(text).split(/\s+/); let line = '', n = 0;
-    for (let i = 0; i < words.length; i++) {
-      const t = line ? line + ' ' + words[i] : words[i];
-      if (c.measureText(t).width > maxW && line) { c.fillText(line, x, y + n * lh); n++; line = words[i]; if (n >= maxLines - 1) { const rest = words.slice(i).join(' '); let r = rest; while (c.measureText(r + '\u2026').width > maxW && r.length) r = r.slice(0, -1); c.fillText(r + (r === rest ? '' : '\u2026'), x, y + n * lh); return; } }
-      else line = t;
-    }
-    if (line) c.fillText(line, x, y + n * lh);
+    const lines = L10N.wrap(c, String(text), maxW); // breaks Chinese as well as English
+    if (lines.length > maxLines) { let r = lines[maxLines - 1]; while (c.measureText(r + '\u2026').width > maxW && r.length) r = r.slice(0, -1); lines.length = maxLines; lines[maxLines - 1] = r + '\u2026'; }
+    lines.forEach((l, i) => c.fillText(l, x, y + i * lh));
   }
   // Draw the card. o: { animals: [ids], to, from, msg, title }
-  function draw(c, o) {
+  const draw = (c, o) => L10N.plain(() => paint(c, o)); // the card keeps the sender's own words, and is in English for now
+  function paint(c, o) {
     const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#c8122e'); g.addColorStop(.55, '#a40c24'); g.addColorStop(1, '#7a081a');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     // gold border and corner fretwork

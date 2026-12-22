@@ -22,21 +22,21 @@ GF = 'https://raw.githubusercontent.com/google/fonts/main/ofl/'
 FONTS = {
     'fredoka': 'fredoka/Fredoka%5Bwdth,wght%5D.ttf', 'atkinson': 'atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext%5Bwght%5D.ttf',
     'mitr300': 'mitr/Mitr-Light.ttf', 'mitr400': 'mitr/Mitr-Regular.ttf', 'mitr500': 'mitr/Mitr-Medium.ttf', 'mitr600': 'mitr/Mitr-SemiBold.ttf',
-    'jua': 'jua/Jua-Regular.ttf', 'chiron': 'chirongoroundtc/ChironGoRoundTC%5Bwght%5D.ttf', 'yuji': 'yujisyuku/YujiSyuku-Regular.ttf',
+    'jua': 'jua/Jua-Regular.ttf', 'chiron': 'chirongoroundtc/ChironGoRoundTC%5Bwght%5D.ttf', 'sc': 'notosanssc/NotoSansSC%5Bwght%5D.ttf', 'yuji': 'yujisyuku/YujiSyuku-Regular.ttf',
     'tibetan': 'notoseriftibetan/NotoSerifTibetan%5Bwght%5D.ttf', 'baloo': 'baloo2/Baloo2%5Bwght%5D.ttf', 'thambi': 'baloothambi2/BalooThambi2%5Bwght%5D.ttf'}
 def src(k):
     p = SRC + '/' + k + '.ttf'
     if not os.path.exists(p): print('downloading', k); urllib.request.urlretrieve(GF + FONTS[k], p)
     return p
 
-text = ''
-for f in glob.glob(ROOT + '/js/*.js') + [ROOT + '/index.html']:
-    text += re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m[1], 16)), open(f, encoding='utf8').read())
+def read(files): return ''.join(re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m[1], 16)), open(f, encoding='utf8').read()) for f in files)
+text = read(glob.glob(ROOT + '/js/*.js') + [ROOT + '/index.html']); langs = read(glob.glob(ROOT + '/js/lang/*.js')) # the translations' extra characters go in a file of their own, fetched only when one is on
 used = {c for c in text if ord(c) > 0x7e and not 0xD800 <= ord(c) < 0xE000}
 kind = lambda c: unicodedata.name(c, '?').split()[0]
 han = {ord(c) for c in used if kind(c) in ('CJK', 'HIRAGANA', 'KATAKANA', 'KATAKANA-HIRAGANA', 'IDEOGRAPHIC', 'FULLWIDTH')} | set(range(0x3041, 0x3097)) | set(range(0x30A1, 0x30FD))
 hangul = {ord(c) for c in used if kind(c) == 'HANGUL'}
 tib = {ord(c) for c in used if kind(c) == 'TIBETAN'} | {0x0F0B, 0x0F0D}
+SCP = {0x3001, 0x3002, 0xFF0C, 0xFF01, 0xFF1A, 0xFF1B, 0xFF1F, 0xFF08, 0xFF09} # Chiron centres these, as Hong Kong and Taiwan do; Simplified Chinese and Japanese set them at the lower left
 THAI = set(range(0x0E01, 0x0E3B)) | set(range(0x0E3F, 0x0E5C)); DEVA = set(range(0x0900, 0x0980)); TAMIL = set(range(0x0B80, 0x0C00))
 CYR = set(range(0x0400, 0x0530)); LATIN = set(range(0x20, 0x7F)) | set(range(0xA0, 0x250)) | set(range(0x1E00, 0x1F00))
 MARKS = {0x300, 0x301, 0x302, 0x303, 0x304, 0x306, 0x308, 0x309, 0x30C, 0x31B, 0x323, 0x329}; PUNCT = set(range(0x2010, 0x2028)) | set(range(0x2030, 0x203B)) | {0x2044, 0x20AB, 0x20AC, 0x2122, 0x2190, 0x2191, 0x2192, 0x2193, 0x2212, 0x2215}
@@ -72,7 +72,7 @@ fredoka()
 for w, m in ((300, 'light'), (400, 'regular'), (500, 'medium'), (600, 'semibold')):
     build('mitr-thai-' + m, 'mitr%d' % w, THAI)
     if w > 300: build('mitr-latin-' + m, 'mitr%d' % w, lend)
-hanC = build('chiron-han', 'chiron', han, {'wght': (400, 700)}, ['locl', 'ccmp']); cyrC = build('chiron-cyrillic', 'chiron', CYR, {'wght': (400, 700)}, ['locl', 'ccmp'])
+han -= SCP; hanC = build('chiron-han', 'chiron', han, {'wght': (400, 700)}, ['locl', 'ccmp']); hanL = build('chiron-han-lang', 'chiron', {ord(c) for c in set(langs) if kind(c) in ('CJK', 'IDEOGRAPHIC', 'FULLWIDTH')} - han - SCP, {'wght': (400, 700)}, ['locl', 'ccmp']); scP = build('sc-punct', 'sc', SCP, {'wght': (400, 700)}, []); cyrC = build('chiron-cyrillic', 'chiron', CYR, {'wght': (400, 700)}, ['locl', 'ccmp'])
 hangC = build('jua-korean', 'jua', hangul); hangN = build('chiron-korean', 'chiron', hangul, {'wght': (400, 700)}, ['locl', 'ccmp'])
 tibC = build('noto-tibetan', 'tibetan', tib, {'wght': (400, 700)}); devC = build('baloo-devanagari', 'baloo', {ord(c) for c in used if kind(c) == 'DEVANAGARI'}, {'wght': (400, 700)})
 tamC = build('baloo-tamil', 'thambi', {ord(c) for c in used if kind(c) == 'TAMIL'}, {'wght': (400, 700)}) if any(kind(c) == 'TAMIL' for c in used) else set()
@@ -82,10 +82,10 @@ if msz is None: urllib.request.urlretrieve(GF + 'mashanzheng/MaShanZheng-Regular
 brush = build('yuji-extra', 'yuji', {c for c in han if c >= 0x3400 and c not in msz}, None, ['locl'])
 
 for w, m in ((400, 'regular'), (500, 'regular'), (600, 'medium'), (700, 'semibold')):
-    F = 'Fredoka'; face_(F, w, 'fredoka-latin-var', frOwn | MARKS); face_(F, w, 'mitr-latin-' + m, lend); face_(F, w, 'mitr-thai-' + m, THAI); face_(F, w, 'chiron-han', hanC); face_(F, w, 'chiron-cyrillic', cyrC)
+    F = 'Fredoka'; face_(F, w, 'fredoka-latin-var', frOwn | MARKS); face_(F, w, 'mitr-latin-' + m, lend); face_(F, w, 'mitr-thai-' + m, THAI); face_(F, w, 'chiron-han', hanC); face_(F, w, 'chiron-han-lang', hanL); face_(F, w, 'sc-punct', scP); face_(F, w, 'chiron-cyrillic', cyrC)
     face_(F, w, 'jua-korean', hangC); face_(F, w, 'noto-tibetan', tibC); face_(F, w, 'baloo-devanagari', devC); tamC and face_(F, w, 'baloo-tamil', tamC)
 for w, m in ((400, 'light'), (600, 'medium'), (700, 'medium')):
-    N = 'Nunito'; face_(N, w, 'mitr-thai-' + m, THAI); face_(N, w, 'chiron-han', hanC); face_(N, w, 'chiron-korean', hangN); face_(N, w, 'noto-tibetan', tibC); face_(N, w, 'baloo-devanagari', devC); tamC and face_(N, w, 'baloo-tamil', tamC)
+    N = 'Nunito'; face_(N, w, 'mitr-thai-' + m, THAI); face_(N, w, 'chiron-han', hanC); face_(N, w, 'chiron-han-lang', hanL); face_(N, w, 'sc-punct', scP); face_(N, w, 'chiron-korean', hangN); face_(N, w, 'noto-tibetan', tibC); face_(N, w, 'baloo-devanagari', devC); tamC and face_(N, w, 'baloo-tamil', tamC)
 M = 'Ma Shan Zheng'; face_(M, 400, 'yuji-extra', brush); face_(M, 400, 'mitr-thai-medium', THAI); face_(M, 400, 'jua-korean', hangC); face_(M, 400, 'noto-tibetan', tibC); face_(M, 400, 'baloo-devanagari', devC)
 for w in (400, 700): face_('Atkinson', w, 'atkinson-latin-var', atkC)
 
@@ -95,5 +95,5 @@ s = re.sub(r"@font-face \{\n  font-family: 'Fredoka';.*?\n\}\n", '', s, flags=re
 s += mark + ''.join("@font-face{font-family:'%s';font-style:normal;font-display:swap;font-weight:%d;src:url(../assets/fonts/%s.woff2) format('woff2');unicode-range:%s}\n" % (fam, w, f, r) for fam, L in decl.items() for w, f, r in L)
 open(css, 'w', encoding='utf8').write(s)
 for f in glob.glob(OUT + 'fredoka-latin-*-normal.woff2'): os.remove(f)
-left = {c for c in used if c.isalpha() and kind(c) not in ('LATIN',) and ord(c) not in THAI | hanC | cyrC | hangN | tibC | devC | tamC}
+left = {c for c in used | {x for x in langs if ord(x) > 0x7e} if c.isalpha() and kind(c) not in ('LATIN',) and ord(c) not in THAI | hanC | hanL | scP | cyrC | hangN | tibC | devC | tamC}
 print('letters with no font:', left or 'none', '| Latin from Mitr:', ''.join(chr(c) for c in sorted(lend) if chr(c) in used))

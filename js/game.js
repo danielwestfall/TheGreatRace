@@ -813,7 +813,7 @@ const GAME = (() => {
     if (v > 0) { box(0); c.clip(); const fw = Math.max(5, w * Math.min(1, v)); c.fillStyle = '#ffcc3a'; c.fillRect(x, y, fw, h); if (v < 1) { c.fillStyle = '#fffaf0'; c.fillRect(x + fw, y, 2, h); } }
     c.restore();
   }
-  function wrap(txt, w) { const out = []; let line = ''; for (const word of txt.split(' ')) { const tr = line ? line + ' ' + word : word; if (c.measureText(tr).width > w && line) { out.push(line); line = word; } else line = tr; } if (line) out.push(line); return out; }
+  const wrap = (txt, w) => L10N.wrap(c, L10N.T(txt), w);
   const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 

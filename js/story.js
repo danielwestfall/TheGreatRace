@@ -400,7 +400,7 @@ const STORYMODE = (() => {
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {}, S = null;
   const N = s => s.replace(/\{N\}/g, YANG.name);
   const ease = k => k * k * (3 - 2 * k);
-  const est = txt => 2.4 + txt.split(' ').length * .37;
+  const est = txt => 2.4 + (L10N.words(L10N.T(txt)) + L10N.words(L10N.sub(txt)) * .7) * .37; // both languages need reading time
 
   function at(m, t) { // x (0..1) at scene time t from keyframes
     const k = m.k; if (!k.length) return null; if (t <= k[0][0]) return k[0][1];
@@ -517,15 +517,18 @@ const STORYMODE = (() => {
     c.beginPath(); c.moveTo(x - 5, y - 10); c.lineTo(x, y - 2); c.lineTo(x + 5, y - 10); c.fill();
     c.fillStyle = '#3a2a22'; c.textAlign = 'center'; c.fillText(txt, x, y - 18); c.textAlign = 'start';
   }
-  function wrap(txt, w) { const out = []; let line = ''; for (const word of txt.split(' ')) { const tr = line ? line + ' ' + word : word; if (c.measureText(tr).width > w && line) { out.push(line); line = word; } else line = tr; } if (line) out.push(line); return out; }
+  const wrap = (txt, w) => L10N.wrap(c, L10N.T(txt), w);
   // The words of the page, at the bottom of the picture, below the path.
   function caption(sc, k) {
     const sm = W < 640, fs = sm ? 13 : 15, lh = sm ? 16 : 19, pad = 16, cw = Math.min(W - 24, 760), cx = (W - cw) / 2;
     c.font = '600 ' + fs + 'px Nunito, sans-serif'; const lines = wrap(N(sc.text), cw - pad * 2);
-    const h = 16 + lines.length * lh, cy = 396 - h;
+    const fs2 = fs - 2, lh2 = lh - 3, f2 = '400 ' + fs2 + 'px Nunito, sans-serif', two = L10N.sub(N(sc.text)); let under = []; // the second language, if one is chosen
+    if (two) { c.font = f2; L10N.plain(() => { under = L10N.wrap(c, two, cw - pad * 2); }); c.font = '600 ' + fs + 'px Nunito, sans-serif'; }
+    const h = 16 + lines.length * lh + (under.length ? 5 + under.length * lh2 : 0), cy = 396 - h;
     c.globalAlpha = Math.min(1, S.t * 3);
     c.fillStyle = 'rgba(255,248,232,.95)'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; c.beginPath(); c.roundRect(cx, cy, cw, h, 12); c.fill(); c.stroke();
     c.fillStyle = '#3a2a22'; lines.forEach((l, i) => c.fillText(l, cx + pad, cy + 12 + fs * .8 + i * lh));
+    if (under.length) { c.font = f2; c.fillStyle = '#5a463a'; L10N.plain(() => under.forEach((l, i) => c.fillText(l, cx + pad, cy + 17 + lines.length * lh + fs2 * .8 + i * lh2))); }
     // chapter chip and page dots at the top
     c.font = '700 15px Fredoka, sans-serif'; const tw = c.measureText(sc.ch).width + 24;
     c.fillStyle = '#b3001b'; c.beginPath(); c.roundRect(14, 14, tw, 28, 14); c.fill(); c.fillStyle = '#ffe08a'; c.fillText(sc.ch, 26, 33);
