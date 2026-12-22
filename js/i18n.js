@@ -56,8 +56,9 @@ const L10N = (() => {
   const SKIP = 'script,style,textarea,code,[data-l10n=off],[data-l10n=off] *', ATTR = ['aria-label', 'title', 'placeholder', 'alt'];
   const BLOCK = /^(P|H1|H2|H3|LI|LEGEND|BLOCKQUOTE)$/, was = new WeakMap(), wasA = new WeakMap(), before = new WeakMap(); // before: a sentence's English, read before its links are translated
   // was: how each changed element looked in English, so that a language can be taken off again without loading the page
+  const nl = n => n.nodeType === 1 && n.classList.contains('nl'); // a name in its own script (js/a11y.js marks it): part of the sentence, not a child of its own
   const l2 = el => [...el.children].find(n => n.classList.contains('l2')), sig = (el, k) => k + (l2(el) ? '|2' : '');
-  function key(el) { let i = 0; const kids = []; const k = [...el.childNodes].map(n => n.nodeType === 3 ? n.data : n.nodeType === 1 && !n.classList.contains('l2') ? (kids.push(n), '{' + i++ + '}') : '').join(''); return [flat(k), kids]; }
+  function key(el) { let i = 0; const kids = []; const k = [...el.childNodes].map(n => n.nodeType === 3 ? n.data : nl(n) ? n.textContent : n.nodeType === 1 && !n.classList.contains('l2') ? (kids.push(n), '{' + i++ + '}') : '').join(''); return [flat(k), kids]; }
   function rebuild(el, s, kids) { // the same child elements, moved to where the new sentence wants them
     const seen = new Set(), nodes = s.split(/(\{\d+\})/).map(x => { const m = x.match(/^\{(\d+)\}$/); if (m && kids[+m[1]]) { seen.add(+m[1]); return kids[+m[1]]; } return document.createTextNode(x); });
     kids.forEach((n, i) => { if (!seen.has(i)) nodes.push(n); }); el.replaceChildren(...nodes);
@@ -67,12 +68,12 @@ const L10N = (() => {
   function one(el) {
     if (![...el.childNodes].some(n => n.nodeType === 3 && latin(n.data)) || el.matches(SKIP)) return;
     const [k, kids] = key(el), had = was.get(el); if (had && had.out === sig(el, k)) return; // already done
-    const nodes = [...el.childNodes].filter(n => n.nodeType !== 1 || !n.classList.contains('l2')).map(n => n.nodeType === 3 ? n.data : n), plain = before.get(el) || flat(el.textContent), small = !el.closest('nav,.bar,.tchip,.wheel,.pad,table') && BLOCK.test(el.tagName);
+    const nodes = [...el.childNodes].filter(n => n.nodeType !== 1 || !n.classList.contains('l2')).map(n => n.nodeType === 3 ? n.data : nl(n) ? n.textContent : n), plain = before.get(el) || flat(el.textContent), small = !el.closest('nav,.bar,.tchip,.wheel,.pad,table') && BLOCK.test(el.tagName);
     const [r, from] = text === 'en' ? [null, 'en'] : say(text, k); const two = small && second && !el.querySelector('.l2') ? (second === 'en' ? plain : kids.length ? null : get(second, k)) : null;
     if (r != null) { rebuild(el, r, kids); unmark(el); if (from !== text && !el.lang) mark(el, from); }
     else if (text !== 'en') { // no whole sentence: try each piece of text, then give up and say it is English
       let any = false; for (const n of [...el.childNodes]) if (n.nodeType === 3 && latin(n.data)) { const t = get(text, n.data); if (t != null) { n.data = n.data.replace(/^(\s*)[\s\S]*?(\s*)$/, (m, a, b) => (a && ' ') + t + (b && ' ')); any = true; } else miss(kids.length ? k : n.data, el); }
-      if (!any && !el.lang && !el.closest('[lang]:not(html)')) mark(el, 'en');
+      if (!any && !el.lang && !el.closest('[lang]:not(html)')) mark(el, A11Y.mostly(el.textContent, el) || 'en');
     }
     if (two && (r != null || text === 'en')) { const b = document.createElement('span'); b.className = 'l2'; b.lang = second === 'en' ? 'en' : say(second, k)[1]; b.textContent = two; el.append(b); }
     before.delete(el); was.set(el, { nodes, out: sig(el, key(el)[0]) });
@@ -83,12 +84,14 @@ const L10N = (() => {
     for (const n of [...el.children]) walk(n); one(el); attrs(el); }
   const opt = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR };
   const eye = new MutationObserver(list => { const els = new Set(); for (const m of list) { if (m.type === 'attributes') { els.add(m.target); continue; } const t = m.target.nodeType === 3 ? m.target.parentElement : m.target; if (t && t.isConnected) els.add(t); m.addedNodes.forEach(n => n.nodeType === 1 && n.isConnected && els.add(n)); }
-    for (const m of list) { const t = m.target; if (m.type === 'childList' && t.dataset) unmark(t); }
+    for (const m of list) { const t = m.target; if (m.type === 'childList' && t.dataset && ![...m.addedNodes].some(nl)) unmark(t); }
     for (const e of els) if (![...els].some(o => o !== e && o.contains(e) && list.length < 60 && [...list].some(m => [...m.addedNodes].includes(o)))) walkSoft(e, list); eye.takeRecords(); });
   // An element whose own text changed is redone alone; new elements are walked in full.
   function walkSoft(e, list) { const fresh = list.some(m => m.type === 'childList' && [...m.addedNodes].some(n => n === e)); if (fresh) walk(e); else if (!e.closest('.l2')) { one(e); attrs(e); } }
   let name = null; // the page's title: [English, as shown]
-  function title() { const t = document.querySelector('title'); if (!t || (name && t.textContent === name[1])) return; const en = t.textContent, r = text === 'en' ? null : get(text, en); name = [en, r == null ? en : r]; if (r != null) t.textContent = r; }
+  // Most titles are a page's heading and the name of the site. The heading is on the page, already translated, names and all.
+  function heading(en) { const m = en.match(/^(.+) \u00b7 (The Great Race)$/), h = m && document.querySelector('main > section:not([hidden]) h1'), s = h && was.get(h) ? read(h) : ''; return s && s !== m[1] ? s + ' \u00b7 ' + (get(text, m[2]) || m[2]) : null; }
+  function title() { const t = document.querySelector('title'); if (!t || (name && t.textContent === name[1])) return; const en = t.textContent, r = text === 'en' ? null : heading(en) || get(text, en); name = [en, r == null ? en : r]; if (r != null) t.textContent = r; }
   // Someone who chose a language here wants that language, so the browser's own translator is asked to leave the page alone.
   // In English it may still translate the page, for readers of languages we do not have.
   function hands(offPage) {
