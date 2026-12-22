@@ -118,7 +118,7 @@ const MINI = (() => {
     if (tut && cur) {
       root.querySelector('h2').insertAdjacentHTML('afterend', '<p class="row"><button class="btn ghost" id="mg-how">How to play: a guided practice</button></p>');
       root.querySelector('#mg-how').onclick = () => coach(cur, tut, id);
-      data.seen = data.seen || {}; if (!data.seen[id]) setTimeout(() => cur && coach(cur, tut, id), 50);
+      data.seen = data.seen || {}; const c0 = cur; if (!data.seen[id]) setTimeout(() => cur === c0 && coach(c0, tut, id), 50); // not if another game has been opened since
     }
   }
   function stop() { endCoach(); if (cur && cur.stop) cur.stop(); cur = null; }
@@ -330,7 +330,7 @@ const MINI = (() => {
       '<p class="row"><button class="btn" id="stoss" disabled>Toss the shagai</button> <span class="small">(Space)</span></p><p class="small sh-log" aria-live="polite"></p><p class="small sh-tally"></p>';
     const $ = s => root.querySelector(s), cv = $('.sh-track'), c = cv.getContext('2d');
     root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.mode = b.dataset.g; root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); cv.hidden = S.mode !== 'race'; render(); });
-    $('#sgo').onclick = () => { clearTimeout(timer); S.n = +$('#sn').value; S.real = $('#sreal').checked; S.pl = [...Array(S.n)].map((_, i) => ({ name: NM[i], col: COL[i], pos: 0, score: 0 })); S.turn = 0; S.over = false; S.log = 'Your turn: toss the shagai.'; render(); $('#stoss').focus(); };
+    $('#sgo').onclick = () => { clearTimeout(timer); S.practice = false; S.script = []; S.n = +$('#sn').value; S.real = $('#sreal').checked; S.pl = [...Array(S.n)].map((_, i) => ({ name: NM[i], col: COL[i], pos: 0, score: 0 })); S.turn = 0; S.over = false; S.log = 'Your turn: toss the shagai.'; render(); $('#stoss').focus(); };
     $('#stoss').onclick = () => { if (!S.over && S.turn === 0) toss(); };
     const key = e => { if (e.code === 'Space' && !S.over && S.turn === 0 && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); toss(); } };
     document.addEventListener('keydown', key);

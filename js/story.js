@@ -411,7 +411,7 @@ const STORYMODE = (() => {
     if (rain && has(sc, sky)) return { id: sky, k: rain.t[0] - .02, t: 'Bring the rain!', fx: 'splash' };
     if (gust && has(sc, sky)) return { id: sky, k: gust.t[0], t: 'Help the Dragon blow!', fx: 'sprint' };
     if (fxOf(sc, 'basket') && has(sc, 'pig')) return { id: 'pig', k: .37, t: 'Give the Pig a snack!', fx: 'coin' };
-    if (leap) return { id: leap.ride, k: leap.until - .01, t: 'Help the Rat jump!', fx: 'cheer' };
+    if (leap) return { id: leap.ride, k: leap.until - .01, t: 'Help the ' + byName(leap.id) + ' jump!', fx: 'cheer' };
     if ((sc.cast || []).filter(m => m.y === 'raft').length > 1) return { id: 'rooster', k: .35, t: 'Help them paddle!', fx: 'splash' };
     if (fxOf(sc, 'splash')) return has(sc, 'dog') ? { id: 'dog', k: .28, t: 'Splash with the Dog!', fx: 'splash' } : has(sc, 'vcat') ? { id: 'vcat', k: .3, t: 'Cheer for the Cat!', fx: 'cheer' } : null;
     return null;
