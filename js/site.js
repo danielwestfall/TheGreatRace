@@ -273,10 +273,11 @@
   document.addEventListener('click', e => { if (e.target.closest('[data-daily]')) dailyStart(); });
   // ---- Japanese epilogue: the Cat, told the wrong day, chases the Rat
   function chaseStart() {
-    const J = TELLINGS.find(t => t.id === 'jp'), regs = J.data.regions.slice(-2), rat = J.data.animals[0];
-    const intro0 = 'The Cat woke up and hurried to the palace, but it was a day too late: the Rat had told it the wrong day! In our game, the Cat chases the Rat. Catch it before it reaches the gate.';
+    const J = TELLINGS.find(t => t.id === 'jp'), regs = J.data.regions.slice(-2), rat = J.data.animals[0]; // the Cat's words here come from the Japanese telling, not from the Chinese Cat who overslept
+    const jpCat = Object.assign({}, CN.cat, { intro: 'The Cat woke up and hurried to the palace, but it was a day too late: the Rat had told it the wrong day!', end: J.minute[1] });
+    const intro0 = 'In our game, the Cat chases the Rat. Catch it before it reaches the gate.';
     const T = Object.assign({}, J, { custom: true, chase: true, course: 'jp', courseKey: 'jp-chase', name: 'The Cat\u2019s chase', catBonus: false, extra: null, twist: null,
-      data: { animals: [rat, CAT], regions: regs, story: { [regs[0].id]: { all: intro0 }, [regs[1].id]: { all: 'Faster, Cat! The Rat is almost at the palace gate.' } }, moments: {}, choices: {}, cat: null },
+      data: { animals: [rat, jpCat], regions: regs, story: { [regs[0].id]: { all: intro0 }, [regs[1].id]: { all: 'Faster, Cat! The Rat is almost at the palace gate.' } }, moments: {}, choices: {}, cat: null },
       sprites: ['rat', 'cat'], lineup: [rat.name, 'Cat'], names: null, fatePlace: { rat: 1, cat: 2 }, fateFrom: { rat: { tn: 'Japanese', pos: 1, name: rat.name }, cat: { tn: 'Japanese', pos: null, name: 'Cat' } }, ties: () => false });
     NARRATE.stop(); GAME.stop(); TELL.setCustom(T); mode = 'normal'; refreshAll(); pick = 'cat'; show('play'); renderPick(); intro(pick);
   }
@@ -566,7 +567,7 @@
   };
   function renderPick() {
     try { renderDaily(); } catch (e) {}
-    $('#grid').innerHTML = ALL.filter(a => a !== TELL.T.extra).map((a, i) => {
+    $('#grid').innerHTML = ALL.filter(a => a !== TELL.T.extra && !(TELL.T.chase && a.id !== 'cat')).map((a, i) => {
       const lock = a.id === 'cat' && !catOpen() && !TELL.T.custom, dn = done(a.id);
       return '<button class="ch' + (pick === a.id ? ' sel' : '') + '" data-id="' + a.id + '"' + (lock ? ' disabled' : '') + ' id="ch-' + a.id + '">' + pc(a.id) +
         '<b>' + a.name + ' <span class="han">' + a.han + '</span></b><span>' + (lock ? 'Locked: finish the Rat\u2019s story' : esc(a.abN)) + '</span>' +
@@ -751,7 +752,7 @@
     const chaseLine = TELL.T.chase ? (r.caught ? 'You caught the Rat! Japanese tellings say that is why cats chase mice to this day.' : 'The Rat reached the palace first. Try again: sprint, and jump the obstacles!') : '';
     const twoLine = r.p2 ? '<p class="unlock">Player 1 (' + esc(a.name) + ') came ' + GAME.ord(r.place) + ', Player 2 (' + esc(byId(r.p2.id).name) + ') came ' + GAME.ord(r.p2.place) + '. ' + (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') + '</p><p class="small">Player 2 found ' + r.p2.got + ' of ' + r.nItems + ' gifts and cards.</p>' : '';
     const cmp = chaseLine ? chaseLine : idleLine ? idleLine : fateLine || r.id === 'cat' ? fateLine : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
-    $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>' + (TELL.T.chase ? (r.caught ? 'You caught the Rat!' : 'The Rat got away!') : r.p2 ? (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') : 'You came ' + GAME.ord(r.place) + '!') + '</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' ' + esc(TELL.T.envName ? TELL.T.envName : 'red envelopes') + ' · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
+    $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>' + (r.p2 ? (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') : TELL.T.chase ? (r.caught ? 'You caught the Rat!' : 'The Rat got away!') : 'You came ' + GAME.ord(r.place) + '!') + '</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' ' + esc(TELL.T.envName ? TELL.T.envName : 'red envelopes') + ' · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
       '<p><b>' + cmp + '</b></p>' + twoLine + gatherLine + (newBest ? '<p class="unlock">New best time! ' + GAME.fmt(r.time) + ' (was ' + GAME.fmt(prevBest) + '). Your ghost will race it next time.</p>' : hadGhost ? '<p class="small">Your best on this course: ' + GAME.fmt(ghosts[ghostKey(r.id)].t) + '</p>' : '<p class="small">Next time, your ghost from this run will race with you.</p>') + (newCustom || newCards.length ? '<p class="unlock">New sticker' + (newCards.length + (newCustom ? 1 : 0) > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + [...newCards.map(id => esc(regById(id).name)), ...(newCustom ? [esc(newCustom[0])] : [])].join(', ') + '</p>' : '') + (newLooks.length ? '<p class="unlock">New charm for the ' + esc(a.name) + ': ' + newLooks.join(', ') + '! Choose it before your next race.</p>' : '') + '<div class="starrow">' + STAR.map(([m, t]) => '<span class="' + (won & m ? 'on' : '') + (newStars & m ? ' new' : '') + '">\u2605 ' + starText(r.id, m, t) + (newStars & m ? ' <b>New!</b>' : '') + '</span>').join('') + '</div>' + (r.allItems ? '' : '<p class="small">Gifts and cards: ' + r.got + ' of ' + r.nItems + '</p>') + '<p>' + esc(a.end) + '</p>' + lines +
       (r.id === 'rat' && TELL.T.catBonus && !wasCat ? '<p class="unlock">You unlocked a bonus chapter: the Cat\u2019s story!</p>' : '') +
       (r.cards.length ? '<p class="small">Treasure cards: ' + r.cards.map(id => '<a href="#' + id + '">' + esc(regById(id).name) + '</a>').join(', ') + '</p>' : '') +

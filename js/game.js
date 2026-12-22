@@ -120,6 +120,7 @@ const GAME = (() => {
     const nItems = L.items.length;
     S = { o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: TELL.T.fatePlace ? TELL.T.fatePlace[o.id] : order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' && !TELL.T.custom ? 10 : 0, spr: 1, sprT: 0 },
       reg: 0, trial: o.trial == null ? null : o.trial, team: o.team || null, els: o.els || {}, story: null, toast: '', toastT: 0, two: o.p2 ? mkTwo(o.p2) : null, parts: [], env: 0, cards: [], labels: [], events: {}, flags: o.flags, choiceDone: {}, done: false };
+    if (TELL.T.chase && S.two) S.two.p.x = S.two.p.safe = 320; // the Rat (Player 2) gets a head start on the Cat
     if (mode === 'legend') { // line up in legend order around you, ahead or behind
       const iP = order.indexOf('you');
       for (const r of rivals) { const iR = order.indexOf(r.id); if (r.mode === 'free') r.x = 60 + (iP - iR) * 22; r.side = iR < iP ? 1 : -1; }
@@ -235,6 +236,7 @@ const GAME = (() => {
     if (ch && S.trial == null && !S.choiceDone[S.o.id] && L.regs[ch.r] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
     if (!p.fin) { assist(p, L); updatePlayer(dt, A, L, p); }
     if (P2 && !P2.fin) asTwo(() => updatePlayer(dt, S.A, L, S.p));
+    if (P2 && TELL.T.chase && !p.fin && !P2.fin && p.x >= P2.x - 22) { S.caught = true; p.fin = S.raceT; P2.fin = S.raceT + .1; say(P2, 'Eek! You caught me!', 3); toast('You caught the Rat!', 2.4); AUDIO.fx('finish'); }
     if (P2) { // keep the two players on one screen: the wind carries whoever falls far behind
       const lead = Math.max(p.fin ? -1e9 : p.x, P2.fin ? -1e9 : P2.x), lag = !p.fin && lead - p.x > W * .72 ? p : !P2.fin && lead - P2.x > W * .72 ? P2 : null;
       if (lag && !inWater(L, lead - 180) && !L.gaps.some(g => lead - 180 > g.x0 - 20 && lead - 180 < g.x1 + 20)) { lag.x = lead - 180; lag.y = GY; lag.vy = 0; lag.ground = true; lag.surf = 'land'; puff(lag.x, GY - 30, 10, '#ffffff'); toast((lag === p ? 'Player 1' : 'Player 2') + ' is carried along by the wind!', 1.6); }
