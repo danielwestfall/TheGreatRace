@@ -105,6 +105,7 @@
   const pc = (id, cls = '', el = '', look = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '"' + (el ? ' data-el="' + el + '"' : '') + (look ? ' data-look="' + look + '"' : '') + ' aria-hidden="true"></canvas>';
   // ---- elements
   let paused = false; // the race is paused (P, Escape, or the tab was hidden)
+  const wake = () => { if (!paused) return false; paused = false; GAME.pause(false); return true; }; // go on after a pause; true if it was paused
   let elFor = {}; try { elFor = JSON.parse(localStorage.getItem('gr-el') || '{}'); } catch (e) {}
   const elOf = id => elFor[id] || byId(id).el || 'Fire';
   const setElFor = (id, el) => { elFor[id] = el; try { localStorage.setItem('gr-el', JSON.stringify(elFor)); } catch (e) {} };
@@ -602,7 +603,7 @@
   function choice(ch, cb) {
     $('#ov').innerHTML = '<div class="book"><h2>' + esc(ch.q) + '</h2><p class="row">' + ch.a.map((a, i) => '<button class="btn' + (i ? ' ghost' : '') + '" data-i="' + i + '">' + esc(a.t) + '</button>').join(' ') + '</p></div>';
     $('#ov').hidden = false; GAME.pause(true); NARRATE.say([{ key: nk((pick || '') + '-choice'), text: ch.q }]);
-    $$('#ov [data-i]').forEach(b => b.onclick = () => { NARRATE.stop(); $('#ov').hidden = true; GAME.pause(false); cb(ch.a[+b.dataset.i]); });
+    $$('#ov [data-i]').forEach(b => b.onclick = () => { NARRATE.stop(); $('#ov').hidden = true; paused = false; GAME.pause(false); cb(ch.a[+b.dataset.i]); });
     $('#ov [data-i]').focus();
   }
   // ---- story mode
@@ -708,7 +709,7 @@
       '<p class="row"><button class="btn" id="cont">' + (s.n === 1 ? 'Start the race' : 'Continue the race') + '</button> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; paintScenes($('#ov')); $('#cont').focus();
     const rp = () => NARRATE.say([{ key: s.key, text: s.text }]); bindNar(rp); rp();
-    $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; GAME.resume(); $('#cv').focus({ preventScroll: true }); };
+    $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; wake(); GAME.resume(); $('#cv').focus({ preventScroll: true }); };
   }
   let lastP = -1;
   function meter(f, riding) { const v = Math.floor(f * 20) / 20 + (riding ? 2 : 0); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(pick).abN; }
@@ -799,9 +800,9 @@
   $('#scv').addEventListener('pointerdown', () => STORYMODE.help());
   $('#w-quit').addEventListener('click', leaveWatch);
   $('#bday').addEventListener('change', find);
-  $('#jump').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
-  $('#pw').addEventListener('pointerdown', e => { e.preventDefault(); GAME.power(); });
-  $('#sp').addEventListener('pointerdown', e => { e.preventDefault(); GAME.sprint(); });
+  $('#jump').addEventListener('pointerdown', e => { e.preventDefault(); if (!wake()) GAME.jump(); });
+  $('#pw').addEventListener('pointerdown', e => { e.preventDefault(); if (!wake()) GAME.power(); });
+  $('#sp').addEventListener('pointerdown', e => { e.preventDefault(); if (!wake()) GAME.sprint(); });
   // Enter or Space on a focused button, a switch, a screen reader or voice control sends a click with no pointer (detail 0).
   for (const [id, fn] of [['#jump', 'jump'], ['#pw', 'power'], ['#sp', 'sprint']]) $(id).addEventListener('click', e => { if (e.detail === 0) { if (paused) { paused = false; GAME.pause(false); } else GAME[fn](); } });
   $('#cv').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
@@ -815,6 +816,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser and screen-reader shortcuts (Ctrl+F, Ctrl+D...) alone
     if (!GAME.state || $('#stage').hidden || !$('#ov').hidden) return;
     if (['Space', 'Enter'].includes(e.code) && e.target.closest && e.target.closest('button, a, input, select')) return; // let keyboard users press Leave race and Sound
+    if (paused && /^(Tab|Shift|Control|Alt|Meta|CapsLock|Insert|F\d+)$/.test(e.key)) return; // moving to a button, or a screen reader's own key, does not end the pause
     if (paused && e.code !== 'KeyP' && e.code !== 'Escape') { paused = false; GAME.pause(false); return; } // any key resumes a paused race
     if (GAME.state.two) {
       if (['Space', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(); }

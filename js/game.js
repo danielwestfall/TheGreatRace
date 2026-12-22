@@ -843,7 +843,7 @@ const GAME = (() => {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (S && !S.paused && !A11Y.open) update(dt * A11Y.speed());
     if (S) draw();
-    if (S && S.paused && S.phase === 'race' && !S.done) { // show that the race is paused, and how to go on
+    if (S && S.paused && (S.phase === 'race' || S.phase === 'count') && !S.done) { // show that the race is paused, and how to go on
       c.save(); c.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); c.fillStyle = 'rgba(20,12,8,.45)'; c.fillRect(0, 0, W, 400);
       c.fillStyle = '#fffaf0'; c.textAlign = 'center'; c.font = '700 34px Fredoka, sans-serif'; c.fillText('Paused', W / 2, 185);
       c.font = '600 16px Fredoka, sans-serif'; c.fillText('Tap the race or press any key to go on', W / 2, 215); c.restore(); }
