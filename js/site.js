@@ -697,7 +697,7 @@
     $('#rl-again').onclick = () => startAlt(lastAlt); $('#rl-team').onclick = () => { GAME.stop(); openRelay(); }; $('#rl-done').onclick = closeAlt;
   }
   let lastS = -1;
-  function spMeter(f, on, lead) { const v = Math.round(f * 20) / 20 + (on ? 2 : 0) + (lead ? 4 : 0); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', lead ? 0 : Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on && !lead); b.classList.toggle('on', on); b.classList.toggle('lead', !!lead && !on); const n = ELEMENTS[elOf(pick)].power.n; $('#sp-name').textContent = on ? n + '!' : lead ? 'Leading' : n; }
+  function spMeter(f, on, lead) { const v = Math.floor(f * 20) / 20 + (on ? 2 : 0) + (lead ? 4 : 0); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', lead ? 0 : Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on && !lead); b.classList.toggle('on', on); b.classList.toggle('lead', !!lead && !on); const n = ELEMENTS[elOf(pick)].power.n; $('#sp-name').textContent = on ? n + '!' : lead ? 'Leading' : n; }
   // The storybook screen between stages. The race is frozen behind it.
   function stage(s) {
     const skip = '<p class="small"><button class="btn ghost sm-btn" id="cards-off" type="button">Skip stage cards from now on</button></p>';
@@ -712,7 +712,7 @@
     $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; GAME.resume(); $('#cv').focus({ preventScroll: true }); };
   }
   let lastP = -1;
-  function meter(f, riding) { const v = Math.round(f * 20) / 20 + (riding ? 2 : 0); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(pick).abN; }
+  function meter(f, riding) { const v = Math.floor(f * 20) / 20 + (riding ? 2 : 0); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(pick).abN; }
   function end(r) {
     if (r.trial != null) return trialEnd(r);
     if (r.team) return relayEnd(r);

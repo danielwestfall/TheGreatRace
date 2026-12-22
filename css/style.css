@@ -75,7 +75,9 @@ h1[tabindex="-1"]:focus{outline:none;box-shadow:none}/* focused only so screen r
 .ctl{min-height:60px;min-width:120px;padding:10px 22px;border-radius:999px;border:0;font-size:20px;font-weight:600;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--red2);touch-action:manipulation;user-select:none}
 .ctl:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red2)}
 .ctl.sm{min-height:44px;min-width:0;font-size:15px;background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
-.pw{--p:1;background:linear-gradient(90deg,#f2b822 calc(var(--p)*100%),#d9c9b0 0);color:#3a1a00;box-shadow:0 4px 0 #a87a10}
+.pw{--p:1;--fill:#ffcc3a;--dark:#2a1712;display:inline-flex;flex-direction:column;align-items:stretch;justify-content:center;gap:7px;padding:7px 22px 9px;text-align:center;line-height:1.15;background:#f2b822;color:#3a1a00;box-shadow:0 4px 0 #a87a10}
+/* The charge meter: solid colours at least 3:1 apart, a light outline and a dark edge, like the Defy fate bar */
+.pw::after{content:"";height:10px;margin:0 3.5px;border-radius:9px;background:linear-gradient(90deg,var(--fill) calc(var(--p)*100%),var(--dark) 0);box-shadow:0 0 0 2px #fffaf0,0 0 0 3.5px var(--dark);forced-color-adjust:none}
 .pw.ready{animation:glow 1.2s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 4px 0 #a87a10,0 0 0 6px rgba(242,184,34,.35)}}
 @media(prefers-reduced-motion:reduce){.pw.ready{animation:none}.place:hover,.spoke:hover .pt{transform:none}}
@@ -132,7 +134,7 @@ h1[tabindex="-1"]:focus{outline:none;box-shadow:none}/* focused only so screen r
 /* goat / sheep / ram switch */
 .yang-row{display:flex;justify-content:center;margin-top:14px}
 .yang-pick{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:22px}
-.sp{background:linear-gradient(90deg,#5fb0e0 calc(var(--p)*100%),#d9c9b0 0);color:#0d2a40;box-shadow:0 4px 0 #2f7aa8}
+.sp{--fill:#8fd6ff;--dark:#0d2a40;background:#5fb0e0;color:#0d2a40;box-shadow:0 4px 0 #2f7aa8}
 .sp.on{background:#ffffff;color:#1d5f8a}
 .sp.lead{background:#e8dfcf;color:#5c4e41;box-shadow:0 4px 0 #bfb2a0}
 .mode-note{max-width:640px;margin:10px auto 0;text-align:center}
