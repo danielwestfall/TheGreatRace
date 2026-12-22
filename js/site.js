@@ -108,7 +108,6 @@
   const pc = (id, cls = '', el = '', look = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '"' + (el ? ' data-el="' + el + '"' : '') + (look ? ' data-look="' + look + '"' : '') + ' aria-hidden="true"></canvas>';
   // ---- elements
   let paused = false; // the race is paused (P, Escape, or the tab was hidden)
-  const wake = () => { if (!paused) return false; paused = false; GAME.pause(false); return true; }; // go on after a pause; true if it was paused
   let elFor = {}; try { elFor = JSON.parse(localStorage.getItem('gr-el') || '{}'); } catch (e) {}
   const elOf = id => elFor[id] || byId(id).el || 'Fire';
   const setElFor = (id, el) => { elFor[id] = el; try { localStorage.setItem('gr-el', JSON.stringify(elFor)); } catch (e) {} };
@@ -134,6 +133,7 @@
   const yangSeg = () => '<div class="seg" role="group" aria-label="Show 羊 as">' + YANG.FORMS.map(f => '<button data-yang="' + f + '" aria-pressed="' + (YANG.form === f) + '">' + YANG.NAMES[f] + '</button>').join('') + '</div>';
 
   // ---- views
+  const wake = () => { if (!paused) return false; paused = false; GAME.pause(false); return true; }; // go on after a pause; true if it was paused
   const toPick = () => { if (GAME.state && !GAME.state.done) return; if (GAME.state) GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; }; // no race is running: back to the animals
   function show(v) {
     NARRATE.stop();
