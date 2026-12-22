@@ -173,6 +173,7 @@
     if (h === 'games') { show('games'); MINI.hub($('#mg')); return; }
     if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); return; }
     if (h === 'classroom') { QUIZ.classroom(); return show('classroom'); }
+    if (h === 'challenge') { CHALLENGE.render(); return show('challenge'); }
     if (h === 'invite') { renderInvite(); return show('invite'); }
     if (h === 'save') { SAVED.render(); show('save'); document.title = SAVED.title(); return; }
     if (h === 'stickers') { renderStickers(); return show('stickers'); }
@@ -329,7 +330,7 @@
   document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.inv-form')) drawInvite(); });
   // A friend arriving from an invitation link is greeted on the home page.
   function inviteGreeting() {
-    const hp = INV0, qq = new URLSearchParams(location.search), q = hp.get('from') || hp.get('a') ? hp : qq, from = (q.get('from') || '').slice(0, 40), ids = (q.get('a') || '').split(',').filter(id => CUSTOM.pool()[id]).slice(0, 3);
+    if (INV0.get('t')) return; const hp = INV0, qq = new URLSearchParams(location.search), q = hp.get('from') || hp.get('a') ? hp : qq, from = (q.get('from') || '').slice(0, 40), ids = (q.get('a') || '').split(',').filter(id => CUSTOM.pool()[id]).slice(0, 3);
     if (!from && !ids.length) return;
     const box = document.createElement('div'); box.className = 'invited wrap';
     box.innerHTML = '<p>' + ids.map(id => pc(id)).join('') + '<b>' + (from ? esc(from) + ' invited you to The Great Race!' : 'You\u2019re invited to The Great Race!') + '</b> ' + (ids.length ? 'Their animals: ' + ids.map(id => esc(CUSTOM.pool()[id].a.name)).join(', ') + '. ' : '') + '<a class="btn sm-btn" href="#play">Start racing</a> <a class="btn ghost sm-btn" href="#finder">Find your animal</a></p>';
@@ -386,6 +387,9 @@
     requestAnimationFrame(() => paintScenes($('#stk-list')));
   }
   // each finished race on a course reveals that telling's next New Year custom
+  CHALLENGE.init({ esc, pc, paint: paintPortraits, fmt: t => fmtT(t),
+    go(tid, aid, st) { TELL.set(tid); if (TELL.isCustom) TELL.clearCustom(); refreshAll(); if (mode === 'legend') mode = 'normal'; players = 1; pick = aid; location.hash = 'play'; setTimeout(() => st >= 0 ? startAlt({ id: aid, trial: st }) : intro(aid), 60); } });
+  CHALLENGE.read(INV0);
   SAVED.init({ esc, pc, starHTML, theName, LOOKS, paint: paintPortraits, pack: packProg, url: () => saveCode && saveUrl(),
     go(tid, aid) { TELL.set(tid); if (TELL.isCustom) TELL.clearCustom(); refreshAll(); mode = mode === 'legend' ? 'normal' : mode; pick = aid; location.hash = 'play'; setTimeout(() => intro(aid), 60); } });
   function nextCustom(tid) { const ny = NEWYEAR[tid] && NEWYEAR[tid].items; if (!ny) return null; const n = prog.ny[tid] || 0; if (n >= ny.length) return null; prog.ny[tid] = n + 1; return ny[n]; }
@@ -728,7 +732,7 @@
     const kept = keepCards(r.cards); if (nb) prog.trials[k] = t; saveGhostK(k, r.time, r.trail); save();
     const reg = REGIONS[r.trial];
     $('#ov').innerHTML = '<div class="book"><p class="kicker">Time trial · the ' + esc(byId(r.id).name) + '</p><h2>' + esc(reg.name) + ': ' + fmtT(t) + '</h2>' +
-      '<p class="unlock">' + (nb ? (prev ? 'A new best! ' + fmtT(prev - t) + ' faster than before. Your ghost now runs this race.' : 'Your first time on this stage. Race again to beat your ghost!') : (t === prev ? 'You matched your best time exactly!' : 'Your best is ' + fmtT(prev) + '. Your ghost is still ' + fmtT(t - prev) + ' ahead.')) + '</p>' + kept +
+      '<p class="unlock">' + (nb ? (prev ? 'A new best! ' + fmtT(prev - t) + ' faster than before. Your ghost now runs this race.' : 'Your first time on this stage. Race again to beat your ghost!') : (t === prev ? 'You matched your best time exactly!' : 'Your best is ' + fmtT(prev) + '. Your ghost is still ' + fmtT(t - prev) + ' ahead.')) + '</p>' + kept + CHALLENGE.result(k, t, nb) +
       '<p class="row"><button class="btn" id="tr-again">Race it again</button> <button class="btn ghost" id="tr-other">Another stage</button> <button class="btn ghost" id="tr-done">Back to the animals</button></p></div>';
     $('#ov').hidden = false; newCard(); $('#tr-again').focus();
     $('#tr-again').onclick = () => startAlt(lastAlt); $('#tr-other').onclick = () => { GAME.stop(); openTrials(r.id); }; $('#tr-done').onclick = closeAlt;
@@ -787,7 +791,7 @@
     const twoLine = r.p2 ? '<p class="unlock">Player 1 (' + esc(a.name) + ') came ' + GAME.ord(r.place) + ', Player 2 (' + esc(byId(r.p2.id).name) + ') came ' + GAME.ord(r.p2.place) + '. ' + (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') + '</p><p class="small">Player 2 found ' + r.p2.got + ' of ' + r.nItems + ' gifts and cards.</p>' : '';
     const cmp = chaseLine ? chaseLine : idleLine ? idleLine : fateLine || r.id === 'cat' ? fateLine : r.place < legendPlace ? 'You beat the legend by ' + (legendPlace - r.place) + (legendPlace - r.place > 1 ? ' places!' : ' place!') : r.place === legendPlace ? 'Exactly like the legend!' : 'The legend placed the ' + a.name + ' ' + GAME.ord(legendPlace) + '.';
     $('#ov').innerHTML = '<div class="book wide"><div class="two-t"><div>' + pc(r.id, 'mid') + '<h2>' + (r.p2 ? (r.place < r.p2.place ? 'Player 1 wins!' : 'Player 2 wins!') : TELL.T.chase ? (r.caught ? 'You caught the Rat!' : 'The Rat got away!') : 'You came ' + GAME.ord(r.place) + '!') + '</h2><p class="small">Time ' + GAME.fmt(r.time) + ' · ' + r.env + ' ' + esc(TELL.T.envName ? TELL.T.envName : 'red envelopes') + ' · ' + r.cards.length + (r.cards.length === 1 ? ' treasure card' : ' treasure cards') + '</p>' +
-      '<p><b>' + cmp + '</b></p>' + twoLine + gatherLine + (newBest ? '<p class="unlock">New best time! ' + GAME.fmt(r.time) + ' (was ' + GAME.fmt(prevBest) + '). Your ghost will race it next time.</p>' : hadGhost ? '<p class="small">Your best on this course: ' + GAME.fmt(ghosts[ghostKey(r.id)].t) + '</p>' : '<p class="small">Next time, your ghost from this run will race with you.</p>') + (newCustom || newCards.length ? '<p class="unlock">New sticker' + (newCards.length + (newCustom ? 1 : 0) > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + [...newCards.map(id => esc(regById(id).name)), ...(newCustom ? [esc(newCustom[0])] : [])].join(', ') + '</p>' : '') + (newLooks.length ? '<p class="unlock">New charm for the ' + esc(a.name) + ': ' + newLooks.join(', ') + '! Choose it before your next race.</p>' : '') + '<div class="starrow">' + STAR.map(([m, t]) => '<span class="' + (won & m ? 'on' : '') + (newStars & m ? ' new' : '') + '"><i aria-hidden="true">' + ((won | oldStars) & m ? '\u2605' : '\u2606') + '</i> ' + starText(r.id, m, t) + ' <em>' + ((won | oldStars) & m ? 'earned' : 'not yet') + '</em>' + (newStars & m ? ' <b>New!</b>' : '') + '</span>').join('') + '</div>' + (r.allItems ? '' : '<p class="small">Gifts and cards: ' + r.got + ' of ' + r.nItems + '</p>') + '<p>' + esc(a.end) + '</p>' + lines +
+      '<p><b>' + cmp + '</b></p>' + twoLine + gatherLine + (newBest ? '<p class="unlock">New best time! ' + GAME.fmt(r.time) + ' (was ' + GAME.fmt(prevBest) + '). Your ghost will race it next time.</p>' : hadGhost ? '<p class="small">Your best on this course: ' + GAME.fmt(ghosts[ghostKey(r.id)].t) + '</p>' : '<p class="small">Next time, your ghost from this run will race with you.</p>') + (newCustom || newCards.length ? '<p class="unlock">New sticker' + (newCards.length + (newCustom ? 1 : 0) > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + [...newCards.map(id => esc(regById(id).name)), ...(newCustom ? [esc(newCustom[0])] : [])].join(', ') + '</p>' : '') + (!r.p2 && !TELL.T.custom ? CHALLENGE.result(ghostKey(r.id), r.time, newBest || !hadGhost) : '') + (newLooks.length ? '<p class="unlock">New charm for the ' + esc(a.name) + ': ' + newLooks.join(', ') + '! Choose it before your next race.</p>' : '') + '<div class="starrow">' + STAR.map(([m, t]) => '<span class="' + (won & m ? 'on' : '') + (newStars & m ? ' new' : '') + '"><i aria-hidden="true">' + ((won | oldStars) & m ? '\u2605' : '\u2606') + '</i> ' + starText(r.id, m, t) + ' <em>' + ((won | oldStars) & m ? 'earned' : 'not yet') + '</em>' + (newStars & m ? ' <b>New!</b>' : '') + '</span>').join('') + '</div>' + (r.allItems ? '' : '<p class="small">Gifts and cards: ' + r.got + ' of ' + r.nItems + '</p>') + '<p>' + esc(a.end) + '</p>' + lines +
       (r.id === 'rat' && TELL.T.catBonus && !wasCat ? '<p class="unlock">You unlocked a bonus chapter: the Cat\u2019s story!</p>' : '') +
       (r.cards.length ? '<p class="small">Treasure cards: ' + r.cards.map(id => '<a href="#' + id + '">' + esc(regById(id).name) + '</a>').join(', ') + '</p>' : '') +
       '</div><ol class="rank">' + r.all.map(e => '<li' + (e.you || e.p2 ? ' class="you"' : e.asleep ? ' class="zz"' : '') + '><b>' + byId(e.id).name + '</b> ' + byId(e.id).han + (e.you ? (r.p2 ? ' (Player 1)' : ' (you)') : e.p2 ? ' (Player 2)' : '') + '<span>' + (e.asleep ? (byId(e.id).outLabel || 'Fell asleep') : GAME.fmt(e.t)) + '</span></li>').join('') + '</ol></div>' +
@@ -916,7 +920,7 @@
   addEventListener('a11y:narrator', narLabel);
   document.fonts?.addEventListener?.('loadingdone', () => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); if (!$('#v-invite').hidden) drawInvite(); }, 150); }); // canvases drawn before a font arrived
   // A bookmark opened in a tab that already shows the game only changes the part after #, so its save is taken in here.
-  addEventListener('hashchange', () => { if (hashParams().get('s') && !ownEntry()) loadSaveFromUrl(); route(); });
+  addEventListener('hashchange', () => { CHALLENGE.read(hashParams()); if (hashParams().get('s') && !ownEntry()) loadSaveFromUrl(); route(); });
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
   let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);
   addEventListener('assets:ready', () => { paintPortraits(); paintScenes(document, true); if (!$('#v-invite').hidden) drawInvite(); });

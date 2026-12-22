@@ -30,6 +30,7 @@ python3 -m http.server
 - `js/scenes.js`, `js/plush.js` — scene and character drawing
 - `js/audio.js`, `js/narrate.js` — music and narration
 - `js/keep.js` — everything kept in the browser: checks saved data, save links and progress files, and keeps two open tabs in step
+- `js/challenge.js` — challenge cards (#challenge): send your best times as a picture and a link, and race against a friend's
 - `js/saved.js` — the "Your saved game" page (#save): what is in the save, what to unlock next, and how to update a bookmark. It only reads progress
 - `js/site.js`, `js/lny.js` — page navigation, birthday finder, Lunar New Year dates
 

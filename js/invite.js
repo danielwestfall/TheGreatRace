@@ -40,8 +40,9 @@ const INVITE = (() => {
     c.fillText(o.to ? 'Dear ' + o.to + ',' : (o.kicker || 'You\u2019re invited!'), 80, 108);
     c.fillStyle = '#fffaf0'; c.font = '700 64px Fredoka, sans-serif'; c.fillText(o.title || 'Come race in The Great Race', 80, 182, W - 160);
     c.font = '500 30px Nunito, Fredoka, sans-serif'; c.fillStyle = '#fff4dc';
-    wrapText(c, o.msg || 'Race the twelve zodiac animals of the New Year story, told across Asia. Free to play in your browser.', 80, 240, 520, 40, 5);
-    if (o.from) { c.font = '600 28px Fredoka, sans-serif'; c.fillStyle = '#ffe08a'; c.fillText('From ' + o.from, 80, H - 150); }
+    if (o.lines) o.lines.forEach(([l, t, s], i) => { const y = 246 + i * 82; c.font = '600 30px Fredoka, sans-serif'; c.fillStyle = '#fff4dc'; c.fillText(l, 80, y, 420); c.font = '500 21px Nunito, Fredoka, sans-serif'; c.fillStyle = '#ffe0c0'; c.fillText(s, 80, y + 28); c.textAlign = 'right'; c.font = '700 40px Fredoka, sans-serif'; c.fillStyle = '#ffe08a'; c.fillText(t, 640, y + 8); c.textAlign = 'left'; });
+    else wrapText(c, o.msg || 'Race the twelve zodiac animals of the New Year story, told across Asia. Free to play in your browser.', 80, 240, 520, 40, 5);
+    if (o.from) { c.font = '600 28px Fredoka, sans-serif'; c.fillStyle = '#ffe08a'; c.fillText('From ' + o.from, 80, H - (o.lines ? 138 : 150)); }
     c.font = '600 22px Fredoka, sans-serif'; c.fillStyle = 'rgba(255,250,240,.85)'; c.fillText(SITE_URL.replace(/^https:\/\//, '').replace(/\/$/, ''), 80, H - 70);
     c.textAlign = 'right'; c.fillStyle = '#ffe08a'; c.font = '400 40px "Ma Shan Zheng", Fredoka, serif'; c.fillText('\u5341\u4e8c\u751f\u8096', W - 80, H - 66); c.textAlign = 'left';
   }
