@@ -701,4 +701,5 @@ L10N.add('yue-Hant', {
   "In this telling, the Rooster was tenth to come and say goodbye.": "喺呢個版本入面，公雞第十個嚟道別。",
   "In this telling, the Dog was eleventh to come and say goodbye.": "喺呢個版本入面，狗第十一個嚟道別。",
   "In this telling, the Pig was twelfth to come and say goodbye.": "喺呢個版本入面，豬第十二個嚟道別。",
-}, [[/^(\d+)\. ?(.+)$/, (m, T) => { const t = T(m[2]); return t === m[2] ? null : m[1] + '. ' + t; }]]);
+}, [[/^(\d+)\. ?(.+)$/, (m, T) => { const t = T(m[2]); return t === m[2] ? null : m[1] + '. ' + t; }],
+  [/^The ([^.]+?)( \{\d\}| →)$/, (m, T) => { const t = T(m[1]); return t === m[1] ? null : t + m[2]; }]]);

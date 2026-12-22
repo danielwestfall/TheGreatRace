@@ -539,7 +539,7 @@ L10N.add('nan-Hant', {
   "Stickers": "貼紙",
   "Invite": "邀請",
   "Sources": "資料來源",
-  "This translation is still being checked, and some pages are in English. Spotted a mistake? {0}.": "福建話版猶咧校對：故事佮比賽用臺語，別的資料頁用中文。看著毋著的所在無？{0}。",
+  "This translation is still being checked, and some pages are in English. Spotted a mistake? {0}.": "福建話版猶咧校對：故事佮比賽用福建話，別的資料頁用中文。看著毋著的所在無？{0}。",
   "Tell us": "共我儂講",
   "Close": "關起來",
   "Done": "好了",
@@ -708,4 +708,5 @@ L10N.add('nan-Hant', {
   "In this telling, the Rooster was tenth to come and say goodbye.": "佇這个版本內底，雞公第十个來相辭。",
   "In this telling, the Dog was eleventh to come and say goodbye.": "佇這个版本內底，狗第十一个來相辭。",
   "In this telling, the Pig was twelfth to come and say goodbye.": "佇這个版本內底，豬第十二个來相辭。",
-}, [[/^(\d+)\. ?(.+)$/, (m, T) => { const t = T(m[2]); return t === m[2] ? null : m[1] + '. ' + t; }]]);
+}, [[/^(\d+)\. ?(.+)$/, (m, T) => { const t = T(m[2]); return t === m[2] ? null : m[1] + '. ' + t; }],
+  [/^The ([^.]+?)( \{\d\}| →)$/, (m, T) => { const t = T(m[1]); return t === m[1] ? null : t + m[2]; }]]);

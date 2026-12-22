@@ -708,4 +708,5 @@ L10N.add('nan-Hant-TW', {
   "In this telling, the Rooster was tenth to come and say goodbye.": "佇這个版本內底，雞公第十个來相辭。",
   "In this telling, the Dog was eleventh to come and say goodbye.": "佇這个版本內底，狗仔第十一个來相辭。",
   "In this telling, the Pig was twelfth to come and say goodbye.": "佇這个版本內底，豬第十二个來相辭。",
-}, [[/^(\d+)\. ?(.+)$/, (m, T) => { const t = T(m[2]); return t === m[2] ? null : m[1] + '. ' + t; }]]);
+}, [[/^(\d+)\. ?(.+)$/, (m, T) => { const t = T(m[2]); return t === m[2] ? null : m[1] + '. ' + t; }],
+  [/^The ([^.]+?)( \{\d\}| →)$/, (m, T) => { const t = T(m[1]); return t === m[1] ? null : t + m[2]; }]]);
