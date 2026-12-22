@@ -15,6 +15,10 @@ It's a static site with no build step. Open `index.html` in a browser, or serve 
 python3 -m http.server
 ```
 
+## Tests
+
+`node tests/serve.js` (or double-click `tests/Watch the tests.bat` on Windows) opens a page that plays the whole site in a visible frame, with a speed control and a place to write notes. Results are written to `tests/last-run.json`. It runs only on your own computer.
+
 ## Layout
 
 - `index.html` — page structure
