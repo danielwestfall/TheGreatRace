@@ -325,7 +325,7 @@
   // money, that it is optional, and that it unlocks nothing: red envelopes are also gifts inside the races.
   const showDonate = window.showDonate = () => { const D = INVITE.DONATE, el = $('#support'), links = D.links.filter(l => /^https:\/\//.test(l.url));
     if (links.length) { el.hidden = false;
-      el.innerHTML = '<h2 id="don-h"><span class="env" aria-hidden="true">\u798f</span>' + esc(D.title) + '</h2><p>' + esc(D.note) + '</p><p class="row">' + links.map(l => '<a class="hongbao" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' <span class="small">(opens ' + esc(new URL(l.url).hostname.replace(/^www\./, '')) + ')</span></a>').join(' ') + '</p>';
+      el.innerHTML = '<h2 id="don-h"><span class="env" aria-hidden="true">\u798f</span>' + esc(D.title) + '</h2><p>' + esc(D.note) + '</p><p class="row">' + links.map(l => '<a class="hongbao" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' <span class="small">(opens ' + esc(new URL(l.url).hostname.replace(/^www\./, '')) + ')</span></a>').join(' ') + '</p><p class="small">Donated by mistake? <a href="mailto:' + esc(FEEDBACK.email) + '?subject=' + encodeURIComponent('Refund for a donation to The Great Race') + '">Email us</a> and we will refund you.</p>';
       const pv = $('#priv-don'); if (pv) pv.hidden = false; } }; showDonate();
   // delete everything this game keeps on this device
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;

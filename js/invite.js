@@ -5,7 +5,7 @@ const INVITE = (() => {
   const SITE_URL = 'https://greatzodiacrace.com/';
   // Donations. Add one or more pages to links to show the donation box in the footer; while the list is empty,
   // nothing appears. Example: { url: 'https://donate.stripe.com/...', label: 'Donate by card, Alipay or WeChat Pay' }
-  const DONATE = { links: [], title: 'Donate to keep this site going',
+  const DONATE = { links: [{ url: 'https://ko-fi.com/thegreatrace', label: 'Donate a red envelope on Ko-fi' }], title: 'Donate to keep this site going',
     note: 'This is a real-money donation, given like a red envelope at New Year. It is completely optional and does not unlock anything: every animal, story and game is free for everyone. Children, please ask a grown-up first.' };
   const W = 1200, H = 630;
   function wrapText(c, text, x, y, maxW, lh, maxLines) {
