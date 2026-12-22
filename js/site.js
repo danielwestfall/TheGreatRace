@@ -12,7 +12,11 @@
   prog.stars = prog.stars || {}; prog.looks = prog.looks || {}; prog.look = prog.look || {};
   // Unlockable charms for each animal (in any telling), worn in place of the telling's own charm.
   const LOOKS = [['coin', 'Lucky coin', 'Win a race as this animal'], ['lantern', 'Red lantern', 'Earn all three stars with this animal'], ['blossom', 'Plum blossom', 'Defy fate in a Legendary race'], ['bell', 'Gold bell', 'Finish a daily race as this animal']];
-  const hasLook = (id, k) => (prog.looks[id] || []).includes(k);
+  // Saved data can also come from a link someone else made, so only known charms and plain numbers are accepted.
+  const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;
+  const okLooks = v => Array.isArray(v) ? v.filter(k => LOOKS.some(l => l[0] === k)) : [];
+  for (const k of Object.keys(prog.looks)) prog.looks[k] = okLooks(prog.looks[k]);
+  const hasLook = (id, k) => LOOKS.some(l => l[0] === k) && (prog.looks[id] || []).includes(k);
   const lookOf = id => { const k = prog.look[id]; return k && hasLook(id, k) ? k : ''; };
   // Three stars per animal per telling: 1 = a top-three finish, 2 = every gift and card, 4 = beating the legend.
   const STAR = [[1, 'Finish in the top three'], [2, 'Collect every gift and treasure card'], [4, 'Beat the legend\u2019s place']];
@@ -36,7 +40,7 @@
   async function pipe(u8, T) { const st = new Blob([u8]).stream().pipeThrough(new T('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
   function packProg() { // the parts worth keeping; recent daily results only
     const dk = Object.keys(prog.daily || {}).sort().slice(-14), daily = {}; dk.forEach(k => { daily[k] = prog.daily[k]; });
-    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily, m: MINI.data(), t: prog.trials || {}, r: prog.relay || {} };
+    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily, m: MINI.forLink(), t: prog.trials || {}, r: prog.relay || {} };
   }
   async function encodeProg() {
     const raw = new TextEncoder().encode(JSON.stringify(packProg()));
@@ -50,16 +54,16 @@
     return o;
   }
   function mergeProg(o) { // keep the best of both: nothing already earned here is lost
-    for (const [k, v] of Object.entries(o.d || {})) prog.done[k] = Math.min(prog.done[k] || 99, v);
-    for (const [k, v] of Object.entries(o.s || {})) prog.stars[k] = (prog.stars[k] || 0) | v;
-    for (const c of o.c || []) if (!prog.cards.includes(c)) prog.cards.push(c);
-    prog.ny = prog.ny || {}; for (const [k, v] of Object.entries(o.n || {})) prog.ny[k] = Math.max(prog.ny[k] || 0, v);
-    prog.looks = prog.looks || {}; for (const [k, v] of Object.entries(o.l || {})) prog.looks[k] = [...new Set([...(prog.looks[k] || []), ...v])];
+    for (const [k, v] of Object.entries(o.d || {})) if (num(v, 1, 99)) prog.done[k] = Math.min(prog.done[k] || 99, v);
+    for (const [k, v] of Object.entries(o.s || {})) if (num(v, 0, 7)) prog.stars[k] = (prog.stars[k] || 0) | v;
+    for (const c of o.c || []) if (typeof c === 'string' && TELLINGS.some(t => t.data.regions.some(r => r.id === c)) && !prog.cards.includes(c)) prog.cards.push(c);
+    prog.ny = prog.ny || {}; for (const [k, v] of Object.entries(o.n || {})) if (num(v, 0, 99)) prog.ny[k] = Math.max(prog.ny[k] || 0, v);
+    prog.looks = prog.looks || {}; for (const [k, v] of Object.entries(o.l || {})) prog.looks[k] = [...new Set([...(prog.looks[k] || []), ...okLooks(v)])];
     prog.look = Object.assign({}, o.k || {}, prog.look || {});
-    prog.daily = prog.daily || {}; for (const [k, v] of Object.entries(o.y || {})) prog.daily[k] = Math.min(prog.daily[k] || 99, v);
+    prog.daily = prog.daily || {}; for (const [k, v] of Object.entries(o.y || {})) if (num(v, 1, 99)) prog.daily[k] = Math.min(prog.daily[k] || 99, v);
     MINI.merge(o.m);
-    prog.trials = prog.trials || {}; for (const [k, v] of Object.entries(o.t || {})) prog.trials[k] = Math.min(prog.trials[k] || 1e9, v);
-    prog.relay = prog.relay || {}; for (const [k, v] of Object.entries(o.r || {})) prog.relay[k] = Math.min(prog.relay[k] || 99, v);
+    prog.trials = prog.trials || {}; for (const [k, v] of Object.entries(o.t || {})) if (num(v, 1, 1e6)) prog.trials[k] = Math.min(prog.trials[k] || 1e9, v);
+    prog.relay = prog.relay || {}; for (const [k, v] of Object.entries(o.r || {})) if (num(v, 1, 99)) prog.relay[k] = Math.min(prog.relay[k] || 99, v);
   }
   let linkT = 0, saveCode = '';
   MINI.onSave = () => saveLinkSoon();
@@ -100,6 +104,7 @@
   function paintPortraits(root = document) { root.querySelectorAll('canvas[data-p]').forEach(cv => PLUSH.portrait(cv, cv.dataset.p, cv.dataset.el || undefined, cv.dataset.look || undefined)); }
   const pc = (id, cls = '', el = '', look = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '"' + (el ? ' data-el="' + el + '"' : '') + (look ? ' data-look="' + look + '"' : '') + ' aria-hidden="true"></canvas>';
   // ---- elements
+  let paused = false; // the race is paused (P, Escape, or the tab was hidden)
   let elFor = {}; try { elFor = JSON.parse(localStorage.getItem('gr-el') || '{}'); } catch (e) {}
   const elOf = id => elFor[id] || byId(id).el || 'Fire';
   const setElFor = (id, el) => { elFor[id] = el; try { localStorage.setItem('gr-el', JSON.stringify(elFor)); } catch (e) {} };
@@ -136,6 +141,12 @@
     if (STORYMODE.state) { STORYMODE.stop(); $('#watch').hidden = true; $('#pick').hidden = false; }
     paintPortraits(el || document);
     window.scrollTo(0, 0);
+    $$('nav a').forEach(a => a.classList.contains('on') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    // Tell screen readers about the new page: its title, and focus on its heading (not on the first load).
+    const h1 = el && el.querySelector('h1'), name = v === 'home' || !h1 ? '' : h1.textContent.trim();
+    document.title = (name ? name + ' · ' : '') + 'The Great Race' + (name ? '' : ': the zodiac animals\u2019 New Year story');
+    if (show.shown && show.shown !== routeOf() && h1 && $('#ov').hidden) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+    show.shown = routeOf() || 'home';
   }
   function route() {
     const h = routeOf(); setTimeout(withCode, 0);
@@ -143,7 +154,8 @@
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') setTimeout(() => { const e = document.getElementById('nostory'); e && e.scrollIntoView(); }, 30); return; }
     if (h === 'homescreen') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); show('privacy'); setTimeout(() => { const e = document.getElementById('homescreen'); e && e.scrollIntoView(); }, 30); return; }
     if (h === 'privacy') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); return show('privacy'); }
-    if (h === 'relay' || h === 'trials') { show('play'); history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); setTimeout(() => h === 'relay' ? openRelay() : openTrials(), 0); return; }
+    if (h === 'relay' || h === 'trials') { if (TELL.isCustom && (TELL.T.chase || ANIMALS.length < 3)) { TELL.clearCustom(); refreshAll(); } // a relay needs three animals
+      show('play'); history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); setTimeout(() => h === 'relay' ? openRelay() : openTrials(), 0); return; }
     if (h === 'games') { show('games'); MINI.hub($('#mg')); return; }
     if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); return; }
     if (h === 'invite') { renderInvite(); return show('invite'); }
@@ -315,7 +327,7 @@
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
     for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); try { history.replaceState(null, '', location.pathname + '#home'); } catch (e2) {} location.reload(); });
   // ---- back up and restore progress (everything is kept in this browser; there is no account)
-  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme', 'gr-mini'];
+  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme', 'gr-mini', 'gr-muted', 'gr-narrate'];
   document.addEventListener('click', e => {
     if (e.target.id === 'bk-save') { const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const k of BK) { const v = localStorage.getItem(k); if (v != null) o.data[k] = v; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'great-race-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
@@ -425,15 +437,18 @@
     $('#all-animals').innerHTML = ALL.map((a, i) => '<a class="card" href="#' + a.id + '">' + pc(a.id) + '<b>' + (a.id === 'cat' ? 'Bonus' : (i + 1) + '.') + ' ' + a.name + ' <span class="han">' + a.han + '</span></b><span>' + a.traits.join(', ') + '</span></a>').join('');
   }
   // small painted scene thumbnails
-  function paintScenes(root = document) {
+  // onlyMissing: repaint just the ones still waiting for their painted art, so the sticker book settles instead of reloading for ever.
+  function paintScenes(root = document, onlyMissing = false) {
     root.querySelectorAll('canvas[data-scene]').forEach(cv => {
+      if (onlyMissing && cv.dataset.art) return;
       const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; const d = Math.min(2, devicePixelRatio || 1);
       cv.width = r.width * d; cv.height = r.height * d; const c = cv.getContext('2d'); const s = r.height / 400 * d; c.scale(s, s);
       const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = cv.dataset.bg ? null : regById(id), bg = cv.dataset.bg || (rg ? (rg.bg || rg.id) : id), mech = cv.dataset.mech || (rg ? (rg.mech || rg.id) : id);
-      SCENE.sky(c, W, bg, bg, 0); SCENE.far(c, 900, W, bg, 1);
+      SCENE.sky(c, W, bg, bg, 0); if (SCENE.far(c, 900, W, bg, 1)) cv.dataset.art = 1; else delete cv.dataset.art;
+      const who = cv.dataset.a || (rg ? ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id : 'rat'); if (cv.dataset.a !== '' && !ASSETS.sprite(who)) delete cv.dataset.art;
       if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else SCENE.ground(c, bg, 0, W, false);
       if (mech !== 'river' && mech !== 'peaks') SCENE.near(c, bg, 0, W, 1, 3);
-      if (cv.dataset.a !== '') PLUSH.draw(c, cv.dataset.a || ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id, W * .45, mech === 'river' ? 310 : 300, 1, {});
+      if (cv.dataset.a !== '') PLUSH.draw(c, who, W * .45, mech === 'river' ? 310 : 300, 1, {});
     });
   }
 
@@ -450,7 +465,7 @@
       '<p class="lead">' + esc(a.legend) + '</p>' +
       (extra ? '<p class="note">The ' + a.name + ' races in every chapter of this telling. Play the ' + byId('rat').name + '\u2019s chapter to ride it.</p>' : cat && !catOpen() ? '<p class="note">Finish the Rat\u2019s chapter to unlock the Cat\u2019s race.</p>' : '<a class="btn" href="#play" data-go="' + a.id + '">Play the ' + a.name + '\u2019s chapter</a>') +
       '</div></div></div>' +
-      '<div class="band"><div class="wrap facts">' +
+      '<div class="band"><h2 class="sr">Facts about the ' + esc(a.name) + '</h2><div class="wrap facts">' +
       (cat ? '' : noEl ? (T.mushel ? '<div><h3>Mushel</h3><p>' + esc(T.mushel) + '</p></div>' : '') : '<div><h3>Fixed element</h3><p class="big">' + a.el + ' ' + ELEMENTS[a.el].han + '</p><p>' + ELEMENTS[a.el].d + '</p></div>' +
         '<div><h3>Yin or yang</h3><p class="big">' + a.yy + '</p><p>' + (a.yy === 'Yang' ? 'Yang is bright, active energy.' : 'Yin is calm, gentle energy.') + '</p></div>' +
         '<div><h3>Its hours</h3><p class="big">' + a.hours + '</p><p>Each animal also rules two hours of the day.</p></div>' +
@@ -474,14 +489,20 @@
     return '<a href="#' + p.id + '">\u2190 ' + esc(label(p)) + '</a><a href="#' + n.id + '">' + esc(label(n)) + ' \u2192</a>';
   }
   // ---- region page
+  // What you do on a stage, for places that have no line of their own. Each one matches what the game really does.
+  const stageLine = r => { if (r.stage) return r.stage; const T = TELL.T, snowy = T.id === 'jp' || T.id === 'kz' || T.herd;
+    return ({ terraces: 'Jump the rocks and the puddles. Puddles slow you down.', bamboo: 'Bounce off the green leaf springs, and jump the stumps.',
+      river: 'Swim, or hop across on the stones and logs. Jump over the whirlpools: they spin you around.', peaks: 'Jump at the very edge of each cliff. If you fall, a gust of wind lifts you back.',
+      wall: 'Jump the snow drifts and the ' + (snowy ? 'piles of firewood' : 'fallen bricks') + '.', town: 'Jump the puddles and the ' + (T.id === 'kz' || T.herd ? 'hay bales' : T.id === 'ko' ? 'onggi jars' : 'baskets') + ' in the lanes.',
+      palace: T.gate === 'sun' ? 'The race ends at first light. Get as far up the ridge as you can, and jump just as the first ray lands.' : 'The last stretch. Run for the finish!' })[r.mech || r.id] || ''; };
   function renderRegion(r) {
     const i = REGIONS.indexOf(r), got = prog.cards.includes(r.id);
     $('#v-region').innerHTML =
       '<div class="band hero-r"><canvas class="scene wide" data-scene="' + r.id + '" aria-hidden="true"></canvas><div class="wrap">' +
-      '<p class="crumb"><a href="#places">All six stages</a></p><h1>Stage ' + (i + 1) + ': ' + esc(r.name) + '</h1><p class="py">' + esc(r.place) + (r.unesco ? ' · ' + esc(r.unesco) : '') + '</p></div></div>' +
+      '<p class="crumb"><a href="#places">All ' + ({ 4: 'four', 5: 'five', 6: 'six' }[REGIONS.length] || '') + ' stages</a></p><h1>Stage ' + (i + 1) + ': ' + esc(r.name) + '</h1><p class="py">' + esc(r.place) + (r.unesco ? ' · ' + esc(r.unesco) : '') + '</p></div></div>' +
       '<div class="band"><div class="wrap two-t"><div><h2>About this place</h2><p class="lead">' + esc(r.about) + '</p></div>' +
-      '<div><h2>Things to see</h2><ul class="see">' + r.see.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></div></div></div>' +
-      '<div class="band alt"><div class="wrap two-t"><div><h2>In the game</h2><p>' + esc(r.stage) + '</p></div>' +
+      (r.see ? '<div><h2>Things to see</h2><ul class="see">' + r.see.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></div>' : '') + '</div></div>' +
+      '<div class="band alt"><div class="wrap two-t"><div><h2>In the game</h2><p>' + esc(stageLine(r)) + '</p></div>' +
       '<div class="tcard' + (got ? ' got' : '') + '"><span class="han">宝</span><div><h3>Treasure card</h3><p>' + (got ? esc(r.fact) : 'Find the glowing treasure card in this stage to unlock a fact about ' + esc(r.place) + '.') + '</p></div></div></div></div>' +
       '<div class="band"><div class="wrap pager">' + pager(REGIONS, i, x => x.name) + '</div></div>';
     requestAnimationFrame(() => paintScenes($('#v-region')));
@@ -598,10 +619,10 @@
     $('#s-again').onclick = () => { $('#ov').hidden = true; STORYMODE.replay(); };
   }
   function begin(id, flags) {
-    $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
+    paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
     GAME.opts.ghost = ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
-    GAME.start({ id, mode: players === 2 && mode === 'legend' ? 'normal' : mode, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null }, { choice, end, power: meter, sprint: spMeter, stage });
+    GAME.start({ id, mode: players === 2 && mode === 'legend' ? 'normal' : mode, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null }, { choice, end, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
     $('#pw-name').textContent = byId(id).abN; lastS = -1;
   }
   // ---- other ways to play: a relay team of three, and time trials of one stage
@@ -611,10 +632,10 @@
   const playable = () => ALL.filter(a => a !== TELL.T.extra && !(a.id === 'cat' && !catOpen() && !TELL.T.custom));
   let relayTeam = [], lastAlt = null;
   function startAlt(o) {
-    lastAlt = o; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false; $('#stage').scrollIntoView({ block: 'start' });
+    lastAlt = o; paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false; $('#stage').scrollIntoView({ block: 'start' });
     pick = o.id;
     GAME.opts.ghost = o.trial != null ? (ghosts[trialKey(o.trial, o.id)] || null) : null; GAME.opts.look = lookOf(o.id) || null;
-    GAME.start(Object.assign({ mode: mode === 'legend' ? 'normal' : mode, flags: {}, el: elOf(o.id), canvas: $('#cv'), p2: null }, o), { choice, end, power: meter, sprint: spMeter, stage });
+    GAME.start(Object.assign({ mode: mode === 'legend' ? 'normal' : mode, flags: {}, el: elOf(o.id), canvas: $('#cv'), p2: null }, o), { choice, end, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
     $('#pw-name').textContent = byId(o.id).abN; lastS = -1;
   }
   function closeAlt() { GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); }
@@ -684,7 +705,7 @@
       '<p class="row"><button class="btn" id="cont">' + (s.n === 1 ? 'Start the race' : 'Continue the race') + '</button> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; paintScenes($('#ov')); $('#cont').focus();
     const rp = () => NARRATE.say(s.key, s.text); bindNar(rp); rp();
-    $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; GAME.resume(); $('#cv').focus?.(); };
+    $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; GAME.resume(); $('#cv').focus({ preventScroll: true }); };
   }
   let lastP = -1;
   function meter(f, riding) { const v = Math.round(f * 20) / 20 + (riding ? 2 : 0); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(pick).abN; }
@@ -775,14 +796,17 @@
   $('#jump').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
   $('#pw').addEventListener('pointerdown', e => { e.preventDefault(); GAME.power(); });
   $('#sp').addEventListener('pointerdown', e => { e.preventDefault(); GAME.sprint(); });
+  // Enter or Space on a focused button, a switch, a screen reader or voice control sends a click with no pointer (detail 0).
+  for (const [id, fn] of [['#jump', 'jump'], ['#pw', 'power'], ['#sp', 'sprint']]) $(id).addEventListener('click', e => { if (e.detail === 0) { if (paused) { paused = false; GAME.pause(false); } else GAME[fn](); } });
   $('#cv').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
   $('#quit').addEventListener('click', () => { if (TELL.isCustom) { GAME.stop(); $('#ov').hidden = true; location.hash = 'custom'; return; } GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); });
   const mute = $('#mute'); const setM = () => { mute.textContent = AUDIO.muted ? 'Sound off' : 'Sound on'; mute.setAttribute('aria-pressed', !AUDIO.muted); };
   mute.addEventListener('click', () => { AUDIO.setMuted(!AUDIO.muted); setM(); }); setM();
-  let paused = false;
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('#ov').hidden && $('#ov .intro')) { NARRATE.stop(); $('#ov').hidden = true; renderPick(); return; }
     if (STORYMODE.state && !$('#watch').hidden && $('#ov').hidden) { if (e.code === 'ArrowRight') STORYMODE.next(); if (e.code === 'ArrowLeft') STORYMODE.prev(); if (e.code === 'Space' || e.code === 'KeyP') { e.preventDefault(); $('#w-pause').click(); } if (e.code === 'Escape') leaveWatch(); return; }
+    if (e.key === 'Escape' && !$('#ov').hidden) { const x = $('#relay-x') || $('#tr-x') || $('#tr-done') || $('#rl-done') || $('#other'); if (x && $('#ov').contains(x)) x.click(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser and screen-reader shortcuts (Ctrl+F, Ctrl+D...) alone
     if (!GAME.state || $('#stage').hidden || !$('#ov').hidden) return;
     if (['Space', 'Enter'].includes(e.code) && e.target.closest && e.target.closest('button, a, input, select')) return; // let keyboard users press Leave race and Sound
     if (paused && e.code !== 'KeyP' && e.code !== 'Escape') { paused = false; GAME.pause(false); return; } // any key resumes a paused race
@@ -828,6 +852,7 @@
   addEventListener('hashchange', route);
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
   let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);
+  addEventListener('assets:ready', () => { paintPortraits(); paintScenes(document, true); if (!$('#v-invite').hidden) drawInvite(); });
 
   const boot = d => { if (d && ['easy', 'normal', 'legend'].includes(d.mode)) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };
   window.claude?.hot?.snapshot(() => ({ mode, pick }));

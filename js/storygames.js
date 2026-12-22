@@ -29,6 +29,7 @@
     root.querySelectorAll('.ar-pad').forEach(b => { const a = b.dataset.a;
       b.addEventListener('pointerdown', e => { e.preventDefault(); down(a); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => S.in[a] = false));
+      b.addEventListener('click', e => { if (e.detail === 0) { down(a); setTimeout(() => S.in[a] = false, 250); } }); // screen readers, switches and voice control
       b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); down(a, e.repeat); } });
       b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') S.in[a] = false; }); });
     if (cfg.click) cv.addEventListener('pointerdown', e => { if (!S.run) return; const r = cv.getBoundingClientRect(); cfg.click(S, (e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height); });

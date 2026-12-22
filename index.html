@@ -32,8 +32,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=X6b287854">
-<link rel="stylesheet" href="css/style.css?v=X6b287854">
+<link rel="stylesheet" href="css/fonts.css?v=art21">
+<link rel="stylesheet" href="css/style.css?v=art21">
 </head>
 <body>
 <header class="top">
@@ -113,7 +113,7 @@
         <div class="yang-pick" id="yang-pick"></div>
       </div>
       <div class="wrap" id="watch" hidden>
-        <div class="frame"><canvas id="scv" aria-label="The story of the Great Race, told in pictures."></canvas></div>
+        <div class="frame"><canvas id="scv" role="img" aria-label="The story of the Great Race, told in pictures."></canvas></div>
         <p class="sr" id="watch-text" aria-live="polite"></p>
         <div class="pad">
           <button class="ctl sm" id="w-prev">◀ Back</button>
@@ -125,7 +125,8 @@
         </div>
       </div>
       <div class="wrap" id="stage" hidden>
-        <div class="frame"><canvas id="cv" aria-label="The race. Press Space to jump, F to sprint and E for your special move."></canvas></div>
+        <div class="frame"><canvas id="cv" tabindex="-1" role="application" aria-label="The race. Press Space to jump, F to sprint, E for your special move and P to pause."></canvas></div>
+        <p class="sr" id="race-text" aria-live="polite"></p>
         <div class="pad">
           <button class="ctl" id="jump">Jump</button>
           <button class="ctl pw sp" id="sp"><span id="sp-name">Sprint</span></button>
@@ -216,7 +217,8 @@
       <ul>
         <li>your chosen telling, your stars and best places, and your daily race results;</li>
         <li>your stickers (treasure cards and New Year customs) and your unlocked charms;</li>
-        <li>your best results in the New Year games;</li>
+        <li>your best results in the New Year games, time trials and relay races, and which game guides you have already seen;</li>
+        <li>the postcard you are making, including any names you type on it. It stays on this device and is never put in a save link;</li>
         <li>ghosts: recordings of your fastest run for each animal and course;</li>
         <li>settings: sound, narrator, colours, stage cards, ghosts, element choices and goat, sheep or ram.</li>
       </ul>
@@ -292,7 +294,7 @@
       </div>
       <div class="inv-out">
         <h2>3. Your card</h2>
-        <canvas id="inv-card" width="1200" height="630" aria-label="Invitation card preview"></canvas>
+        <canvas id="inv-card" width="1200" height="630" role="img" aria-label="Invitation card preview"></canvas>
         <p class="row"><button class="btn" id="inv-share" type="button">Share</button> <button class="btn ghost" id="inv-dl" type="button">Download the card</button> <button class="btn ghost" id="inv-mail" type="button">Email it</button> <button class="btn ghost" id="inv-copy" type="button">Copy the link</button></p>
         <p class="small" id="inv-note">On a phone, Share sends the card and the link to any app. By email: download the card first, then attach it to the email that opens.</p>
       </div>
@@ -355,22 +357,22 @@
     <p class="small"><a href="#privacy">Privacy and saving: we keep no data</a> · <a href="#homescreen">Add the game to your home screen</a> · <a href="#invite">Invite a friend</a> · <a href="#stickers">Keep your progress</a></p>
   </div>
 </footer>
-<script src="js/lny.js?v=X6b287854"></script>
-<script src="js/yang.js?v=X6b287854"></script>
-<script src="js/data.js?v=X6b287854"></script>
-<script src="js/tellings.js?v=X6b287854"></script>
-<script src="js/invite.js?v=X6b287854"></script>
-<script src="js/custom.js?v=X6b287854"></script>
-<script src="js/assets.js?v=X6b287854"></script>
-<script src="js/plush.js?v=X6b287854"></script>
-<script src="js/scenes.js?v=X6b287854"></script>
-<script src="js/audio.js?v=X6b287854"></script>
-<script src="js/game.js?v=X6b287854"></script>
-<script src="js/story.js?v=X6b287854"></script>
-<script src="js/narrate.js?v=X6b287854"></script>
-<script src="js/minigames.js?v=X6b287854"></script>
-<script src="js/storygames.js?v=X6b287854"></script>
-<script src="js/moregames.js?v=X6b287854"></script>
-<script src="js/site.js?v=X6b287854"></script>
+<script src="js/lny.js?v=art21"></script>
+<script src="js/yang.js?v=art21"></script>
+<script src="js/data.js?v=art21"></script>
+<script src="js/tellings.js?v=art21"></script>
+<script src="js/invite.js?v=art21"></script>
+<script src="js/custom.js?v=art21"></script>
+<script src="js/assets.js?v=art21"></script>
+<script src="js/plush.js?v=art21"></script>
+<script src="js/scenes.js?v=art21"></script>
+<script src="js/audio.js?v=art21"></script>
+<script src="js/game.js?v=art21"></script>
+<script src="js/story.js?v=art21"></script>
+<script src="js/narrate.js?v=art21"></script>
+<script src="js/minigames.js?v=art21"></script>
+<script src="js/storygames.js?v=art21"></script>
+<script src="js/moregames.js?v=art21"></script>
+<script src="js/site.js?v=art21"></script>
 </body>
 </html>

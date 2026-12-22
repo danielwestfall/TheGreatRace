@@ -35,13 +35,40 @@
     c.restore();
   }
   function bg(c, k) {
-    if (k === 'red') { const g = c.createLinearGradient(0, 0, CW, CH); g.addColorStop(0, '#c8102e'); g.addColorStop(1, '#8a0a1e'); c.fillStyle = g; c.fillRect(0, 0, CW, CH); c.fillStyle = 'rgba(255,224,138,.12)'; for (let i = 0; i < 22; i++) { c.beginPath(); c.arc((i * 191) % CW, (i * 113) % CH, 18 + (i % 4) * 10, 0, 7); c.fill(); } }
-    if (k === 'night') { const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#141a3a'); g.addColorStop(1, '#3a1d4a'); c.fillStyle = g; c.fillRect(0, 0, CW, CH); c.fillStyle = '#fff6c8'; for (let i = 0; i < 60; i++) { c.globalAlpha = .4 + (i % 3) * .2; c.fillRect((i * 97) % CW, (i * 53) % 420, 2, 2); } c.globalAlpha = 1; c.fillStyle = '#fff2b8'; c.beginPath(); c.arc(1000, 140, 60, 0, 7); c.fill(); }
-    if (k === 'blossom') { const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#fde4ec'); g.addColorStop(1, '#f6c1d2'); c.fillStyle = g; c.fillRect(0, 0, CW, CH); c.fillStyle = 'rgba(244,143,177,.35)'; for (let i = 0; i < 40; i++) { c.beginPath(); c.ellipse((i * 211) % CW, (i * 89) % CH, 9, 5, i, 0, 7); c.fill(); } }
-    if (k === 'snow') { const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#bfe0f5'); g.addColorStop(1, '#eef6fb'); c.fillStyle = g; c.fillRect(0, 0, CW, CH); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0, 620); c.quadraticCurveTo(300, 540, 640, 600); c.quadraticCurveTo(940, 650, CW, 560); c.lineTo(CW, CH); c.lineTo(0, CH); c.fill(); c.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 70; i++) { c.beginPath(); c.arc((i * 137) % CW, (i * 71) % 560, 3, 0, 7); c.fill(); } }
-    if (k === 'fields') { const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#bfe3f2'); g.addColorStop(.55, '#eaf6f0'); g.addColorStop(.56, '#8cc47a'); g.addColorStop(1, '#4f9a3f'); c.fillStyle = g; c.fillRect(0, 0, CW, CH); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; for (let y = 470; y < CH; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(CW, y + 20); c.stroke(); } }
+    if (k === 'red') {
+      const g = c.createLinearGradient(0, 0, CW, CH); g.addColorStop(0, '#c8122e'); g.addColorStop(.55, '#a40c24'); g.addColorStop(1, '#7a081a'); c.fillStyle = g; c.fillRect(0, 0, CW, CH);
+      const hg = c.createRadialGradient(CW / 2, 260, 20, CW / 2, 260, 420); hg.addColorStop(0, 'rgba(255,226,145,.24)'); hg.addColorStop(1, 'rgba(255,200,110,0)'); c.fillStyle = hg; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = 'rgba(255,224,138,.12)'; for (let i = 0; i < 24; i++) { c.beginPath(); c.arc((i * 191) % CW, (i * 113) % CH, 18 + (i % 4) * 10, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(255,235,190,.12)'; c.beginPath(); c.moveTo(0, 640); c.quadraticCurveTo(320, 540, 680, 620); c.quadraticCurveTo(960, 680, CW, 575); c.lineTo(CW, CH); c.lineTo(0, CH); c.fill();
+    }
+    if (k === 'night') {
+      const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#121838'); g.addColorStop(.6, '#2a1d4c'); g.addColorStop(1, '#4c2658'); c.fillStyle = g; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = '#fff6c8'; for (let i = 0; i < 80; i++) { c.globalAlpha = .35 + (i % 4) * .18; c.beginPath(); c.arc((i * 97) % CW, (i * 53) % 480, 1.2 + (i % 3) * .8, 0, 7); c.fill(); } c.globalAlpha = 1;
+      const mg = c.createRadialGradient(990, 145, 16, 990, 145, 170); mg.addColorStop(0, 'rgba(255,244,195,.55)'); mg.addColorStop(1, 'rgba(255,244,195,0)'); c.fillStyle = mg; c.beginPath(); c.arc(990, 145, 170, 0, 7); c.fill();
+      c.fillStyle = '#fff4c2'; c.beginPath(); c.arc(990, 145, 56, 0, 7); c.fill();
+      c.fillStyle = 'rgba(20,18,48,.55)'; c.beginPath(); c.moveTo(0, 650); c.quadraticCurveTo(280, 555, 620, 625); c.quadraticCurveTo(920, 685, CW, 570); c.lineTo(CW, CH); c.lineTo(0, CH); c.fill();
+    }
+    if (k === 'blossom') {
+      const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#fff0f5'); g.addColorStop(.6, '#fbd8e4'); g.addColorStop(1, '#f4b8cc'); c.fillStyle = g; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(0, 630); c.quadraticCurveTo(360, 545, 740, 615); c.quadraticCurveTo(1000, 660, CW, 585); c.lineTo(CW, CH); c.lineTo(0, CH); c.fill();
+      c.fillStyle = 'rgba(240,128,168,.36)'; for (let i = 0; i < 48; i++) { c.beginPath(); c.ellipse((i * 211) % CW, (i * 89) % CH, 10, 5.5, i, 0, 7); c.fill(); }
+    }
+    if (k === 'snow') {
+      const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#a8d2ee'); g.addColorStop(.55, '#dceef9'); g.addColorStop(1, '#f4f9fd'); c.fillStyle = g; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = 'rgba(155,185,218,.45)'; c.beginPath(); c.moveTo(0, 585); c.lineTo(240, 440); c.lineTo(480, 555); c.lineTo(790, 415); c.lineTo(1040, 545); c.lineTo(CW, 470); c.lineTo(CW, CH); c.lineTo(0, CH); c.fill();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(0, 620); c.quadraticCurveTo(300, 540, 640, 600); c.quadraticCurveTo(940, 650, CW, 560); c.lineTo(CW, CH); c.lineTo(0, CH); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 75; i++) { c.beginPath(); c.arc((i * 137) % CW, (i * 71) % 580, 2.5 + (i % 2) * 1.5, 0, 7); c.fill(); }
+    }
+    if (k === 'fields') {
+      const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#a8daf0'); g.addColorStop(.5, '#eef8f0'); g.addColorStop(.52, '#9ad07c'); g.addColorStop(1, '#4c983c'); c.fillStyle = g; c.fillRect(0, 0, CW, CH);
+      for (let r = 0; r < 5; r++) { const y = 465 + r * 58; c.fillStyle = r % 2 ? 'rgba(168,220,120,.45)' : 'rgba(110,178,84,.45)'; c.beginPath(); c.moveTo(0, y); c.quadraticCurveTo(400, y - 28, 800, y + 14); c.quadraticCurveTo(1020, y + 32, CW, y - 8); c.lineTo(CW, CH); c.lineTo(0, CH); c.fill();
+        c.strokeStyle = 'rgba(255,252,230,.55)'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(0, y + 4); c.quadraticCurveTo(400, y - 24, 800, y + 18); c.quadraticCurveTo(1020, y + 36, CW, y - 4); c.stroke(); }
+    }
     const gold = k === 'blossom' || k === 'snow' || k === 'fields' ? '#c8102e' : '#f2c230';
     c.strokeStyle = gold; c.lineWidth = 10; c.strokeRect(22, 22, CW - 44, CH - 44); c.lineWidth = 2; c.strokeRect(40, 40, CW - 80, CH - 80);
+    for (const [cx, cy, sx, sy] of [[40, 40, 1, 1], [CW - 40, 40, -1, 1], [40, CH - 40, 1, -1], [CW - 40, CH - 40, -1, -1]]) {
+      c.save(); c.translate(cx, cy); c.scale(sx, sy); c.strokeStyle = gold; c.lineWidth = 2; c.strokeRect(0, 0, 18, 18); c.strokeRect(6, 6, 18, 18); c.restore();
+    }
   }
   const ink = k => k === 'red' || k === 'night' ? ['#fffaf0', '#ffe08a'] : ['#5a0a12', '#8a0a1e'];
   function postcard(root) {
@@ -108,6 +135,7 @@
     if (navigator.canShare && navigator.share) { $('#pc-share').hidden = false; $('#pc-share').onclick = async () => { const b = await blob(), f = new File([b], 'new-year-card.png', { type: 'image/png' }); if (navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'A New Year card' }).catch(() => {}); }; }
     $('#pc-new').onclick = () => { if (!confirm('Start a new card? This one will be cleared.')) return; card = { bg: card.bg, greet: card.greet, to: '', from: card.from, line: '', items: [] }; sel = -1; $('#pc-to').value = ''; $('#pc-line').value = ''; store(); draw(); };
     draw(); if (document.fonts) document.fonts.ready.then(draw);
+    const repaint = () => cv.isConnected ? drag || draw() : removeEventListener('assets:ready', repaint); addEventListener('assets:ready', repaint);
     return { root, get card() { return card; }, get sel() { return sel; }, stop() {} };
   }
 
@@ -126,8 +154,8 @@
     $('#sp-next').onclick = () => { ri = (ri + 1) % others.length; $('#sp-t').value = ri; reset(); };
     function reset() { found = new Set(); wrong = 0; tries = 0; draw(); }
     function row(T, clickable) {
-      return '<div class="sp-row" role="list">' + T.lineup.map((n, i) => { const id = T.sprites[i], f = T !== base && found.has(i);
-        return (clickable ? '<button role="listitem" class="sp-c' + (f ? ' found' : '') + '" data-i="' + i + '" aria-label="' + (i + 1) + ': ' + esc(clean(n)) + (f ? ', a difference you found' : '') + '">' : '<div role="listitem" class="sp-c' + (f ? ' found' : '') + '">') + '<span class="sp-n">' + (i + 1) + '</span><img alt="" src="' + M.pic(id) + '"><b>' + esc(clean(n)) + '</b>' + (clickable ? '</button>' : '</div>'); }).join('') + '</div>';
+      return '<div class="sp-row" role="' + (clickable ? 'group' : 'list') + '" aria-label="' + esc(T.name) + '">' + T.lineup.map((n, i) => { const id = T.sprites[i], f = T !== base && found.has(i);
+        return (clickable ? '<button class="sp-c' + (f ? ' found' : '') + '" data-i="' + i + '" aria-label="' + (i + 1) + ': ' + esc(clean(n)) + (f ? ', a difference you found' : '') + '">' : '<div role="listitem" class="sp-c' + (f ? ' found' : '') + '">') + '<span class="sp-n">' + (i + 1) + '</span><img alt="" src="' + M.pic(id) + '"><b>' + esc(clean(n)) + '</b>' + (clickable ? '</button>' : '</div>'); }).join('') + '</div>';
     }
     function draw(msg) {
       const T = others[ri], d = diffs(T), done = d.every(i => found.has(i));

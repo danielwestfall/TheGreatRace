@@ -10,12 +10,15 @@ const MINI = (() => {
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const NAMES = { rat: 'Rat', ox: 'Ox', tiger: 'Tiger', rabbit: 'Rabbit', dragon: 'Dragon', snake: 'Snake', horse: 'Horse', goat: 'Goat', monkey: 'Monkey', rooster: 'Rooster', dog: 'Dog', pig: 'Pig' };
   // small pictures of the plush animals, for game pieces
-  const PIC = {};
+  const PIC = {}, PIC_EXT = {};
   function pic(id) {
-    if (PIC[id]) return PIC[id];
-    try { const cv = document.createElement('canvas'); cv.width = cv.height = 96; PLUSH.portrait(cv, id); PIC[id] = cv.toDataURL(); } catch (e) { PIC[id] = ''; }
+    const hasExt = typeof ASSETS !== 'undefined' && !!ASSETS.sprite(id);
+    if (PIC[id] && (PIC_EXT[id] === hasExt)) return PIC[id];
+    try { const cv = document.createElement('canvas'); cv.width = cv.height = 96; PLUSH.portrait(cv, id); PIC[id] = cv.toDataURL(); PIC_EXT[id] = hasExt; } catch (e) { PIC[id] = ''; }
     return PIC[id];
   }
+  // Pictures made before the painted art arrived are swapped for the new ones on the page.
+  addEventListener('assets:ready', () => { for (const id of Object.keys(PIC)) if (!PIC_EXT[id] && ASSETS.sprite(id)) { const old = PIC[id], now = pic(id); document.querySelectorAll('#mg img').forEach(i => { if (i.src === old) i.src = now; }); } });
 
   // ---- sound: drums, cymbals, gong and clicks, made live in the browser
   let AC = null, OUT = null, NB = null;
@@ -57,7 +60,7 @@ const MINI = (() => {
         'Each bone can land on four sides, and each side is named after an animal: horse (морь, mori), camel (тэмээ, temee), sheep (хонь, khoni) and goat (ямаа, yamaa).',
         'Horse Race: each player tosses four shagai, and every horse moves their horse one space. At the end of the track the horse turns and comes back. The first home wins. Four Shagai: score a set of four (one of each animal is best) and race to 20 points.'],
       ours: 'Our rules follow Indiana University\u2019s shagai activity pack, which plays with a deck of 16 shagai cards, four of each animal. Switch on \u201creal bones\u201d to toss bones with the odds measured in a study of real shagai, where horse and camel land far less often than sheep and goat. The track length is ours.',
-      src: [['Indiana University: Mongolian shagai games activity pack', 'https://accessglobal.indiana.edu/doc/curriculum-and-lesson-plans/iaunrc/lesson-plans/mongolian-shagai-games-activity-pack_a1b.pdf'], ['Go Mongolia (gov.mn): Ankle-bone games', 'https://gomongolia.gov.mn/en/posts/ankle-bone-games'], ['Wikipedia: Shagai', 'https://en.wikipedia.org/wiki/Shagai'], ['Journal of Mathematics Education (Sriwijaya University): probabilities of the shagai sides', 'https://jme.ejournal.unsri.ac.id/index.php/jme/article/download/3688/363/6947']] },
+      src: [['Indiana University: Mongolian shagai games activity pack', 'https://accessglobal.indiana.edu/doc/curriculum-and-lesson-plans/iaunrc/lesson-plans/mongolian-shagai-games-activity-pack_a1b.pdf'], ['UNESCO: Mongolian knuckle-bone shooting', 'https://ich.unesco.org/en/RL/mongolian-knuckle-bone-shooting-00959'], ['Wikipedia: Shagai', 'https://en.wikipedia.org/wiki/Shagai'], ['Journal of Mathematics Education (Sriwijaya University): probabilities of the shagai sides', 'https://jme.ejournal.unsri.ac.id/index.php/jme/article/download/3688/363/6947']] },
     { id: 'riddles', name: 'Lantern riddles', han: '猜灯谜', from: 'China · the Lantern Festival', pic: 'rabbit',
       blurb: 'Open a lantern, solve its riddle, and light up all twelve.',
       about: ['The Lantern Festival falls on the fifteenth day of the first lunar month, the first full moon of the year, and closes the New Year holiday. People view lanterns, eat sweet rice balls (tangyuan or yuanxiao) and guess riddles hung beneath the lanterns.',
@@ -143,13 +146,16 @@ const MINI = (() => {
       const st = steps[CO.i], last = CO.i === steps.length - 1, wait = st.until && !CO.ok;
       el.innerHTML = '<div class="co-top"><span class="kicker">How to play · ' + (CO.i + 1) + ' of ' + steps.length + '</span><button class="co-x" aria-label="Close the guide">✕</button></div><h3>' + st.t + '</h3><div class="co-b">' + (typeof st.b === 'function' ? st.b(ctl) : st.b) + '</div>' +
         (st.until ? '<p class="co-do" aria-live="polite">' + (CO.ok ? '✔ ' + (st.done || 'Well done!') : '▶ ' + (st.todo || 'Your turn: try it.')) + '</p>' : '') +
-        '<p class="row">' + (CO.i ? '<button class="btn ghost small-btn co-back">Back</button>' : '') + '<button class="btn small-btn co-next"' + (wait ? ' disabled' : '') + '>' + (last ? (st.endLabel || 'Play a real game') : 'Next') + '</button>' + (last ? '' : '<button class="btn ghost small-btn co-skip">Skip the guide</button>') + '</p>';
+        '<p class="row">' + (CO.i ? '<button class="btn ghost small-btn co-back">Back</button>' : '') + '<button class="btn small-btn co-next"' + (wait ? ' disabled' : '') + '>' + (last ? (st.endLabel || 'Play a real game') : 'Next') + '</button>' + (wait && st.enter ? '<button class="btn ghost small-btn co-again">Set this step up again</button>' : '') + (last ? '' : '<button class="btn ghost small-btn co-skip">Skip the guide</button>') + '</p>';
       el.querySelector('.co-x').onclick = () => endCoach();
       const sk = el.querySelector('.co-skip'); if (sk) sk.onclick = () => endCoach();
+      const ag = el.querySelector('.co-again'); if (ag) ag.onclick = () => go(CO.i);
       const bk = el.querySelector('.co-back'); if (bk) bk.onclick = () => go(CO.i - 1);
       el.querySelector('.co-next').onclick = () => last ? endCoach(true) : go(CO.i + 1);
     };
-    CO.iv = setInterval(() => { if (!CO) return; const st = steps[CO.i]; if (st.until && !CO.ok && st.until(ctl)) { CO.ok = true; hit('chime'); setTimeout(() => { if (!CO) return; draw(); el.querySelector('.co-next').focus({ preventScroll: true }); }, st.delay || 700); } }, 150);
+    CO.iv = setInterval(() => { if (!CO) return; const st = steps[CO.i];
+      // The practice ran out without the player doing what the step asks (a wrong move in Yunnori, say): set it up again.
+      if (st.until && st.enter && !CO.ok && ctl.S && ctl.S.over && !st.until(ctl)) { if ((CO.dead = (CO.dead || 0) + 1) > 8) { CO.dead = 0; go(CO.i); } return; } CO.dead = 0; if (st.until && !CO.ok && st.until(ctl)) { CO.ok = true; hit('chime'); setTimeout(() => { if (!CO) return; draw(); el.querySelector('.co-next').focus({ preventScroll: true }); }, st.delay || 700); } }, 150);
     go(0);
   }
   const say = (el, t) => { if (el) el.textContent = t; };
@@ -430,14 +436,14 @@ const MINI = (() => {
   ];
   function riddles(root) {
     let set = [], lit = new Set(), tries = {}, open = -1;
-    root.innerHTML = '<p>Twelve lanterns hang tonight. Open one to read its riddle. Light all twelve!</p><div class="lan-row" role="list"></div><div class="lan-q" aria-live="polite"></div><p class="row"><span class="lan-count"></span><button class="btn ghost" id="lnew">New lanterns</button></p>';
+    root.innerHTML = '<p>Twelve lanterns hang tonight. Open one to read its riddle. Light all twelve!</p><div class="lan-row" role="group" aria-label="Lanterns"></div><div class="lan-q" aria-live="polite"></div><p class="row"><span class="lan-count"></span><button class="btn ghost" id="lnew">New lanterns</button></p>';
     const $ = s => root.querySelector(s);
     $('#lnew').onclick = () => { deal(); };
     function deal() { set = shuffle(RIDDLES.map((r, i) => i)).slice(0, 12).map(i => ({ r: RIDDLES[i], order: shuffle([0, 1, 2]) })); lit = new Set(); tries = {}; open = -1; draw(); }
     const LSVG = (on, i) => '<svg viewBox="0 0 60 92" aria-hidden="true"><line x1="30" y1="0" x2="30" y2="10" stroke="currentColor" stroke-width="2"/><rect x="20" y="10" width="20" height="7" rx="2" fill="#d4a017"/><ellipse cx="30" cy="44" rx="26" ry="27" fill="' + (on ? '#e8202f' : '#7a2430') + '"/>' +
       '<path d="M30 17V71M14 22Q4 44 14 66M46 22Q56 44 46 66" stroke="' + (on ? '#ff9a7a' : '#5a1a22') + '" stroke-width="2" fill="none"/>' + (on ? '<ellipse cx="30" cy="44" rx="12" ry="16" fill="#ffd34a" opacity=".55"/>' : '') + '<text x="30" y="50" text-anchor="middle" font-size="16" fill="' + (on ? '#fff3b0' : '#e8b7a8') + '">' + (on ? '福' : i + 1) + '</text><rect x="20" y="70" width="20" height="6" rx="2" fill="#d4a017"/><path d="M26 76v14M30 76v16M34 76v14" stroke="#d4a017" stroke-width="2"/></svg>';
     function draw() {
-      $('.lan-row').innerHTML = set.map((s, i) => '<button role="listitem" class="lan' + (lit.has(i) ? ' on' : '') + (open === i ? ' open' : '') + '" data-i="' + i + '" aria-label="Lantern ' + (i + 1) + (lit.has(i) ? ', solved' : '') + '">' + LSVG(lit.has(i), i) + '</button>').join('');
+      $('.lan-row').innerHTML = set.map((s, i) => '<button class="lan' + (lit.has(i) ? ' on' : '') + (open === i ? ' open' : '') + '" data-i="' + i + '" aria-label="Lantern ' + (i + 1) + (lit.has(i) ? ', solved' : '') + '">' + LSVG(lit.has(i), i) + '</button>').join('');
       root.querySelectorAll('.lan').forEach(b => b.onclick = () => { open = +b.dataset.i; draw(); const f = root.querySelector('.lan-q button'); f && f.focus(); });
       $('.lan-count').textContent = lit.size + ' of 12 lanterns lit';
       if (open < 0) { $('.lan-q').innerHTML = '<p class="small">Choose a lantern.</p>'; return; }
@@ -552,6 +558,7 @@ const MINI = (() => {
     $('#lgo').onclick = start;
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(+b.dataset.l); }));
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); press(+b.dataset.l); } }));
+    root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) press(+b.dataset.l); })); // screen readers, switches and voice control
     const key = e => { if (e.repeat || !(e.code in KEYS) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('lion-pad')) return; if (!S || S.done) return; e.preventDefault(); press(KEYS[e.code]); };
     document.addEventListener('keydown', key);
     const now = () => performance.now() / 1000;
@@ -740,10 +747,15 @@ const MINI = (() => {
   }
   Object.assign(FN, { yut: yunnori, shagai, riddles, kitchen, lion });
   TUTORIALS();
-  return { hub, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, store: data, current: () => cur, data: () => data, merge(o) { if (!o) return; for (const [k, v] of Object.entries(o)) { const d = data[k];
+  return { hub, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, store: data, current: () => cur, data: () => data,
+    // What goes into a save link: results only. The postcard draft can hold people's names, so it stays on this device.
+    forLink: () => Object.fromEntries(Object.entries(data).filter(([k]) => k !== 'card')),
+    // A link can come from anyone, so only known games and plain numbers are taken from it.
+    merge(o) { if (!o || typeof o !== 'object') return; const KNOWN = new Set(['seen', ...GAMES.map(g => g.id)]);
+    for (const [k, v0] of Object.entries(o)) { if (!KNOWN.has(k) || !v0 || typeof v0 !== 'object') continue;
+    const v = Object.fromEntries(Object.entries(v0).filter(([a, b]) => /^[\w-]{1,24}$/.test(a) && a !== '__proto__' && typeof b === 'number' && isFinite(b) && b >= 0)), d = data[k];
     if (!d) { data[k] = v; continue; }
     if (k === 'seen') Object.assign(d, v);
-    else if (k === 'card') {}
     else if (k === 'spot') { Object.assign(d, v); d.best = Object.keys(d).filter(x => x !== 'best').length; }
     else if (k === 'yut') { if ((v.p || 0) > (d.p || 0)) data[k] = v; }
     else if (k === 'kitchen') for (const [a, b] of Object.entries(v)) d[a] = Math.min(d[a] || 99, b);

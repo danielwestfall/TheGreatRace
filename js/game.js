@@ -4,6 +4,7 @@ const GAME = (() => {
   const TF = { bird:1.08, sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8, naga:.98, elephant:1.2, garuda:.98, deer:1.2, tcat:1.0 };
   const R = (a, b) => a + Math.random() * (b - a);
   const legend = () => ANIMALS.map(a => a.id); // the legend's finishing order for the current telling
+  const BAMBOO = /bamboo|vnVillage/i; // places where the stumps really are bamboo; elsewhere they are tree stumps
   const mech = r => r.mech || r.id, bgOf = r => r.bg || r.id;
   const PACE = { easy: 1.1, normal: 1.0, legend: 1.0 };
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {};
@@ -12,6 +13,9 @@ const GAME = (() => {
   const inCur = (L, x) => L.cur && L.cur.some(q => x >= q.x0 && x <= q.x1);
   const FLY = id => id === 'dragon' || id === 'garuda'; // these rivals fly over the river and gaps
   function byId(id) { const X = TELL.T.extra; return id === 'cat' ? CAT : X && id === X.id ? X : ANIMALS.find(a => a.id === id); }
+
+  const inRace = id => S.o.id === id || S.rivals.some(r => r.id === id); // a custom race may leave out the Ox or the Horse
+  const nameOf = id => { const a = byId(id) || (CUSTOM.pool()[id] || {}).a; return a ? a.name : 'other animal'; };
 
   function build(only) {
     let x = 0; const regs = (only == null ? REGIONS : [REGIONS[only]]).map(r => { const o = { ...r, mech: mech(r), bg: bgOf(r), x0: x, x1: x + r.len }; x += r.len; return o; });
@@ -43,7 +47,7 @@ const GAME = (() => {
           p += R(240, 420); if (p > b) break;
           const k = Math.random();
           if (r.mech === 'terraces') L.obs.push(k < .65 ? { x: p, w: 28, h: 22, kind: 'rock' } : { x: p, w: 70, h: 0, kind: 'puddle' });
-          if (r.mech === 'bamboo') { if (k < .6) L.obs.push({ x: p, w: 22, h: 26, kind: 'stump' }); else L.springs.push({ x: p, w: 40 }); }
+          if (r.mech === 'bamboo') { if (k < .6) L.obs.push({ x: p, w: 22, h: 26, kind: 'stump', tree: !BAMBOO.test(r.bg) }); else L.springs.push({ x: p, w: 40 }); }
           if (r.mech === 'wall') L.obs.push(k < .55 ? { x: p, w: 80, h: 0, kind: 'drift' } : { x: p, w: 30, h: 24, kind: 'brick' });
           if (r.mech === 'palace' && p < x - 700) L.obs.push({ x: p, w: 30, h: 26, kind: 'drum' });
           if (r.mech === 'town') L.obs.push(k < .6 ? { x: p, w: 30, h: 22, kind: 'basket' } : { x: p, w: 70, h: 0, kind: 'puddle' });
@@ -112,7 +116,7 @@ const GAME = (() => {
   }
 
   function say(who, txt, dur = 2.6) { who.say = txt; who.sayT = dur; }
-  function toast(t, d = 2.8) { S.toast = t; S.toastT = d; }
+  function toast(t, d = 2.8) { S.toast = t; S.toastT = d; ui.say && ui.say(t); }
   // People who ask their device to reduce motion get far fewer particles and no flashes.
   const RM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function puff(x, y, n, col, vy = -80) { if (RM) n = Math.min(n, 2); for (let i = 0; i < n; i++) S.parts.push({ x, y, vx: R(-60, 60), vy: R(vy, vy * .3), life: R(.4, .8), col, r: R(2, 4) }); }
@@ -134,8 +138,8 @@ const GAME = (() => {
     p.cd = 8; AUDIO.fx('power');
     const near = S.rivals.find(r => r.id === A.abT);
     if (A.ab === 'ride') {
-      if (near && !near.fin && Math.abs(near.x - p.x) < 340 && near.x < S.L.fin - 260) { S.good++; p.ride = near; p.rideT = A.id === 'rat' ? 9 : 8; toast(A.id === 'rat' ? 'You hop onto the ' + byId(A.abT).name + '\u2019s back!' : 'You coil around the Horse\u2019s hoof. Shh!'); return; }
-      toast('The ' + byId(A.abT).name + ' is too far away, so you dash instead!'); p.abT = 2; p.kind = 'dash'; return;
+      if (near && !near.fin && Math.abs(near.x - p.x) < 340 && near.x < S.L.fin - 260) { S.good++; p.ride = near; p.rideT = A.id === 'rat' ? 9 : 8; toast(A.id === 'rat' ? 'You hop onto the ' + nameOf(A.abT) + '\u2019s back!' : 'You coil around the Horse\u2019s hoof. Shh!'); return; }
+      toast(inRace(A.abT) ? 'The ' + nameOf(A.abT) + ' is too far away, so you dash instead!' : 'The ' + nameOf(A.abT) + ' is not in this race, so you dash instead!'); p.abT = 2; p.kind = 'dash'; return;
     }
     p.kind = A.ab;
     if (A.ab === 'leap') { p.vy = -660; p.ground = false; p.leap = true; p.jumps = 2; }
@@ -149,11 +153,12 @@ const GAME = (() => {
   function sprint() {
     if (!S || S.phase !== 'race') return; const p = S.p;
     if (p.sleepT > 0 || p.pause > 0 || p.fin || p.ride || p.gust) return;
-    if (placeOf(p) === 1) { toast('You are in the lead! Sprint is for catching up.', 1.8); return; }
+    if (leading(p)) { toast('You are in the lead! Sprint is for catching up.', 1.8); return; }
     if (p.spr < 1) return;
     S.acts = (S.acts || 0) + 1; const e = EP[S.el]; p.spr = 0; p.sprT = e.t; AUDIO.fx('sprint'); puff(p.x - 10, p.y - 20, 12, e.fx[0], -60);
     if (S.el === 'Wood') { p.vy = -700 * S.A.jump; p.ground = false; p.leap = true; p.jumps = 2; }
   }
+  const leading = p => S.trial == null && placeOf(p) === 1; // against the clock there is nobody to lead, so sprint always works
   const SPRINT_RECHARGE = 14;
   // Element powers: the second move. t = how long it lasts, x = speed on land, xw = speed in water.
   const EP = { Fire: { t: 2, x: 1.55, fx: ['#ff7a2a', '#ffcc3a'] }, Water: { t: 3.2, x: 1.2, xw: 1.9, fx: ['#7fc8f0', '#d8f2ff'] },
@@ -181,7 +186,7 @@ const GAME = (() => {
     if (!p.fin) { const tr = S.trail || (S.trail = []); while (tr.length / 2 <= S.raceT * 10) tr.push(Math.round(p.x), Math.round(p.y)); } // record this run for the ghost
     // choices
     const ch = CHOICES[S.o.id];
-    if (ch && !S.choiceDone[S.o.id] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
+    if (ch && S.trial == null && !S.choiceDone[S.o.id] && L.regs[ch.r] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
     if (!p.fin) updatePlayer(dt, A, L, p);
     if (P2 && !P2.fin) asTwo(() => updatePlayer(dt, S.A, L, S.p));
     if (P2) { // keep the two players on one screen: the wind carries whoever falls far behind
@@ -217,12 +222,14 @@ const GAME = (() => {
   }
   function stageInfo(ri) {
     const r = S.L.regs[ri], st = STORY[r.id] || {}, txt = (st[S.o.id] || st.all || '').replace(/\{N\}/g, YANG.name);
-    return { n: ri + 1, total: S.L.regs.length, id: r.id, name: r.name, place: r.place, text: txt, hint: hint(S.o.id, r.mech),
+    return { n: ri + 1, total: S.L.regs.length, id: r.id, name: r.name, place: r.place, text: txt, hint: hint(S.o.id, r.mech, r.bg),
       runner: S.o.id, relay: !!S.team, trial: S.trial != null, rank: placeOf(S.p), of: S.rivals.filter(r => !r.asleep && !r.out).length + 1, mode: S.mode, fate: S.mode === 'legend' ? S.fate : 0, regroup: S.mode === 'easy' && ri > 0, key: S.o.id + '-' + r.id };
   }
   // Stage cards can be turned off for quick replays: then a banner names the stage and the race runs on.
   const OPTS = { cards: true, ghost: null, ghostOn: true, look: null }; // ghost: { t, p: [x0, y0, x1, y1, ...] } sampled every 0.1 s of race time
+  const warmStage = ri => { for (const r of S.L.regs.slice(ri, ri + 2)) ASSETS.bg(r.bg, cv); }; // this stage's backdrop and the next one
   function stageBreak(ri) {
+    if (ri) warmStage(ri);
     if (!OPTS.cards) {
       const s = stageInfo(ri); S.banner = { t: 2.6, a: 'Stage ' + s.n + ' of ' + s.total, b: s.name };
       if (ri === 0) { S.phase = 'count'; S.count = 3.4; } // still count down at the start
@@ -239,24 +246,24 @@ const GAME = (() => {
     S.phase = 'count'; S.count = 3.4;
   }
 
-  function hint(id, rid) {
+  function hint(id, rid, bg) {
     if (rid === 'palace' && TELL.T.gate === 'sun') return id === 'rat' ? 'Tip: this race ends at first light, not at the top. Ride high on the Camel\u2019s back to see the sun first!' : 'Tip: this race ends at first light, not at the top! Be as far up the ridge as you can, and jump just as the first ray lands.';
-    if (rid === 'terraces') return id === 'snake' && TELL.T.snakeHoof !== false ? 'Tip: get close to the Horse and use your power to coil around its hoof.' : id === 'cat' ? 'Tip: once you wake up, run! You can jump twice.' : 'Tip: jump anything with a red ! above it. Press F to sprint.';
-    if (rid === 'bamboo') return 'Tip: green leaf springs bounce you high. Bamboo stumps trip you up.';
+    if (rid === 'terraces') return id === 'snake' && TELL.T.snakeHoof !== false && inRace('horse') ? 'Tip: get close to the Horse and use your power to coil around its hoof.' : id === 'cat' ? 'Tip: once you wake up, run! You can jump twice.' : 'Tip: jump anything with a red ! above it. Press F to sprint.';
+    if (rid === 'bamboo') return 'Tip: green leaf springs bounce you high. ' + (BAMBOO.test(bg) ? 'Bamboo' : 'Tree') + ' stumps trip you up.';
     if (rid === 'river') {
-      if (id === 'rat') return 'Tip: get close to the ' + byId(TELL.T.ratHost || 'ox').name + ' and use your power to hop on.';
+      if (id === 'rat' && inRace(TELL.T.ratHost || 'ox')) return 'Tip: get close to the ' + nameOf(TELL.T.ratHost || 'ox') + ' and use your power to hop on.';
       if (id === 'snail') return 'Tip: you float slowly. Slide in your shell on the banks to make up time.';
       if (id === 'tiger') return 'Tip: use Mighty swim to fight the current, and sprint when it runs out.';
       if (['goat', 'monkey', 'rooster'].includes(id)) return 'Tip: use your power in the water to ride the raft.';
       if (id === 'vcat') return 'Tip: you can swim! Use your pounce to leap from log to log.';
       if (id === 'rabbit' || id === 'cat') return 'Tip: hop from stone to stone. Falling in is slow!';
-      if (id === 'buffalo') return 'Tip: you are a strong swimmer. Currents cannot push you around.';
-      return 'Tip: swim around the whirlpools.';
+      if (id === 'buffalo') return 'Tip: you are a strong swimmer. Whirlpools cannot spin you around.';
+      return 'Tip: jump over the whirlpools. They spin you around and slow you down.';
     }
     if (rid === 'peaks') return 'Tip: jump at the very edge of each cliff.';
     if (rid === 'wall') return TELL.T.id === 'jp' || TELL.T.id === 'kz' || TELL.T.herd ? 'Tip: snow drifts and piles of firewood slow you down. Jump them.' : 'Tip: snow drifts and fallen bricks slow you down. Jump them.';
     if (rid === 'town') return TELL.T.id === 'kz' || TELL.T.herd ? 'Tip: jump the hay bales and puddles between the ' + (TELL.T.id === 'mn' ? 'gers.' : 'yurts.') : TELL.T.id === 'ko' ? 'Tip: jump the onggi jars and puddles in the village lanes.' : 'Tip: jump the baskets and puddles in the lantern-lit streets.';
-    return 'Tip: save a sprint for the last stretch!';
+    return 'Tip: this is the last stretch. If you are behind, save a sprint for it!';
   }
 
   function updatePlayer(dt, A, L, p) {
@@ -264,7 +271,7 @@ const GAME = (() => {
     for (const k of ['stunT', 'slowT', 'boostT', 'cd', 'abT', 'flyT', 'raftT', 'sayT', 'sprT']) if (p[k] > 0) p[k] -= dt;
     if (S.rainT > 0) { S.rainT -= dt; for (let i = 0; i < 3; i++) S.parts.push({ x: p.x + R(-200, 300), y: 60, vx: -20, vy: 500, life: .5, col: '#7fb6e8', r: 1.6 }); }
     const place = placeOf(p);
-    if (p.sprT <= 0 && p.spr < 1 && place > 1) p.spr = Math.min(1, p.spr + dt / (S.mode === 'legend' ? 26 : SPRINT_RECHARGE) * (S.mode === 'legend' ? 1 : 1 + .15 * Math.min(10, place - 2)));
+    if (p.sprT <= 0 && p.spr < 1 && (place > 1 || S.trial != null)) p.spr = Math.min(1, p.spr + dt / (S.mode === 'legend' ? 26 : SPRINT_RECHARGE) * (S.mode === 'legend' ? 1 : 1 + .15 * Math.min(10, place - 2)));
     // When you fall two or more places behind, the crowd cheers 加油 and a token appears ahead that fills your sprint.
     if (S.cheerT > 0) S.cheerT -= dt;
     if (S.mode !== 'legend' && place >= 3 && S.cheerT <= 0 && !S.L.items.some(it => it.kind === 'cheer' && !it.got)) {
@@ -470,20 +477,35 @@ const GAME = (() => {
       for (const w of cuts) { if (w.x0 > x0 && w.x0 < x1) SCENE.edge(c, w.x0); if (w.x1 > x0 && w.x1 < x1) SCENE.edge(c, w.x1); }
     }
     // clouds in the Huangshan gaps
-    for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) { c.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(g.x0 + i * (g.x1 - g.x0) / 3, 360 + Math.sin(t + i) * 4, 26, 0, 7); c.fill(); } }
+    for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) {
+      c.fillStyle = 'rgba(61,33,24,.38)';
+      for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(g.x0 + i * (g.x1 - g.x0) / 3, 360 + Math.sin(t + i) * 4, 27.4, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(255,255,255,.94)';
+      for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(g.x0 + i * (g.x1 - g.x0) / 3, 360 + Math.sin(t + i) * 4, 25.8, 0, 7); c.fill(); }
+    }
     // water
     for (const w of L.water) {
       if (w.x1 < x0 || w.x0 > x1) continue;
-      const gr = c.createLinearGradient(0, WS, 0, 400); gr.addColorStop(0, '#4f9bc2'); gr.addColorStop(1, '#1f5f86');
+      const gr = c.createLinearGradient(0, WS - 4, 0, 400); gr.addColorStop(0, '#62b6da'); gr.addColorStop(.45, '#3688b4'); gr.addColorStop(1, '#184e74');
       c.fillStyle = gr; c.fillRect(w.x0, WS - 4, w.x1 - w.x0, 120);
-      for (const q of L.cur) { if (q.x1 < x0 || q.x0 > x1 || q.x0 < w.x0 || q.x1 > w.x1) continue; c.save(); c.beginPath(); c.rect(q.x0, WS - 2, q.x1 - q.x0, 40); c.clip(); c.fillStyle = 'rgba(190,236,255,.32)'; c.fillRect(q.x0, WS - 2, q.x1 - q.x0, 34); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.4; c.lineCap = 'round'; for (let k = 0, off = (t * 140) % 60; k < (q.x1 - q.x0) / 60 + 2; k++) { const sx = q.x0 + k * 60 + off - 60, sy = WS + 8 + (k % 3) * 8; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 22, sy); c.lineTo(sx + 16, sy - 4); c.stroke(); } c.restore(); }
+      c.fillStyle = 'rgba(220,248,255,.55)'; c.fillRect(w.x0, WS - 4, w.x1 - w.x0, 4);
+      for (const q of L.cur) { if (q.x1 < x0 || q.x0 > x1 || q.x0 < w.x0 || q.x1 > w.x1) continue; c.save(); c.beginPath(); c.rect(q.x0, WS - 2, q.x1 - q.x0, 40); c.clip(); c.fillStyle = 'rgba(190,236,255,.34)'; c.fillRect(q.x0, WS - 2, q.x1 - q.x0, 34); c.strokeStyle = 'rgba(255,255,255,.78)'; c.lineWidth = 2.4; c.lineCap = 'round'; for (let k = 0, off = (t * 140) % 60; k < (q.x1 - q.x0) / 60 + 2; k++) { const sx = q.x0 + k * 60 + off - 60, sy = WS + 8 + (k % 3) * 8; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 22, sy); c.lineTo(sx + 16, sy - 4); c.stroke(); } c.restore(); }
       c.fillStyle = '#7d6a52'; c.beginPath(); c.moveTo(w.x0 - 2, GY); c.lineTo(w.x0 + 24, 400); c.lineTo(w.x0 - 2, 400); c.fill(); c.beginPath(); c.moveTo(w.x1 + 2, GY); c.lineTo(w.x1 - 24, 400); c.lineTo(w.x1 + 2, 400); c.fill();
       c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(w.x0, GY - 2); c.lineTo(w.x0 + 24, 400); c.moveTo(w.x1, GY - 2); c.lineTo(w.x1 - 24, 400); c.stroke();
     }
     for (const q of L.plats) { if (q.x + q.w < x0 || q.x > x1) continue; const bob = q.kind === 'log' ? Math.sin(t * 2 + q.x) * 1.5 : 0;
       c.strokeStyle = SCENE.INK; c.lineWidth = 2.5;
-      if (q.kind === 'stone') { c.fillStyle = '#a49e94'; c.beginPath(); c.roundRect(q.x, q.top, q.w, 40, 12); c.fill(); c.stroke(); c.fillStyle = '#d2ccc0'; c.beginPath(); c.roundRect(q.x + 5, q.top + 3, q.w - 10, 6, 3); c.fill(); }
-      else { c.fillStyle = '#8a5a30'; c.beginPath(); c.roundRect(q.x, q.top + bob, q.w, 16, 8); c.fill(); c.stroke(); c.fillStyle = '#b8824a'; c.fillRect(q.x + 8, q.top + 4 + bob, q.w - 16, 3); c.fillStyle = '#e2b77a'; c.beginPath(); c.ellipse(q.x + q.w - 4, q.top + 8 + bob, 5, 7, 0, 0, 7); c.fill(); c.stroke(); } }
+      if (q.kind === 'stone') {
+        const sg = c.createLinearGradient(0, q.top, 0, q.top + 40); sg.addColorStop(0, '#beb8ae'); sg.addColorStop(1, '#847e74');
+        c.fillStyle = sg; c.beginPath(); c.roundRect(q.x, q.top, q.w, 40, 12); c.fill(); c.stroke();
+        c.fillStyle = '#e4ded2'; c.beginPath(); c.roundRect(q.x + 5, q.top + 3, q.w - 10, 6, 3); c.fill();
+        c.fillStyle = 'rgba(110,168,84,.65)'; c.beginPath(); c.roundRect(q.x + 8, q.top + 1, Math.min(18, q.w * .35), 3.5, 2); c.fill();
+      } else {
+        const lg = c.createLinearGradient(0, q.top + bob, 0, q.top + 16 + bob); lg.addColorStop(0, '#a6703e'); lg.addColorStop(1, '#6e4622');
+        c.fillStyle = lg; c.beginPath(); c.roundRect(q.x, q.top + bob, q.w, 16, 8); c.fill(); c.stroke();
+        c.fillStyle = '#c89258'; c.fillRect(q.x + 8, q.top + 3.5 + bob, q.w - 16, 3);
+        c.fillStyle = '#e8c084'; c.beginPath(); c.ellipse(q.x + q.w - 4, q.top + 8 + bob, 5, 7, 0, 0, 7); c.fill(); c.stroke();
+      } }
     for (const o of L.obs) { if (o.x + o.w < x0 || o.x > x1 || o.smashed) continue; drawObs(o, t); }
     if (S.el === 'Earth' && p.sprT > 0) for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) { c.fillStyle = '#a8835a'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; for (let x = g.x0 - 4; x < g.x1; x += 22) { c.beginPath(); c.roundRect(x, GY - 2, 24, 14, 5); c.fill(); c.stroke(); } }
     for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && d > -12 && d < 760 && o.x < x1) warn(o.x + o.w / 2, (o.kind === 'whirl' ? WS : GY - o.h) - 26, t); }
@@ -551,8 +573,10 @@ const GAME = (() => {
     const x = o.x, w = o.w, h = o.h, I = SCENE.INK;
     c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2.6; c.strokeStyle = I;
     if (o.kind === 'rock') {
-      c.fillStyle = '#7b6e8a'; c.beginPath(); c.moveTo(x - 3, GY); c.lineTo(x, GY - h * .7); c.lineTo(x + w * .32, GY - h - 3); c.lineTo(x + w * .78, GY - h); c.lineTo(x + w + 3, GY - h * .45); c.lineTo(x + w + 3, GY); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#a99cb8'; c.beginPath(); c.moveTo(x + 3, GY - h * .68); c.lineTo(x + w * .33, GY - h); c.lineTo(x + w * .55, GY - h * .6); c.lineTo(x + w * .22, GY - h * .4); c.closePath(); c.fill();
+      c.fillStyle = '#756886'; c.beginPath(); c.moveTo(x - 3, GY); c.lineTo(x, GY - h * .7); c.lineTo(x + w * .34, GY - h - 3); c.lineTo(x + w * .78, GY - h); c.lineTo(x + w + 3, GY - h * .45); c.lineTo(x + w + 3, GY); c.closePath(); c.fill();
+      c.fillStyle = '#b4a8c4'; c.beginPath(); c.moveTo(x + 2, GY - h * .68); c.lineTo(x + w * .34, GY - h - 1); c.lineTo(x + w * .58, GY - h * .56); c.lineTo(x + w * .2, GY - h * .38); c.closePath(); c.fill();
+      c.fillStyle = '#584c68'; c.beginPath(); c.moveTo(x + w * .58, GY - h * .56); c.lineTo(x + w * .78, GY - h + 1); c.lineTo(x + w + 2, GY - h * .45); c.lineTo(x + w + 2, GY - 1); c.lineTo(x + w * .45, GY - 1); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(x - 3, GY); c.lineTo(x, GY - h * .7); c.lineTo(x + w * .34, GY - h - 3); c.lineTo(x + w * .78, GY - h); c.lineTo(x + w + 3, GY - h * .45); c.lineTo(x + w + 3, GY); c.closePath(); c.stroke();
     }
     if (o.kind === 'brick' && (TELL.T.id === 'jp' || TELL.T.id === 'kz' || TELL.T.herd)) { // a stack of firewood beside a farmhouse
       for (const [dy, dx] of [[0, 0], [-9, 4], [-18, 8]]) { c.fillStyle = '#9a6a3a'; c.beginPath(); c.roundRect(x - 2 + dx, GY - 9 + dy, w + 4 - dx * 2, 9, 4); c.fill(); c.stroke(); c.fillStyle = '#e2b77a'; c.beginPath(); c.arc(x + 3 + dx, GY - 4.5 + dy, 3, 0, 7); c.fill(); }
@@ -561,7 +585,10 @@ const GAME = (() => {
       for (const [bx, by, bw] of [[x - 2, GY - h * .5, w + 4], [x + 3, GY - h, w - 6]]) { c.fillStyle = '#c0674a'; c.beginPath(); c.roundRect(bx, by, bw, h * .5, 2); c.fill(); c.stroke(); c.strokeStyle = 'rgba(42,23,18,.5)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(bx + bw / 2, by + 2); c.lineTo(bx + bw / 2, by + h * .5 - 2); c.stroke(); c.strokeStyle = I; c.lineWidth = 2.6; }
       c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(x + w / 2, GY - h, w / 2 - 1, 4, 0, Math.PI, 0); c.fill(); c.stroke();
     }
-    if (o.kind === 'stump') {
+    if (o.kind === 'stump' && o.tree) {
+      c.fillStyle = '#7a5232'; c.beginPath(); c.moveTo(x - 4, GY); c.quadraticCurveTo(x + 1, GY - 6, x + 1, GY - h); c.lineTo(x + w - 1, GY - h); c.quadraticCurveTo(x + w - 1, GY - 6, x + w + 4, GY); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#d9b27c'; c.beginPath(); c.ellipse(x + w / 2, GY - h + 1, w / 2, 4.5, 0, 0, 7); c.fill(); c.stroke(); c.lineWidth = 1; c.strokeStyle = 'rgba(90,55,25,.7)'; c.beginPath(); c.ellipse(x + w / 2, GY - h + 1, w / 4, 2.2, 0, 0, 7); c.stroke();
+    } else if (o.kind === 'stump') {
       c.fillStyle = '#4f9a32'; c.beginPath(); c.moveTo(x, GY); c.lineTo(x, GY - h); c.lineTo(x + w, GY - h + 4); c.lineTo(x + w, GY); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#d8eeb0'; c.beginPath(); c.ellipse(x + w / 2, GY - h + 2, w / 2, 4, .18, 0, 7); c.fill(); c.stroke();
       c.strokeStyle = '#2f6a1e'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 2, GY - h * .45); c.lineTo(x + w - 2, GY - h * .45 + 2); c.stroke();
@@ -660,21 +687,39 @@ const GAME = (() => {
       c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.strokeStyle = '#2a1712'; c.lineWidth = 1.2;
       c.fillStyle = '#e0306a'; c.beginPath(); c.moveTo(-6, -6); c.quadraticCurveTo(-12, 10, 0, 11); c.quadraticCurveTo(12, 10, 6, -6); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#2a8ad8'; c.fillRect(-7, -9, 14, 4); c.fillStyle = '#ffcc3a'; c.beginPath(); c.arc(0, 3, 3, 0, 7); c.fill(); c.restore(); }
-    else if (it.kind === 'env') { c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15); c.fillStyle = '#d2141e'; c.beginPath(); c.roundRect(-8, -11, 16, 22, 2); c.fill(); c.fillStyle = '#ffcc3a'; c.beginPath(); c.arc(0, -2, 4, 0, 7); c.fill(); c.fillStyle = '#a80d18'; c.beginPath(); c.moveTo(-8, -11); c.lineTo(0, -4); c.lineTo(8, -11); c.fill(); c.restore(); }
+    else if (it.kind === 'env') {
+      c.save(); c.translate(it.x, y); c.rotate(Math.sin(t * 2 + it.x) * .15);
+      const rg = c.createRadialGradient(0, 0, 2, 0, 0, 20); rg.addColorStop(0, 'rgba(255,216,110,.55)'); rg.addColorStop(1, 'rgba(255,216,110,0)');
+      c.fillStyle = rg; c.beginPath(); c.arc(0, 0, 20, 0, 7); c.fill();
+      c.fillStyle = '#dc1622'; c.strokeStyle = SCENE.INK; c.lineWidth = 1.6; c.beginPath(); c.roundRect(-8.5, -11.5, 17, 23, 2.5); c.fill(); c.stroke();
+      c.fillStyle = '#b00e18'; c.beginPath(); c.moveTo(-8, -11); c.lineTo(0, -3.5); c.lineTo(8, -11); c.closePath(); c.fill();
+      c.strokeStyle = '#ffd658'; c.lineWidth = 1; c.strokeRect(-6.2, -9, 12.4, 18);
+      c.fillStyle = '#ffcc3a'; c.beginPath(); c.arc(0, -2, 3.8, 0, 7); c.fill();
+      c.restore();
+    }
     else { const g = c.createRadialGradient(it.x, y, 2, it.x, y, 30); g.addColorStop(0, 'rgba(255,230,120,.9)'); g.addColorStop(1, 'rgba(255,230,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(it.x, y, 30, 0, 7); c.fill();
       c.fillStyle = '#fffaf0'; c.strokeStyle = '#c8102e'; c.lineWidth = 2; c.beginPath(); c.roundRect(it.x - 12, y - 16, 24, 32, 3); c.fill(); c.stroke(); c.fillStyle = '#c8102e'; c.font = '700 14px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(cardGlyph(), it.x, y + 5); c.textAlign = 'start'; }
   }
   function gates(c, L, t, x0, x1) {
     const eastGate = ['cn', 'vn', 'ko'].includes(TELL.T.id);
     if (x0 < 200 && !eastGate) { // start: two wooden poles with a banner in the telling's colours (the red gate and lanterns are only for the Chinese-style tellings)
-      c.fillStyle = '#8a5a2e'; c.fillRect(24, GY - 140, 8, 140); c.fillRect(168, GY - 140, 8, 140);
-      c.fillStyle = ({ jp: '#c8102e', bo: '#8a1f2a', buddha: '#e08a1e' })[TELL.T.id] || '#1f8ac0'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(30, GY - 128, 140, 34, 4); c.fill(); c.stroke();
+      c.fillStyle = '#8a5a2e'; c.strokeStyle = SCENE.FG_INK; c.lineWidth = 1.9;
+      for (const px of [24, 168]) { c.fillRect(px, GY - 140, 8, 140); c.strokeRect(px, GY - 140, 8, 140); c.fillStyle = '#d8a838'; c.beginPath(); c.arc(px + 4, GY - 143, 4.5, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#8a5a2e'; }
+      c.fillStyle = ({ jp: '#c8102e', bo: '#8a1f2a', buddha: '#c96f0e' })[TELL.T.id] || '#176fa0'; c.strokeStyle = SCENE.FG_INK; c.lineWidth = 2.1; c.beginPath(); c.roundRect(30, GY - 128, 140, 34, 4); c.fill(); c.stroke();
       c.strokeStyle = '#ffd24a'; c.lineWidth = 2; for (const ox of [44, 156]) { c.beginPath(); c.arc(ox - 5, GY - 111, 5, -1.6, 1.6, true); c.arc(ox + 5, GY - 111, 5, 1.6, -1.6, true); c.stroke(); } // ram's-horn curls
-      c.fillStyle = '#ffe08a'; c.font = '700 15px Fredoka, Nunito, sans-serif'; c.textAlign = 'center'; c.fillText(TELL.T.startLabel || 'Start', 100, GY - 106); c.textAlign = 'start';
+      c.fillStyle = '#ffe694'; c.font = '700 15px Fredoka, Nunito, sans-serif'; c.textAlign = 'center'; c.fillText(TELL.T.startLabel || 'Start', 100, GY - 106); c.textAlign = 'start';
     } else if (x0 < 200) { // start gate
-      c.fillStyle = '#b3001b'; c.fillRect(20, GY - 130, 10, 130); c.fillRect(170, GY - 130, 10, 130);
-      SCENE.roof(c, 4, GY - 132, 192, 20, '#e7a923'); c.fillStyle = '#c8102e'; c.fillRect(40, GY - 108, 120, 26); c.fillStyle = '#ffe08a'; c.font = '700 18px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(TELL.T.startLabel || 'Start  起点', 100, GY - 89); c.textAlign = 'start';
-      SCENE.lantern(c, 40, GY - 80, 1, t); SCENE.lantern(c, 160, GY - 80, 1, t);
+      c.strokeStyle = SCENE.FG_INK; c.lineWidth = 1.9;
+      for (const px of [20, 170]) {
+        c.fillStyle = '#b3001b'; c.fillRect(px, GY - 130, 12, 130); c.strokeRect(px, GY - 130, 12, 130);
+        c.fillStyle = '#e8b834'; c.fillRect(px - 1.5, GY - 8, 15, 6); c.strokeRect(px - 1.5, GY - 8, 15, 6);
+      }
+      c.fillStyle = '#8e121c'; c.fillRect(16, GY - 132, 168, 8); c.strokeRect(16, GY - 132, 168, 8);
+      SCENE.roof(c, 4, GY - 134, 192, 22, '#eeb21e', null, true);
+      c.fillStyle = '#b80d22'; c.strokeStyle = SCENE.FG_INK; c.lineWidth = 3.2; c.beginPath(); c.roundRect(40, GY - 110, 120, 26, 4); c.stroke();
+      c.strokeStyle = '#f2c234'; c.lineWidth = 1.8; c.beginPath(); c.roundRect(40, GY - 110, 120, 26, 4); c.fill(); c.stroke();
+      c.fillStyle = '#ffe488'; c.font = '700 17px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(TELL.T.startLabel || 'Start  起点', 100, GY - 91); c.textAlign = 'start';
+      SCENE.lantern(c, 40, GY - 82, 1, t, true); SCENE.lantern(c, 160, GY - 82, 1, t, true);
     }
     const f = L.fin;
     if (f > x0 - 300 && f < x1 + 300) { // the Jade Emperor's heavenly gate
@@ -684,20 +729,8 @@ const GAME = (() => {
       if (TELL.T.gate === 'tamu') { SCENE.lhosarGate(c, f, t); return; }
       if (TELL.T.gate === 'dai') { SCENE.lhosarGate(c, f, t, TELL.T.gateLabel, true); return; }
       if (TELL.T.gate === 'lotus') { SCENE.lotusGate(c, f, t); return; }
-      if (TELL.T.gateStyle) { SCENE.heavenGate(c, f, t, TELL.T.gateLabel, TELL.T.latin, TELL.T.gateStyle); return; }
-      for (let i = 0; i < 9; i++) SCENE.cloud(c, f - 120 + i * 50, GY + 10 + (i % 2) * 8, 1.2, 'rgba(255,255,255,.95)');
-      c.fillStyle = '#b3001b'; for (const dx of [-10, 50, 150, 210]) c.fillRect(f + dx, GY - 190, 16, 190);
-      SCENE.roof(c, f - 40, GY - 200, 290, 34, '#f2b822'); SCENE.roof(c, f - 10, GY - 236, 230, 26, '#f2b822');
-      c.fillStyle = '#16337a'; c.fillRect(f + 70, GY - 182, 70, 28); c.fillStyle = '#ffd24a'; c.font = TELL.T.latin ? '700 15px Fredoka, sans-serif' : '700 20px "Ma Shan Zheng", serif'; c.textAlign = 'center'; c.fillText(TELL.T.gateLabel || '天宫', f + 105, GY - 162);
-      // the Jade Emperor
-      const ex = f + 105, ey = GY - 20;
-      c.fillStyle = '#f2c230'; c.beginPath(); c.moveTo(ex - 26, ey); c.quadraticCurveTo(ex, ey - 70, ex + 26, ey); c.fill();
-      c.fillStyle = '#f6d6b0'; c.beginPath(); c.arc(ex, ey - 62, 12, 0, 7); c.fill();
-      c.fillStyle = '#1d1414'; c.fillRect(ex - 13, ey - 78, 26, 6); c.fillStyle = '#c8102e'; for (let i = -10; i <= 10; i += 5) c.fillRect(ex + i, ey - 72, 1.5, 10);
-      c.fillStyle = '#e8e8e8'; c.beginPath(); c.moveTo(ex - 6, ey - 54); c.lineTo(ex, ey - 38); c.lineTo(ex + 6, ey - 54); c.fill();
-      c.fillStyle = '#1d1414'; c.beginPath(); c.arc(ex - 4, ey - 63, 1.5, 0, 7); c.arc(ex + 4, ey - 63, 1.5, 0, 7); c.fill();
-      for (const dx of [0, 216]) SCENE.lantern(c, f + dx + 8, GY - 160, 1.2, t);
-      c.strokeStyle = '#c8102e'; c.lineWidth = 4; c.beginPath(); c.moveTo(f, GY - 60); c.lineTo(f, GY); c.stroke();
+      SCENE.heavenGate(c, f, t, TELL.T.gateLabel || '天宫', TELL.T.latin, TELL.T.gateStyle);
+      if (!TELL.T.gateStyle) { c.strokeStyle = '#c8102e'; c.lineWidth = 4; c.beginPath(); c.moveTo(f, GY - 60); c.lineTo(f, GY); c.stroke(); }
     }
   }
   function hud(L, p) {
@@ -724,7 +757,7 @@ const GAME = (() => {
     const ahead = S.rivals.filter(r => !r.asleep && !r.out && (r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x)).length + 1;
     c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 4;
     const pl = ord(ahead) + ' of ' + (S.rivals.filter(r => !r.out).length + 1); c.strokeText(pl, 16, 62); c.fillText(pl, 16, 62);
-    c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   ' + (TELL.T.envName || '红包') + ' ' + S.env + '   ' + cardGlyph() + ' ' + S.cards.length + '/6';
+    c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   ' + (TELL.T.envName || '红包') + ' ' + S.env + '   ' + cardGlyph() + ' ' + S.cards.length + '/' + L.regs.length;
     c.strokeText(tm, 16, 84); c.fillText(tm, 16, 84);
     if (S.mode === 'legend') { // fate and how far you've gone in defying it
       const f = S.fate; c.font = '600 14px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; const tx = 'Legend: ' + ord(f) + (TELL.T.ties && TELL.T.ties(S.o.id) ? ' (tied)' : '') + '   Defy fate';
@@ -735,7 +768,7 @@ const GAME = (() => {
     if (S.phase === 'count') { const n = Math.ceil(S.count); c.textAlign = 'center'; c.font = '700 96px Fredoka, sans-serif'; c.fillStyle = '#ffd24a'; c.strokeStyle = '#8a0f22'; c.lineWidth = 8; const txt = n > 3 ? '' : String(n); c.strokeText(txt, W / 2, 230); c.fillText(txt, W / 2, 230); c.textAlign = 'start'; }
     if (S.phase === 'race' && S.goT > 0) { c.textAlign = 'center'; c.font = '700 80px Fredoka, sans-serif'; c.fillStyle = '#ffd24a'; c.strokeStyle = '#8a0f22'; c.lineWidth = 8; c.strokeText('Go!', W / 2, 230); c.fillText('Go!', W / 2, 230); c.textAlign = 'start'; }
     ui.power(p.cd > 0 ? 1 - p.cd / 8 : 1, !!p.ride);
-    if (ui.sprint) ui.sprint(p.spr, p.sprT > 0, placeOf(p) === 1);
+    if (ui.sprint) ui.sprint(p.spr, p.sprT > 0, leading(p));
   }
   function wrap(txt, w) { const out = []; let line = ''; for (const word of txt.split(' ')) { const tr = line ? line + ' ' + word : word; if (c.measureText(tr).width > w && line) { out.push(line); line = word; } else line = tr; } if (line) out.push(line); return out; }
   const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
@@ -748,6 +781,7 @@ const GAME = (() => {
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
   }
   function loop(now) {
+    raf = requestAnimationFrame(loop); // asked for first, so one mistake in a frame can never freeze the race
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (S && !S.paused) update(dt);
     if (S) draw();
@@ -755,11 +789,11 @@ const GAME = (() => {
       c.save(); c.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); c.fillStyle = 'rgba(20,12,8,.45)'; c.fillRect(0, 0, W, 400);
       c.fillStyle = '#fffaf0'; c.textAlign = 'center'; c.font = '700 34px Fredoka, sans-serif'; c.fillText('Paused', W / 2, 185);
       c.font = '600 16px Fredoka, sans-serif'; c.fillText('Tap the race or press any key to go on', W / 2, 215); c.restore(); }
-    raf = requestAnimationFrame(loop);
   }
   function start(o, hooks) {
     ui = hooks; cv = o.canvas; c = cv.getContext('2d');
     newRace(o); resize(); stageBreak(0);
+    ASSETS.warmSprites([...new Set([o.id, ...(o.team || []), ...(o.p2 ? [o.p2.id] : []), ...S.rivals.map(r => r.id)])].map(id => id === 'goat' ? YANG.form : id)); warmStage(0);
     if (!start.bound) { start.bound = 1; const ro = new ResizeObserver(() => cv && resize()); ro.observe(cv); }
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
     AUDIO.play('terraces');
