@@ -73,6 +73,7 @@
   const ink = k => k === 'red' || k === 'night' ? ['#fffaf0', '#ffe08a'] : ['#5a0a12', '#8a0a1e'];
   function postcard(root) {
     let card = data.card && data.card.items ? JSON.parse(JSON.stringify(data.card)) : null;
+    if (card) { if (!BGS.some(b => b[0] === card.bg)) card.bg = 'red'; if (!GREET[card.greet]) card.greet = 1; card.items = card.items.filter(i => i.t === 'a' || SYMS.some(s => s[0] === i.k)); }
     if (!card) card = { bg: 'red', greet: 1, to: '', from: '', line: '', items: [{ t: 'a', k: TELL.T.sprites ? TELL.T.sprites[0] : 'rat', x: 860, y: 610, s: 2.6, f: 0 }, { t: 's', k: 'lantern', x: 160, y: 190, s: 1.2, f: 0 }, { t: 's', k: 'lantern', x: 1040, y: 190, s: 1.2, f: 0 }] };
     let sel = -1, drag = null;
     const animals = (TELL.T.sprites || ANIMALS.map(a => a.id)).filter((v, i, a) => a.indexOf(v) === i);

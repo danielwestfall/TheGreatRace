@@ -29,6 +29,7 @@ python3 -m http.server
 - `js/story.js` — Story mode scenes and player
 - `js/scenes.js`, `js/plush.js` — scene and character drawing
 - `js/audio.js`, `js/narrate.js` — music and narration
+- `js/keep.js` — everything kept in the browser: checks saved data, save links and progress files, and keeps two open tabs in step
 - `js/site.js`, `js/lny.js` — page navigation, birthday finder, Lunar New Year dates
 
 ## Tellings

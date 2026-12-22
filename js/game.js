@@ -826,7 +826,7 @@ const GAME = (() => {
     c.restore();
   }
   const wrap = (txt, w) => L10N.wrap(c, L10N.T(txt), w);
-  const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+  const ord = n => (n = Math.floor(+n) || 0) + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
   function resize() {

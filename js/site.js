@@ -7,71 +7,61 @@
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   // "the Chinese telling", but never "the The Buddha's gathering"
   const theName = T => /^the /i.test(T.name) ? 'the' + T.name.slice(3) : 'the ' + T.name, TheName = T => { const n = theName(T); return n[0].toUpperCase() + n.slice(1); };
-  let prog = { done: {}, cards: [], stars: {} }, pick = null, mode = 'normal', players = 1, pick2 = null;
-  try { prog = Object.assign(prog, JSON.parse(localStorage.getItem('gr-progress') || '{}')); } catch (e) {}
-  prog.stars = prog.stars || {}; prog.looks = prog.looks || {}; prog.look = prog.look || {};
+  const prog = KEEP.box.progress.v; // cleaned, and shared with other open tabs (js/keep.js)
+  let pick = null, mode = 'normal', players = 1, pick2 = null;
   // Unlockable charms for each animal (in any telling), worn in place of the telling's own charm.
   const LOOKS = [['coin', 'Lucky coin', 'Win a race as this animal'], ['lantern', 'Red lantern', 'Earn all three stars with this animal'], ['blossom', 'Plum blossom', 'Defy fate in a Legendary race'], ['bell', 'Gold bell', 'Finish a daily race as this animal']];
-  // Saved data can also come from a link someone else made, so only known charms and plain numbers are accepted.
-  const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;
-  const okLooks = v => Array.isArray(v) ? v.filter(k => LOOKS.some(l => l[0] === k)) : [];
-  for (const k of Object.keys(prog.looks)) prog.looks[k] = okLooks(prog.looks[k]);
   const hasLook = (id, k) => LOOKS.some(l => l[0] === k) && (prog.looks[id] || []).includes(k);
   const lookOf = id => { const k = prog.look[id]; return k && hasLook(id, k) ? k : ''; };
   // Three stars per animal per telling: 1 = a top-three finish, 2 = every gift and card, 4 = beating the legend.
   const STAR = [[1, 'Finish in the top three'], [2, 'Collect every gift and treasure card'], [4, 'Beat the legend\u2019s place']];
   const starsOf = id => prog.stars[pk(id)] || 0;
   // Ghosts: your best run for each animal on each course, kept on this device.
-  let ghosts = {}; try { ghosts = JSON.parse(localStorage.getItem('gr-ghosts') || '{}'); } catch (e) {}
+  const ghosts = KEEP.box.ghosts.v;
   const ghostKey = id => (TELL.T.custom ? 'c:' + (TELL.T.courseKey || TELL.T.course) : TELL.T.id) + ':' + id;
   function saveGhost(id, time, trail) { return saveGhostK(ghostKey(id), time, trail); }
   function saveGhostK(k, time, trail) {
     const old = ghosts[k]; if (!trail || trail.length < 20 || (old && old.t <= time)) return false;
     ghosts[k] = { t: time, p: trail, at: Date.now() };
     const keys = Object.keys(ghosts).sort((a, b) => ghosts[a].at - ghosts[b].at); while (keys.length > 40) delete ghosts[keys.shift()];
-    try { localStorage.setItem('gr-ghosts', JSON.stringify(ghosts)); } catch (e) { delete ghosts[keys.shift()]; }
+    const G = KEEP.box.ghosts; G.sync(); if (!G.write()) { const all = Object.assign({}, ghosts); let kept = false; while (!kept && keys.length > 1) { delete ghosts[keys.shift()]; kept = G.write(); } if (!kept) G.fill(all); } // no room: the oldest ghosts go first
     return !!old;
   }
   const starHTML = (b, big) => '<span class="stars' + (big ? ' big' : '') + '" aria-label="' + STAR.filter(([m]) => b & m).length + ' of 3 stars">' + STAR.map(([m, t]) => '<i class="' + (b & m ? 'on' : '') + '" title="' + t + '">\u2605</i>').join('') + '</span>';
-  const save = () => { try { localStorage.setItem('gr-progress', JSON.stringify(prog)); } catch (e) {} saveLinkSoon(); };
+  const save = () => { KEEP.box.progress.save(); saveLinkSoon(); };
   // ---- save links: progress packed into the page address (?s=...), so a bookmark keeps it. Nothing is sent anywhere.
   const b64u = u8 => { let s = ''; for (const b of u8) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const unb64u = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, ch => ch.charCodeAt(0)); };
   async function pipe(u8, T) { const st = new Blob([u8]).stream().pipeThrough(new T('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
   function packProg() { // the parts worth keeping; recent daily results only
     const dk = Object.keys(prog.daily || {}).sort().slice(-14), daily = {}; dk.forEach(k => { daily[k] = prog.daily[k]; });
-    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily, m: MINI.forLink(), t: prog.trials || {}, r: prog.relay || {} };
+    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily, m: MINI.forLink(), t: prog.trials, r: prog.relay };
   }
   async function encodeProg() {
     const raw = new TextEncoder().encode(JSON.stringify(packProg()));
     if (typeof CompressionStream !== 'undefined') try { return 'z' + b64u(await pipe(raw, CompressionStream)); } catch (e) {}
     return 'j' + b64u(raw);
   }
+  // Unpacks a code, and stops as soon as it is bigger than any real save.
+  async function unzip(u8, max) {
+    const rd = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = []; let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > max) { rd.cancel().catch(() => {}); throw new Error('too big'); } out.push(value); }
+    const all = new Uint8Array(n); n = 0; for (const c of out) { all.set(c, n); n += c.length; } return all;
+  }
   async function decodeProg(code) {
+    if (code.length > 2e5) throw new Error('too big');
     const kind = code[0], u8 = unb64u(code.slice(1));
-    const raw = kind === 'z' ? await pipe(u8, DecompressionStream) : u8;
+    const raw = kind === 'z' ? await unzip(u8, 1e6) : u8;
     const o = JSON.parse(new TextDecoder().decode(raw)); if (!o || o.v !== 1) throw new Error('unknown save');
     return o;
   }
-  function mergeProg(o) { // keep the best of both: nothing already earned here is lost
-    for (const [k, v] of Object.entries(o.d || {})) if (num(v, 1, 99)) prog.done[k] = Math.min(prog.done[k] || 99, v);
-    for (const [k, v] of Object.entries(o.s || {})) if (num(v, 0, 7)) prog.stars[k] = (prog.stars[k] || 0) | v;
-    for (const c of o.c || []) if (typeof c === 'string' && TELLINGS.some(t => t.data.regions.some(r => r.id === c)) && !prog.cards.includes(c)) prog.cards.push(c);
-    prog.ny = prog.ny || {}; for (const [k, v] of Object.entries(o.n || {})) if (num(v, 0, 99)) prog.ny[k] = Math.max(prog.ny[k] || 0, v);
-    prog.looks = prog.looks || {}; for (const [k, v] of Object.entries(o.l || {})) prog.looks[k] = [...new Set([...(prog.looks[k] || []), ...okLooks(v)])];
-    prog.look = Object.assign({}, o.k || {}, prog.look || {});
-    prog.daily = prog.daily || {}; for (const [k, v] of Object.entries(o.y || {})) if (num(v, 1, 99)) prog.daily[k] = Math.min(prog.daily[k] || 99, v);
-    MINI.merge(o.m);
-    prog.trials = prog.trials || {}; for (const [k, v] of Object.entries(o.t || {})) if (num(v, 1, 1e6)) prog.trials[k] = Math.min(prog.trials[k] || 1e9, v);
-    prog.relay = prog.relay || {}; for (const [k, v] of Object.entries(o.r || {})) if (num(v, 1, 99)) prog.relay[k] = Math.min(prog.relay[k] || 99, v);
-  }
-  let linkT = 0, saveCode = '';
+  let linkT = 0, saveCode = '', leaving = false; // leaving: progress was just deleted or replaced, and the page is about to load again
   MINI.onSave = () => saveLinkSoon();
   // Everything after # stays in the browser: it is never sent to the web host. So the save code (and an
   // invitation's name and animals) live there, after a '!': #play!s=CODE. The part before '!' is the page.
   const routeOf = () => location.hash.slice(1).split('!')[0];
   const hashParams = () => new URLSearchParams(location.hash.split('!')[1] || '');
-  function withCode() { if (!saveCode) return; const want = '#' + routeOf() + '!s=' + saveCode; if (location.hash !== want) try { history.replaceState(history.state, '', location.pathname + (FEST_Q ? '?fest=' + FEST_Q : '') + want); } catch (e) {} }
+  function withCode() { if (!saveCode || leaving) return; const want = '#' + routeOf() + '!s=' + saveCode; if (location.hash !== want) try { history.replaceState(history.state, '', location.pathname + (FEST_Q ? '?fest=' + encodeURIComponent(FEST_Q) : '') + want); } catch (e) {} }
   const FEST_Q = new URLSearchParams(location.search).get('fest') || '';
   const INV0 = hashParams(); // an invitation's name and animals, read before the save code takes their place
   function saveLinkSoon() { clearTimeout(linkT); linkT = setTimeout(updateSaveLink, 300); }
@@ -80,11 +70,13 @@
     withCode();
     const el = document.getElementById('save-link'); if (el) el.value = saveUrl();
   }
+  // Very old links had the code after ?, which is sent to the web host. Move it behind # before anything else happens.
+  { const qs = new URLSearchParams(location.search), old = qs.get('s'); if (old != null) { qs.delete('s'); const h = location.hash, code = /^[zj][\w-]+$/.test(old) && !hashParams().get('s') ? (h.includes('!') ? '&' : (h ? '' : '#home') + '!') + 's=' + old : ''; try { history.replaceState(history.state, '', location.pathname + (String(qs) ? '?' + qs : '') + h + code); } catch (e) {} } }
   const saveUrl = () => INVITE.SITE_URL + '#home!s=' + saveCode;
   async function loadSaveFromUrl() {
-    const code = hashParams().get('s') || new URLSearchParams(location.search).get('s'); // (older links had it after ?)
+    const code = hashParams().get('s');
     if (!code) return updateSaveLink();
-    try { const o = await decodeProg(code); mergeProg(o); try { localStorage.setItem('gr-progress', JSON.stringify(prog)); } catch (e) {} if (typeof route === 'function') route(); } catch (e) { /* an old or damaged link: keep what is here */ }
+    try { KEEP.addLink(await decodeProg(code)); route(); } catch (e) { /* an old or damaged link: keep what is here */ }
     updateSaveLink();
   }
   // Progress is kept per telling (the Chinese telling keeps the old keys so earlier progress stays).
@@ -102,12 +94,12 @@
 
   // ---- portraits
   function paintPortraits(root = document) { root.querySelectorAll('canvas[data-p]').forEach(cv => PLUSH.portrait(cv, cv.dataset.p, cv.dataset.el || undefined, cv.dataset.look || undefined)); }
-  const pc = (id, cls = '', el = '', look = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '"' + (el ? ' data-el="' + el + '"' : '') + (look ? ' data-look="' + look + '"' : '') + ' aria-hidden="true"></canvas>';
+  const pc = (id, cls = '', el = '', look = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '"' + (el ? ' data-el="' + esc(el) + '"' : '') + (look ? ' data-look="' + esc(look) + '"' : '') + ' aria-hidden="true"></canvas>';
   // ---- elements
   let paused = false; // the race is paused (P, Escape, or the tab was hidden)
-  let elFor = {}; try { elFor = JSON.parse(localStorage.getItem('gr-el') || '{}'); } catch (e) {}
+  const elFor = KEEP.box.el.v;
   const elOf = id => elFor[id] || byId(id).el || 'Fire';
-  const setElFor = (id, el) => { elFor[id] = el; try { localStorage.setItem('gr-el', JSON.stringify(elFor)); } catch (e) {} };
+  const setElFor = (id, el) => { elFor[id] = el; KEEP.box.el.sync(); KEEP.box.el.write(); };
   const PAIR_AS = { buffalo: ['ox', /\bOx\b/g, 'Water Buffalo'], vcat: ['cat', null, ''] };
   const nk = k => (TELL.id && TELL.id !== 'cn' ? TELL.id + '-' : '') + k; // narration keys are per telling
   // ---- sources, footnotes and feedback
@@ -257,7 +249,6 @@
     paintPortraits($('#v-custom'));
   }
   // ---- daily race
-  prog.daily = prog.daily || {};
   function dailyHTML(where) {
     const d = CUSTOM.daily(), P = CUSTOM.pool(), a = P[d.player].a, C = TELLINGS.find(t => t.id === d.course), best = prog.daily[d.key];
     const bits = [esc(a.name) + ' on the ' + esc(short(C)) + ' course'];
@@ -282,7 +273,6 @@
     history.replaceState(null, '', '#play'); show('play'); renderPick(); intro(cz.player);
   }
   // ---- sticker book: every treasure card (a place) and every New Year custom, across all the tellings
-  prog.ny = prog.ny || {};
   // ---- invitations
   const inv = { animals: [] };
   function invOpts() { return { animals: inv.animals, to: $('#inv-to').value.trim(), from: $('#inv-from').value.trim(), msg: $('#inv-msg').value.trim() }; }
@@ -327,20 +317,34 @@
   addEventListener('card:sent', () => { const row = $$('#inv-share, #pc-dl').map(b => b.closest('.row') || b.parentElement).find(r => r.offsetParent); if (!row || !INVITE.DONATE.line() || row.parentElement.querySelector('.after-card')) return; const p = document.createElement('p'); p.className = 'small after-card'; p.innerHTML = INVITE.DONATE.line(); (row.parentElement.querySelector('#inv-note') || row).after(p); });
   // delete everything this game keeps on this device
   document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
-    for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); try { history.replaceState(null, '', location.pathname + '#home'); } catch (e2) {} location.reload(); });
+    if (!KEEP.wipe()) return saveNote('This browser did not let the game delete your progress. You can delete it in your browser\u2019s own settings, by clearing the data of this site.');
+    reopen('#home'); });
+  // Loads the page again without the save code in the address, which would bring the old progress back.
+  function reopen(h) { leaving = true; clearTimeout(linkT); try { history.replaceState(null, '', location.pathname + h); } catch (e) {} location.reload(); }
   // ---- back up and restore progress (everything is kept in this browser; there is no account)
-  const BK = ['gr-progress', 'gr-ghosts', 'gr-el', 'gr-tell', 'gr-cards', 'gr-ghost-on', 'gr-yang', 'gr-theme', 'gr-mini', 'gr-muted', 'gr-narrate', 'gr-a11y', 'gr-lang', 'gr-join'];
   document.addEventListener('click', e => {
-    if (e.target.id === 'bk-save') { const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const k of BK) { const v = localStorage.getItem(k); if (v != null) o.data[k] = v; }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'great-race-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+    if (e.target.id === 'bk-save') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([KEEP.toFile()], { type: 'application/json' })); a.download = 'great-race-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
     if (e.target.id === 'bk-load') $('#bk-file').click();
   });
-  document.addEventListener('change', e => {
-    if (e.target.id !== 'bk-file' || !e.target.files[0]) return;
-    e.target.files[0].text().then(t => { const o = JSON.parse(t); if (o.app !== 'the-great-race' || !o.data) throw new Error('not ours');
-      if (!confirm('Replace the progress in this browser with the progress in this file?')) return;
-      for (const k of BK) if (typeof o.data[k] === 'string') localStorage.setItem(k, o.data[k]); location.reload(); }).catch(() => alert('That file is not a Great Race progress file.'));
+  document.addEventListener('change', async e => {
+    const f = e.target.id === 'bk-file' && e.target.files[0]; if (!f) return; let all;
+    try { if (f.size > 2e7) throw new Error('too big'); all = KEEP.fromFile(await f.text()); } catch (err) { all = null; } e.target.value = ''; // the same file can be chosen again
+    if (!all) return alert('That file is not a Great Race progress file.');
+    if (!confirm('Replace all the progress in this browser with the progress and settings in this file?')) return;
+    if (KEEP.replace(all)) reopen('#stickers'); else alert('This browser could not store that file. There may not be enough room. Nothing was changed.');
   });
+  // ---- a save that did not work: say so once, and point to the save link
+  let noted = false;
+  function saveNote(text, link) {
+    const n = $('#save-note'), b = document.createElement('button'), p = document.createElement('p'); b.type = 'button'; b.className = 'btn sm-btn'; b.textContent = 'OK'; b.onclick = () => { n.replaceChildren(); const t = $('#ov').hidden ? $$('main h1').find(x => x.offsetParent) : $('#ov button, #ov a[href]'); if (t) { if (t.matches('h1')) t.tabIndex = -1; t.focus({ preventScroll: true }); } };
+    p.textContent = text; if (link) { const a = document.createElement('a'); a.href = '#stickers'; a.textContent = link; p.append(' ', a); } n.replaceChildren(p, b);
+  }
+  KEEP.onFail = () => { if (noted) return; noted = true; saveNote('This browser could not save your progress.', 'Keep it with your save link'); };
+  // Another open tab saved, replaced or deleted progress: this tab has taken it in, so its address and its open page follow.
+  KEEP.onChange = () => {
+    updateSaveLink(); const h = routeOf(); if (GAME.state && !GAME.state.done && !$('#stage').hidden) return;
+    if (!h || h === 'home') { renderHome(); paintPortraits(); } if (h === 'stickers') renderStickers(); if (h === 'games') MINI.hub($('#mg')); if (h === 'play' && !$('#pick').hidden && $('#ov').hidden) renderPick();
+  };
   function renderStickers() {
     let got = 0, all = 0;
     const html = TELLINGS.map(t => {
@@ -849,8 +853,9 @@
         setTimeout(() => { const f = ov.querySelector('#go, #cont, #again, [data-i], button:not([disabled]), a[href]'); if (f && !ov.contains(document.activeElement)) f.focus({ preventScroll: true }); }, 30); }
       else if (back && document.contains(back) && !(GAME.state && !GAME.state.done && !$('#stage').hidden)) { try { back.focus({ preventScroll: true }); } catch (e) {} back = null; }
     }).observe(ov, { attributes: true, attributeFilter: ['hidden'], childList: true });
-    ov.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const f = [...ov.querySelectorAll('button:not([disabled]), a[href], input, select, textarea')].filter(x => x.offsetParent !== null); if (!f.length) return;
-      const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } });
+    const note = $('#save-note'); [ov, note].forEach(x => x.addEventListener('keydown', e => { if (e.key !== 'Tab' || ov.hidden) return; const f = [...ov.querySelectorAll('button:not([disabled]), a[href], input, select, textarea'), ...note.querySelectorAll('a, button')].filter(x => x.offsetParent !== null || note.contains(x)); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (note.firstChild) { const i = f.indexOf(document.activeElement), j = i + (e.shiftKey ? -1 : 1); if (i >= 0 && note.contains(f[i]) !== note.contains(f[j])) { e.preventDefault(); f[j].focus(); } } })); // the save note stays in reach
   }
   // colour mode: Auto (device), Light, Dark, High contrast, High contrast dark
   { const sel = $('#theme'); if (sel) { sel.value = document.documentElement.dataset.theme || '';

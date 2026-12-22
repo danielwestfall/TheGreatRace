@@ -3,9 +3,9 @@
 const MINI = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const RM = () => A11Y.calm();
-  let data = {}; try { data = JSON.parse(localStorage.getItem('gr-mini') || '{}') || {}; } catch (e) {}
+  const data = KEEP.box.mini.v; // cleaned, and shared with other open tabs (js/keep.js)
   let hook = null, cur = null;
-  const keep = () => { try { localStorage.setItem('gr-mini', JSON.stringify(data)); } catch (e) {} hook && hook(); };
+  const keep = () => { KEEP.box.mini.save(); hook && hook(); };
   const rnd = n => Math.floor(Math.random() * n);
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const NAMES = { rat: 'Rat', ox: 'Ox', tiger: 'Tiger', rabbit: 'Rabbit', dragon: 'Dragon', snake: 'Snake', horse: 'Horse', goat: 'Goat', monkey: 'Monkey', rooster: 'Rooster', dog: 'Dog', pig: 'Pig' };
@@ -1140,17 +1140,5 @@ const MINI = (() => {
   return { hub, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
     // What goes into a save link: results only. The postcard draft can hold people's names, so it stays on this device.
     forLink: () => Object.fromEntries(Object.entries(data).filter(([k]) => k !== 'card')),
-    // A link can come from anyone, so only known games and plain numbers are taken from it.
-    merge(o) { if (!o || typeof o !== 'object') return; const KNOWN = new Set(['seen', ...GAMES.map(g => g.id)]);
-    for (const [k, v0] of Object.entries(o)) { if (!KNOWN.has(k) || !v0 || typeof v0 !== 'object') continue;
-    const v = Object.fromEntries(Object.entries(v0).filter(([a, b]) => /^[\w-]{1,24}$/.test(a) && a !== '__proto__' && typeof b === 'number' && isFinite(b) && b >= 0)), d = data[k];
-    if (!d) { data[k] = v; continue; }
-    if (k === 'seen') Object.assign(d, v);
-    else if (k === 'spot') { Object.assign(d, v); d.best = Object.keys(d).filter(x => x !== 'best').length; }
-    else if (k === 'yut') { if ((v.p || 0) > (d.p || 0)) data[k] = v; }
-    else if (k === 'kitchen') for (const [a, b] of Object.entries(v)) d[a] = Math.min(d[a] || 99, b);
-    else if (k === 'shagai') d.w = Math.max(d.w || 0, v.w || 0);
-    else d.best = Math.max(d.best || 0, v.best || 0); }
-    try { localStorage.setItem('gr-mini', JSON.stringify(data)); } catch (e) {} },
     set onSave(f) { hook = f; } };
 })();

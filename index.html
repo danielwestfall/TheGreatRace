@@ -245,6 +245,7 @@
         <li><b>Use another device</b> by copying your save link (on the <a href="#stickers">Stickers</a> page) and opening it there.</li>
         <li><b>Nothing is lost:</b> opening a save link adds its progress to what is already on that device and keeps the best of both. An old or damaged link changes nothing.</li>
         <li><b>The code never reaches any server.</b> Browsers never send the part of an address after <code>#</code> to the website, so the code goes nowhere: not to us, not to our web host.</li>
+        <li><b>Only very old save links are different.</b> They have <code>?s=</code> in the address. Opening one sends its code to our web host, and the game then moves the code behind <code>#</code> at once.</li>
         <li><b>There is nothing about you in it.</b> The code holds only game progress: which animals, stars, places, stickers and charms. Anyone you give the link to can load that progress, so share it only if you want to.</li>
         <li><b>Ghosts are not in the link</b>, because a recording of a whole run is too big for an address.</li>
       </ul>
@@ -402,6 +403,7 @@
   <section id="v-animal" hidden></section>
   <section id="v-region" hidden></section>
 </main>
+<div id="save-note" role="status"></div>
 <p class="captions" id="captions" aria-hidden="true" hidden></p>
 <footer class="band foot">
   <div class="wrap">
@@ -421,6 +423,7 @@
 <script src="js/tellings.js?v=art39"></script>
 <script src="js/invite.js?v=art39"></script>
 <script src="js/custom.js?v=art39"></script>
+<script src="js/keep.js?v=art39"></script>
 <script src="js/assets.js?v=art39"></script>
 <script src="js/plush.js?v=art39"></script>
 <script src="js/scenes.js?v=art39"></script>
