@@ -794,6 +794,7 @@
     if (e.code === 'KeyP' || e.code === 'Escape') { paused = !paused; GAME.pause(paused); }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && GAME.state && !GAME.state.done) { paused = true; GAME.pause(true); } else if (paused) GAME.pause(true); }); // back again: say once more that the race is paused
+  addEventListener('resize', () => setTimeout(() => { if (GAME.state && !GAME.state.done && !$('#stage').hidden && $('#ov').hidden && document.activeElement === document.body) $('#cv').focus({ preventScroll: true }); }, 50)); // a phone turned sideways hides the bar: the focus goes to the race
   addEventListener('a11y:close', () => { if (paused) setTimeout(() => paused && GAME.pause(true), 300); });
   // tapping the race canvas resumes a paused race (phones have no P key)
   document.addEventListener('pointerdown', e => { if (paused && GAME.state && e.target.closest && e.target.closest('#stage canvas')) { paused = false; GAME.pause(false); } });
@@ -811,7 +812,7 @@
     document.addEventListener('focusin', e => { if (!e.target.closest('#ov, dialog, #save-note')) { back = e.target; at = A11Y.address(back); } }); // where the keyboard was before the window opened
     new MutationObserver(() => {
       if (!ov.hidden) { wasOpen = true; const h = ov.querySelector('h2'); ov.querySelector('#ov-d') ? ov.setAttribute('aria-describedby', 'ov-d') : ov.removeAttribute('aria-describedby'); ov.setAttribute('aria-label', h ? L10N.read(h) : 'Game window');
-        setTimeout(() => { const f = ov.querySelector('#go, #cont, #again, [data-i]') || ov.querySelector('button:not([disabled]):not(#cards-off), a[href]'); if (f && !ov.contains(document.activeElement)) f.focus({ preventScroll: true }); }, 30); }
+        setTimeout(() => { const f = ov.querySelector('#go, #cont, #again, [data-i]') || ov.querySelector('button:not([disabled]):not(#cards-off), a[href]'); if (f && !ov.contains(document.activeElement)) { const b = f.getBoundingClientRect(), t = h && (b.top < 0 || b.bottom > innerHeight) ? h : f; if (t === h) h.tabIndex = -1; t.focus({ preventScroll: true }); } }, 30); }
       else if (wasOpen) { wasOpen = false; if (GAME.state && !GAME.state.done && !$('#stage').hidden) A11Y.land(back, '#cv'); else A11Y.land('#ch-' + pick, back, at, 'main > section:not([hidden]) h1'); } // closed: to the race, the animal, or where it was before
     }).observe(ov, { attributes: true, attributeFilter: ['hidden'], childList: true });
     const note = $('#save-note'); [ov, note].forEach(x => x.addEventListener('keydown', e => { if (e.key !== 'Tab' || ov.hidden) return; const f = [...ov.querySelectorAll('button:not([disabled]), a[href], input, select, textarea'), ...note.querySelectorAll('a, button')].filter(x => x.offsetParent !== null || note.contains(x)); if (!f.length) return;

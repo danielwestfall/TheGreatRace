@@ -140,13 +140,14 @@ const MINI = (() => {
     (ctl.slot || ctl.root).prepend(el);
     CO = { el, ctl, i: 0, ok: false, iv: 0, esc: e => { if (e.key === 'Escape') endCoach(); } };
     document.addEventListener('keydown', CO.esc);
+    const inView = e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }; // the focus only goes to what can be seen
     const go = i => {
       CO.i = i; CO.ok = false; const st = steps[i];
       document.querySelectorAll('.coach-hl').forEach(e => e.classList.remove('coach-hl'));
       if (st.enter) st.enter(ctl);
       draw(); const h = st.hl && ctl.root.querySelector(st.hl); if (h) { h.classList.add('coach-hl'); }
       el.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' });
-      if (!st.until) el.querySelector('.co-next').focus(); else { const f = st.focus && ctl.root.querySelector(st.focus); f && f.focus({ preventScroll: true }); A11Y.land(el.querySelector('h3')); }
+      if (!st.until) el.querySelector('.co-next').focus(); else { const f = st.focus && ctl.root.querySelector(st.focus); const t = f && inView(f) ? f : f && el.querySelector('h3'); if (t) { if (t !== f) t.tabIndex = -1; t.focus({ preventScroll: true }); } A11Y.land(el.querySelector('h3')); }
     };
     const draw = () => {
       const st = steps[CO.i], last = CO.i === steps.length - 1, wait = st.until && !CO.ok;
@@ -162,7 +163,7 @@ const MINI = (() => {
     CO.iv = setInterval(() => { if (!CO) return; const st = steps[CO.i];
       if (st.redo && !CO.ok && st.redo(ctl)) return go(0); // what this step works on has been put away: start again from the first step
       // The practice ran out without the player doing what the step asks (a wrong move in Yunnori, say): set it up again.
-      if (st.until && st.enter && !CO.ok && ctl.S && ctl.S.over && !st.until(ctl)) { if ((CO.dead = (CO.dead || 0) + 1) > 8) { CO.dead = 0; go(CO.i); } return; } CO.dead = 0; if (st.until && !CO.ok && st.until(ctl)) { CO.ok = true; hit('chime'); setTimeout(() => { if (!CO) return; draw(); el.querySelector('.co-next').focus({ preventScroll: true }); }, st.delay || 700); } }, 150);
+      if (st.until && st.enter && !CO.ok && ctl.S && ctl.S.over && !st.until(ctl)) { if ((CO.dead = (CO.dead || 0) + 1) > 8) { CO.dead = 0; go(CO.i); } return; } CO.dead = 0; if (st.until && !CO.ok && st.until(ctl)) { CO.ok = true; hit('chime'); setTimeout(() => { if (!CO) return; draw(); const nx = el.querySelector('.co-next'); if (inView(nx)) nx.focus({ preventScroll: true }); }, st.delay || 700); } }, 150);
     go(0);
   }
   const say = (el, t) => { if (el) el.textContent = t; };
