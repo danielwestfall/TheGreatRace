@@ -44,7 +44,7 @@ const INVITE = (() => {
     else wrapText(c, o.msg || 'Race the twelve zodiac animals of the New Year story, told across Asia. Free to play in your browser.', 80, 240, 520, 40, 5);
     if (o.from) { c.font = '600 28px Fredoka, sans-serif'; c.fillStyle = '#ffe08a'; c.fillText('From ' + o.from, 80, H - (o.lines ? 138 : 150)); }
     c.font = '600 22px Fredoka, sans-serif'; c.fillStyle = 'rgba(255,250,240,.85)'; c.fillText(SITE_URL.replace(/^https:\/\//, '').replace(/\/$/, ''), 80, H - 70);
-    c.textAlign = 'right'; c.fillStyle = '#ffe08a'; c.font = '400 40px "Ma Shan Zheng", Fredoka, serif'; c.fillText('\u5341\u4e8c\u751f\u8096', W - 80, H - 66); c.textAlign = 'left';
+    c.textAlign = 'right'; c.fillStyle = '#ffe08a'; c.font = '400 40px "Ma Shan Zheng", Fredoka, serif'; c.fillText(o.mark == null ? '\u5341\u4e8c\u751f\u8096' : o.mark, W - 80, H - 66); c.textAlign = 'left';
   }
   // The invitation link: the site with the sender's name and animals, so the site can greet the friend.
   function link(o) {

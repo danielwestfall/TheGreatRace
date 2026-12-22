@@ -920,11 +920,14 @@
   addEventListener('a11y:narrator', narLabel);
   document.fonts?.addEventListener?.('loadingdone', () => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); if (!$('#v-invite').hidden) drawInvite(); }, 150); }); // canvases drawn before a font arrived
   // A bookmark opened in a tab that already shows the game only changes the part after #, so its save is taken in here.
-  addEventListener('hashchange', () => { CHALLENGE.read(hashParams()); if (hashParams().get('s') && !ownEntry()) loadSaveFromUrl(); route(); });
+  // A link from a telling's own page names the telling: #play!tell=vn
+  const askedTell = q => { const t = q.get('tell'); if (t && t !== TELL.id && TELLINGS.some(x => x.id === t && x.ready)) TELL.set(t); };
+  addEventListener('hashchange', () => { CHALLENGE.read(hashParams()); askedTell(hashParams()); if (hashParams().get('s') && !ownEntry()) loadSaveFromUrl(); route(); });
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
   let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);
   addEventListener('assets:ready', () => { paintPortraits(); paintScenes(document, true); if (!$('#v-invite').hidden) drawInvite(); });
 
+  askedTell(INV0);
   const boot = d => { if (d && ['easy', 'normal', 'legend'].includes(d.mode)) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };
   window.claude?.hot?.snapshot(() => ({ mode, pick }));
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});

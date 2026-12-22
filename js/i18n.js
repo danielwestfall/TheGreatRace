@@ -12,6 +12,7 @@ const L10N = (() => {
   const NAMES = { en: 'English', 'zh-Hans': '简体中文', 'yue-Hant': '廣東話', 'nan-Hant': '福建話', 'nan-Hant-TW': '臺語' }, DRAFT = ['zh-Hans', 'yue-Hant', 'nan-Hant', 'nan-Hant-TW']; // DRAFT: no fluent reader has checked it yet
   // A language whose own list does not have a text borrows it from its BASE, and the page marks it with the base's code.
   const BASE = { 'yue-Hant': 'zh-Hant', 'nan-Hant': 'zh-Hant', 'nan-Hant-TW': 'zh-Hant' };
+  const HERE = ((document.currentScript && document.currentScript.src) || 'js/').replace(/[^/]*$/, ''); // this folder, also from the pages in /tellings/
   const VER = ((document.currentScript && document.currentScript.src.match(/\?.*$/)) || [''])[0], root = document.documentElement;
   let set = {}; try { set = JSON.parse(localStorage.getItem('gr-lang')) || {}; } catch (e) {}
   const asked = new URLSearchParams(location.search).get('lang'); // ?lang=zh-Hans opens a language that is still being checked
@@ -116,7 +117,7 @@ const L10N = (() => {
     on(); const t = document.querySelector('title'); if (t) new MutationObserver(title).observe(t, { childList: true });
     delete root.dataset.lwait;
   }
-  const src = id => 'js/lang/' + id + '.js' + VER;
+  const src = id => HERE + 'lang/' + id + '.js' + VER;
   const load = id => D[id] || id === 'en' || !id ? Promise.resolve(true) : new Promise(done => { const s = document.createElement('script'); s.src = src(id); s.onload = () => done(!!D[id]); s.onerror = () => { s.remove(); done(false); }; document.head.append(s); });
   const need = ids => [...new Set(ids.flatMap(id => [id, BASE[id]]))].filter(id => id && id !== 'en');
   // Changes the language of the open page straight away, without saving it. False if the words could not be fetched.

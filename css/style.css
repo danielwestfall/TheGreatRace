@@ -657,3 +657,14 @@ nav a.on{outline:2px solid Highlight;outline-offset:-3px;text-decoration:underli
 .cg-what{flex:1;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}
 @media (forced-colors:active){.cg-list li{border:2px solid CanvasText}}
 .sv-film{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center;margin:0 0 20px}.sv-film video{width:min(240px,100%);height:auto;aspect-ratio:9/16;border-radius:16px;background:#7c081b;box-shadow:0 6px 20px rgba(0,0,0,.22)}.sv-film>div{flex:1 1 280px}.sv-film h3{color:var(--ink);font-size:calc(20px*var(--ts));font-weight:600}.sv-film summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--link)}.sv-film summary::before{content:"\25B8";margin-right:8px}.sv-film details[open] summary::before{content:"\25BE"}
+
+/* ---- the plain pages in /tellings/ (tools/build-pages.js) */
+.tl-nat{color:#ffe08a;font-size:.6em;font-weight:500}.tl-p{max-width:70ch;font-size:calc(18px*var(--ts))}
+.tl-hero{display:flex;justify-content:center;align-items:flex-end;background:#fff8ef;border-radius:28px;padding:26px 18px 14px}.tl-hero img{width:33%;height:auto;max-width:192px}
+.tl-animals,.tl-places,.tl-links{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(330px*var(--ts))),1fr))}
+.tl-animals li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 2px 0 var(--line)}.tl-animals img{width:84px;height:84px;flex:none}
+.tl-animals h3,.tl-places h3{color:var(--ink);font-size:calc(19px*var(--ts));font-weight:600}.tl-animals p,.tl-places p{margin:.2em 0 0}
+.tl-places{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(280px*var(--ts))),1fr))}.tl-places img{width:100%;height:auto;border-radius:14px;display:block;margin-bottom:6px}
+.tl-links{gap:0 20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(250px*var(--ts))),1fr))}.tl-links a{display:inline-flex;align-items:center;min-height:44px}
+.tl-scroll{overflow-x:auto;border-radius:14px;margin:12px 0}.tl-table{border-collapse:collapse;background:var(--card);width:100%}.tl-table th,.tl-table td{padding:8px 12px;text-align:start;border-bottom:1px solid var(--line);overflow-wrap:normal}.tl-table thead th{background:var(--red2);color:#fff}
+.tl-tells{list-style:none;padding:0}.tl-tells h3{font-size:calc(20px*var(--ts))}.tl-tells h3 a{color:var(--link);display:inline-flex;align-items:center;min-height:44px}
