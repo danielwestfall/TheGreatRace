@@ -83,7 +83,15 @@ const L10N = (() => {
   function walkSoft(e, list) { const fresh = list.some(m => m.type === 'childList' && [...m.addedNodes].some(n => n === e)); if (fresh) walk(e); else if (!e.closest('.l2')) { one(e); attrs(e); } }
   let name = null; // the page's title: [English, as shown]
   function title() { const t = document.querySelector('title'); if (!t || (name && t.textContent === name[1])) return; const en = t.textContent, r = text === 'en' ? null : find(text, en); name = [en, r == null ? en : r]; if (r != null) t.textContent = r; }
-  function on() { root.lang = text; if (text !== 'en' || second) { walk(document.body); eye.observe(document.body, opt); } title(); }
+  // Someone who chose a language here wants that language, so the browser's own translator is asked to leave the page alone.
+  // In English it may still translate the page, for readers of languages we do not have.
+  function hands(offPage) {
+    let m = document.querySelector('meta[name=google]');
+    if (offPage) { root.setAttribute('translate', 'no'); root.classList.add('notranslate'); if (!m) { m = document.createElement('meta'); m.name = 'google'; m.content = 'notranslate'; document.head.append(m); } }
+    else { root.removeAttribute('translate'); root.classList.remove('notranslate'); if (m) m.remove(); }
+  }
+  hands(text !== 'en'); // early, before a browser decides
+  function on() { root.lang = text; hands(text !== 'en'); if (text !== 'en' || second) { walk(document.body); eye.observe(document.body, opt); } title(); }
   function off() { // everything back to English
     eye.disconnect(); eye.takeRecords();
     for (const el of [document.body, ...document.body.querySelectorAll('*')]) {

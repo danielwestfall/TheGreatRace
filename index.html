@@ -6,7 +6,7 @@
 <script>/* saved colours and text settings, before the page draws */
 (function(r,a,z){try{var t=localStorage.getItem("gr-theme");if(t)r.dataset.theme=t;a=JSON.parse(localStorage.getItem("gr-a11y"))||{}}catch(e){a={}}z=a.size>=100&&a.size<=200?a.size/100:1;r.style.setProperty("--ts",z);if(a.space===true)r.dataset.space="wide";if(a.font===true)r.dataset.font="easy";r.dataset.bar=innerWidth<=(z>1?900*z:760)||innerHeight<=500?"slim":"full"})(document.documentElement)
 /* a page in another language stays blank until its words are in (3 seconds at most) */
-;(function(r){try{var l=JSON.parse(localStorage.getItem("gr-lang"))||{};if((l.text&&l.text!=="en")||/[?&]lang=(?!en)/.test(location.search)){r.dataset.lwait=1;setTimeout(function(){delete r.dataset.lwait},3000)}}catch(e){}})(document.documentElement)</script>
+;(function(r){try{var l=JSON.parse(localStorage.getItem("gr-lang"))||{};if((l.text&&l.text!=="en")||/[?&]lang=(?!en)/.test(location.search)){r.dataset.lwait=1;r.setAttribute("translate","no");r.classList.add("notranslate");setTimeout(function(){delete r.dataset.lwait},3000)}}catch(e){}})(document.documentElement)</script>
 <title>The Great Race: the zodiac animals’ New Year story</title>
 <meta name="claude:search" content="A free browser game and storybook about the race of the twelve zodiac animals, as the New Year story is told in China, Vietnam, Korea, Japan, Tibet, Mongolia and Kazakhstan, and in the Buddha's gathering. Play as plush-toy animals through real places, learn each place's New Year customs, collect stickers, race your ghost, take the daily race, build custom races with animals from every version, play with a friend on one keyboard, and find your own zodiac animal and element.">
 <meta name="description" content="A free browser game and storybook about the race of the twelve zodiac animals, as the New Year story is told across China, Vietnam, Korea, Japan, Tibet, Mongolia and Kazakhstan. Race, learn the customs, and find your own animal.">
@@ -38,8 +38,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=art35">
-<link rel="stylesheet" href="css/style.css?v=art35">
+<link rel="stylesheet" href="css/fonts.css?v=art36">
+<link rel="stylesheet" href="css/style.css?v=art36">
 </head>
 <body>
 <header class="top">
@@ -414,25 +414,25 @@
     <p class="small" id="social">Follow us on <a href="https://www.facebook.com/greatzodiacrace" rel="me noopener">Facebook</a> · <a href="https://www.youtube.com/@GreatZodiacRace" rel="me noopener">YouTube</a> · <a href="https://www.instagram.com/greatzodiacrace/" rel="me noopener">Instagram</a> · <a href="https://www.tiktok.com/@greatzodiacrace" rel="me noopener">TikTok</a> · <a href="https://www.threads.com/@greatzodiacrace" rel="me noopener">Threads</a> · <a href="https://x.com/GreatZodiacRace" rel="me noopener">X</a></p>
   </div>
 </footer>
-<script src="js/i18n.js?v=art35"></script>
-<script src="js/lny.js?v=art35"></script>
-<script src="js/yang.js?v=art35"></script>
-<script src="js/data.js?v=art35"></script>
-<script src="js/tellings.js?v=art35"></script>
-<script src="js/invite.js?v=art35"></script>
-<script src="js/custom.js?v=art35"></script>
-<script src="js/assets.js?v=art35"></script>
-<script src="js/plush.js?v=art35"></script>
-<script src="js/scenes.js?v=art35"></script>
-<script src="js/a11y.js?v=art35"></script>
-<script src="js/audio.js?v=art35"></script>
-<script src="js/game.js?v=art35"></script>
-<script src="js/story.js?v=art35"></script>
-<script src="js/narrate.js?v=art35"></script>
-<script src="js/minigames.js?v=art35"></script>
-<script src="js/storygames.js?v=art35"></script>
-<script src="js/moregames.js?v=art35"></script>
-<script src="js/quiz.js?v=art35"></script>
-<script src="js/site.js?v=art35"></script>
+<script src="js/i18n.js?v=art36"></script>
+<script src="js/lny.js?v=art36"></script>
+<script src="js/yang.js?v=art36"></script>
+<script src="js/data.js?v=art36"></script>
+<script src="js/tellings.js?v=art36"></script>
+<script src="js/invite.js?v=art36"></script>
+<script src="js/custom.js?v=art36"></script>
+<script src="js/assets.js?v=art36"></script>
+<script src="js/plush.js?v=art36"></script>
+<script src="js/scenes.js?v=art36"></script>
+<script src="js/a11y.js?v=art36"></script>
+<script src="js/audio.js?v=art36"></script>
+<script src="js/game.js?v=art36"></script>
+<script src="js/story.js?v=art36"></script>
+<script src="js/narrate.js?v=art36"></script>
+<script src="js/minigames.js?v=art36"></script>
+<script src="js/storygames.js?v=art36"></script>
+<script src="js/moregames.js?v=art36"></script>
+<script src="js/quiz.js?v=art36"></script>
+<script src="js/site.js?v=art36"></script>
 </body>
 </html>
