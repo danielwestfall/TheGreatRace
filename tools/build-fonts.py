@@ -81,6 +81,9 @@ tamC = build('baloo-tamil', 'thambi', {ord(c) for c in used if kind(c) == 'TAMIL
 atkC = build('atkinson-latin-var', 'atkinson', LATIN | PUNCT, {'wght': (400, 700)})
 msz = set(TTFont(SRC + '/msz.ttf').getBestCmap()) if os.path.exists(SRC + '/msz.ttf') else None
 if msz is None: urllib.request.urlretrieve(GF + 'mashanzheng/MaShanZheng-Regular.ttf', SRC + '/msz.ttf'); msz = set(TTFont(SRC + '/msz.ttf').getBestCmap())
+import shutil
+if not os.path.exists(SRC + '/mszown.ttf'): shutil.copy(SRC + '/msz.ttf', SRC + '/mszown.ttf')
+mszC = build('ma-shan-own', 'mszown', {ord(c) for c in used if ord(c) >= 0x2E80 and ord(c) in msz}, None, ['locl']) # what the English site draws with the brush, in one small file. The slices below it stay for any other character.
 brush = build('yuji-extra', 'yuji', {c for c in han if c >= 0x3400 and c not in msz}, None, ['locl'])
 
 for w, m in ((400, 'regular'), (500, 'regular'), (600, 'medium'), (700, 'semibold')):
@@ -88,7 +91,7 @@ for w, m in ((400, 'regular'), (500, 'regular'), (600, 'medium'), (700, 'semibol
     face_(F, w, 'jua-korean', hangC); face_(F, w, 'noto-tibetan', tibC); face_(F, w, 'baloo-devanagari', devC); tamC and face_(F, w, 'baloo-tamil', tamC)
 for w, m in ((400, 'light'), (600, 'medium'), (700, 'medium')):
     N = 'Nunito'; face_(N, w, 'mitr-thai-' + m, THAI); face_(N, w, 'chiron-han', hanC); face_(N, w, 'chiron-han-lang', hanL); face_(N, w, 'chiron-han-trad', hanT); face_(N, w, 'sc-punct', scP); face_(N, w, 'chiron-korean', hangN); face_(N, w, 'noto-tibetan', tibC); face_(N, w, 'baloo-devanagari', devC); tamC and face_(N, w, 'baloo-tamil', tamC)
-M = 'Ma Shan Zheng'; face_(M, 400, 'yuji-extra', brush); face_(M, 400, 'mitr-thai-medium', THAI); face_(M, 400, 'jua-korean', hangC); face_(M, 400, 'noto-tibetan', tibC); face_(M, 400, 'baloo-devanagari', devC)
+M = 'Ma Shan Zheng'; face_(M, 400, 'ma-shan-own', mszC); face_(M, 400, 'yuji-extra', brush); face_(M, 400, 'mitr-thai-medium', THAI); face_(M, 400, 'jua-korean', hangC); face_(M, 400, 'noto-tibetan', tibC); face_(M, 400, 'baloo-devanagari', devC)
 for w in (400, 700): face_('TC', w, 'tc-punct', tcP)
 for w in (400, 700): face_('Atkinson', w, 'atkinson-latin-var', atkC)
 

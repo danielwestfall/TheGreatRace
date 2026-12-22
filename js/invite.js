@@ -51,5 +51,19 @@ const INVITE = (() => {
     const q = new URLSearchParams(); if (o.from) q.set('from', o.from.slice(0, 40)); if (o.animals && o.animals.length) q.set('a', o.animals.slice(0, 3).join(','));
     return SITE_URL + '#home' + (q.toString() ? '!' + q.toString() : ''); // after #, so it never reaches the web host
   }
-  return { draw, link, W, H, SITE_URL, DONATE };
+  // Sending a picture card: the same few steps for invitations, challenges, postcards and save files.
+  const sent = () => dispatchEvent(new Event('card:sent'));
+  const send = {
+    sent,
+    blob: cv => new Promise(done => cv.toBlob(done, 'image/png')),
+    download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); },
+    async copy(text, url, say) { try { await navigator.clipboard.writeText(text + ' ' + url); say('Copied! Paste the message and link anywhere.'); sent(); } catch (e) { prompt('Copy this link:', url); } },
+    // True when it was shared, or when the person closed the share sheet. False: this browser cannot share.
+    async share(blob, name, text, url) {
+      const file = blob && new File([blob], name, { type: 'image/png' }), title = 'The Great Race';
+      try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title, text: text + ' ' + url }); sent(); return true; } if (navigator.share) { await navigator.share({ title, text, url }); sent(); return true; } }
+      catch (e) { return !!e && e.name === 'AbortError'; } return false;
+    }
+  };
+  return { draw, send, link, W, H, SITE_URL, DONATE };
 })();

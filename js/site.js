@@ -1,5 +1,5 @@
 // Pages, progress and the birthday finder.
-{
+(() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   let ALL = []; const refreshAll = () => { ALL = TELL.T.catBonus ? [...ANIMALS, CAT] : TELL.T.extra ? [...ANIMALS, TELL.T.extra] : [...ANIMALS]; }; refreshAll();
@@ -8,6 +8,7 @@
   // "the Chinese telling", but never "the The Buddha's gathering"
   const theName = T => /^the /i.test(T.name) ? 'the' + T.name.slice(3) : 'the ' + T.name, TheName = T => { const n = theName(T); return n[0].toUpperCase() + n.slice(1); };
   const prog = KEEP.box.progress.v; // cleaned, and shared with other open tabs (js/keep.js)
+  const routeOf = SAVELINK.routeOf;
   let pick = null, mode = 'normal', players = 1, pick2 = null;
   // Unlockable charms for each animal (in any telling), worn in place of the telling's own charm.
   const LOOKS = [['coin', 'Lucky coin', 'Win a race as this animal'], ['lantern', 'Red lantern', 'Earn all three stars with this animal'], ['blossom', 'Plum blossom', 'Defy fate in a Legendary race'], ['bell', 'Gold bell', 'Finish a daily race as this animal']];
@@ -25,67 +26,15 @@
   function saveGhostK(k, time, trail) {
     const old = ghosts[k]; if (!trail || trail.length < 20 || (old && old.t <= time)) return false;
     ghosts[k] = { t: time, p: trail, at: Date.now() };
-    const keys = Object.keys(ghosts).sort((a, b) => ghosts[a].at - ghosts[b].at); while (keys.length > 40) delete ghosts[keys.shift()];
+    // When there are too many, time trials go first (their times are kept with the progress too; the best time of a whole race is only here), then the oldest.
+    const keys = Object.keys(ghosts).filter(x => x !== k).sort((a, b) => b.startsWith('t:') - a.startsWith('t:') || ghosts[a].at - ghosts[b].at); keys.push(k); while (keys.length > 40) delete ghosts[keys.shift()];
     const G = KEEP.box.ghosts; G.sync(); if (!G.write()) { const all = Object.assign({}, ghosts); let kept = false; while (!kept && keys.length > 1) { delete ghosts[keys.shift()]; kept = G.write(); } if (!kept) G.fill(all); } // no room: the oldest ghosts go first
     return !!old;
   }
   const starHTML = (b, big) => '<span class="stars' + (big ? ' big' : '') + '" aria-label="' + STAR.filter(([m]) => b & m).length + ' of 3 stars" role="img">' + STAR.map(([m, t]) => '<i class="' + (b & m ? 'on' : '') + '" title="' + t + '">' + (b & m ? '\u2605' : '\u2606') + '</i>').join('') + '</span>';
-  const save = () => { KEEP.box.progress.save(); saveLinkSoon(); };
-  // ---- save links: progress packed into the page address (?s=...), so a bookmark keeps it. Nothing is sent anywhere.
-  const b64u = u8 => { let s = ''; for (const b of u8) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-  const unb64u = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, ch => ch.charCodeAt(0)); };
-  async function pipe(u8, T) { const st = new Blob([u8]).stream().pipeThrough(new T('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
-  function packProg() { // the parts worth keeping; recent daily results only
-    const dk = Object.keys(prog.daily || {}).sort().slice(-14), daily = {}; dk.forEach(k => { daily[k] = prog.daily[k]; });
-    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily, m: MINI.forLink(), t: prog.trials, r: prog.relay };
-  }
-  async function encodeProg() {
-    const raw = new TextEncoder().encode(JSON.stringify(packProg()));
-    if (typeof CompressionStream !== 'undefined') try { return 'z' + b64u(await pipe(raw, CompressionStream)); } catch (e) {}
-    return 'j' + b64u(raw);
-  }
-  // Unpacks a code, and stops as soon as it is bigger than any real save.
-  async function unzip(u8, max) {
-    const rd = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = []; let n = 0;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > max) { rd.cancel().catch(() => {}); throw new Error('too big'); } out.push(value); }
-    const all = new Uint8Array(n); n = 0; for (const c of out) { all.set(c, n); n += c.length; } return all;
-  }
-  async function decodeProg(code) {
-    if (code.length > 2e5) throw new Error('too big');
-    const kind = code[0], u8 = unb64u(code.slice(1));
-    const raw = kind === 'z' ? await unzip(u8, 1e6) : u8;
-    const o = JSON.parse(new TextDecoder().decode(raw)); if (!o || o.v !== 1) throw new Error('unknown save');
-    return o;
-  }
-  let linkT = 0, saveCode = '', leaving = false; // leaving: progress was just deleted or replaced, and the page is about to load again
-  MINI.onSave = () => saveLinkSoon();
-  // Everything after # stays in the browser: it is never sent to the web host. So the save code (and an
-  // invitation's name and animals) live there, after a '!': #play!s=CODE. The part before '!' is the page.
-  const routeOf = () => location.hash.slice(1).split('!')[0];
-  const hashParams = () => new URLSearchParams(location.hash.split('!')[1] || '');
-  // An address this page wrote itself is marked in the history, so that opening a bookmark in the same tab can be told from pressing Back.
-  const ownEntry = () => !!(history.state && history.state.gr);
-  function withCode() { if (!saveCode || leaving) return; const want = '#' + routeOf() + '!s=' + saveCode; if (location.hash !== want || !ownEntry()) try { history.replaceState({ gr: 1 }, '', location.pathname + (FEST_Q ? '?fest=' + encodeURIComponent(FEST_Q) : '') + want); } catch (e) {} }
-  const FEST_Q = new URLSearchParams(location.search).get('fest') || '';
-  const INV0 = hashParams(); // an invitation's name and animals, read before the save code takes their place
-  function saveLinkSoon() { clearTimeout(linkT); linkT = setTimeout(updateSaveLink, 300); }
-  async function updateSaveLink() {
-    try { saveCode = await encodeProg(); } catch (e) { return; }
-    withCode(); SAVED.tick();
-    const el = document.getElementById('save-link'); if (el) el.value = saveUrl();
-  }
-  // Very old links had the code after ?, which is sent to the web host. Move it behind # before anything else happens.
-  { const qs = new URLSearchParams(location.search), old = qs.get('s'); if (old != null) { qs.delete('s'); const h = location.hash, code = /^[zj][\w-]+$/.test(old) && !hashParams().get('s') ? (h.includes('!') ? '&' : (h ? '' : '#home') + '!') + 's=' + old : ''; try { history.replaceState(history.state, '', location.pathname + (String(qs) ? '?' + qs : '') + h + code); } catch (e) {} } }
-  const saveUrl = () => INVITE.SITE_URL + '#save!s=' + saveCode;
-  async function loadSaveFromUrl() {
-    const code = hashParams().get('s');
-    if (!code) return updateSaveLink();
-    const mine = ownEntry(); // the page was only loaded again: its own code, not one that was opened
-    try { const o = await decodeProg(code); KEEP.addLink(o); if (!mine) SAVED.link(o); route(); } catch (e) { /* an old or damaged link: keep what is here, and say so */ if (!mine) { SAVED.link('bad'); if (routeOf() === 'save') SAVED.render(); SAVED.home(); } }
-    updateSaveLink();
-  }
+  const save = () => { KEEP.box.progress.save(); SAVELINK.soon(); };
   // Progress is kept per telling (the Chinese telling keeps the old keys so earlier progress stays).
-  const pk = id => TELL.T.custom ? 'custom:' + id : TELL.T.id === 'cn' ? id : TELL.T.id + ':' + id;
+  const pk = id => KEEP.runKey(TELL.T.custom ? 'custom' : TELL.T.id, id);
   const done = id => prog.done[pk(id)];
   const catOpen = () => !!prog.done.rat;
   // An animal's place in the legend. The Chinese Cat has none: it comes after the twelve. An animal that is first in the legend cannot beat its place, so matching it earns the third star.
@@ -101,7 +50,8 @@
   const nextNY = thisZ + 1, nl = lny(nextNY);
 
   // ---- portraits
-  function paintPortraits(root = document) { root.querySelectorAll('canvas[data-p]').forEach(cv => PLUSH.portrait(cv, cv.dataset.p, cv.dataset.el || undefined, cv.dataset.look || undefined)); }
+  // Portraits that are not on show are left alone: every page paints its own when it opens.
+  function paintPortraits(root = document) { root.querySelectorAll('canvas[data-p]').forEach(cv => cv.offsetParent && PLUSH.portrait(cv, cv.dataset.p, cv.dataset.el || undefined, cv.dataset.look || undefined)); }
   const pc = (id, cls = '', el = '', look = '') => '<canvas class="pt ' + cls + '" data-p="' + id + '"' + (el ? ' data-el="' + esc(el) + '"' : '') + (look ? ' data-look="' + esc(look) + '"' : '') + ' aria-hidden="true"></canvas>';
   // ---- elements
   let paused = false; // the race is paused (P, Escape, or the tab was hidden)
@@ -140,7 +90,7 @@
 
   // ---- views
   const wake = () => { if (!paused) return false; paused = false; GAME.pause(false); return true; }; // go on after a pause; true if it was paused
-  const toPick = () => { if (GAME.state && !GAME.state.done) return; if (GAME.state) GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; }; // no race is running: back to the animals
+  const toPick = () => { if (GAME.state && !GAME.state.done) return; if (GAME.state) GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; paintPortraits($('#pick')); }; // no race is running: back to the animals
   function show(v) {
     NARRATE.stop();
     MINI.stop();
@@ -163,18 +113,18 @@
   // A link to a part of a page: shows it, and moves the focus to its heading.
   const toPart = id => setTimeout(() => { const e = document.getElementById(id); if (!e) return; e.scrollIntoView(); const h = e.matches('h2') ? e : e.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }, 30);
   function route() {
-    const h = routeOf(); setTimeout(withCode, 0);
+    const h = routeOf(); setTimeout(SAVELINK.stamp, 0);
     if (!h) return show('home');
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') toPart(h); return; }
     if (h === 'homescreen') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); show('privacy'); toPart(h); return; }
     if (h === 'privacy') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); return show('privacy'); }
     if (h === 'relay' || h === 'trials') { if (TELL.isCustom && (TELL.T.chase || ANIMALS.length < 3)) { TELL.clearCustom(); refreshAll(); } // a relay needs three animals
-      renderPick(); show('play'); history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); setTimeout(() => h === 'relay' ? openRelay() : openTrials(), 0); return; }
+      renderPick(); show('play'); history.replaceState(null, '', '#play' + (SAVELINK.code ? '!s=' + SAVELINK.code : '')); setTimeout(() => h === 'relay' ? openRelay() : openTrials(), 0); return; }
     if (h === 'games') { show('games'); MINI.hub($('#mg')); return; }
     if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); return; }
     if (h === 'classroom') { QUIZ.classroom(); return show('classroom'); }
     if (h === 'challenge') { CHALLENGE.render(); return show('challenge'); }
-    if (h === 'invite') { renderInvite(); return show('invite'); }
+    if (h === 'invite') { INVITES.render(); return show('invite'); }
     if (h === 'save') { SAVED.render(); show('save'); document.title = SAVED.title(); return; }
     if (h === 'stickers') { renderStickers(); return show('stickers'); }
     if (h === 'custom') { TELL.clearCustom(); refreshAll(); renderCustom(); return show('custom'); }
@@ -281,7 +231,7 @@
     return (where === 'home' ? '<h2>' + esc(d.title) + '</h2>' : '<b>' + esc(d.title) + ':</b> ') + '<span>' + pc(d.player) + bits.join(' · ') + '. A new race every day, the same for everyone.' + (best ? ' Your best today: ' + GAME.ord(best) + '.' : '') + '</span> <button class="btn' + (where === 'home' ? '' : ' sm-btn') + '" data-daily="' + d.key + '" type="button">' + (best ? 'Race again' : 'Race today\u2019s race') + '</button>';
   }
   function renderDaily() { for (const [id, w] of [['#daily-home', 'home'], ['#daily-play', 'play']]) { const el = $(id); if (el) { el.innerHTML = dailyHTML(w); paintPortraits(el); } } }
-  function dailyStart(k) { const d = CUSTOM.daily(new Date(k / 1e4 | 0, (k / 100 | 0) % 100 - 1, k % 100, 12)); /* the race on the card, even if midnight has passed */ TELL.setCustom(CUSTOM.build(Object.assign({}, d, { rng: CUSTOM.seeded(d.key + 7), daily: d.key }))); mode = 'normal'; refreshAll(); pick = d.player; history.replaceState(null, '', '#play'); show('play'); renderPick(); intro(d.player); }
+  function dailyStart(k) { const d = CUSTOM.daily(new Date(k / 1e4 | 0, (k / 100 | 0) % 100 - 1, k % 100, 12)); /* the race on the card, even if midnight has passed */ TELL.setCustom(CUSTOM.build(Object.assign({}, d, { rng: CUSTOM.seeded(d.key + 7), daily: d.key }))); mode = 'normal'; refreshAll(); pick = d.player; history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); intro(d.player); }
   document.addEventListener('click', e => { const b = e.target.closest('[data-daily]'); if (b) dailyStart(+b.dataset.daily); });
   // ---- Japanese epilogue: the Cat, told the wrong day, chases the Rat
   function chaseStart() {
@@ -296,81 +246,18 @@
   function czStart() {
     if (!cz.rivals.length) return;
     TELL.setCustom(CUSTOM.build(cz)); refreshAll(); pick = cz.player;
-    history.replaceState(null, '', '#play'); show('play'); renderPick(); intro(cz.player);
+    history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); intro(cz.player);
   }
   // ---- sticker book: every treasure card (a place) and every New Year custom, across all the tellings
-  // ---- invitations
-  const inv = { animals: [] };
-  function invOpts() { return { animals: inv.animals, to: $('#inv-to').value.trim(), from: $('#inv-from').value.trim(), msg: $('#inv-msg').value.trim() }; }
-  function drawInvite() { const cv = $('#inv-card'); INVITE.draw(cv.getContext('2d'), invOpts()); }
-  const renderInvite = () => A11Y.hold($('#inv-animals'), drawStickers);
-  function drawStickers() {
-    if (!inv.animals.length) { const d = CUSTOM.daily(); inv.animals = [d.player]; }
-    $('#inv-animals').innerHTML = CUSTOM.list().map(e => '<button type="button" class="cz' + (inv.animals.includes(e.id) ? ' sel' : '') + '" data-inv="' + e.id + '" aria-pressed="' + inv.animals.includes(e.id) + '">' + pc(e.id) + '<b>' + esc(e.a.name) + (CUSTOM.list().filter(x => x.a.name === e.a.name).length > 1 ? ' <span class="small">(' + esc(e.from[0].tn) + ')</span>' : '') + '</b></button>').join('');
-    $('#inv-count').textContent = '(' + inv.animals.length + ' of 3)';
-    paintPortraits($('#inv-animals')); drawInvite();
-  }
-  function invBlob() { return new Promise(res => $('#inv-card').toBlob(res, 'image/png')); }
-  function invText() { const o = invOpts(); return (o.to ? 'Dear ' + o.to + ', ' : '') + (o.msg || 'Come race with me in The Great Race!') + (o.from ? ' From ' + o.from + '.' : ''); }
-  async function invShare() {
-    drawInvite(); const url = INVITE.link(invOpts()), text = invText(), blob = await invBlob(), file = blob && new File([blob], 'great-race-invitation.png', { type: 'image/png' });
-    try {
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'The Great Race', text: text + ' ' + url }); dispatchEvent(new Event('card:sent')); return; }
-      if (navigator.share) { await navigator.share({ title: 'The Great Race', text, url }); dispatchEvent(new Event('card:sent')); return; }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-    invCopy(); $('#inv-note').textContent = 'This browser cannot share directly, so the link was copied. Paste it anywhere, and download the card to send with it.';
-  }
-  async function invDownload() { drawInvite(); const blob = await invBlob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'great-race-invitation.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); dispatchEvent(new Event('card:sent')); }
-  function invMail() { const o = invOpts(); location.href = 'mailto:?subject=' + encodeURIComponent((o.from ? o.from + ' invites you to ' : 'Come and play ') + 'The Great Race') + '&body=' + encodeURIComponent(invText() + '\n\nPlay here: ' + INVITE.link(o) + '\n\n(The invitation card is attached.)'); dispatchEvent(new Event('card:sent')); }
-  async function invCopy() { const url = INVITE.link(invOpts()); try { await navigator.clipboard.writeText(invText() + ' ' + url); $('#inv-note').textContent = 'Copied! Paste the message and link anywhere.'; dispatchEvent(new Event('card:sent')); } catch (e) { prompt('Copy this link:', url); } }
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-inv]'); if (b) { const id = b.dataset.inv; if (inv.animals.includes(id)) inv.animals = inv.animals.filter(x => x !== id); else { inv.animals.push(id); if (inv.animals.length > 3) inv.animals.shift(); } renderInvite(); }
-    if (e.target.id === 'inv-share') invShare(); if (e.target.id === 'inv-dl') invDownload(); if (e.target.id === 'inv-mail') invMail(); if (e.target.id === 'inv-copy') invCopy();
-  });
-  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.inv-form')) drawInvite(); });
-  // A friend arriving from an invitation link is greeted on the home page.
-  function inviteGreeting() {
-    if (INV0.get('t')) return; const hp = INV0, qq = new URLSearchParams(location.search), q = hp.get('from') || hp.get('a') ? hp : qq, from = (q.get('from') || '').slice(0, 40), ids = (q.get('a') || '').split(',').filter(id => CUSTOM.pool()[id]).slice(0, 3);
-    if (!from && !ids.length) return;
-    const box = document.createElement('div'); box.className = 'invited wrap';
-    box.innerHTML = '<p>' + ids.map(id => pc(id)).join('') + '<b>' + (from ? esc(from) + ' invited you to The Great Race!' : 'You\u2019re invited to The Great Race!') + '</b> ' + (ids.length ? 'Their animals: ' + ids.map(id => esc(CUSTOM.pool()[id].a.name)).join(', ') + '. ' : '') + '<a class="btn sm-btn" href="#play">Start racing</a> <a class="btn ghost sm-btn" href="#finder">Find your animal</a></p>';
-    const home = $('#v-home'); home && home.prepend(box); paintPortraits(box);
-  }
-  setTimeout(inviteGreeting, 0);
-  setTimeout(loadSaveFromUrl, 0);
-  document.addEventListener('click', e => { if (e.target.id === 'save-copy') { const u = saveUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { e.target.textContent = 'Copied!'; setTimeout(() => { e.target.textContent = 'Copy my save link'; }, 1600); }).catch(() => prompt('Copy your save link:', u)); } });
+  setTimeout(() => INVITES.greet(SAVELINK.first), 0);
+  setTimeout(SAVELINK.load, 0);
   // The donation line (see DONATE in js/invite.js): in the footer, and once under a card that has just been sent.
   if (INVITE.DONATE.line()) { $('#support').innerHTML = INVITE.DONATE.line(); $('#support').hidden = false; $('#priv-don').hidden = false; }
   addEventListener('card:sent', () => { const row = $$('#inv-share, #pc-dl').map(b => b.closest('.row') || b.parentElement).find(r => r.offsetParent); if (!row || !INVITE.DONATE.line() || row.parentElement.querySelector('.after-card')) return; const p = document.createElement('p'); p.className = 'small after-card'; p.innerHTML = INVITE.DONATE.line(); (row.parentElement.querySelector('#inv-note') || row).after(p); });
-  // delete everything this game keeps on this device
-  document.addEventListener('click', e => { if (e.target.id !== 'wipe') return; if (!confirm('Delete all your progress, ghosts and settings for this game on this device? Bookmarks and save files you made are not affected.')) return;
-    if (!KEEP.wipe()) return saveNote('This browser did not let the game delete your progress. You can delete it in your browser\u2019s own settings, by clearing the data of this site.');
-    reopen('#home'); });
-  // Loads the page again without the save code in the address, which would bring the old progress back.
-  function reopen(h) { leaving = true; clearTimeout(linkT); try { history.replaceState(null, '', location.pathname + h); } catch (e) {} location.reload(); }
-  // ---- back up and restore progress (everything is kept in this browser; there is no account)
-  document.addEventListener('click', e => {
-    if (e.target.id === 'bk-save') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([KEEP.toFile()], { type: 'application/json' })); a.download = 'great-race-progress.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
-    if (e.target.id === 'bk-load') $('#bk-file').click();
-  });
-  document.addEventListener('change', async e => {
-    const f = e.target.id === 'bk-file' && e.target.files[0]; if (!f) return; let all;
-    try { if (f.size > 2e7) throw new Error('too big'); all = KEEP.fromFile(await f.text()); } catch (err) { all = null; } e.target.value = ''; // the same file can be chosen again
-    if (!all) return alert('That file is not a Great Race progress file.');
-    if (!confirm('Replace all the progress in this browser with the progress and settings in this file?')) return;
-    if (KEEP.replace(all)) reopen('#save'); else alert('This browser could not store that file. There may not be enough room. Nothing was changed.');
-  });
-  // ---- a save that did not work: say so once, and point to the save link
-  let noted = false;
-  function saveNote(text, link) {
-    const n = $('#save-note'), b = document.createElement('button'), p = document.createElement('p'); b.type = 'button'; b.className = 'btn sm-btn'; b.textContent = 'OK'; b.onclick = () => { n.replaceChildren(); const t = $('#ov').hidden ? $$('main h1').find(x => x.offsetParent) : $('#ov button, #ov a[href]'); if (t) { if (t.matches('h1')) t.tabIndex = -1; t.focus({ preventScroll: true }); } };
-    p.textContent = text; if (link) { const a = document.createElement('a'); a.href = '#save'; a.textContent = link; p.append(' ', a); } n.replaceChildren(p, b);
-  }
-  KEEP.onFail = () => { if (noted) return; noted = true; saveNote('This browser could not save your progress.', 'Keep it with your save link'); };
   // Another open tab saved, replaced or deleted progress: this tab has taken it in, so its address and its open page follow.
   KEEP.onChange = () => {
-    updateSaveLink(); const h = routeOf(); if (GAME.state && !GAME.state.done && !$('#stage').hidden) return;
-    if (!h || h === 'home') { renderHome(); paintPortraits(); } if (h === 'stickers') renderStickers(); if (h === 'save') SAVED.render(); if (h === 'games') MINI.hub($('#mg')); if (h === 'play' && !$('#pick').hidden && $('#ov').hidden) renderPick();
+    SAVELINK.update(); const h = routeOf(); if (GAME.state && !GAME.state.done && !$('#stage').hidden) return;
+    if (!h || h === 'home') { renderHome(); paintPortraits(); } if (h === 'stickers') renderStickers(); if (h === 'save') SAVED.render(); if (h === 'challenge') CHALLENGE.render(); if (h === 'games') MINI.hub($('#mg')); if (h === 'play' && !$('#pick').hidden && $('#ov').hidden) renderPick();
   };
   function renderStickers() {
     let got = 0, all = 0;
@@ -382,15 +269,16 @@
         return '<div class="stk cu' + (on ? ' on' : '') + '">' + (on ? '<div class="cuic">\u2728</div><b>' + esc(it[0]) + '</b><span>' + esc(it[1]) + '</span>' : '<div class="q">?</div><b>A New Year custom</b><span>Finish a race on this course to find it</span>') + '</div>'; }).join('');
       return '<div class="stkset" data-tl="' + t.id + '"><h2>' + esc(t.name) + (t.nostory ? ' <span class="small">(no story; play it in a Custom race)</span>' : '') + '</h2><div class="stkgrid">' + places + cust + '</div></div>';
     }).join('');
-    { const sl = $('#save-link'); if (sl && saveCode) sl.value = saveUrl(); }
     $('#stk-list').innerHTML = html; $('#stk-count').textContent = got + ' of ' + all + ' stickers';
     requestAnimationFrame(() => paintScenes($('#stk-list')));
   }
   // each finished race on a course reveals that telling's next New Year custom
   CHALLENGE.init({ esc, pc, paint: paintPortraits, fmt: t => fmtT(t),
     go(tid, aid, st) { TELL.set(tid); if (TELL.isCustom) TELL.clearCustom(); refreshAll(); if (mode === 'legend') mode = 'normal'; players = 1; pick = aid; location.hash = 'play'; setTimeout(() => st >= 0 ? startAlt({ id: aid, trial: st }) : intro(aid), 60); } });
-  CHALLENGE.read(INV0);
-  SAVED.init({ esc, pc, starHTML, theName, LOOKS, paint: paintPortraits, pack: packProg, url: () => saveCode && saveUrl(),
+  CHALLENGE.read(SAVELINK.first);
+  SAVELINK.init({ route });
+  INVITES.init({ esc, pc, paint: paintPortraits });
+  SAVED.init({ esc, pc, starHTML, theName, LOOKS, paint: paintPortraits, pack: SAVELINK.pack, url: SAVELINK.url,
     go(tid, aid) { TELL.set(tid); if (TELL.isCustom) TELL.clearCustom(); refreshAll(); mode = mode === 'legend' ? 'normal' : mode; pick = aid; location.hash = 'play'; setTimeout(() => intro(aid), 60); } });
   function nextCustom(tid) { const ny = NEWYEAR[tid] && NEWYEAR[tid].items; if (!ny) return null; const n = prog.ny[tid] || 0; if (n >= ny.length) return null; prog.ny[tid] = n + 1; return ny[n]; }
   function renderTellings(need) {
@@ -662,7 +550,7 @@
     STORYMODE.start($('#scv'), { ask: t => { const b = $('#w-do'), had = document.activeElement === b; b.hidden = !t; if (t) { b.textContent = t; if (!document.activeElement || document.activeElement === document.body) b.focus({ preventScroll: true }); } else if (had) $('#w-pause').focus({ preventScroll: true }); }, scene: (i, n, text) => { $('#watch-text').textContent = 'Page ' + (i + 1) + ' of ' + n + '. ' + (text || ''); }, end: storyEnd });
   }
   const joinLabel = () => { const b = $('#w-join'); b.textContent = STORYMODE.join ? 'Join in: on' : 'Join in: off'; b.setAttribute('aria-pressed', STORYMODE.join); };
-  function leaveWatch() { STORYMODE.stop(); setTimeout(() => A11Y.land('#watch-btn'), 0); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (saveCode ? '!s=' + saveCode : '')); renderPick(); }
+  function leaveWatch() { STORYMODE.stop(); setTimeout(() => A11Y.land('#watch-btn'), 0); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (SAVELINK.code ? '!s=' + SAVELINK.code : '')); renderPick(); }
   function storyEnd() {
     $('#ov').innerHTML = '<div class="book"><h2>The end</h2><p>' + (TELL.T.id === 'cn' ? 'That is the legend of the Great Race and the twelve animals of the Chinese zodiac.' : 'That is ' + esc(theName(TELL.T)) + ' of the twelve animals.' + (TELL.T.id === 'buddha' ? '' : ' The race is told our way, and the Sources page says which parts come from the tradition.')) + '</p><p class="row"><button class="btn" id="s-play">Play the race</button> <button class="btn ghost" id="s-again">Watch again</button> <a class="btn ghost" href="#finder">Find your animal</a></p></div>';
     $('#ov').hidden = false; newCard(); $('#s-play').focus();
@@ -677,7 +565,7 @@
     $('#pw-name').textContent = byId(id).abN; lastS = -1;
   }
   // ---- other ways to play: a relay team of three, and time trials of one stage
-  const fmtT = s => { const m = Math.floor(s / 60), r = s - m * 60; return m ? m + ':' + r.toFixed(1).padStart(4, '0') : r.toFixed(1) + ' s'; };
+  const fmtT = t => { const s = Math.round(t * 10) / 10, m = Math.floor(s / 60), r = s - m * 60; return m ? m + ':' + r.toFixed(1).padStart(4, '0') : r.toFixed(1) + ' s'; };
   const tellKey = () => TELL.T.custom ? 'c:' + (TELL.T.courseKey || TELL.T.course) : TELL.T.id;
   const trialKey = (ri, id) => 't:' + tellKey() + ':' + REGIONS[ri].id + ':' + id;
   const playable = () => ALL.filter(a => a !== TELL.T.extra && !(a.id === 'cat' && !catOpen() && !TELL.T.custom));
@@ -766,10 +654,9 @@
   function meter(f, riding) { const v = runner() + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(runner()).abN; }
   // The Jade Emperor is only in the Chinese, Vietnamese and Korean tellings, and Vietnam has a Water Buffalo where others have an Ox.
   const endOf = f => TELL.T.id === 'vn' && !TELL.T.custom && ENDINGS[f + 'Vn'] ? f + 'Vn' : (TELL.T.custom || !['cn', 'vn', 'ko'].includes(TELL.T.id)) && ENDINGS[f + 'Own'] ? f + 'Own' : f;
-  function end(r) {
-    if (r.trial != null) return trialEnd(r);
-    if (r.team) return relayEnd(r);
-    const a = byId(r.id), first = !done(r.id), wasCat = catOpen();
+  // Puts a finished race into the progress, and says what was new about it. Nothing is drawn here.
+  function record(r) {
+    const wasCat = catOpen();
     prog.done[pk(r.id)] = Math.min(done(r.id) || 99, r.place);
     const lp = legendOf(r.id), beat = lp === 1 ? r.place === 1 : r.mode === 'legend' ? r.place < r.fate : r.place < lp;
     const won = (r.place <= 3 ? 1 : 0) | (r.allItems ? 2 : 0) | (beat ? 4 : 0), oldStars = starsOf(r.id), newStars = won & ~oldStars;
@@ -781,6 +668,12 @@
     const newCustom = nextCustom(TELL.T.custom ? TELL.T.course : TELL.T.id), found = r.cards.concat(r.p2 ? r.p2.cards : []), newCards = found.filter(c => !prog.cards.includes(c)); // a card found by either player is kept
     const hadGhost = !!ghosts[ghostKey(r.id)], prevBest = hadGhost ? ghosts[ghostKey(r.id)].t : 0, newBest = saveGhost(r.id, r.time, r.trail);
     found.forEach(c => { if (!prog.cards.includes(c)) prog.cards.push(c); }); save();
+    return { wasCat, won, oldStars, newStars, newLooks, newCustom, newCards, hadGhost, prevBest, newBest };
+  }
+  function end(r) {
+    if (r.trial != null) return trialEnd(r);
+    if (r.team) return relayEnd(r);
+    const a = byId(r.id), { wasCat, won, oldStars, newStars, newLooks, newCustom, newCards, hadGhost, prevBest, newBest } = record(r);
     const ends = Object.keys(r.flags).filter(f => ENDINGS[f]).map(endOf), lines = ends.map(f => '<p>' + esc(ENDINGS[f]) + '</p>').join('');
     const legendPlace = TELL.T.fatePlace ? TELL.T.fatePlace[r.id] : ANIMALS.indexOf(a) + 1;
     const fateLine = r.mode !== 'legend' ? '' : r.place < r.fate ? 'You defied fate! The legend says ' + GAME.ord(r.fate) + ', but you came ' + GAME.ord(r.place) + '.' : r.place === r.fate ? 'Fate held. You came ' + GAME.ord(r.place) + ', just as the legend says' + (r.tied ? ' (a tied place).' : '.') : 'Fate slipped away from you. The legend says ' + GAME.ord(r.fate) + (r.tied ? ' (tied).' : '.');
@@ -918,18 +811,20 @@
   addEventListener('a11y:open', () => { if (GAME.state && !GAME.state.done && !$('#stage').hidden) { paused = true; GAME.pause(true); } if (STORYMODE.state && !$('#watch').hidden && !STORYMODE.state.paused) $('#w-pause').click(); });
   const narLabel = () => $$('#w-nar, #nar').forEach(b => { b.textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; b.setAttribute('aria-pressed', NARRATE.on); });
   addEventListener('a11y:narrator', narLabel);
-  document.fonts?.addEventListener?.('loadingdone', () => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); if (!$('#v-invite').hidden) drawInvite(); }, 150); }); // canvases drawn before a font arrived
+  document.fonts?.addEventListener?.('loadingdone', () => repaint()); // canvases drawn before a font arrived
   // A bookmark opened in a tab that already shows the game only changes the part after #, so its save is taken in here.
   // A link from a telling's own page names the telling: #play!tell=vn
   const askedTell = q => { const t = q.get('tell'); if (t && t !== TELL.id && TELLINGS.some(x => x.id === t && x.ready)) TELL.set(t); };
-  addEventListener('hashchange', () => { CHALLENGE.read(hashParams()); askedTell(hashParams()); if (hashParams().get('s') && !ownEntry()) loadSaveFromUrl(); route(); });
+  addEventListener('hashchange', () => { const q = SAVELINK.params(); CHALLENGE.read(q); askedTell(q); INVITES.greet(q); if (q.get('s') && !SAVELINK.own()) SAVELINK.load(); route(); });
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
-  let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(); }, 150); }); ro.observe(document.body);
-  addEventListener('assets:ready', () => { paintPortraits(); paintScenes(document, true); if (!$('#v-invite').hidden) drawInvite(); });
+  // New art, a new font or another width: one repaint for all of them. fresh: only scenes still waiting for their art.
+  let rt = 0, all = false; function repaint(fresh) { all = all || !fresh; clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(document, !all); all = false; if (!$('#v-invite').hidden) INVITES.draw(); }, fresh ? 60 : 150); }
+  new ResizeObserver(() => repaint()).observe(document.body);
+  addEventListener('assets:ready', () => repaint(true));
 
-  askedTell(INV0);
+  askedTell(SAVELINK.first);
   const boot = d => { if (d && ['easy', 'normal', 'legend'].includes(d.mode)) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };
   window.claude?.hot?.snapshot(() => ({ mode, pick }));
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
   L10N.start(); // last: from here on, new words are translated as they appear
-}
+})();

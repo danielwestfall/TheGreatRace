@@ -134,12 +134,12 @@
     cv.addEventListener('keydown', e => { const it = card.items[sel]; if (!it) return; const st = e.shiftKey ? 40 : 10, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
       if (mv) { e.preventDefault(); it.x += mv[0]; it.y += mv[1]; store(); draw(); } if (e.key === '+' || e.key === '=') act('big'); if (e.key === '-') act('small'); if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); act('del'); } });
     const blob = () => new Promise(r => { const was = sel; sel = -1; draw(); cv.toBlob(b => { sel = was; draw(); r(b); }, 'image/png'); });
-    $('#pc-dl').onclick = async () => { const b = await blob(), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'new-year-card.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); data.card = card; data.postcard = { best: (data.postcard && data.postcard.best || 0) + 1 }; M.keep(); dispatchEvent(new Event('card:sent')); };
+    $('#pc-dl').onclick = async () => { INVITE.send.download(await blob(), 'new-year-card.png'); data.card = card; data.postcard = { best: (data.postcard && data.postcard.best || 0) + 1 }; M.keep(); dispatchEvent(new Event('card:sent')); };
     if (navigator.canShare && navigator.share) { $('#pc-share').hidden = false; $('#pc-share').onclick = async () => { const b = await blob(), f = new File([b], 'new-year-card.png', { type: 'image/png' }); if (navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'A New Year card' }).then(() => dispatchEvent(new Event('card:sent'))).catch(() => {}); }; }
     $('#pc-new').onclick = () => { if (!confirm('Start a new card? This one will be cleared.')) return; card = { bg: card.bg, greet: card.greet, to: '', from: card.from, line: '', items: [] }; sel = -1; $('#pc-to').value = ''; $('#pc-line').value = ''; store(); draw(); };
     draw(); if (document.fonts) document.fonts.ready.then(draw);
-    const repaint = () => cv.isConnected ? drag || draw() : removeEventListener('assets:ready', repaint); addEventListener('assets:ready', repaint);
-    return { root, get card() { return card; }, get sel() { return sel; }, stop() {} };
+    const repaint = () => drag || draw(); addEventListener('assets:ready', repaint);
+    return { root, get card() { return card; }, get sel() { return sel; }, stop() { removeEventListener('assets:ready', repaint); } };
   }
 
   // =====================================================================

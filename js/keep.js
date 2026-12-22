@@ -82,7 +82,9 @@ const KEEP = (() => {
   // ---- the boxes
   const parse = s => { try { return s == null ? null : JSON.parse(s); } catch (e) { return null; } };
   const read = k => { try { return localStorage.getItem(k); } catch (e) { return undefined; } }; // undefined: storage is blocked
-  const api = { onFail: null, onChange: null };
+  const api = { onFail: null, onChange: null,
+    stored: () => read('gr-progress') != null, // false if nothing was ever kept, the browser threw it away, or storage is blocked
+    runKey: (telling, animal) => telling === 'cn' ? animal : telling + ':' + animal }; // under what name a race is kept. The Chinese telling was the first and has no prefix; saves and links depend on this.
   function box(key, clean, since, join) {
     let last = read(key); if (last === undefined) last = null; const v = clean(parse(last));
     const fill = o => { for (const k of Object.keys(v)) delete v[k]; Object.assign(v, o); };
@@ -110,7 +112,7 @@ const KEEP = (() => {
     'gr-a11y': v => { const o = parse(v); return isObj(o) ? str(list(o, k => /^[a-zA-Z]{1,12}$/.test(k), x => typeof x === 'boolean' || Number.isFinite(x), false, 40)) : null; },
     'gr-lang': v => { const o = parse(v); return isObj(o) ? str(list(o, k => ['text', 'second', 'voice', 'draft'].includes(k), x => typeof x === 'boolean' || (typeof x === 'string' && /^[A-Za-z-]{0,12}$/.test(x)), false, 9)) : null; } };
   const CLEAN = { 'gr-progress': progress, 'gr-mini': mini, 'gr-ghosts': ghosts, 'gr-el': elements };
-  api.toFile = () => { syncAll(); const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const b of Object.values(B)) o.data[b.key] = str(b.v); for (const k in SET) { const v = read(k); if (v != null) o.data[k] = v; } return str(o); };
+  api.toFile = () => { syncAll(); const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const b of Object.values(B)) o.data[b.key] = str(b === B.mini ? Object.assign({}, b.v, { card: undefined }) : b.v); /* a postcard can hold names, so it stays here */ for (const k in SET) { const v = read(k); if (v != null) o.data[k] = v; } return str(o); };
   // Reads a file without changing anything: what to store under each key (null: nothing). Throws if it is not one of ours.
   api.fromFile = text => {
     const o = JSON.parse(text); if (!isObj(o) || o.app !== 'the-great-race' || !isObj(o.data)) throw new Error('not ours');
@@ -121,6 +123,7 @@ const KEEP = (() => {
   };
   // Stores all of it or none of it. What gets smaller goes first, to make room for the rest.
   api.replace = out => {
+    { const mine = B.mini.v.card, m = out['gr-mini'] && parse(out['gr-mini']); if (mine && !(m && m.card)) out['gr-mini'] = str(Object.assign({}, m, { card: mine })); } // the postcard being made is not in the file, so keep it
     const old = {}; for (const k in out) { old[k] = read(k); if (old[k] === undefined) return false; }
     const size = s => (s || '').length, put = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v), did = [];
     try { for (const k of Object.keys(out).sort((a, b) => (size(out[a]) - size(old[a])) - (size(out[b]) - size(old[b])))) { put(k, out[k]); did.push(k); } return true; }
@@ -128,6 +131,6 @@ const KEEP = (() => {
   };
   // Deletes everything the game stored. False if the browser would not let us.
   api.wipe = () => { let keys; try { keys = Object.keys(localStorage).filter(k => k.startsWith('gr-')); } catch (e) { return true; } // blocked: nothing was ever stored
-    try { keys.forEach(k => localStorage.removeItem(k)); return true; } catch (e) { return false; } };
+    try { keys.forEach(k => localStorage.removeItem(k)); localStorage.setItem('gr-progress', '{}'); return true; } /* the empty record tells this and other tabs that deleting was meant (js/savelink.js) */ catch (e) { return false; } };
   return Object.assign(api, { addLink, LOOKS });
 })();

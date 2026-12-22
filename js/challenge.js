@@ -43,20 +43,15 @@ const CHALLENGE = (() => {
   }
   const render = () => A11Y.hold($('#v-challenge'), draw);
   // ---- sending it
-  const say = t => { $('#cg-note').textContent = t; }, sent = () => dispatchEvent(new Event('card:sent'));
+  const say = t => { $('#cg-note').textContent = t; }, FILE = 'great-race-challenge.png', blob = () => { card(); return INVITE.send.blob($('#cg-card')); };
   const words = () => 'Can you beat my time in The Great Race? ' + opts().lines.map(l => l[0] + ': ' + l[1]).join('. ') + '.', url = () => link(picked(), $('#cg-from').value.trim());
-  const blob = () => new Promise(r => { card(); $('#cg-card').toBlob(r, 'image/png'); });
-  async function copy() { try { await navigator.clipboard.writeText(words() + ' ' + url()); say('Copied! Paste the message and link anywhere.'); sent(); } catch (e) { prompt('Copy this link:', url()); } }
-  async function share() {
-    const b = await blob(), f = b && new File([b], 'great-race-challenge.png', { type: 'image/png' });
-    try { if (f && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'The Great Race', text: words() + ' ' + url() }); return sent(); } if (navigator.share) { await navigator.share({ title: 'The Great Race', text: words(), url: url() }); return sent(); } } catch (e) { if (e && e.name === 'AbortError') return; }
-    await copy();
-  }
-  async function save() { const b = await blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'great-race-challenge.png'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); sent(); }
+  const copy = () => INVITE.send.copy(words(), url(), say);
+  async function share() { if (!await INVITE.send.share(await blob(), FILE, words(), url())) await copy(); }
+  async function save() { INVITE.send.download(await blob(), FILE); INVITE.send.sent(); }
   // ---- after a race: how it went against the friend's time, and a way to send this one
   function result(k, time, best) {
-    if (!about(k)) return ''; const r = rival && rival.items.find(i => i.k === k), d = r ? Math.round((r.t - time) * 100) / 100 : 0, n = r && '<span data-l10n="off">' + esc(who()) + '</span>';
-    return (r ? '<p class="unlock cg-res">' + (d > 0 ? '<b>You won the challenge!</b> <span>' + H.fmt(d) + '</span> <span>faster than</span> ' + n : d === 0 ? '<b>A tie!</b> <span>Exactly the same time as</span> ' + n : '<b>Not this time.</b> <span>' + H.fmt(-d) + '</span> <span>slower than</span> ' + n) + '</p>' : '') +
+    if (!about(k)) return ''; const r = rival && rival.items.find(i => i.k === k), d = r ? Math.round((r.t - time) * 100) / 100 : 0, gap = Math.abs(d) < .1 ? Math.abs(d).toFixed(2) + ' s' : H.fmt(Math.abs(d)), n = r && '<span data-l10n="off">' + esc(who()) + '</span>';
+    return (r ? '<p class="unlock cg-res">' + (d > 0 ? '<b>You won the challenge!</b> <span>' + gap + '</span> <span>faster than</span> ' + n : d === 0 ? '<b>A tie!</b> <span>Exactly the same time as</span> ' + n : '<b>Not this time.</b> <span>' + gap + '</span> <span>slower than</span> ' + n) + '</p>' : '') +
       (best ? '<p><a class="btn ghost sm-btn" href="#challenge" data-cg-pre="' + k + '">' + (r && d > 0 ? 'Send your time back' : 'Challenge a friend with this time') + '</a></p>' : '');
   }
   document.addEventListener('click', e => {
