@@ -413,6 +413,7 @@ const STORYMODE = (() => {
     S.i = Math.max(0, Math.min(BY().length - 1, i)); S.t = 0; S.spoken = false;
     const sc = BY()[S.i]; S.T = Math.max(sc.dur || 0, est(N(sc.text)));
     AUDIO.play(sc.bg);
+    for (const n of BY().slice(S.i, S.i + 2)) { ASSETS.bg(n.bg, cv); ASSETS.warmSprites((n.cast || []).map(m => m.id)); }
     const me = S.i;
     NARRATE.say('story-' + (TELL.id || 'cn') + '-' + S.i, N(sc.text), () => { if (S && S.i === me) S.spoken = true; });
     ui.scene && ui.scene(S.i, BY().length, N(sc.text));
@@ -472,7 +473,7 @@ const STORYMODE = (() => {
     }
     for (const e of list) {
       if (!e.swim && e.y >= GY - 1 && !river) { c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath(); c.ellipse(e.x, GY + 2, 22, 4, 0, 0, 7); c.fill(); }
-      PLUSH.draw(c, e.m.id, e.x, e.y, now + e.x * .01, { run: e.run, swim: e.swim, blink: e.m.sleep || (now + e.x) % 3.3 < .12, flip: e.m.flip });
+      PLUSH.draw(c, e.m.id, e.x, e.y, now + e.x * .01, { run: e.run, swim: e.swim, sleep: !!e.m.sleep, blink: e.m.sleep || (now + e.x) % 3.3 < .12, flip: e.m.flip });
       if (e.m.sleep) { c.fillStyle = '#3a2a4a'; c.font = '600 16px Fredoka, sans-serif'; c.fillText('z', e.x + 18, e.y - 50 - (now * 20 % 20)); c.fillText('Z', e.x + 28, e.y - 64 - (now * 14 % 20)); }
     }
     if (river) { c.fillStyle = 'rgba(40,110,150,.72)'; c.fillRect(0, WS + 4, W, 100); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; for (let x = -((camX) % 60); x < W; x += 60) { const y = WS + 2 + Math.sin(now * 2 + x) * 1.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 12, y - 3, x + 24, y); c.stroke(); } }

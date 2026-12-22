@@ -98,18 +98,32 @@ const PLUSH = (() => {
       c.fillStyle = '#8a5a10'; c.beginPath(); c.arc(x, y + 3.6, 1.2, 0, 7); c.fill(); return true; }
     return false;
   }
-  function knot(c, x, y) { // little red Chinese knot charm with a gold tassel
+  function knotFor(c, x, y, tid) { // cultural chest charm for a given telling id
     if (LOOK) { c.save(); c.translate(x, y); c.scale(1.35, 1.35); const ok = lookCharm(c, 0, 0); c.restore(); if (ok) return; }
-    if (typeof TELL !== 'undefined' && (TELL.id === 'bo' || TELL.id === 'mn')) { // a little gold endless knot, one of the eight auspicious symbols
+    if (tid === 'bo' || tid === 'mn' || tid === 'tamu') { // a little gold endless knot, one of the eight auspicious symbols
       c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.strokeStyle = '#e8b830'; c.lineWidth = 1.4; c.strokeRect(-3.4, -3.4, 6.8, 6.8); c.beginPath(); c.moveTo(-3.4, 0); c.lineTo(3.4, 0); c.moveTo(0, -3.4); c.lineTo(0, 3.4); c.stroke(); c.restore();
-      c.strokeStyle = '#d8282a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 5); c.lineTo(x, y + 9); c.stroke(); return; }
-    if (typeof TELL !== 'undefined' && TELL.id === 'kz') { // a tumar: a small triangular Kazakh amulet with a tassel
-      c.fillStyle = '#c8102e'; c.strokeStyle = '#ffcc3a'; c.lineWidth = .9; c.beginPath(); c.moveTo(x - 4.5, y - 2.5); c.lineTo(x + 4.5, y - 2.5); c.lineTo(x, y + 4); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = tid === 'mn' ? '#2a7ac8' : '#d8282a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 5); c.lineTo(x, y + 9); c.stroke(); return; }
+    if (tid === 'kz') { // a tumar: a small triangular Kazakh amulet with a tassel
+      c.fillStyle = '#c8102e'; c.strokeStyle = '#d8dfe8'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 4.5, y - 2.5); c.lineTo(x + 4.5, y - 2.5); c.lineTo(x, y + 4); c.closePath(); c.fill(); c.stroke();
       c.strokeStyle = '#2a7ac8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x, y + 9); c.stroke(); return; }
+    if (tid === 'ko') { // norigae: jade bead above a red-and-gold silk tassel
+      c.strokeStyle = '#d2141e'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 1.2, y + 2); c.lineTo(x - 1.8, y + 9); c.moveTo(x + 1.2, y + 2); c.lineTo(x + 1.8, y + 9); c.stroke();
+      c.fillStyle = '#5abf90'; c.strokeStyle = '#2a6a4e'; c.lineWidth = .8; c.beginPath(); c.arc(x, y - .5, 2.8, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#ffcc3a'; c.fillRect(x - 2.2, y + 1.8, 4.4, 1.8); return; }
+    if (tid === 'jp') { // red-and-white mizuhiki cord knot
+      c.lineWidth = 1.5; c.strokeStyle = '#d8282a'; c.beginPath(); c.arc(x - 2, y, 2.4, .4, 5.9); c.stroke();
+      c.strokeStyle = '#fffaf0'; c.beginPath(); c.arc(x + 2, y, 2.4, -2.7, 2.7); c.stroke();
+      c.fillStyle = '#ffcc3a'; c.beginPath(); c.arc(x, y, 1.5, 0, 7); c.fill(); return; }
+    if (tid === 'buddha' || tid === 'th' || tid === 'tai' || tid === 'dai') { // soft pink-and-gold lotus / blossom charm
+      c.fillStyle = tid === 'th' ? '#fffaf0' : '#ff9ac0';
+      for (const a of [-.65, 0, .65]) { c.beginPath(); c.ellipse(x + a * 3.2, y - .5, 1.8, 3.6, a, 0, 7); c.fill(); }
+      c.fillStyle = '#ffd24a'; c.beginPath(); c.arc(x, y + 1.4, 1.8, 0, 7); c.fill();
+      c.strokeStyle = '#d8282a'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x, y + 3.2); c.lineTo(x, y + 8); c.stroke(); return; }
     c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillStyle = '#d2141e'; c.fillRect(-3.2, -3.2, 6.4, 6.4);
     c.strokeStyle = '#ffcc3a'; c.lineWidth = .8; c.strokeRect(-1.6, -1.6, 3.2, 3.2); c.restore();
     c.strokeStyle = '#ffcc3a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x, y + 9); c.stroke();
   }
+  function knot(c, x, y) { knotFor(c, x, y, typeof TELL !== 'undefined' ? TELL.id : 'cn'); }
   function leg(c, x, y, len, w, col, ang) {
     c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = col;
     c.beginPath(); c.roundRect(-w / 2, -2, w, len + 2, w / 2); c.fill();
@@ -428,7 +442,7 @@ const PLUSH = (() => {
   function draw(c, id, x, y, t, st = {}) {
     LOOK = st.look || null; // an unlocked charm, worn in place of the telling's own
     const vid = id === 'goat' && typeof YANG !== 'undefined' && (typeof TELL === 'undefined' || TELL.T.yang !== false) ? YANG.form : id;
-    const ext = typeof ASSETS !== 'undefined' && ASSETS.sprite(vid);
+    const ext = typeof ASSETS !== 'undefined' && ASSETS.sprite(vid, animOf(t, st));
     if (ext) { drawExt(c, ext, vid, x, y, t, st); return; }
     const p = P[vid]; if (!p) return;
     let sx = p.s, sy = p.s;
@@ -483,22 +497,38 @@ const PLUSH = (() => {
     cv.width = (r.width || 96) * d; cv.height = (r.height || 96) * d;
     const c = cv.getContext('2d'); c.scale(d * (r.width || 96) / 96, d * (r.height || 96) / 96);
     ell(c, 48, 82, 26, 5, 'rgba(0,0,0,.12)');
-    if (id === 'elephant') { c.translate(40, 86); c.scale(.7, .7); draw(c, id, 0, 0, 1.3, { run: false, el, look }); return; }
-    if (id === 'camel') { c.translate(42, 86); c.scale(.72, .72); draw(c, id, 0, 0, 1.3, { run: false, el, look }); return; }
-    if (id === 'dragon' || id === 'naga') { c.translate(50, 80); c.scale(.62, .62); draw(c, id, 0, 0, 1.3, { run: false, el, look }); return; }
-    draw(c, id, 40, 82, 1.3, { run: false, el, look });
+    // Painted art is made to one scale in a 256 px frame, so every animal keeps its true size beside the others.
+    const pv = id === 'goat' && typeof YANG !== 'undefined' && (typeof TELL === 'undefined' || TELL.T.yang !== false) ? YANG.form : id;
+    if (typeof ASSETS !== 'undefined' && ASSETS.sprite(pv)) { const flies = id === 'dragon' || id === 'naga'; c.translate(48, flies ? 76 : 83); c.scale(.96, .96); draw(c, id, 0, 0, 0, { run: false, static: true, el, look }); return; }
+    if (id === 'elephant') { c.translate(40, 86); c.scale(.7, .7); draw(c, id, 0, 0, 0, { run: false, static: true, el, look }); return; }
+    if (id === 'camel') { c.translate(42, 86); c.scale(.72, .72); draw(c, id, 0, 0, 0, { run: false, static: true, el, look }); return; }
+    if (id === 'dragon' || id === 'naga') { c.translate(50, 80); c.scale(.62, .62); draw(c, id, 0, 0, 0, { run: false, static: true, el, look }); return; }
+    draw(c, id, 40, 82, 0, { run: false, static: true, el, look });
   }
   // Sprite sheets from assets/manifest.json: horizontal strips of frames, facing right, with their own outline.
+  const animOf = (t, st) => st.sleep || (st.blink && t === 0) ? 'sleep' : st.swim ? 'swim' : st.air ? 'jump' : st.run ? 'run' : 'idle';
   function drawExt(c, s, id, x, y, t, st) {
-    const anim = st.sleep || (st.blink && t === 0) ? 'sleep' : st.swim ? 'swim' : st.air ? 'jump' : st.run ? 'run' : 'idle';
-    const { a, f } = ASSETS.frame(s, anim, t), fw = a.w || s.w || 256, fh = a.h || s.h || 256, u = s.scale || .4, [ax, ay] = s.anchor || [fw / 2, fh - 24];
+    const anim = animOf(t, st);
+    const { a, f } = ASSETS.frame(s, anim, t, st), fw = a.w || s.w || 256, fh = a.h || s.h || 256, u = s.scale || .4, [ax, ay] = s.anchor || [fw / 2, fh - 24];
     const p = P[id] || { s: 1, hr: 15, leg: 8, bh: 12, bw: 18 };
+    let sx = st.flip ? -1 : 1, sy = 1;
+    if (st.air) { const k = Math.max(-.1, Math.min(.1, -(st.vy || 0) / 2600)); sx *= 1 - k * .5; sy *= 1 + k * .85; }
+    const tid = typeof TELL !== 'undefined' ? TELL.id : 'cn';
     c.save(); c.translate(x, y);
     if (st.el && EL_LOOK[st.el]) aura(c, st.el, p, t, !!st.flip);
-    c.save(); if (st.flip) c.scale(-1, 1); c.drawImage(a.img, f * fw, 0, fw, fh, -ax * u, -ay * u, fw * u, fh * u); c.restore();
+    c.save(); c.scale(sx, sy);
+    c.drawImage(a.img, f * fw, 0, fw, fh, -ax * u, -ay * u, fw * u, fh * u);
+    const ch = (a && a.charm) || s.charm;
+    if (ch && anim !== 'sleep') {
+      const cx = (ch[0] - ax) * u, cy = (ch[1] - ay) * u, cs = p.s || 1;
+      c.save(); c.translate(cx, cy); c.scale(cs, cs);
+      knotFor(c, 0, 0, tid);
+      c.restore();
+    }
+    c.restore();
     if (st.el && EL_LOOK[st.el]) badge(c, st.el, p, t, !!st.flip);
     c.restore();
   }
   const has = id => !!P[id] || !!(typeof ASSETS !== 'undefined' && ASSETS.sprite(id));
-  return { draw, back, portrait, mix, has };
+  return { draw, back, portrait, mix, has, knotFor };
 })();

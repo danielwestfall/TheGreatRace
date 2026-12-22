@@ -43,14 +43,14 @@ Rules for every delivery:
 ```json
 {
   "sprites": {
-    "tiger": { "base": "assets/sprites/tiger/", "w": 256, "h": 256, "scale": 0.4, "anchor": [128, 232],
-      "anims": { "idle": { "file": "idle.png", "frames": 4, "fps": 6 }, "run": { "file": "run.png", "frames": 8, "fps": 12 },
-                 "jump": { "file": "jump.png", "frames": 2, "fps": 4 }, "swim": { "file": "swim.png", "frames": 6, "fps": 8 },
-                 "sleep": { "file": "sleep.png", "frames": 2, "fps": 2 } } }
+    "tiger": { "base": "assets/sprites/tiger/", "w": 256, "h": 256, "scale": 0.4, "anchor": [128, 232], "charm": [146, 178], "telling": "cn",
+      "anims": { "idle": { "file": "idle.webp", "frames": 4, "fps": 6 }, "run": { "file": "run.webp", "frames": 8, "fps": 12 },
+                 "jump": { "file": "jump.webp", "frames": 2, "fps": 4 }, "swim": { "file": "swim.webp", "frames": 6, "fps": 8 },
+                 "sleep": { "file": "sleep.webp", "frames": 2, "fps": 2 } } }
   },
   "backgrounds": {
     "terraces": { "base": "assets/backgrounds/terraces/", "layers": [
-      { "file": "sky.png", "pf": 0 }, { "file": "far.png", "pf": 0.05 }, { "file": "mid.png", "pf": 0.15 }, { "file": "near.png", "pf": 0.3 } ] }
+      { "file": "sky.webp", "small": "sky.s.webp", "pf": 0 }, { "file": "far.webp", "small": "far.s.webp", "pf": 0.05 }, { "file": "mid.webp", "small": "mid.s.webp", "pf": 0.15 }, { "file": "near.webp", "small": "near.s.webp", "pf": 0.3 } ] }
   },
   "music": { "terraces": "terraces", "menu": "menu" },
   "sfx": { "jump": "jump", "coin": "coin" },
@@ -64,7 +64,7 @@ Rules for every delivery:
 
 | Item | Spec |
 |---|---|
-| Format | PNG with transparency (or lossless WebP), sRGB |
+| Format | WebP with transparency (quality 90 or better, lossless alpha), sRGB |
 | Frame size | **256 × 256 px**, frames side by side in one horizontal strip per animation |
 | Anchor | Feet touch the ground at **x = 128, y = 232** in every frame (24 px of space below the feet for the shadow) |
 | Scale | 0.4 units per px. A medium animal (Dog) should be about 150 px tall, small ones (Rat, Snail) about 90–110 px, large ones (Ox, Water Buffalo, Elephant, Camel) up to about 220 px wide and 200 px tall. Keep 8 px clear at the frame edges. |
@@ -83,34 +83,52 @@ Animations (all optional except `run`):
 | `swim` | 6 | 8 | Paddling. The lower 40% of the body is hidden under water in the game, so the head and back must read clearly |
 | `sleep` | 2 | 2 | Curled up, eyes closed, gentle breathing |
 
-The element look (glow, badge and drifting flames or leaves) is added by the code on top of the sprite, so do not draw it.
+The element look (glow, badge and drifting flames or leaves) is added by the code on top of the sprite, so do not draw it. If `"charm": [cx, cy]` (in 256 × 256 frame coordinates) is included in the sprite's manifest entry, the game also overlays unlocked player charms (`coin`, `lantern`, `blossom`, `bell`) or per-telling cultural charms when the active telling differs from `"telling"`.
 
-**Sprite ids**
+**Sprite ids (28 total across all 12 tellings)**
 
-Already in the game, drawn in code, to be replaced with art: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `sheep`, `ram`, `monkey`, `rooster`, `dog`, `pig`, `cat`, `buffalo`.
+Core and shared zodiac animals (15): `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `sheep`, `ram`, `monkey`, `rooster`, `dog`, `pig`, `cat`.
 
-Needed for the planned tellings: `boar` (Japanese Wild Boar, Kazakh Boar), `naga` (Thai and Lanna great serpent), `elephant` (Lanna and Dai), `leopard` (Kazakh Snow Leopard), `snail` (Kazakh), `hen` (Kazakh and Mongolian Hen), `bird` (Tibetan and Tamu Bird), `garuda` (Tamu), `deer` (Tamu), `camel` (Kazakh story only).
+Regional zodiac animals and story rivals (13): `buffalo` (Vietnamese Water Buffalo), `vcat` (Vietnamese Cat), `boar` (Japanese and Kazakh Wild Boar), `naga` (Thai and Lanna great serpent), `elephant` (Lanna and Dai Asian Elephant), `bird` (Tibetan and Tamu Himalayan monal), `hen` (Mongolian and Kazakh Hen), `camel` (Mongolian and Kazakh Bactrian Camel), `leopard` (Kazakh Snow Leopard), `snail` (Kazakh Snail), `garuda` (Tamu Garuda), `deer` (Tamu barking deer), `tcat` (Tamu Cat).
+
+Non-runner story and finish-gate figure (1): `emperor` (`assets/sprites/emperor/idle.webp`, 4 frames at 5 fps, 256 × 256 px, anchor `[128, 232]`, front-facing seated Jade Emperor on a dragon-cloud throne in golden brocade robes, holding a celadon jade ceremonial tablet and wearing an imperial `miǎnguān` pearl-fringed crown, drawn respectfully for the Heavenly Gate in Chinese, Vietnamese, Korean, Thai and Lanna tellings).
 
 ### Backgrounds
 
 | Item | Spec |
 |---|---|
-| Format | PNG (sky may be JPEG); every layer except the sky has transparency |
+| Format | WebP, two sizes per layer: `<layer>.webp` at full size and `<layer>.s.webp` at half size (1920 × 540) for phones, stage cards and stickers. Every layer except the sky has transparency. PNG masters are welcome but stay out of the repository: the 268 PNGs were 117 MB, the WebP files are about 18 MB |
 | Size | **3840 × 1080 px** per layer |
 | Tiling | Each layer must tile **seamlessly left to right** (the right edge continues into the left edge) |
-| Layers | `sky.png` (pf 0, opaque: sky, sun, distant glow), `far.png` (pf 0.05: farthest mountains), `mid.png` (pf 0.15: hills, landmarks, buildings), `near.png` (pf 0.3: the closest scenery behind the path) |
+| Layers | `sky.webp` (pf 0, opaque: sky, sun, distant glow), `far.webp` (pf 0.05: farthest mountains), `mid.webp` (pf 0.15: hills, landmarks, buildings), `near.webp` (pf 0.3: the closest scenery behind the path) |
 | Safe area | The game's track covers everything below **y = 810 px**. Put nothing important below y = 780 px. Keep the band from y = 650 to 810 px soft, hazy and low in contrast, because the animals and obstacles run in front of it. |
 | Style | Flat, layered vector illustration with atmospheric perspective: each layer flatter and lighter the farther away it is, a limited palette, soft gradients, a fine print-like grain, and no outlines. Daytime or golden hour, warm and festive, lanterns and glows where the place really has them. |
 | Contrast | Backgrounds must be noticeably softer and lighter than the outlined characters, so gameplay is always readable |
 | Accuracy | Architecture, plants, clothing and landscapes must be true to the real place. No made-up scripts, no wrong-country symbols, no real brand names or logos. |
 
-**Backdrop ids** (one folder each)
+**Backdrop ids (67 unique folders across all 12 tellings)**
 
-Chinese telling: `terraces` (Yuanyang rice terraces, Yunnan), `bamboo` (Sichuan bamboo sea with pandas), `river` (Three Gorges of the Yangtze), `peaks` (Huangshan granite peaks and sea of clouds), `wall` (Great Wall at Mutianyu in snow), `palace` (golden palace roofs in the clouds above the Forbidden City).
+- Chinese telling (`cn`): `terraces` (Yuanyang rice terraces, Yunnan), `bamboo` (Sichuan bamboo sea with pandas), `river` (Three Gorges of the Yangtze), `peaks` (Huangshan granite peaks and sea of clouds), `wall` (Great Wall at Mutianyu in snow), `palace` (golden palace roofs in the clouds above the Forbidden City).
+- Vietnamese telling (`vn`): `vnTerraces` (Sa Pa rice terraces below Fansipan), `vnVillage` (Red River Delta village: bamboo hedges, a đình communal house, lotus ponds), `vnRiver` (Tam Cốc and Tràng An, Ninh Bình: river between limestone peaks, rowing boats), `vnHaGiang` (Đồng Văn karst plateau and the Mã Pí Lèng pass, buckwheat flowers), `vnHoiAn` (Hội An: yellow shophouses, silk lanterns, the Japanese Covered Bridge, the Thu Bồn River), `vnHue` (the Jade Emperor's palace in the clouds above Huế's Ngọ Môn gate and lotus ponds).
+- Korean telling (`ko`): `koJeju` (Jeju stone walls and Hallasan), `koBamboo` (Damyang bamboo grove), `koHan` (Han River and Bukhansan), `koSeorak` (Seoraksan peaks and autumn maples), `koHanok` (Bukchon hanok village), `koPalace` (palace in the clouds above Gyeongbokgung).
+- Japanese telling (`jp`): `jpFuji` (Shizuoka tea rows below Mount Fuji), `jpBamboo` (Arashiyama bamboo grove), `jpRiver` (Katsura River and Togetsukyō bridge), `jpAlps` (Japanese Alps in snow and larch), `jpShirakawa` (Shirakawa-gō gasshō-zukuri village in snow), `jpHall` (torii path and Shinto hall in the clouds).
+- Thai telling (`th`): `thPlains` (Ayutthaya rice plains, prangs and sugar palms), `thTeak` (Lampang teak forest with elephants), `thRiver` (Chao Phraya River and Wat Arun), `thDoi` (Doi Inthanon twin royal chedis above the clouds), `thSukhothai` (Sukhothai lotus-bud chedis and moats), `thHall` (golden Thai hall with chofa roofs in the clouds).
+- Lanna telling (`tai`): `lnFields` (Chiang Mai valley rice fields and stilt houses), `lnMekong` (Golden Triangle Mekong River and Chiang Saen chedis), `lnSuthep` (Doi Suthep golden chedi in the clouds), `lnCity` (Chiang Mai brick walls, moat, Lanna viharn and sand chedis with tung flags); shares `thTeak` and `thHall`.
+- Dai telling (`dai`): `daiFields` (Xishuangbanna paddy fields, Dai stilt houses and palms), `daiForest` (tropical rainforest canopy and wild elephants), `daiTea` (ancient misty tea mountains), `daiVillage` (Dai village temple and palms for the Water-Splashing Festival); shares `lnMekong`.
+- Tibetan telling (`bo`): `boBarley` (high plateau barley valley, yaks, prayer flags and hilltop gompa), `boRhodo` (Himalayan rhododendron forest), `boRiver` (Yarlung Tsangpo river and yak-hide coracles), `boPeaks` (Chomolungma and high passes with cairns and prayer flags), `boVillage` (whitewashed Tibetan village and chortens), `boPalace` (golden roof and snowy peaks in the clouds).
+- Mongolian telling (`mn`): `mnSteppe` (eastern steppe at dawn, ovoo cairns, gers and horse herds), `mnGobi` (Khongoryn Els singing dunes and Flaming Cliffs), `mnOrkhon` (Orkhon Valley river and larches), `mnAltai` (snowy Altai peaks and golden larches), `mnCamp` (winter ger camp on the steppe), `mnHill` (sunrise hill of first light).
+- Kazakh telling (`kz`): `kzSteppe` (steppe at dawn with feather grass, wild tulips and horses), `kzCharyn` (Charyn Canyon sandstone towers), `kzIli` (Ili River and Singing Dune of Altyn-Emel), `kzTianshan` (Tian Shan snow peaks, Big Almaty Lake and Schrenk spruces), `kzAul` (kiyiz üy yurt camp below the mountains), `kzRidge` (eastern sunrise ridge).
+- Tamu (Gurung) telling (`tamu`): `tmTerraces` (Lamjung terraced hills below the Himalaya), `tmRiver` (Marsyangdi River gorge and suspension bridges), `tmPeaks` (Annapurna range and Machhapuchhre fishtail peak), `tmVillage` (Ghandruk slate-roofed stone village), `tmHall` (Tamu Lhosar starlit mountain night with festival fire); shares `boRhodo`.
+- The Buddha's gathering (`buddha`): `bdLumbini` (Lumbini gardens, white Maya Devi Temple and lotus pond), `bdSal` (sunlit sal forest), `bdGanga` (Ganges river ghats at golden hour), `bdVulture` (Vulture Peak rocky crags at Rajgir), `bdBodhgaya` (Mahabodhi Temple and Bodhi tree), `bdKushi` (twin sal trees and lotus pond at Kushinagar in warm light).
 
-Vietnamese telling: `vnTerraces` (Sa Pa rice terraces below Fansipan), `vnVillage` (Red River Delta village: bamboo hedges, a đình communal house, lotus ponds), `vnRiver` (Tam Cốc and Tràng An, Ninh Bình: river between limestone peaks, rowing boats), `vnHaGiang` (Đồng Văn karst plateau and the Mã Pí Lèng pass, buckwheat flowers), `vnHoiAn` (Hội An: yellow shophouses, silk lanterns, the Japanese Covered Bridge, the Thu Bồn River), `vnHue` (the Jade Emperor's palace in the clouds above Huế's Ngọ Môn gate and lotus ponds).
+### Branding and social preview images
 
-Planned tellings (see docs/TELLINGS_PLAN.md for each place): `ko…`, `jp…`, `th…`, `tai…`, `bo…`, `mn…`, `kz…`, `tamu…`.
+| File | Size & format | Content |
+|---|---|---|
+| `assets/og.jpg` | **1200 × 630 px**, JPEG (sRGB) | Festive crimson-and-gold travel-poster social share card showing the Rat, Ox and Tiger racing toward golden clouds, with title, summary, `greatzodiacrace.com` and `十二生肖` |
+| `assets/icons/icon-512.png` | **512 × 512 px**, PNG | Circular red-and-gold medallion app icon featuring the plush Rat |
+| `assets/icons/apple-touch-icon.png` | **180 × 180 px**, PNG | Home-screen icon matching `icon-512.png` |
+| `assets/icons/favicon-32.png` | **32 × 32 px**, PNG | Crisp 32 px browser tab icon matching `icon-512.png` |
 
 ### Music
 
@@ -178,7 +196,7 @@ ANIMALS TO MAKE (folder name in brackets): [LIST, e.g. rat (rat), water buffalo 
 ACCURACY: Make each animal true to the culture of its telling: the water buffalo has wide crescent horns that sweep back and dark grey skin; the naga is a crested serpent of Thai temple art, in green and gold; the garuda is the great mythical bird of Himalayan art, drawn kindly and with respect; the snow leopard is pale grey with dark rosettes and a long thick tail. Avoid caricature of people or religions.
 
 DELIVER: a zip containing assets/sprites/<folder>/<animation>.png for each animal, a manifest.json with an entry per animal in this form:
-"<folder>": { "base": "assets/sprites/<folder>/", "w": 256, "h": 256, "scale": 0.4, "anchor": [128, 232], "anims": { "run": { "file": "run.png", "frames": 8, "fps": 12 }, "idle": { "file": "idle.png", "frames": 4, "fps": 6 }, "jump": { "file": "jump.png", "frames": 2, "fps": 4 }, "swim": { "file": "swim.png", "frames": 6, "fps": 8 }, "sleep": { "file": "sleep.png", "frames": 2, "fps": 2 } } }
+"<folder>": { "base": "assets/sprites/<folder>/", "w": 256, "h": 256, "scale": 0.4, "anchor": [128, 232], "anims": { "run": { "file": "run.webp", "frames": 8, "fps": 12 }, "idle": { "file": "idle.webp", "frames": 4, "fps": 6 }, "jump": { "file": "jump.webp", "frames": 2, "fps": 4 }, "swim": { "file": "swim.webp", "frames": 6, "fps": 8 }, "sleep": { "file": "sleep.webp", "frames": 2, "fps": 2 } } }
 and a CREDITS.md stating the licence (it must allow use and modification on a free educational website).
 ```
 
@@ -206,7 +224,7 @@ PLACES TO PAINT (folder name in brackets): [LIST, e.g.
 ACCURACY: Use reference photos of the real places. Roof shapes, building materials, plants and landforms must match the real location; do not mix in another country's architecture.
 
 DELIVER: a zip with assets/backgrounds/<folder>/sky.png, far.png, mid.png, near.png, a manifest.json entry per place:
-"<folder>": { "base": "assets/backgrounds/<folder>/", "layers": [ { "file": "sky.png", "pf": 0 }, { "file": "far.png", "pf": 0.05 }, { "file": "mid.png", "pf": 0.15 }, { "file": "near.png", "pf": 0.3 } ] }
+"<folder>": { "base": "assets/backgrounds/<folder>/", "layers": [ { "file": "sky.webp", "small": "sky.s.webp", "pf": 0 }, { "file": "far.webp", "small": "far.s.webp", "pf": 0.05 }, { "file": "mid.webp", "small": "mid.s.webp", "pf": 0.15 }, { "file": "near.webp", "small": "near.s.webp", "pf": 0.3 } ] }
 and a CREDITS.md with the licence (free educational website, modification allowed).
 ```
 

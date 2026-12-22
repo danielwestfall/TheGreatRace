@@ -1,0 +1,2878 @@
+{
+ "version": "art14",
+ "sprites": {
+  "rat": {
+   "base": "assets/sprites/rat/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    136,
+    194
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "ox": {
+   "base": "assets/sprites/ox/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    152,
+    153
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "tiger": {
+   "base": "assets/sprites/tiger/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    147,
+    169
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "rabbit": {
+   "base": "assets/sprites/rabbit/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    137,
+    189
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "dragon": {
+   "base": "assets/sprites/dragon/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    148,
+    178
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "snake": {
+   "base": "assets/sprites/snake/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    141,
+    207
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "horse": {
+   "base": "assets/sprites/horse/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    151,
+    152
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "goat": {
+   "base": "assets/sprites/goat/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    142,
+    175
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "sheep": {
+   "base": "assets/sprites/sheep/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    144,
+    173
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "ram": {
+   "base": "assets/sprites/ram/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    146,
+    166
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "monkey": {
+   "base": "assets/sprites/monkey/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    137,
+    182
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "rooster": {
+   "base": "assets/sprites/rooster/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    135,
+    160
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "dog": {
+   "base": "assets/sprites/dog/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    144,
+    177
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "pig": {
+   "base": "assets/sprites/pig/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    147,
+    171
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "cat": {
+   "base": "assets/sprites/cat/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    139,
+    185
+   ],
+   "telling": "cn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "buffalo": {
+   "base": "assets/sprites/buffalo/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    154,
+    154
+   ],
+   "telling": "vn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "vcat": {
+   "base": "assets/sprites/vcat/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    139,
+    185
+   ],
+   "telling": "vn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "boar": {
+   "base": "assets/sprites/boar/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    147,
+    170
+   ],
+   "telling": "jp",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "naga": {
+   "base": "assets/sprites/naga/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    152,
+    176
+   ],
+   "telling": "th",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "elephant": {
+   "base": "assets/sprites/elephant/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    150,
+    168
+   ],
+   "telling": "tai",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "bird": {
+   "base": "assets/sprites/bird/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    135,
+    162
+   ],
+   "telling": "bo",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "hen": {
+   "base": "assets/sprites/hen/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    135,
+    165
+   ],
+   "telling": "mn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "camel": {
+   "base": "assets/sprites/camel/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    161,
+    158
+   ],
+   "telling": "mn",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "leopard": {
+   "base": "assets/sprites/leopard/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    163,
+    176
+   ],
+   "telling": "kz",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "snail": {
+   "base": "assets/sprites/snail/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    118,
+    217
+   ],
+   "telling": "kz",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "tcat": {
+   "base": "assets/sprites/tcat/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    139,
+    185
+   ],
+   "telling": "tamu",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "garuda": {
+   "base": "assets/sprites/garuda/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    138,
+    148
+   ],
+   "telling": "tamu",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "deer": {
+   "base": "assets/sprites/deer/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "charm": [
+    143,
+    170
+   ],
+   "telling": "tamu",
+   "anims": {
+    "run": {
+     "file": "run.webp",
+     "frames": 8,
+     "fps": 12
+    },
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 6
+    },
+    "jump": {
+     "file": "jump.webp",
+     "frames": 2,
+     "fps": 4
+    },
+    "swim": {
+     "file": "swim.webp",
+     "frames": 6,
+     "fps": 8
+    },
+    "sleep": {
+     "file": "sleep.webp",
+     "frames": 2,
+     "fps": 2
+    }
+   }
+  },
+  "emperor": {
+   "base": "assets/sprites/emperor/",
+   "w": 256,
+   "h": 256,
+   "scale": 0.4,
+   "anchor": [
+    128,
+    232
+   ],
+   "anims": {
+    "idle": {
+     "file": "idle.webp",
+     "frames": 4,
+     "fps": 5
+    }
+   }
+  }
+ },
+ "backgrounds": {
+  "terraces": {
+   "base": "assets/backgrounds/terraces/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "bamboo": {
+   "base": "assets/backgrounds/bamboo/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "river": {
+   "base": "assets/backgrounds/river/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "peaks": {
+   "base": "assets/backgrounds/peaks/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "wall": {
+   "base": "assets/backgrounds/wall/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "palace": {
+   "base": "assets/backgrounds/palace/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "vnTerraces": {
+   "base": "assets/backgrounds/vnTerraces/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "vnVillage": {
+   "base": "assets/backgrounds/vnVillage/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "vnRiver": {
+   "base": "assets/backgrounds/vnRiver/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "vnHaGiang": {
+   "base": "assets/backgrounds/vnHaGiang/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "vnHoiAn": {
+   "base": "assets/backgrounds/vnHoiAn/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "vnHue": {
+   "base": "assets/backgrounds/vnHue/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "jpFuji": {
+   "base": "assets/backgrounds/jpFuji/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "jpBamboo": {
+   "base": "assets/backgrounds/jpBamboo/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "jpRiver": {
+   "base": "assets/backgrounds/jpRiver/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "jpAlps": {
+   "base": "assets/backgrounds/jpAlps/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "jpShirakawa": {
+   "base": "assets/backgrounds/jpShirakawa/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "jpHall": {
+   "base": "assets/backgrounds/jpHall/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "koJeju": {
+   "base": "assets/backgrounds/koJeju/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "koBamboo": {
+   "base": "assets/backgrounds/koBamboo/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "koHan": {
+   "base": "assets/backgrounds/koHan/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "koSeorak": {
+   "base": "assets/backgrounds/koSeorak/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "koHanok": {
+   "base": "assets/backgrounds/koHanok/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "koPalace": {
+   "base": "assets/backgrounds/koPalace/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "kzSteppe": {
+   "base": "assets/backgrounds/kzSteppe/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "kzCharyn": {
+   "base": "assets/backgrounds/kzCharyn/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "kzIli": {
+   "base": "assets/backgrounds/kzIli/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "kzTianshan": {
+   "base": "assets/backgrounds/kzTianshan/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "kzAul": {
+   "base": "assets/backgrounds/kzAul/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "kzRidge": {
+   "base": "assets/backgrounds/kzRidge/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "thPlains": {
+   "base": "assets/backgrounds/thPlains/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "thTeak": {
+   "base": "assets/backgrounds/thTeak/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "thRiver": {
+   "base": "assets/backgrounds/thRiver/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "thDoi": {
+   "base": "assets/backgrounds/thDoi/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "thSukhothai": {
+   "base": "assets/backgrounds/thSukhothai/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "thHall": {
+   "base": "assets/backgrounds/thHall/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "lnFields": {
+   "base": "assets/backgrounds/lnFields/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "lnMekong": {
+   "base": "assets/backgrounds/lnMekong/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "lnSuthep": {
+   "base": "assets/backgrounds/lnSuthep/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "lnCity": {
+   "base": "assets/backgrounds/lnCity/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "boBarley": {
+   "base": "assets/backgrounds/boBarley/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "boRhodo": {
+   "base": "assets/backgrounds/boRhodo/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "boRiver": {
+   "base": "assets/backgrounds/boRiver/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "boPeaks": {
+   "base": "assets/backgrounds/boPeaks/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "boVillage": {
+   "base": "assets/backgrounds/boVillage/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "boPalace": {
+   "base": "assets/backgrounds/boPalace/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "mnSteppe": {
+   "base": "assets/backgrounds/mnSteppe/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "mnGobi": {
+   "base": "assets/backgrounds/mnGobi/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "mnOrkhon": {
+   "base": "assets/backgrounds/mnOrkhon/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "mnAltai": {
+   "base": "assets/backgrounds/mnAltai/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "mnCamp": {
+   "base": "assets/backgrounds/mnCamp/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "mnHill": {
+   "base": "assets/backgrounds/mnHill/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "tmTerraces": {
+   "base": "assets/backgrounds/tmTerraces/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "tmRiver": {
+   "base": "assets/backgrounds/tmRiver/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "tmPeaks": {
+   "base": "assets/backgrounds/tmPeaks/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "tmVillage": {
+   "base": "assets/backgrounds/tmVillage/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "tmHall": {
+   "base": "assets/backgrounds/tmHall/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "bdLumbini": {
+   "base": "assets/backgrounds/bdLumbini/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "bdSal": {
+   "base": "assets/backgrounds/bdSal/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "bdGanga": {
+   "base": "assets/backgrounds/bdGanga/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "bdVulture": {
+   "base": "assets/backgrounds/bdVulture/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "bdBodhgaya": {
+   "base": "assets/backgrounds/bdBodhgaya/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "bdKushi": {
+   "base": "assets/backgrounds/bdKushi/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "daiFields": {
+   "base": "assets/backgrounds/daiFields/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "daiForest": {
+   "base": "assets/backgrounds/daiForest/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "daiTea": {
+   "base": "assets/backgrounds/daiTea/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  },
+  "daiVillage": {
+   "base": "assets/backgrounds/daiVillage/",
+   "layers": [
+    {
+     "file": "sky.webp",
+     "pf": 0,
+     "small": "sky.s.webp"
+    },
+    {
+     "file": "far.webp",
+     "pf": 0.05,
+     "small": "far.s.webp"
+    },
+    {
+     "file": "mid.webp",
+     "pf": 0.15,
+     "small": "mid.s.webp"
+    },
+    {
+     "file": "near.webp",
+     "pf": 0.3,
+     "small": "near.s.webp"
+    }
+   ]
+  }
+ },
+ "music": {},
+ "sfx": {},
+ "narration": {}
+}

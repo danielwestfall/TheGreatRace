@@ -1,0 +1,7 @@
+# Full-size PNG masters are kept outside the repository; the site uses the .webp files made from them (node tools/build-art.js)
+assets/sprites/**/*.png
+assets/backgrounds/**/*.png
+# the pre-art version of the site; it is also in the git history at 29c5c40
+archive/
+tests/vendor/
+tests/last-run.json

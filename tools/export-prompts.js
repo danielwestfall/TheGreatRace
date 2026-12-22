@@ -7,7 +7,8 @@ const ctx = { console, localStorage: { getItem: () => null, setItem() {} }, Math
 vm.createContext(ctx);
 for (const f of ['lny', 'yang', 'data', 'tellings', 'plush', 'scenes', 'story']) vm.runInContext(fs.readFileSync('js/' + f + '.js', 'utf8').replace(/^(const|let) (\w+) =/gm, 'var $2 ='), ctx, { filename: f });
 
-const TELLS = ctx.TELLINGS.filter(t => t.ready); // only tellings with a told story get art
+const ALL_TELLS = ctx.TELLINGS; // all 12 tellings (all sprites and backdrops appear on the site and in Custom/Daily races)
+const TELLS = ctx.TELLINGS.filter(t => t.ready); // tellings with a narrated story mode
 const out = [];
 const P = s => out.push(s);
 const block = (title, body) => { P('#### ' + title + '\n\n```\n' + body.trim() + '\n```\n'); };
@@ -38,6 +39,10 @@ const FLAV = {
   bo: { charm: 'a small golden endless knot on a cord', inst: 'dranyen (Tibetan lute), lingbu flute, piwang fiddle and light frame drum', music: 'Tibetan folk song and dance (not monastery ritual music)' },
   mn: { charm: 'a small golden endless knot on a blue cord', inst: 'morin khuur horsehead fiddle, tovshuur lute, limbe flute and a light, galloping drum; a little wordless long-song melody is welcome', music: 'Mongolian folk' },
   kz: { charm: 'a small tumar, a triangular Kazakh amulet in silver and red felt', inst: 'dombra, kobyz fiddle, sybyzgy flute and dangyra frame drum, with the galloping dombra rhythm of a küy', music: 'Kazakh küy' },
+  th: { charm: 'a small phuang malai jasmine-and-gold blossom charm on a red silk cord', inst: 'ranat ek xylophone, khim dulcimer, khlui bamboo flute, khong wong gongs and ching hand cymbals', music: 'Thai classical and folk' },
+  tai: { charm: 'a small Lanna golden Bodhi-leaf and red-cord charm', inst: 'สะล้อ (salor fiddle), ซึง (sueng lute), ขลุ่ย (khlui flute) and gentle northern hand drums', music: 'Northern Thai (Lanna) folk' },
+  dai: { charm: 'a small golden peacock-feather and lotus-drop charm on a red cord', inst: 'hulusi gourd flute, bawu reed flute, elephant-foot drum and light cymbals', music: 'Dai folk of Xishuangbanna' },
+  tamu: { charm: 'a small golden endless knot on a woven red-and-gold cord', inst: 'madal hand drum, bansuri bamboo flute and sarangi fiddle (festive folk style, never Ghatu ritual chant)', music: 'Nepali Gurung hills folk' },
   buddha: { charm: 'a small lotus-flower charm in soft pink and gold', inst: 'bansuri flute, sarod or sitar, tanpura drone, tabla and gentle bells', music: 'North Indian and Nepali folk and light classical (no devotional chant)' },
 };
 const MOOD = { terraces: 'bright and hopeful, the race is just beginning', bamboo: 'playful and bouncy, hide-and-seek among the trees', river: 'flowing and splashy, with a rolling rhythm like water', peaks: 'airy and soaring, high up among the clouds', wall: 'steady and determined, a long climb', town: 'busy and cheerful, a festive town at New Year', palace: 'triumphant and joyful, the grand finish' };
@@ -69,9 +74,14 @@ const SPR = {
   pig: 'Pig: round and pink, with a snout, small ears and a curly tail. Happy and easy-going.',
   boar: 'Wild boar: a sturdy brown-grey wild boar with a bristly ridge along the back, small tusks and a snout. Determined and brave, not fierce. (Japanese and Kazakh tellings.)',
   camel: 'Camel: a Bactrian (two-humped) camel, sandy brown with shaggy fur on the neck and humps, a long neck and a proud, slightly vain face. It is the rival who loses the first place to the Mouse and has no year. (Mongolian and Kazakh tellings.)',
+  naga: 'Naga: a great crested serpent of Thai and Lanna temple art, emerald green with a golden belly and a tall golden flame-like kranok crest, no legs and no wings, friendly and noble. Its "run" animation is a graceful wave.',
+  elephant: 'Asian elephant: a gentle grey elephant with a rounded domed head, smaller Asian ears, short ivory tusks, a swinging trunk and a festive red-and-gold Lanna saddle cloth. (Lanna and Dai tellings.)',
+  garuda: 'Garuda: drawn respectfully as a great Himalayan golden eagle (not as the Hindu-Buddhist deity), warm bronze-brown wings edged in gold, pale cream head and hooked golden beak. Its "run" animation is a soaring wingbeat. (Tamu telling.)',
+  deer: 'Barking deer (muntjac): a nimble warm chestnut-brown Himalayan deer with a cream belly, short branched antlers and a white puff tail. (Tamu telling.)',
+  tcat: 'Cat (Tamu lhokhor): a nimble orange-and-cream tabby cat with soft stripes, pointed ears and whiskers, taking the Rabbit\'s place in the Tamu twelve-year cycle.',
 };
 const used = {};
-for (const T of TELLS) {
+for (const T of ALL_TELLS) {
   const ids = [...T.sprites, ...(T.extra ? [T.extra.id] : []), ...(T.catBonus ? ['cat'] : []), ...(T.id === 'cn' ? ['sheep', 'ram'] : [])];
   for (const id of ids) (used[id] = used[id] || new Set()).add(T.id);
 }
@@ -79,8 +89,8 @@ for (const T of TELLS) {
 // ---------- write ----------
 P('# The Great Race: one prompt per asset\n');
 P('Generated by `node tools/export-prompts.js` from the game\'s own data. Re-run it after adding a telling or stage. Each block below is self-contained: paste it into an image, music or sound tool, or give it to an artist. The technical rules are in [ASSET_SPEC.md](ASSET_SPEC.md); files that are not supplied fall back to the art and music the game draws and plays itself.\n');
-P('Only tellings with a story we could source get art. The Thai, Lanna, Dai and Tamu calendars are shown as information pages and need no game assets.\n');
-P('Contents: [Sprites](#sprites) · [Backdrops](#backdrops) · [Music](#music) · [Sound effects](#sound-effects) · [Narration](#narration)\n');
+P('All 12 tellings and calendars have sprite and backdrop prompts (used on their pages and in Custom/Daily races); Story mode narration covers the tellings with a sourced race or gathering story.\n');
+P('Contents: [Sprites](#sprites) · [Backdrops](#backdrops) · [Branding & icons](#branding--icons) · [Music](#music) · [Sound effects](#sound-effects) · [Narration](#narration)\n');
 
 P('## Sprites\n');
 P(Object.keys(used).length + ' animals. Each is used in the tellings listed; the charm should be the one of the first telling listed unless you make a separate sheet per telling (name it `<id>@<telling>`).\n');
@@ -89,17 +99,28 @@ for (const [id, tells] of Object.entries(used)) {
   block(id + ' (' + ts.map(t => ctx.TELLINGS.find(x => x.id === t).name).join(', ') + ')',
     'Draw a game sprite of a ' + (SPR[id] || id) + '\n\n' + SPRITE_STYLE.replace('<id>', id) + '\nCHARM FOR THIS SHEET: ' + f.charm + '.');
 }
+block('emperor (Chinese telling, Vietnamese telling, Korean telling, Thai telling, Lanna telling — finish gate & Story mode)',
+  'Draw a respectful, dignified front-facing game sprite of the Jade Emperor (Yuhuang Dadi / Ngọc Hoàng / Okhwang Sangje) seated on a carved crimson-and-gold dragon-cloud throne upon a white-jade dais.\n' +
+  'STYLE: warm storybook illustration matching the outlined world (#2a1712 outline), never comic or caricatured. Golden imperial brocade robes (gunfu) with crimson crossed collar and wide draped sleeves, jade belt clasp, hands clasped holding a pale celadon ceremonial jade tablet (gui/hu), serene benevolent expression with a flowing three-strand silver-white beard, and an imperial mianguan crown with swaying pearl-and-jade bead strands (liu).\n' +
+  'TECHNICAL: one horizontal 4-frame PNG strip (idle.png, 5 fps) with transparency, sRGB, each frame 256 x 256 px, dais base anchored at x = 128, y = 232.\n' +
+  'DELIVER: assets/sprites/emperor/idle.png.');
 
 P('## Backdrops\n');
 let nb = 0;
-for (const T of TELLS) {
+const seenBg = new Set();
+for (const T of ALL_TELLS) {
   const regs = T.data.regions;
+  const fresh = regs.filter(r => !seenBg.has(bgOf(r)));
+  if (!fresh.length) continue;
   P('### ' + T.name + '\n');
   regs.forEach((r, i) => {
+    const id = bgOf(r);
+    if (seenBg.has(id)) return;
+    seenBg.add(id);
     nb++;
-    const id = bgOf(r), fact = (r.fact || '').replace(/\s+/g, ' ');
+    const fact = (r.fact || '').replace(/\s+/g, ' ');
     block(id + ': ' + r.name,
-      'Paint a side-scrolling game backdrop of ' + r.name.replace(/^The /, 'the ') + ', ' + r.place + ' (stage ' + (i + 1) + ' of 6 in the ' + T.name + ' of the Great Race of the zodiac animals).\n' +
+      'Paint a side-scrolling game backdrop of ' + r.name.replace(/^The /, 'the ') + ', ' + r.place + ' (stage ' + (i + 1) + ' of ' + regs.length + ' in the ' + T.name + ' of the Great Race of the zodiac animals).\n' +
       'MOOD: ' + (MOOD[mechOf(r)] || 'cheerful') + '.\n' +
       (fact ? 'ABOUT THE PLACE (for accuracy): ' + fact + '\n' : '') +
       (mechOf(r) === 'river' ? 'WATER: the river or lake fills the lower part of the near layer, so animals can swim and hop across stepping stones in front of it.\n' : '') +
@@ -107,6 +128,15 @@ for (const T of TELLS) {
       '\n' + BG_STYLE.replace('<id>', id));
   });
 }
+
+P('## Branding & icons\n');
+block('og.jpg: social share preview card (1200 x 630)',
+  'Design a 1200 x 630 px JPEG social preview card (sRGB) for "The Great Race" (greatzodiacrace.com).\n' +
+  'COMPOSITION: festive crimson-and-gold layered travel-poster backdrop with golden-hour clouds, warm lanterns, and subtlemountain silhouettes on the right where the cute plush Rat, Ox and Tiger race rightwards along a clean cream ground line; clean typography on the left ("A free game and storybook", "The Great Race", subtitle naming the Asian New Year stories, greatzodiacrace.com at bottom left, 十二生肖 at bottom right) framed by a double gold border.\n' +
+  'DELIVER: assets/og.jpg.');
+block('icons: app and browser icons (512, 180, 32 px)',
+  'Design a circular crimson-and-gold medallion icon featuring the cute simple-shaped plush Rat facing right with its red-and-gold Chinese knot charm and #2a1712 outline.\n' +
+  'DELIVER: assets/icons/icon-512.png (512 x 512 PNG), assets/icons/apple-touch-icon.png (180 x 180 PNG), and assets/icons/favicon-32.png (32 x 32 PNG).');
 
 P('## Music\n');
 block('menu: the home page and menus', 'Compose a warm, gentle, welcoming loop for the menus of a children\'s game about the zodiac animals and the New Year across Asia. Light and curious, like opening a picture book. Use a small mixed ensemble of plucked zither, bamboo flute and soft hand percussion, without leaning on any single country.\nTEMPO: about 90 BPM.\n\n' + MUSIC_TECH);

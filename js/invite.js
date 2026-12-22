@@ -18,15 +18,21 @@ const INVITE = (() => {
   }
   // Draw the card. o: { animals: [ids], to, from, msg, title }
   function draw(c, o) {
-    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#c8102e'); g.addColorStop(1, '#8a0a1e');
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#c8122e'); g.addColorStop(.55, '#a40c24'); g.addColorStop(1, '#7a081a');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    // gold border and corner knots
+    // gold border and corner fretwork
     c.strokeStyle = '#f2c230'; c.lineWidth = 10; c.strokeRect(22, 22, W - 44, H - 44); c.lineWidth = 2; c.strokeRect(38, 38, W - 76, H - 76);
+    for (const [cx, cy, sx, sy] of [[38, 38, 1, 1], [W - 38, 38, -1, 1], [38, H - 38, 1, -1], [W - 38, H - 38, -1, -1]]) {
+      c.save(); c.translate(cx, cy); c.scale(sx, sy); c.strokeStyle = '#f2c230'; c.lineWidth = 2; c.strokeRect(0, 0, 18, 18); c.strokeRect(6, 6, 18, 18); c.restore();
+    }
     c.fillStyle = 'rgba(255,224,138,.12)'; for (let i = 0; i < 18; i++) { c.beginPath(); c.arc(80 + (i * 173) % (W - 120), 90 + (i * 97) % (H - 160), 18 + (i % 4) * 8, 0, 7); c.fill(); }
-    // sun and soft hills
-    c.fillStyle = 'rgba(255,214,120,.35)'; c.beginPath(); c.arc(W - 260, 250, 150, 0, 7); c.fill();
-    c.fillStyle = 'rgba(255,240,210,.18)'; c.beginPath(); c.moveTo(0, H - 150); c.quadraticCurveTo(300, H - 260, 640, H - 170); c.quadraticCurveTo(940, H - 90, W, H - 190); c.lineTo(W, H); c.lineTo(0, H); c.fill();
-    c.fillStyle = 'rgba(255,240,210,.9)'; c.fillRect(40, H - 120, W - 80, 4);
+    // radiant golden halo, scalloped clouds and layered travel-poster hills
+    const sg = c.createRadialGradient(W - 260, 250, 20, W - 260, 250, 240); sg.addColorStop(0, 'rgba(255,226,145,.45)'); sg.addColorStop(1, 'rgba(255,200,110,0)');
+    c.fillStyle = sg; c.beginPath(); c.arc(W - 260, 250, 240, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,214,120,.30)'; c.beginPath(); c.arc(W - 260, 250, 145, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,240,210,.16)'; c.beginPath(); c.moveTo(0, H - 150); c.quadraticCurveTo(300, H - 260, 640, H - 170); c.quadraticCurveTo(940, H - 90, W, H - 190); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    c.fillStyle = 'rgba(255,240,210,.12)'; c.beginPath(); c.moveTo(0, H - 108); c.quadraticCurveTo(420, H - 180, 820, H - 118); c.quadraticCurveTo(1040, H - 90, W, H - 142); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    c.fillStyle = 'rgba(255,240,210,.92)'; c.fillRect(40, H - 120, W - 80, 4);
     // the animals
     const ids = (o.animals && o.animals.length ? o.animals : ['rat', 'ox', 'tiger']).slice(0, 3), n = ids.length;
     ids.forEach((id, i) => { c.save(); const x = 800 + (i - (n - 1) / 2) * 225 - (ids[i] === 'dragon' ? 10 : 0), y = H - 124; c.translate(x, y); c.scale(2.3, 2.3); try { PLUSH.draw(c, id, 0, 0, 1.2 + i * .7, { run: false }); } catch (e) {} c.restore(); });
