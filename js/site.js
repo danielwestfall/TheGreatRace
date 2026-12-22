@@ -599,7 +599,7 @@
     paintPortraits($('#grid'));
   }
   function intro(id) {
-    const a = byId(id); if (!a || !ALL.includes(a)) { pick = null; $('#ov').hidden = true; return; } pick = id;
+    const a = byId(id); if (!a || !ALL.includes(a)) { pick = null; $('#ov').hidden = true; return; } pick = id; cardAt = 0; // this window is opened by choosing an animal, so its buttons work at once
     const el = elOf(id);
     $('#ov').innerHTML = '<div class="book intro"><button class="x" id="x" aria-label="Back to the animals">\u00d7</button>' + pc(id, 'mid', el, lookOf(id)) + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
       '<div class="powers"><div class="move"><span class="key">Animal power · E</span><p><b>' + esc(a.abN) + '.</b> ' + esc(a.abD) + '</p></div><div class="move elp" id="elp"></div></div>' +
@@ -860,7 +860,7 @@
     if (GAME.state.two) {
       if (['Space', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(); }
       if (['KeyE', 'ShiftLeft'].includes(e.code)) { e.preventDefault(); GAME.power(); }
-      if (['KeyF', 'KeyD'].includes(e.code)) { e.preventDefault(); GAME.sprint(); }
+      if (['KeyF', 'KeyD', 'Digit1'].includes(e.code)) { e.preventDefault(); GAME.sprint(); } // 1: for when the letter keys are off
       if (e.code === 'ArrowUp') { e.preventDefault(); GAME.jump2(); }
       if (['ArrowLeft', 'ShiftRight', 'Enter'].includes(e.code)) { e.preventDefault(); GAME.power2(); }
       if (['ArrowRight', 'ArrowDown'].includes(e.code)) { e.preventDefault(); GAME.sprint2(); }
