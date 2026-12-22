@@ -72,7 +72,7 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.16);color:#fff !important}
 
 .play{background:var(--alt);min-height:70vh}
 .frame{border-radius:22px;padding:8px;background:linear-gradient(#f2b822,#c8901a);box-shadow:0 0 0 3px var(--red2),0 10px 30px rgba(0,0,0,.25)}
-#cv{display:block;width:100%;height:clamp(300px,52vw,540px);border-radius:15px;background:#fbe2b4;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{display:block;width:100%;height:clamp(240px,52vw,min(540px,max(240px,100dvh - var(--bar) - 170px)));border-radius:15px;background:#fbe2b4;touch-action:none;user-select:none;-webkit-user-select:none}
 .pad{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 .spacer{flex:1}
 .ctl{min-height:60px;min-width:120px;padding:10px 22px;border-radius:999px;border:0;font-size:calc(20px*var(--ts));font-weight:600;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--red2);touch-action:manipulation;user-select:none}
@@ -175,7 +175,7 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.16);color:#fff !important}
 .elcard .big{margin:0;font:600 calc(22px*var(--ts)) var(--fd)}.elcard .py{font:400 calc(15px*var(--ts)) var(--ft);color:var(--soft)}
 .elcard p{margin:.4em 0}
 .sm-btn{min-height:44px;padding:6px 14px;font-size:calc(15px*var(--ts));vertical-align:middle;margin-left:4px}
-#scv{display:block;width:100%;height:clamp(300px,52vw,540px);border-radius:15px;background:#fbe2b4}
+#scv{display:block;width:100%;height:clamp(240px,52vw,min(540px,max(240px,100dvh - var(--bar) - 170px)));border-radius:15px;background:#fbe2b4}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* tellings */
 .tchip{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;margin-right:12px;font:600 calc(14px*var(--ts)) var(--fd);background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:6px 14px;text-decoration:none;white-space:nowrap}
@@ -474,7 +474,7 @@ kbd{font:600 calc(13px*var(--ts)) ui-monospace,monospace;background:var(--alt);b
 .kit-pool{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .kit-step{display:flex;flex-direction:column;text-align:left;gap:2px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--gold);background:var(--alt);color:var(--ink);font:inherit;cursor:pointer}
 .kit-step.ok{border-color:#2e7d32;cursor:default}
-.kit-msg{font-weight:600;min-height:1.4em}
+.kit-msg{font-weight:600;min-height:1.4em}.kit-choose[hidden]{display:none}.kit-work,.mg-body,.mg-body .coach{scroll-margin-top:calc(var(--bar) + 12px)}#kcheck[aria-disabled]{opacity:1;background:var(--chip);color:var(--ink) !important;box-shadow:inset 0 0 0 2px var(--soft)}
 /* lion dance */
 .lion-cv{width:100%;height:auto;border-radius:16px;margin-top:10px;display:block;touch-action:manipulation}
 .lion-pads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
@@ -669,3 +669,47 @@ nav a.on{outline:2px solid Highlight;outline-offset:-3px;text-decoration:underli
 .tl-links{gap:0 20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(250px*var(--ts))),1fr))}.tl-links a{display:inline-flex;align-items:center;min-height:44px}
 .tl-scroll{overflow-x:auto;border-radius:14px;margin:12px 0}.tl-table{border-collapse:collapse;background:var(--card);width:100%}.tl-table th,.tl-table td{padding:8px 12px;text-align:start;border-bottom:1px solid var(--line);overflow-wrap:normal}.tl-table thead th{background:var(--red2);color:#fff}
 .tl-tells{list-style:none;padding:0}.tl-tells h3{font-size:calc(20px*var(--ts))}.tl-tells h3 a{color:var(--link);display:inline-flex;align-items:center;min-height:44px}
+
+/* ---- where the race buttons are (Accessibility panel; js/a11y.js sets data-pad), and the race on small screens */
+.pad-x{display:inline-flex;flex-wrap:wrap;gap:10px}.pad-a{display:none}.pad-a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+#stage:not([hidden]){display:flex;flex-direction:column;position:relative}
+:root[data-pad=above] #stage .pad{order:-1;margin:0 0 14px}
+/* over the picture, in its bottom corners: the ground, where nothing runs */
+:root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad{position:absolute;inset:18px;margin:0;pointer-events:none;flex-wrap:nowrap;align-items:flex-end}
+:root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad>*{pointer-events:auto}:root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad>.spacer{pointer-events:none}
+:root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad>.ctl{border:2px solid #fff;outline:2px solid #2a1712;outline-offset:0}
+:root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad>.ctl:focus-visible{outline:4px solid #1b57b5;outline-offset:2px}
+:root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad-x{position:absolute;right:4px;top:44px}
+:root[data-pad=split] #jump{order:3}:root[data-pad=split] .spacer{order:2}:root[data-pad=right] #stage .spacer{order:-1}
+:root[data-pad=right] #jump{order:3}
+/* a phone, or any window too small for the page around it: the race and the story fill the screen, buttons included */
+@media (max-width:760px),(max-height:500px){
+:root:has(#v-play:not([hidden]) :is(#stage,#watch):not([hidden])){overflow:hidden}
+:root:has(#v-play:not([hidden]) :is(#stage,#watch):not([hidden])) :is(footer,header.top nav,.tchip,.draft){visibility:hidden}
+#v-play:not([hidden]) :is(#stage,#watch):not([hidden]){position:fixed;inset:var(--bar) 0 0;z-index:8;max-width:none;display:flex;flex-direction:column;gap:8px;background:var(--bg);padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#v-play :is(#stage,#watch) .frame{flex:1 1 0;min-height:120px;padding:4px;border-radius:16px}#v-play :is(#stage,#watch) .frame canvas{height:100%;border-radius:12px}
+#v-play :is(#stage,#watch) .pad{margin:0;flex:none;gap:8px;max-height:60%;overflow:auto;padding:0 0 4px}
+}
+@media (max-width:760px) and (min-height:501px){:root:is([data-pad=auto],[data-pad=above],[data-pad=below]) #v-play #stage .frame{flex:0 1 min(100vw,56dvh)}:root:is([data-pad=auto],[data-pad=above],[data-pad=below]) #v-play #stage .pad>.ctl{flex:1 1 120px}#v-play .pad .ctl{overflow-wrap:normal}#v-play :is(#stage,#watch) .pad .ctl.sm{font-size:calc(15px*min(var(--ts),1.3));padding:6px 14px}}
+@media (max-width:380px) and (min-height:501px),(max-width:760px) and (min-height:501px) and (max-height:620px){#v-play #stage .pad>.ctl{font-size:calc(16px*min(var(--ts),1.25)) !important;padding:8px 10px;min-height:52px;min-width:72px !important}#v-play #stage .pad{gap:6px !important}}
+@media (max-height:500px){
+:root:has(#v-play:not([hidden]) :is(#stage,#watch):not([hidden])) header.top{visibility:hidden}.pad-a{display:inline-flex;align-items:center}
+#v-play:not([hidden]) :is(#stage,#watch):not([hidden]){inset:0}
+#v-play :is(#stage,#watch) .pad{flex-wrap:nowrap}#v-play :is(#stage,#watch) .ctl{min-height:48px;padding:6px 16px;font-size:calc(17px*min(var(--ts),1.4));min-width:84px}#v-play :is(#stage,#watch) .ctl.sm{min-height:44px;min-width:44px;padding:6px 12px;font-size:calc(14px*min(var(--ts),1.4))}#v-play .pw::after{height:8px}
+/* Automatic, on a phone held sideways: both sides */
+:root[data-pad=auto] #v-play #stage .pad{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:0;bottom:max(12px,env(safe-area-inset-bottom));pointer-events:none;align-items:flex-end;overflow:visible;max-height:none;padding:0}
+:root[data-pad=auto] #v-play #stage .pad>:not(.spacer){pointer-events:auto}:root[data-pad=auto] #v-play #stage .pad>.ctl{border:2px solid #fff;outline:2px solid #2a1712;outline-offset:0}:root[data-pad=auto] #v-play #stage .pad>.ctl:focus-visible{outline:4px solid #1b57b5;outline-offset:2px}
+:root[data-pad=auto] #jump{order:3}:root[data-pad=auto] #v-play #stage .spacer{order:2}
+:root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad{overflow:visible;max-height:none;padding:0;inset:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+:root:is([data-pad=auto],[data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad-x{position:absolute;right:2px;top:44px}
+#v-play .pad-x{flex-wrap:nowrap;gap:6px}#v-play :is(#stage,#watch) .pad>.ctl{flex:none;white-space:nowrap}#v-play #jump{min-width:112px}
+}
+/* a phone held upright: the picture is too narrow to share, so the buttons stay under it, at the bottom of the screen and on the chosen side */
+@media (max-width:760px) and (min-height:501px){
+:root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad{position:static;margin-top:auto;flex-wrap:wrap;gap:8px}:root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad>.ctl{flex:0 1 auto;min-width:80px;padding-inline:12px;font-size:calc(18px*min(var(--ts),1.35))}
+:root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad-x{position:static;order:-2;flex:1 0 100%;justify-content:flex-end}:root[data-pad=left] #stage .pad-x{justify-content:flex-start}
+}
+.unlock a:not(.btn){color:#3a1a00 !important;text-decoration:underline}
+/* the window at the end of a race: its close button stays in view while the window scrolls */
+.ending{position:relative}.book.ending .x{position:sticky;top:0;right:auto;float:right;z-index:1;margin:-8px -8px 0 8px;border:2px solid var(--soft)}
+@media (max-height:500px) and (max-width:700px){:root:is([data-pad=above],[data-pad=below]) #v-play #stage .ctl{font-size:calc(15px*min(var(--ts),1.1));padding-inline:9px;min-width:72px}:root:is([data-pad=above],[data-pad=below]) #v-play #stage .ctl.sm{font-size:calc(13px*min(var(--ts),1.1));padding-inline:8px;min-width:44px}:root:is([data-pad=above],[data-pad=below]) #v-play #jump{min-width:72px}}

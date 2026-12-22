@@ -160,6 +160,7 @@ const MINI = (() => {
       el.querySelector('.co-next').onclick = () => last ? endCoach(true) : go(CO.i + 1);
     };
     CO.iv = setInterval(() => { if (!CO) return; const st = steps[CO.i];
+      if (st.redo && !CO.ok && st.redo(ctl)) return go(0); // what this step works on has been put away: start again from the first step
       // The practice ran out without the player doing what the step asks (a wrong move in Yunnori, say): set it up again.
       if (st.until && st.enter && !CO.ok && ctl.S && ctl.S.over && !st.until(ctl)) { if ((CO.dead = (CO.dead || 0) + 1) > 8) { CO.dead = 0; go(CO.i); } return; } CO.dead = 0; if (st.until && !CO.ok && st.until(ctl)) { CO.ok = true; hit('chime'); setTimeout(() => { if (!CO) return; draw(); el.querySelector('.co-next').focus({ preventScroll: true }); }, st.delay || 700); } }, 150);
     go(0);
@@ -486,29 +487,34 @@ const MINI = (() => {
       src: [['e-history.kz: Nauryz kozhe, a spring dish', 'https://e-history.kz/en/news/show/339074']] }
   ];
   function kitchen(root, g, foot) {
-    root.innerHTML = '<p>Choose a dish to make.</p><div class="kit-dishes"></div><div class="kit-work"></div>';
+    root.innerHTML = '<div class="kit-choose"><p>Choose a dish to make.</p><div class="kit-dishes"></div></div><div class="kit-work"></div>';
     const $ = s => root.querySelector(s);
-    $('.kit-dishes').innerHTML = DISHES.map(d => '<button class="kit-d" data-d="' + d.id + '"><canvas width="120" height="80" data-dish="' + d.id + '" aria-hidden="true"></canvas><b>' + esc(d.name) + '</b><span class="small">' + esc(d.where) + '</span>' + (data.kitchen && data.kitchen[d.id] ? '<span class="mg-best">Cooked \u2713</span>' : '') + '</button>').join('');
+    // The list of dishes and the dish being made take turns, so the guide always stands right above what it talks about.
+    const list = () => { $('.kit-dishes').innerHTML = DISHES.map(d => '<button class="kit-d" data-d="' + d.id + '"><canvas width="120" height="80" data-dish="' + d.id + '" aria-hidden="true"></canvas><b>' + esc(d.name) + '</b><span class="small">' + esc(d.where) + '</span>' + (data.kitchen && data.kitchen[d.id] ? '<span class="mg-best">Cooked \u2713</span>' : '') + '</button>').join('');
     root.querySelectorAll('canvas[data-dish]').forEach(cv => dish(cv.getContext('2d'), cv.dataset.dish, 120, 80, 1));
-    root.querySelectorAll('.kit-d').forEach(b => b.onclick = () => make(DISHES.find(d => d.id === b.dataset.d)));
+    root.querySelectorAll('.kit-d').forEach(b => b.onclick = () => make(DISHES.find(d => d.id === b.dataset.d))); };
+    const choose = d => { $('.kit-work').innerHTML = ''; $('.kit-choose').hidden = false; list(); foot.innerHTML = aboutHTML(g); A11Y.land('.kit-d[data-d="' + d.id + '"]'); root.scrollIntoView({ block: 'start' }); };
+    list();
     function make(d) {
       foot.innerHTML = aboutHTML(g, d.src);
       const n = d.steps.length; let pool = shuffle(d.steps.map((s, i) => i)); if (pool.every((v, i) => v === i)) pool.reverse();
-      let placed = [], locked = new Set(), checks = 0;
-      const w = $('.kit-work'); w.innerHTML = '<div class="kit-card"><div class="kit-in"></div><p class="kit-msg" role="status"></p></div>'; // the message box stays while the card above it is drawn again
-      const out = (sel) => { w.innerHTML = ''; A11Y.land(sel); };
+      let placed = [], locked = new Set(), checks = 0, calm = 0;
+      $('.kit-choose').hidden = true;
+      const w = $('.kit-work'); w.innerHTML = '<div class="kit-card"><div class="kit-in"></div><p class="kit-msg" role="status"></p><div class="kit-low"></div></div>'; // the message box stays while the card around it is drawn again
       function draw(msg) {
         w.querySelector('.kit-in').innerHTML = '<h3>' + esc(d.name) + ' <span>' + esc(d.local) + '</span></h3><p class="small">' + esc(d.where) + '</p><p>Tap the steps in the order you would do them.</p>' +
-          '<ol class="kit-slots">' + [...Array(n)].map((_, i) => { const s = placed[i]; return '<li>' + (s === undefined ? '<span class="kit-empty">Step ' + (i + 1) + '</span>' : '<button class="kit-step' + (locked.has(i) ? ' ok' : '') + '" data-back="' + i + '"' + (locked.has(i) ? ' disabled' : '') + '><b>' + esc(d.steps[s][0]) + '</b>' + (locked.has(i) ? '<span class="small">' + esc(d.steps[s][1]) + '</span>' : '') + '</button>') + '</li>'; }).join('') + '</ol>' +
-          '<div class="kit-pool">' + pool.map(s => '<button class="kit-step" data-s="' + s + '"><b>' + esc(d.steps[s][0]) + '</b></button>').join('') + '</div>' +
-          '<p class="row">' + (placed.length === n && locked.size < n ? '<button class="btn" id="kcheck">Check my order</button>' : '') + '<button class="btn ghost" id="kback">Choose another dish</button></p>'; w.querySelector('.kit-msg').textContent = msg || '';
-        w.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = +b.dataset.s; pool = pool.filter(x => x !== s); placed.push(s); hit('click'); draw(); const f = w.querySelector('[data-s]') || w.querySelector('#kcheck'); f && f.focus(); });
+          '<ol class="kit-slots">' + [...Array(n)].map((_, i) => { const s = placed[i]; return '<li>' + (s === undefined ? '<span class="kit-empty">Step ' + (i + 1) + '</span>' : '<button class="kit-step' + (locked.has(i) ? ' ok' : '') + '" data-back="' + i + '"' + (locked.has(i) ? ' disabled' : '') + '><b>' + esc(d.steps[s][0]) + '</b>' + (locked.has(i) ? '<span class="small">' + esc(d.steps[s][1]) + '</span>' : '') + '</button>') + '</li>'; }).join('') + '</ol>';
+        // "Check my order" is always there and never moves: if it went away after a check, a second tap would land on the button that took its place.
+        const full = placed.length === n;
+        w.querySelector('.kit-low').innerHTML = '<div class="kit-pool">' + pool.map(s => '<button class="kit-step" data-s="' + s + '"><b>' + esc(d.steps[s][0]) + '</b></button>').join('') + '</div>' +
+          '<p class="row"><button class="btn" id="kcheck"' + (full ? '' : ' aria-disabled="true"') + '>Check my order</button> <button class="btn ghost" id="kback">Choose another dish</button></p>'; w.querySelector('.kit-msg').textContent = msg || '';
+        w.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if (performance.now() < calm) return; const s = +b.dataset.s; pool = pool.filter(x => x !== s); placed.push(s); hit('click'); draw(); const f = w.querySelector('[data-s]') || w.querySelector('#kcheck'); f && f.focus(); });
         w.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { const i = +b.dataset.back; pool = pool.concat(placed.splice(i)); draw(); const f = w.querySelector('[data-s]'); f && f.focus(); });
-        const ck = w.querySelector('#kcheck'); if (ck) ck.onclick = check;
-        w.querySelector('#kback').onclick = () => { out('.kit-d[data-d="' + d.id + '"]'); foot.innerHTML = aboutHTML(g); $('.kit-dishes').scrollIntoView({ block: 'nearest' }); };
+        w.querySelector('#kcheck').onclick = () => { if (full) return check(); w.querySelector('.kit-msg').textContent = 'Fill every step first, then check your order.'; };
+        w.querySelector('#kback').onclick = () => { if (performance.now() >= calm) choose(d); };
       }
       function check() {
-        checks++; let i = 0; while (i < n && placed[i] === i) i++;
+        checks++; calm = performance.now() + 450; /* the page moves under the finger: a double tap must not press what comes next */ let i = 0; while (i < n && placed[i] === i) i++;
         if (i === n) return cook();
         pool = shuffle(pool.concat(placed.slice(i))); placed = placed.slice(0, i); locked = new Set([...Array(i).keys()]);
         hit('low'); draw(i ? 'The first ' + (i > 1 ? i + ' steps are' : 'step is') + ' right. The rest are back in the pile: try again.' : 'The first step is not right yet. The steps are back in the pile: try again.'); A11Y.land('.kit-pool [data-s]');
@@ -519,10 +525,10 @@ const MINI = (() => {
         const cv = w.querySelector('canvas'), cc = cv.getContext('2d'); let t0 = performance.now(), raf = 0;
         const loop = now => { const t = (now - t0) / 1000; cc.clearRect(0, 0, 360, 220); dish(cc, d.id, 360, 220, 1, t); if (!RM() && t < 6 && document.body.contains(cv)) raf = requestAnimationFrame(loop); };
         raf = requestAnimationFrame(loop);
-        w.querySelector('#kback2').onclick = () => { cancelAnimationFrame(raf); w.innerHTML = ''; kitchen(root, g, foot); A11Y.land('.kit-d[data-d="' + d.id + '"]'); };
-        w.querySelector('h3').setAttribute('tabindex', '-1'); w.querySelector('h3').focus();
+        w.querySelector('#kback2').onclick = () => { cancelAnimationFrame(raf); choose(d); };
+        w.querySelector('h3').setAttribute('tabindex', '-1'); w.querySelector('h3').focus({ preventScroll: true }); (root.querySelector('.coach') || w).scrollIntoView({ block: 'start' });
       }
-      draw(); w.scrollIntoView({ block: 'nearest' }); const f = w.querySelector('[data-s]'); f && f.focus();
+      draw(); (root.querySelector('.coach') || w).scrollIntoView({ block: 'start' }); const f = w.querySelector('[data-s]'); f && f.focus({ preventScroll: true });
     }
     return { root, stop() {} };
   }
@@ -1122,8 +1128,8 @@ const MINI = (() => {
     ];
     TUT.kitchen = [
       { t: 'Choose a dish', hl: '.kit-dishes', focus: '.kit-d', b: '<p>Pick any of the five New Year dishes.</p>', todo: 'Choose a dish.', until: c => !!c.root.querySelector('.kit-slots') },
-      { t: 'Put the steps in order', hl: '.kit-pool', focus: '.kit-pool button', b: '<p>The steps are mixed up below the numbered slots. Tap the step you would do <b>first</b>, then the next, and so on. Tap a placed step to take it back.</p>', todo: 'Fill every slot.', until: c => !!c.root.querySelector('#kcheck') || !!c.root.querySelector('.kit-card.done') },
-      { t: 'Check your order', hl: '.kit-card', focus: '#kcheck', b: '<p>Press <b>Check my order</b>. Steps that are right from the start stay in place and show what they mean; the rest go back to the pile for another try.</p>', todo: 'Finish the dish.', until: c => !!c.root.querySelector('.kit-card.done') },
+      { t: 'Put the steps in order', hl: '.kit-pool', focus: '.kit-pool button', b: '<p>The steps are mixed up below the numbered slots. Tap the step you would do <b>first</b>, then the next, and so on. Tap a placed step to take it back.</p>', todo: 'Fill every slot.', redo: c => !c.root.querySelector('.kit-card'), until: c => !!c.root.querySelector('#kcheck:not([aria-disabled])') || !!c.root.querySelector('.kit-card.done') },
+      { t: 'Check your order', hl: '.kit-card', focus: '#kcheck', b: '<p>Press <b>Check my order</b>. Steps that are right from the start stay in place and show what they mean; the rest go back to the pile. Put those in order and check again, as many times as you like.</p>', todo: 'Finish the dish.', redo: c => !c.root.querySelector('.kit-card'), until: c => !!c.root.querySelector('.kit-card.done') },
       { t: 'Cooked!', b: '<p>Each finished dish tells you what it means at New Year. Try all five.</p>', endLabel: 'Keep cooking' }
     ];
     const ls = c => c.state() || {};

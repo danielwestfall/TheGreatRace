@@ -1,9 +1,10 @@
 // The Language and Accessibility buttons in the top bar, and every setting behind them.
 // Settings stay in this browser (localStorage, key gr-a11y). The first line of index.html applies them before the page draws.
 const A11Y = (() => {
-  const DEF = { size: 100, space: false, font: false, motion: null, speed: 100, gentle: false, autoPower: false, autoJump: false, cue: false, places: false, noKeys: false, captions: false, music: 100, fx: 100, nspeed: 100 };
+  const DEF = { size: 100, space: false, font: false, motion: null, speed: 100, gentle: false, autoPower: false, autoJump: false, cue: false, places: false, noKeys: false, captions: false, music: 100, fx: 100, nspeed: 100, pad: 0 };
+  const PADS = ['auto', 'split', 'left', 'right', 'above', 'below']; // where the race buttons are: set.pad is a place in this list
   const root = document.documentElement, subs = [], device = matchMedia('(prefers-reduced-motion: reduce)');
-  const NUM = { size: [100, 200], speed: [50, 100], music: [0, 100], fx: [0, 100], nspeed: [60, 100] };
+  const NUM = { size: [100, 200], speed: [50, 100], music: [0, 100], fx: [0, 100], nspeed: [60, 100], pad: [0, 5] };
   const clean = v => { const o = Object.assign({}, DEF); if (v && typeof v === 'object') for (const k of Object.keys(DEF)) { if (NUM[k]) { if (Number.isFinite(v[k])) o[k] = Math.min(NUM[k][1], Math.max(NUM[k][0], v[k])); } else if (typeof v[k] === 'boolean') o[k] = v[k]; } return o; };
   let set = clean(); try { set = clean(JSON.parse(localStorage.getItem('gr-a11y') || '{}')); } catch (e) {}
   const slim = () => innerWidth <= (set.size > 100 ? 9 * set.size : 760) || innerHeight <= 500; // only one row stays in view on small screens
@@ -11,7 +12,7 @@ const A11Y = (() => {
   function apply() {
     root.style.setProperty('--ts', set.size / 100); root.dataset.motion = calm() ? 'less' : 'full';
     set.space ? root.dataset.space = 'wide' : delete root.dataset.space; set.font ? root.dataset.font = 'easy' : delete root.dataset.font;
-    root.dataset.bar = slim() ? 'slim' : 'full';
+    root.dataset.bar = slim() ? 'slim' : 'full'; root.dataset.pad = PADS[set.pad] || 'auto';
     subs.forEach(f => f(set));
   }
   function put(k, v) { set = clean(Object.assign({}, set, { [k]: v })); try { localStorage.setItem('gr-a11y', JSON.stringify(set)); } catch (e) {} apply(); }
@@ -73,7 +74,7 @@ const A11Y = (() => {
   const slide = (k, label) => '<label class="a-row"><b>' + label + '</b><input type="range" min="0" max="100" step="10" data-k="' + k + '"></label>';
   const PANEL = '<h2 id="a-h" tabindex="-1">Accessibility</h2><p class="small">Changes apply straight away and are kept on this device only. None of them affects your stars, stickers or scores.</p>' +
     '<fieldset><legend>Looks</legend><div id="a-theme"></div>' + pick('size', 'Text size', [[100, 'Normal'], [125, 'Large'], [150, 'Larger'], [200, 'Largest']]) + check('space', 'More space between letters and lines') + check('font', 'Easy-to-read letters', 'Uses Atkinson Hyperlegible, made so that similar letters are hard to mix up.') + check('motion', 'Reduce motion', 'Starts with your device\u2019s own setting.') + '</fieldset>' +
-    '<fieldset><legend>Race help</legend>' + pick('speed', 'Speed of races and timed games', [[100, 'Normal'], [85, 'A little slower'], [70, 'Slower'], [50, 'Half speed']]) + check('gentle', 'Nothing slows me down', 'Rocks, puddles and whirlpools have no effect, and the wind carries you over every gap.') + check('autoPower', 'Use my powers for me', 'Then you only need one button: jump.') + check('autoJump', 'Jump for me', 'With both of these on, the race plays with no buttons at all.') + check('noKeys', 'Turn off the letter keys in races', 'Space, Enter, Shift and the arrow keys still work. With two players, Player 1 sprints with Enter.') + '</fieldset>' +
+    '<fieldset><legend>Race help</legend>' + pick('speed', 'Speed of races and timed games', [[100, 'Normal'], [85, 'A little slower'], [70, 'Slower'], [50, 'Half speed']]) + pick('pad', 'Where the race buttons are', [[0, 'Automatic'], [1, 'On both sides'], [2, 'On the left'], [3, 'On the right'], [4, 'Above the race'], [5, 'Below the race']]) + check('gentle', 'Nothing slows me down', 'Rocks, puddles and whirlpools have no effect, and the wind carries you over every gap.') + check('autoPower', 'Use my powers for me', 'Then you only need one button: jump.') + check('autoJump', 'Jump for me', 'With both of these on, the race plays with no buttons at all.') + check('noKeys', 'Turn off the letter keys in races', 'Space, Enter, Shift and the arrow keys still work. With two players, Player 1 sprints with Enter.') + '</fieldset>' +
     '<fieldset><legend>Sound and speech</legend>' + slide('music', 'Music') + slide('fx', 'Sound effects') + '<label class="a-check"><input type="checkbox" id="a-nar"><span><b>Narrator reads the story aloud</b></span></label>' + pick('nspeed', 'Narrator speed', [[100, 'Normal'], [80, 'Slower'], [60, 'Slowest']]) + check('captions', 'Captions for sounds') + check('cue', 'High note when it is time to jump', 'Plays just before each rock, puddle, whirlpool and gap.') + check('places', 'Tell me my place during the race', 'For screen readers: says when your place changes.') + '</fieldset>' +
     '<p class="row a-end"><button class="btn" type="button" data-close>Done</button> <button class="btn ghost" type="button" id="a-reset">Reset these settings</button></p><p class="sr" role="status" id="a-said"></p>';
   const LANGP = '<h2 id="l-h" tabindex="-1">Language</h2><fieldset><legend>Read the site in</legend>' + READY.map(([id, n], i) => '<label class="a-check"><input type="radio" name="lang" value="' + id + '"' + (id === L10N.text ? ' checked' : '') + '><span lang="' + id + '"><b>' + n + '</b>' + (L10N.DRAFT.includes(id) ? '<span class="small">' + (id === 'zh-Hans' ? '试' : '試') + '用版</span>' : '') + '</span></label>').join('') + '</fieldset>' +
