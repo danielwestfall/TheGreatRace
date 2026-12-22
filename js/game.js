@@ -403,7 +403,7 @@ const GAME = (() => {
     if (S.trial == null && !p.fin) for (const r of S.rivals) banter(r, p);
     if (TELL.T.chase && !S.team && !p.fin && S.rivals[0]) { const rr = S.rivals[0]; if (rr.x - p.x < 110 && S.t > (rr.dodgeAt || 0)) { rr.dodgeAt = S.t + 6; rr.boostT = 1.3; say(rr, 'Can\u2019t catch me!', 1.3); } } // the Rat scampers off when the Cat gets close
     if (TELL.T.chase && !S.team && !p.fin) { const rr = S.rivals[0]; if (rr && !rr.fin && p.x >= rr.x - 22) { S.caught = true; p.fin = S.raceT; rr.fin = S.raceT + .1; say(rr, 'Eek! You caught me!', 3); toast('You caught the Rat!', 2.4); AUDIO.fx('finish'); } }
-    if (p.x >= L.fin && !p.fin) { p.fin = S.raceT; AUDIO.fx('finish'); for (let i = 0; i < 40; i++) S.parts.push({ x: p.x + R(-80, 80), y: GY - 150, vx: R(-120, 120), vy: R(-200, 50), life: R(1, 2), col: ['#e0262e', '#ffcc3a', '#ff7a3a'][i % 3], r: R(2, 4) }); }
+    if (p.x >= L.fin && !p.fin) { p.fin = S.raceT; AUDIO.fx('finish'); if (!S.two) ui.say && ui.say('You crossed the finish line!'); for (let i = 0; i < 40; i++) S.parts.push({ x: p.x + R(-80, 80), y: GY - 150, vx: R(-120, 120), vy: R(-200, 50), life: R(1, 2), col: ['#e0262e', '#ffcc3a', '#ff7a3a'][i % 3], r: R(2, 4) }); }
   }
   function checkItems(p) {
     const mine = S.two && p === S.two.p ? S.two : S, tall = p.ride || p.flyT > 0 ? 95 : 34; // riding or flying, you cannot choose your height, so you pick up everything you pass
@@ -860,7 +860,7 @@ const GAME = (() => {
     AUDIO.play('terraces');
   }
   function stop() { cancelAnimationFrame(raf); S = null; AUDIO.play('menu'); }
-  function pause(v) { if (S) S.paused = v; }
+  function pause(v) { if (!S) return; const was = S.paused; S.paused = v; if (!S.done && (S.phase === 'race' || S.phase === 'count') && (v || was)) ui.say && ui.say(v ? 'Paused. Tap the race or press any key to go on.' : 'Go!'); }
   const two = fn => (...a) => { if (S && S.two) asTwo(() => fn(...a)); };
   return { start, stop, jump, power, sprint, jump2: two(jump), power2: two(power), sprint2: two(sprint), resume, pause, ord, fmt, opts: OPTS, get state() { return S; }, _update: dt => update(dt) };
 })();
