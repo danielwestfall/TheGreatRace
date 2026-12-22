@@ -551,7 +551,7 @@ const MINI = (() => {
   // =====================================================================
   // Kawaii Stuffed-Animal Southern Lion Dance Lion (醒狮) — shared by #g-lion & #games card portrait
   const LION_INK = '#2a1712', LION_SEAM = 'rgba(58,28,18,0.38)';
-  let lionBodyCv = null, lionSilCv = null;
+  let lionBodyCv = null, lionSilCv = null, lionCv = null, lionAt = 0; // lionCv: the finished lion, redrawn at most 30 times a second
   function pEll(c, x, y, rx, ry, fill, rot = 0) {
     c.beginPath(); c.ellipse(x, y, Math.max(0.1, Math.abs(rx)), Math.max(0.1, Math.abs(ry)), rot, 0, Math.PI * 2);
     c.fillStyle = fill; c.fill();
@@ -919,9 +919,11 @@ const MINI = (() => {
     if (!lionBodyCv) {
       lionBodyCv = document.createElement('canvas'); lionBodyCv.width = 420; lionBodyCv.height = 300;
       lionSilCv = document.createElement('canvas'); lionSilCv.width = 420; lionSilCv.height = 300;
+      lionCv = document.createElement('canvas'); lionCv.width = 420; lionCv.height = 300;
     }
     const W2 = 420, H2 = 300, OX = headOnly ? 198 : 236, OY = headOnly ? 174 : 158;
-    const bc = lionBodyCv.getContext('2d'), lc = lionSilCv.getContext('2d');
+    if (headOnly || performance.now() - lionAt > 30) { lionAt = headOnly ? 0 : performance.now();
+    const bc = lionBodyCv.getContext('2d'), lc = lionSilCv.getContext('2d'), oc = lionCv.getContext('2d');
     bc.setTransform(1, 0, 0, 1, 0, 0); bc.clearRect(0, 0, W2, H2);
     bc.setTransform(1, 0, 0, 1, OX, OY);
     paintLionParts(bc, st, headOnly);
@@ -932,6 +934,9 @@ const MINI = (() => {
     lc.globalCompositeOperation = 'source-in';
     lc.fillStyle = LION_INK; lc.fillRect(0, 0, W2, H2);
     lc.globalCompositeOperation = 'source-over';
+    oc.clearRect(0, 0, W2, H2); const R = 5.6; // the outline: the silhouette drawn once in each direction, then the lion on top
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; oc.drawImage(lionSilCv, Math.cos(a) * R, Math.sin(a) * R); }
+    oc.drawImage(lionBodyCv, 0, 0); }
 
     c.save();
     c.translate(x, y);
@@ -941,21 +946,13 @@ const MINI = (() => {
       c.fillStyle = 'rgba(20,4,8,0.28)';
       c.beginPath(); c.ellipse(-44, 92, 76, 10, 0, 0, Math.PI * 2); c.fill();
     }
-    const R = 5.6;
-    for (const rad of [R, R * .55]) {
-      const steps = rad === R ? 20 : 10;
-      for (let i = 0; i < steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        c.drawImage(lionSilCv, -OX + Math.cos(a) * rad, -OY + Math.sin(a) * rad);
-      }
-    }
-    c.drawImage(lionBodyCv, -OX, -OY);
+    c.drawImage(lionCv, -OX, -OY);
     c.restore();
   }
   function drawPlushLionPortrait(cv) {
     const c = cv.getContext('2d'), W = cv.width, H = cv.height;
     c.clearRect(0, 0, W, H);
-    renderPlushLion(c, W * .46, H * .60, W / 116, { mouth: .15, blink: false, tilt: 0 }, true);
+    renderPlushLion(c, W * .466, H * .61, W / 146, { mouth: .15, blink: false, tilt: 0 }, true);
   }
 
   // =====================================================================
