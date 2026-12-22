@@ -41,18 +41,18 @@ const QUIZ = (() => {
   function game(root) {
     let T = by(TELL.T.custom ? 'cn' : TELL.T.id), mode = 'quiz', qs = [], i = 0, right = 0, state = 'ask', chosen = -1;
     root.innerHTML = '<div class="row"><label>Telling <select id="qz-t">' + READY.map(t => '<option value="' + t.id + '"' + (t === T ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') + '</select></label>' +
-      '<div class="seg" id="qz-mode" role="group" aria-label="Kind of cards"><button data-m="quiz" aria-pressed="true">Quiz</button><button data-m="flip" aria-pressed="false">Flip cards</button></div></div><div class="qz"></div>';
-    const box = root.querySelector('.qz'), data = M.store;
+      '<div class="seg" id="qz-mode" role="group" aria-label="Kind of cards"><button data-m="quiz" aria-pressed="true">Quiz</button><button data-m="flip" aria-pressed="false">Flip cards</button></div></div><div class="qz"><div class="qz-card"><div class="qz-top"></div><div class="qz-why" id="qz-why" role="status"></div><p class="row qz-acts"></p></div></div>';
+    const box = root.querySelector('.qz'), card = box.firstChild, top = box.querySelector('.qz-top'), why = box.querySelector('.qz-why'), acts = box.querySelector('.qz-acts'), data = M.store;
     const deal = () => { qs = questions(T); i = 0; right = 0; state = 'ask'; chosen = -1; draw(); };
     function draw(focus) {
-      const q = qs[i];
-      if (!q) { box.innerHTML = '<div class="qz-card end"><h3>' + (mode === 'flip' ? 'That is the whole set!' : 'You got ' + right + ' of ' + qs.length + '!') + '</h3><p>' + (mode === 'flip' ? 'Try the quiz when you are ready.' : right === qs.length ? 'Every one right. You know this telling well!' : 'Each round asks different questions. Watch the story again, or try another round.') + '</p><p class="row"><button class="btn" id="qz-again">Another round</button> <a class="btn ghost" href="#watch">Watch the story</a></p></div>';
+      const q = qs[i]; card.classList.toggle('end', !q); // the card and its answer box stay, only their words change: a screen reader speaks changes in a box it already knows
+      if (!q) { top.innerHTML = '<h3 id="qz-h">' + (mode === 'flip' ? 'That is the whole set!' : 'You got ' + right + ' of ' + qs.length + '!') + '</h3>'; why.innerHTML = '<p>' + (mode === 'flip' ? 'Try the quiz when you are ready.' : right === qs.length ? 'Every one right. You know this telling well!' : 'Each round asks different questions. Watch the story again, or try another round.') + '</p>'; acts.innerHTML = '<button class="btn" id="qz-again" aria-describedby="qz-h qz-why">Another round</button> <a class="btn ghost" href="#watch">Watch the story</a>';
         root.querySelector('#qz-again').onclick = () => { deal(); box.querySelector('button').focus(); }; if (focus) root.querySelector('#qz-again').focus(); return; }
       const done = state === 'told';
-      box.innerHTML = '<div class="qz-card"><p class="kicker">Card ' + (i + 1) + ' of ' + qs.length + '</p><h3 class="qz-q">' + esc(q.q) + '</h3>' +
-        (mode === 'quiz' ? '<div class="qz-opts" role="group" aria-label="Answers">' + q.opts.map((o, k) => '<button class="btn ghost' + (done && o === q.a ? ' yes' : done && k === chosen ? ' no' : '') + '" data-o="' + k + '"' + (done ? ' disabled' : '') + '>' + (done && o === q.a ? '<span aria-hidden="true">\u2714</span> ' : done && k === chosen ? '<span aria-hidden="true">\u2718</span> ' : '') + '<span>' + esc(o) + '</span></button>').join('') + '</div>' : '') +
-        '<div class="qz-why" role="status">' + (done ? (mode === 'quiz' ? '<p><b>' + (q.opts[chosen] === q.a ? 'Right!' : 'Not quite.') + '</b></p>' : '') + '<p>Answer: <b>' + esc(q.a) + '</b></p><p>' + esc(q.why) + '</p>' : '') + '</div>' +
-        '<p class="row">' + (done ? '<button class="btn" id="qz-next">' + (i === qs.length - 1 ? 'Finish' : 'Next card') + '</button> <a class="btn ghost" href="' + q.href + '">Find out more</a>' : mode === 'flip' ? '<button class="btn" id="qz-show">Show the answer</button>' : '') + '</p></div>';
+      top.innerHTML = '<p class="kicker">Card ' + (i + 1) + ' of ' + qs.length + '</p><h3 class="qz-q" id="qz-h">' + esc(q.q) + '</h3>' +
+        (mode === 'quiz' ? '<div class="qz-opts" role="group" aria-labelledby="qz-h">' + q.opts.map((o, k) => '<button class="btn ghost' + (done && o === q.a ? ' yes' : done && k === chosen ? ' no' : '') + '" data-o="' + k + '"' + (done ? ' disabled' : '') + '>' + (done && o === q.a ? '<span aria-hidden="true">\u2714</span> ' : done && k === chosen ? '<span aria-hidden="true">\u2718</span> ' : '') + '<span>' + esc(o) + '</span></button>').join('') + '</div>' : '');
+      why.innerHTML = (done ? (mode === 'quiz' ? '<p><b>' + (q.opts[chosen] === q.a ? 'Right!' : 'Not quite.') + '</b></p>' : '') + '<p>Answer: <b>' + esc(q.a) + '</b></p><p>' + esc(q.why) + '</p>' : '');
+      acts.innerHTML = (done ? '<button class="btn" id="qz-next" aria-describedby="qz-why">' + (i === qs.length - 1 ? 'Finish' : 'Next card') + '</button> <a class="btn ghost" href="' + q.href + '">Find out more</a>' : mode === 'flip' ? '<button class="btn" id="qz-show" aria-describedby="qz-h">Show the answer</button>' : '');
       box.querySelectorAll('[data-o]').forEach(b => b.onclick = () => tell(+b.dataset.o));
       const s = root.querySelector('#qz-show'); if (s) { s.onclick = () => tell(-1); if (focus) s.focus(); }
       const n = root.querySelector('#qz-next'); if (n) { n.onclick = next; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest' }); } else if (focus && !s) box.querySelector('[data-o]').focus();
@@ -81,7 +81,7 @@ const QUIZ = (() => {
     const s = document.querySelector('#cl-t'), out = document.querySelector('#cl-sheet'); if (!s) return;
     if (!s.options.length) { s.innerHTML = READY.map(t => '<option value="' + t.id + '">' + esc(t.name) + '</option>').join(''); s.value = by(TELL.T.id).id; s.onchange = make; document.querySelector('#cl-new').onclick = make; document.querySelector('#cl-print').onclick = () => print(); }
     if (!out.innerHTML) make();
-    function make() { out.innerHTML = sheet(by(s.value)); }
+    function make() { out.dataset.tl = by(s.value).id; out.innerHTML = sheet(by(s.value)); }
   }
   return { questions, classroom, STORY, READY };
 })();

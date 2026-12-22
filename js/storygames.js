@@ -12,15 +12,16 @@
       '<canvas class="ar-cv" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(cfg.aria) + '"></canvas><div class="ar-pads" style="grid-template-columns:repeat(' + Math.min(cfg.actions.length, 5) + ',1fr)">' + pads + '</div><p class="ar-msg" aria-live="polite"></p>';
     const cv = root.querySelector('canvas'), c = cv.getContext('2d'), msgEl = root.querySelector('.ar-msg');
     const KEY = {}; cfg.actions.forEach(a => a.keys.forEach(k => KEY[k] = a.id));
-    const S = {}; let raf = 0, last = 0;
+    const S = {}; let raf = 0, last = 0, live = 0;
     const say = t => { msgEl.textContent = t; };
     const api = { say, end(t) { S.run = false; S.over = true; say(t); hit('chime'); } };
     function reset(opts) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, { in: {}, tap: {}, t: 0, run: true, over: false, fx: [] }, opts || {}); cfg.init(S); }
     function loop(now) {
-      const dt = Math.min(.05, (now - (last || now)) / 1000) * A11Y.speed(); last = now;
+      const real = Math.min(.05, (now - (last || now)) / 1000), dt = real * A11Y.speed(); last = now;
+      if (!A11Y.open && (S.run || !RM())) live += real; // with less motion, the picture waits for Start
       if (S.run) { S.t += dt; cfg.step(S, dt, api); }
       S.tap = {}; S.fx = (S.fx || []).filter(f => (f.life -= dt) > 0);
-      cfg.draw(c, S, now / 1000); raf = requestAnimationFrame(loop);
+      cfg.draw(c, S, live); raf = requestAnimationFrame(loop);
     }
     const down = (a, rep) => { if (!S.run) return; S.in[a] = true; if (!rep) S.tap[a] = true; };
     const key = e => { const a = KEY[e.code]; if (!a || !S.run || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('ar-pad')) return; e.preventDefault(); down(a, e.repeat); };

@@ -75,12 +75,12 @@
     let card = data.card && data.card.items ? JSON.parse(JSON.stringify(data.card)) : null;
     if (card) { if (!BGS.some(b => b[0] === card.bg)) card.bg = 'red'; if (!GREET[card.greet]) card.greet = 1; card.items = card.items.filter(i => i.t === 'a' || SYMS.some(s => s[0] === i.k)); }
     if (!card) card = { bg: 'red', greet: 1, to: '', from: '', line: '', items: [{ t: 'a', k: TELL.T.sprites ? TELL.T.sprites[0] : 'rat', x: 860, y: 610, s: 2.6, f: 0 }, { t: 's', k: 'lantern', x: 160, y: 190, s: 1.2, f: 0 }, { t: 's', k: 'lantern', x: 1040, y: 190, s: 1.2, f: 0 }] };
-    let sel = -1, drag = null;
+    let sel = -1, drag = null, shown = '', last = 0;
     const animals = (TELL.T.sprites || ANIMALS.map(a => a.id)).filter((v, i, a) => a.indexOf(v) === i);
     const nameOf = id => { const i = (TELL.T.sprites || []).indexOf(id); return i >= 0 && TELL.T.lineup ? TELL.T.lineup[i] : id; };
     root.innerHTML = '<div class="pc-wrap"><div class="pc-tools">' +
       '<label>Background <select id="pc-bg">' + BGS.map(([k, n]) => '<option value="' + k + '">' + n + '</option>').join('') + '</select></label>' +
-      '<label>Greeting <select id="pc-gr">' + GREET.map((g, i) => '<option value="' + i + '">' + esc(g[2] + ': ' + g[0]) + '</option>').join('') + '</select></label>' +
+      '<label>Greeting <select id="pc-gr">' + GREET.map((g, i) => '<option value="' + i + '"' + (A11Y.mostly(g[0]) ? ' lang="' + A11Y.mostly(g[0]) + '"' : '') + '>' + esc(g[2] + ': ' + g[0]) + '</option>').join('') + '</select></label>' +
       '<label>To <input id="pc-to" maxlength="30" placeholder="Grandma"></label><label>Your message <input id="pc-line" maxlength="70" placeholder="Wishing you a lucky year!"></label><label>From <input id="pc-from" maxlength="30" placeholder="Your name"></label>' +
       '<h3>Add an animal</h3><div class="pc-add" id="pc-an">' + animals.map(id => '<button data-add="a:' + id + '" title="' + esc(nameOf(id)) + '"><img alt="' + esc(nameOf(id)) + '" src="' + M.pic(id) + '"></button>').join('') + '</div>' +
       '<h3>Add a New Year sticker</h3><div class="pc-add" id="pc-sy">' + SYMS.map(([k, n]) => '<button data-add="s:' + k + '" title="' + esc(n) + '"><canvas width="64" height="64" data-sym="' + k + '" aria-hidden="true"></canvas><span class="sr">' + esc(n) + '</span></button>').join('') + '</div>' +
@@ -109,12 +109,14 @@
     function box(it) { const h = it.t === 'a' ? 40 * it.s : 60 * it.s; return [it.x - h, it.y - (it.t === 'a' ? h * 1.6 : h), it.x + h, it.y + (it.t === 'a' ? h * .2 : h)]; }
     function selUI() {
       const it = card.items[sel], el = $('.pc-sel');
-      el.innerHTML = it ? '<b>Selected: ' + esc(it.t === 'a' ? nameOf(it.k) : SYMS.find(s => s[0] === it.k)[1]) + '</b> <button class="btn ghost small-btn" data-do="big">Bigger</button><button class="btn ghost small-btn" data-do="small">Smaller</button><button class="btn ghost small-btn" data-do="flip">Flip</button><button class="btn ghost small-btn" data-do="front">To the front</button><button class="btn ghost small-btn" data-do="del">Remove</button><button class="btn ghost small-btn" data-do="none">Done</button>' : '<span class="small">Tap a sticker on the card to select it' + (card.items.length ? ', or pick one here: ' : '.') + '</span>' + card.items.map((it, i) => '<button class="btn ghost small-btn" data-pick="' + i + '">' + esc(it.t === 'a' ? nameOf(it.k) : SYMS.find(s => s[0] === it.k)[1]) + '</button>').join('');
+      const html = it ? '<b>Selected: ' + esc(it.t === 'a' ? nameOf(it.k) : SYMS.find(s => s[0] === it.k)[1]) + '</b> <button class="btn ghost small-btn" data-do="big">Bigger</button><button class="btn ghost small-btn" data-do="small">Smaller</button><button class="btn ghost small-btn" data-do="flip">Flip</button><button class="btn ghost small-btn" data-do="front">To the front</button><button class="btn ghost small-btn" data-do="del">Remove</button><button class="btn ghost small-btn" data-do="none">Done</button>' : '<span class="small">Tap a sticker on the card to select it' + (card.items.length ? ', or pick one here: ' : '.') + '</span>' + card.items.map((it, i) => '<button class="btn ghost small-btn" data-pick="' + i + '">' + esc(it.t === 'a' ? nameOf(it.k) : SYMS.find(s => s[0] === it.k)[1]) + '</button>').join('');
+      if (html === shown) return; shown = html; // nothing new to say: the buttons and the focus stay as they are
+      A11Y.hold(el, () => { el.innerHTML = html; }, '.pc-sel [data-pick="' + Math.min(last, card.items.length - 1) + '"]', '#pc-an button');
       el.querySelectorAll('[data-do]').forEach(b => b.onclick = () => act(b.dataset.do));
       el.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { sel = +b.dataset.pick; draw(); cv.focus(); });
     }
     function act(d) {
-      const it = card.items[sel]; if (!it && d !== 'none') return;
+      const it = card.items[sel]; if (!it && d !== 'none') return; last = Math.max(0, sel);
       if (d === 'big') it.s = Math.min(it.t === 'a' ? 6 : 3.5, it.s * 1.15); if (d === 'small') it.s = Math.max(it.t === 'a' ? .8 : .35, it.s / 1.15);
       if (d === 'flip') it.f = it.f ? 0 : 1; if (d === 'front') { card.items.splice(sel, 1); card.items.push(it); sel = card.items.length - 1; }
       if (d === 'del') { card.items.splice(sel, 1); sel = -1; } if (d === 'none') sel = -1;
@@ -153,24 +155,24 @@
     const $ = s => root.querySelector(s);
     $('#sp-t').onchange = e => { ri = +e.target.value; reset(); };
     $('#sp-next').onclick = () => { ri = (ri + 1) % others.length; $('#sp-t').value = ri; reset(); };
-    function reset() { found = new Set(); wrong = 0; tries = 0; draw(); }
+    function reset() { found = new Set(); wrong = 0; tries = 0; if (!$('.sp-top')) $('.sp-body').innerHTML = '<div class="sp-top"></div><p class="sp-msg" role="status"></p><div class="sp-end"></div>'; draw(); }
     function row(T, clickable) {
-      return '<div class="sp-row" role="' + (clickable ? 'group' : 'list') + '" aria-label="' + esc(T.name) + '">' + T.lineup.map((n, i) => { const id = T.sprites[i], f = T !== base && found.has(i);
+      return '<div class="sp-row" data-tl="' + T.id + '" role="' + (clickable ? 'group' : 'list') + '" aria-label="' + esc(T.name) + '">' + T.lineup.map((n, i) => { const id = T.sprites[i], f = T !== base && found.has(i);
         return (clickable ? '<button class="sp-c' + (f ? ' found' : '') + '" data-i="' + i + '" aria-label="' + (i + 1) + ': ' + esc(clean(n)) + (f ? ', a difference you found' : '') + '">' : '<div role="listitem" class="sp-c' + (f ? ' found' : '') + '">') + '<span class="sp-n">' + (i + 1) + '</span><img alt="" src="' + M.pic(id) + '"><b>' + esc(clean(n)) + '</b>' + (clickable ? '</button>' : '</div>'); }).join('') + '</div>';
     }
     function draw(msg) {
       const T = others[ri], d = diffs(T), done = d.every(i => found.has(i));
-      $('.sp-body').innerHTML = '<p><b>' + esc(base.name) + '</b></p>' + row(base, false) + '<p><b>' + esc(T.name) + '</b> <span class="small">(' + esc(T.where.split('.')[0]) + ')</span></p>' + row(T, !done) +
-        '<p class="sp-msg" aria-live="polite">' + (done ? '<b>All ' + d.length + ' found!</b>' : 'Tap each animal in the <b>' + esc(T.name) + '</b> that is different. Found ' + found.size + ' of ' + d.length + '.') + (msg ? ' ' + msg : '') + '</p>' +
-        (done ? '<ul class="sp-notes">' + d.map(i => { const a = base.lineup[i], b = clean(T.lineup[i]); return '<li><b>' + (i + 1) + '.</b> ' + esc(b) + ' instead of ' + esc(a) + '. ' + (cousins(a, b) ? 'A close cousin: many languages use one word for both, so the tellings name it differently.' : 'A different animal.') + '</li>'; }).join('') + '</ul><p class="row"><button class="btn" id="sp-go">Next telling</button> <a class="btn ghost" href="#tellings">Read about the tellings</a></p>' : '');
+      $('.sp-top').innerHTML = '<p><b>' + esc(base.name) + '</b></p>' + row(base, false) + '<p><b>' + esc(T.name) + '</b> <span class="small">(' + esc(T.where.split('.')[0]) + ')</span></p>' + row(T, !done);
+      $('.sp-msg').innerHTML = (done ? '<b>All ' + d.length + ' found!</b>' : 'Tap each animal in the <b>' + esc(T.name) + '</b> that is different. Found ' + found.size + ' of ' + d.length + '.') + (msg ? ' ' + msg : '');
+      $('.sp-end').innerHTML = (done ? '<ul class="sp-notes">' + d.map(i => { const a = base.lineup[i], b = clean(T.lineup[i]); return '<li><b>' + (i + 1) + '.</b> ' + esc(b) + ' instead of ' + esc(a) + '. ' + (cousins(a, b) ? 'A close cousin: many languages use one word for both, so the tellings name it differently.' : 'A different animal.') + '</li>'; }).join('') + '</ul><p class="row"><button class="btn" id="sp-go">Next telling</button> <a class="btn ghost" href="#tellings">Read about the tellings</a></p>' : '');
       root.querySelectorAll('.sp-c[data-i]').forEach(b => b.onclick = () => {
         const i = +b.dataset.i; if (found.has(i)) return; tries++;
         if (d.includes(i)) { found.add(i); hit('chime'); if (d.every(k => found.has(k))) { data.spot = data.spot || {}; data.spot[T.id] = 1; data.spot.best = Object.keys(data.spot).filter(k => k !== 'best').length; M.keep(); } draw(); const n = root.querySelector('.sp-c[data-i]:not(.found)') || root.querySelector('#sp-go'); n && n.focus(); }
         else { wrong++; hit('low'); b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 500); draw('The ' + clean(T.lineup[i]) + ' is the same in both. Keep looking!'); root.querySelector('.sp-c[data-i="' + i + '"]').focus(); }
       });
-      const go = $('#sp-go'); if (go) go.onclick = () => $('#sp-next').click();
+      const go = $('#sp-go'); if (go) go.onclick = () => { $('#sp-next').click(); A11Y.land('.sp-c[data-i]'); };
     }
-    draw();
+    reset();
     return { root, get found() { return found.size; }, get done() { const d = diffs(others[ri]); return d.every(i => found.has(i)); }, stop() {} };
   }
 

@@ -1,7 +1,7 @@
 // The Language and Accessibility buttons in the top bar, and every setting behind them.
 // Settings stay in this browser (localStorage, key gr-a11y). The first line of index.html applies them before the page draws.
 const A11Y = (() => {
-  const DEF = { size: 100, space: false, font: false, motion: null, speed: 100, gentle: false, autoPower: false, autoJump: false, cue: false, places: false, captions: false, music: 100, fx: 100, nspeed: 100 };
+  const DEF = { size: 100, space: false, font: false, motion: null, speed: 100, gentle: false, autoPower: false, autoJump: false, cue: false, places: false, noKeys: false, captions: false, music: 100, fx: 100, nspeed: 100 };
   const root = document.documentElement, subs = [], device = matchMedia('(prefers-reduced-motion: reduce)');
   const NUM = { size: [100, 200], speed: [50, 100], music: [0, 100], fx: [0, 100], nspeed: [60, 100] };
   const clean = v => { const o = Object.assign({}, DEF); if (v && typeof v === 'object') for (const k of Object.keys(DEF)) { if (NUM[k]) { if (Number.isFinite(v[k])) o[k] = Math.min(NUM[k][1], Math.max(NUM[k][0], v[k])); } else if (typeof v[k] === 'boolean') o[k] = v[k]; } return o; };
@@ -34,7 +34,34 @@ const A11Y = (() => {
     if (/[\u0400-\u052F]/.test(t)) return /[қңғәіұһ]/i.test(t) || telling === 'kz' ? 'kk' : 'mn';
     if (/[\u3400-\u9FFF]/.test(t)) return telling === 'jp' ? 'ja' : 'zh'; if (telling === 'vn' && /^[\p{Script=Latin}\s,.!'’-]+$/u.test(t)) return 'vi'; return '';
   }
-  const stamp = el => { if (!el.lang) { const l = langOf(el.textContent, root.dataset.telling || ''); if (l) el.lang = l; } };
+  // data-tl on a block says which telling its words come from; without it, the telling in use counts. (正月 is Japanese in one block and Chinese in another.)
+  const tellAt = el => { const b = el.closest('[data-tl]'); return b ? b.dataset.tl : root.dataset.telling || ''; };
+  const stamp = el => { if (!el.lang) { const l = langOf(el.textContent, tellAt(el)); if (l) el.lang = l; } };
+  // Names in another script inside a sentence, such as Seollal (설날), are wrapped in <bdi class="nl" lang="ko">. js/i18n.js reads straight through these.
+  const RUN = '\u0400-\u052F\u0900-\u097F\u0B80-\u0BFF\u0E00-\u0E7F\u0F00-\u0FFF\u3041-\u30FF\uAC00-\uD7AF', HANZI = '\u3005\u3400-\u9FFF';
+  const runs = s => new RegExp('[' + s + '](?:[' + s + '\\s\u3001\u3002\uFF0C\uFF01\uFF1F\u300C\u300D\u30FB]*[' + s + '])?', 'g'), ALLRUN = runs(RUN + HANZI), NOHAN = runs(RUN), some = new RegExp('[' + RUN + HANZI + ']');
+  function wrapNames(box) {
+    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), list = []; while (w.nextNode()) if (some.test(w.currentNode.data)) list.push(w.currentNode);
+    for (const n of list) { const p = n.parentElement; if (!p || p.closest('svg,option,textarea,script,style,title,.nl')) continue;
+      const around = (p.closest('[lang]') || root).lang.split('-')[0], zh = /^(zh|yue|nan)$/.test(around), out = []; let at = 0; // on a Chinese page, Chinese characters are not a foreign name
+      for (const m of n.data.matchAll(zh ? NOHAN : ALLRUN)) { const l = langOf(m[0], tellAt(p)); if (!l || l === around) continue; const b = document.createElement('bdi'); b.className = 'nl'; b.lang = l; b.textContent = m[0]; out.push(n.data.slice(at, m.index), b); at = m.index + m[0].length; }
+      if (out.length) n.replaceWith(...out, n.data.slice(at)); }
+  }
+  // The language of a text that is mostly in another script, or ''. For whole texts that cannot be split, such as a choice in a menu.
+  const mostly = (t, el) => (t.match(/[A-Za-z]/g) || []).length < (t.match(new RegExp('[' + RUN + HANZI + ']', 'g')) || []).length ? langOf(t, el ? tellAt(el) : '') : '';
+
+  // ---- the keyboard's place. A control that is drawn again is a new element, so the focus would fall back to the top of the page.
+  const here = e => !!e && e !== document.body && e.isConnected && !e.disabled && e.offsetParent !== null;
+  // How to find the same control again: by its id, its data- names or where it links to.
+  const address = e => !e || e === document.body ? '' : e.id ? '#' + CSS.escape(e.id) : (a => a.length ? e.tagName.toLowerCase() + a.map(x => '[' + x.name + '="' + CSS.escape(x.value) + '"]').join('') : '')([...e.attributes].filter(x => (x.name.startsWith('data-') && x.name !== 'data-l10n') || x.name === 'href'));
+  // If the focus is nowhere, puts it on the first of these (elements or selectors) that is on the page.
+  function land(...to) {
+    if (here(document.activeElement)) return;
+    for (const t of to) { const e = typeof t === 'string' ? t && [...document.querySelectorAll(t)].find(here) : t; if (!here(e)) continue;
+      if (!e.matches('a[href],button,input,select,textarea,summary,[tabindex]')) e.tabIndex = -1; e.focus({ preventScroll: e.matches('canvas,h1,h2,h3') }); return; }
+  }
+  // Draws a part of the page again. If the focus was in it, it goes back to the same control, or to the first of `next`.
+  function hold(box, draw, ...next) { const a = document.activeElement, was = box && a !== document.body && box.contains(a), at = was ? address(a) : ''; draw(); if (was) land(at, ...next); }
 
   // Languages. A language is offered only when all of its words are in place; the rest are listed as on the way.
   // A language that is still being checked (DRAFT in js/i18n.js) opens only from its link, for example ?lang=zh-Hans.
@@ -46,7 +73,7 @@ const A11Y = (() => {
   const slide = (k, label) => '<label class="a-row"><b>' + label + '</b><input type="range" min="0" max="100" step="10" data-k="' + k + '"></label>';
   const PANEL = '<h2 id="a-h" tabindex="-1">Accessibility</h2><p class="small">Changes apply straight away and are kept on this device only. None of them affects your stars, stickers or scores.</p>' +
     '<fieldset><legend>Looks</legend><div id="a-theme"></div>' + pick('size', 'Text size', [[100, 'Normal'], [125, 'Large'], [150, 'Larger'], [200, 'Largest']]) + check('space', 'More space between letters and lines') + check('font', 'Easy-to-read letters', 'Uses Atkinson Hyperlegible, made so that similar letters are hard to mix up.') + check('motion', 'Reduce motion', 'Starts with your device\u2019s own setting.') + '</fieldset>' +
-    '<fieldset><legend>Race help</legend>' + pick('speed', 'Speed of races and timed games', [[100, 'Normal'], [85, 'A little slower'], [70, 'Slower'], [50, 'Half speed']]) + check('gentle', 'Nothing slows me down', 'Rocks, puddles and whirlpools have no effect, and the wind carries you over every gap.') + check('autoPower', 'Use my powers for me', 'Then you only need one button: jump.') + check('autoJump', 'Jump for me', 'With both of these on, the race plays with no buttons at all.') + '</fieldset>' +
+    '<fieldset><legend>Race help</legend>' + pick('speed', 'Speed of races and timed games', [[100, 'Normal'], [85, 'A little slower'], [70, 'Slower'], [50, 'Half speed']]) + check('gentle', 'Nothing slows me down', 'Rocks, puddles and whirlpools have no effect, and the wind carries you over every gap.') + check('autoPower', 'Use my powers for me', 'Then you only need one button: jump.') + check('autoJump', 'Jump for me', 'With both of these on, the race plays with no buttons at all.') + check('noKeys', 'Turn off the letter keys in races', 'Space, Enter, Shift and the arrow keys still work.') + '</fieldset>' +
     '<fieldset><legend>Sound and speech</legend>' + slide('music', 'Music') + slide('fx', 'Sound effects') + '<label class="a-check"><input type="checkbox" id="a-nar"><span><b>Narrator reads the story aloud</b></span></label>' + pick('nspeed', 'Narrator speed', [[100, 'Normal'], [80, 'Slower'], [60, 'Slowest']]) + check('captions', 'Captions for sounds') + check('cue', 'High note when it is time to jump', 'Plays just before each rock, puddle, whirlpool and gap.') + check('places', 'Tell me my place during the race', 'For screen readers: says when your place changes.') + '</fieldset>' +
     '<p class="row a-end"><button class="btn" type="button" data-close>Done</button> <button class="btn ghost" type="button" id="a-reset">Reset these settings</button></p><p class="sr" role="status" id="a-said"></p>';
   const LANGP = '<h2 id="l-h" tabindex="-1">Language</h2><fieldset><legend>Read the site in</legend>' + READY.map(([id, n], i) => '<label class="a-check"><input type="radio" name="lang" value="' + id + '"' + (id === L10N.text ? ' checked' : '') + '><span lang="' + id + '"><b>' + n + '</b>' + (L10N.DRAFT.includes(id) ? '<span class="small">' + (id === 'zh-Hans' ? '试' : '試') + '用版</span>' : '') + '</span></label>').join('') + '</fieldset>' +
@@ -93,9 +120,9 @@ const A11Y = (() => {
     $('#dlg-a11y').addEventListener('change', e => { if (e.target.dataset.k === 'fx') AUDIO.fx('coin'); if (e.target.id === 'a-nar') { NARRATE.set(e.target.checked); dispatchEvent(new Event('a11y:narrator')); } });
     $('#a-reset').addEventListener('click', () => { set = clean(); try { localStorage.removeItem('gr-a11y'); } catch (e) {} const t = $('#theme'); t.value = ''; t.dispatchEvent(new Event('change')); apply(); fill(); $('#a-said').textContent = 'Settings are back to normal.'; });
     const hd = $('header.top'), bar = $('.bar'), size = () => { const r = (root.dataset.bar === 'slim' ? bar : hd).getBoundingClientRect(); root.style.setProperty('--bar', Math.round(r.height) + 'px'); }; new ResizeObserver(size).observe(hd); new ResizeObserver(size).observe(bar); subs.push(size);
-    new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('.han,.nat')) stamp(n); n.querySelectorAll('.han,.nat').forEach(stamp); } }).observe(document.body, { childList: true, subtree: true }); document.querySelectorAll('.han,.nat').forEach(stamp);
+    new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('.han,.nat')) stamp(n); n.querySelectorAll('.han,.nat').forEach(stamp); wrapNames(n); } else if (n.nodeType === 3 && some.test(n.data) && n.parentElement) wrapNames(n.parentElement); }).observe(document.body, { childList: true, subtree: true }); document.querySelectorAll('.han,.nat').forEach(stamp); wrapNames(document.body);
     langPanel(); apply();
   }
   apply();
-  return { get: k => set[k], put, on: f => { subs.push(f); f(set); }, calm, speed, clock, heard, start, langOf, get open() { return !!open; } };
+  return { get: k => set[k], put, on: f => { subs.push(f); f(set); }, calm, speed, clock, heard, start, langOf, mostly, here, address, land, hold, get open() { return !!open; } };
 })();
