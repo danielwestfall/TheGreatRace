@@ -612,12 +612,12 @@
     $$('#ov [data-i]').forEach(b => b.onclick = () => { NARRATE.stop(); $('#ov').hidden = true; paused = false; GAME.pause(false); cb(ch.a[+b.dataset.i]); });
     $('#ov [data-i]').focus();
   }
-  // A card that has just opened ignores presses that were meant for the race: everything in the first half second, and after that
-  // any press less than 0.4 s after the one before it (a key being mashed). The focus still moves at once, and the first calm press works.
+  // A card that has just opened ignores presses that were meant for the race: everything in the first 0.6 s, and after that
+  // any press less than 0.6 s after the one before it (a key being mashed). The focus still moves at once, and the first calm press works.
   let cardAt = 0, lastPress = -1e9, pressOk = true, keyOk = '';
   const newCard = () => { cardAt = performance.now(); pressOk = true; keyOk = ''; };
-  const tooSoon = () => !!cardAt && (performance.now() - cardAt < 500 || performance.now() - lastPress < 400);
-  { const ov = $('#ov'), drop = e => { e.preventDefault(); e.stopImmediatePropagation(); }, early = () => !!cardAt && (!pressOk || performance.now() - cardAt < 500), press = e => ['Space', 'Enter', 'NumpadEnter'].includes(e.code) && e.target.closest && e.target.closest('button, a');
+  const tooSoon = () => !!cardAt && (performance.now() - cardAt < 600 || performance.now() - lastPress < 600);
+  { const ov = $('#ov'), drop = e => { e.preventDefault(); e.stopImmediatePropagation(); }, early = () => !!cardAt && (!pressOk || performance.now() - cardAt < 600), press = e => ['Space', 'Enter', 'NumpadEnter'].includes(e.code) && e.target.closest && e.target.closest('button, a');
     document.addEventListener('pointerdown', () => { pressOk = !tooSoon(); lastPress = performance.now(); }, true);
     ov.addEventListener('mousedown', e => { if (early()) e.preventDefault(); }, true); // keeps the focus where it is
     ov.addEventListener('click', e => { if (e.detail > 0 && early()) drop(e); else cardAt = 0; }, true); // detail 0: a keyboard, switch or screen reader
