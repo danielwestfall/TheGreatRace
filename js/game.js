@@ -233,7 +233,7 @@ const GAME = (() => {
     if (!p.fin) { const tr = S.trail || (S.trail = []); while (tr.length / 2 <= S.raceT * 10) tr.push(Math.round(p.x), Math.round(p.y)); } // record this run for the ghost
     // choices
     const ch = CHOICES[S.o.id];
-    if (ch && S.trial == null && !S.choiceDone[S.o.id] && L.regs[ch.r] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
+    if (ch && S.trial == null && !S.choiceDone[S.o.id] && L.regs[ch.r] && !(ch.r === 0 && ch.f === 0)) { const cx = L.regs[ch.r].x0 + L.regs[ch.r].len * ch.f + (ch.f === 0 ? 120 : 0); if (p.x >= cx && (!S.team || regAt(L, p.x) === ch.r)) { S.choiceDone[S.o.id] = 1; S.phase = 'choice'; ui.choice(ch, pick); return; } }
     if (!p.fin) { assist(p, L); updatePlayer(dt, A, L, p); }
     if (P2 && !P2.fin) asTwo(() => updatePlayer(dt, S.A, L, S.p));
     if (P2 && TELL.T.chase && !p.fin && !P2.fin && p.x >= P2.x - 22) { S.caught = true; p.fin = S.raceT; P2.fin = S.raceT + .1; say(P2, 'Eek! You caught me!', 3); toast('You caught the Rat!', 2.4); AUDIO.fx('finish'); }

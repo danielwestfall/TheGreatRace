@@ -606,7 +606,7 @@
   }
   function choice(ch, cb) {
     $('#ov').innerHTML = '<div class="book"><h2>' + esc(ch.q) + '</h2><p class="row">' + ch.a.map((a, i) => '<button class="btn' + (i ? ' ghost' : '') + '" data-i="' + i + '">' + esc(a.t) + '</button>').join(' ') + '</p></div>';
-    $('#ov').hidden = false; newCard(); GAME.pause(true); NARRATE.say([{ key: nk((pick || '') + '-choice'), text: ch.q }]);
+    $('#ov').hidden = false; newCard(); GAME.pause(true); NARRATE.say([{ key: nk((runner() || '') + '-choice'), text: ch.q }]);
     $$('#ov [data-i]').forEach(b => b.onclick = () => { NARRATE.stop(); $('#ov').hidden = true; paused = false; GAME.pause(false); cb(ch.a[+b.dataset.i]); });
     $('#ov [data-i]').focus();
   }
@@ -692,27 +692,30 @@
     $('#tr-x').onclick = () => { $('#ov').hidden = true; };
     $('#ov [data-t]').focus();
   }
+  // A treasure card found in a time trial or a relay goes into the sticker book too.
+  function keepCards(cards) { const n = cards.filter(c => !prog.cards.includes(c)); prog.cards.push(...n); return n.length ? '<p class="unlock">New sticker' + (n.length > 1 ? 's' : '') + ' for your <a href="#stickers">sticker book</a>: ' + n.map(id => esc(regById(id).name)).join(', ') + '</p>' : ''; }
   function trialEnd(r) {
     prog.trials = prog.trials || {}; const k = trialKey(r.trial, r.id), prev = prog.trials[k], t = Math.round(r.time * 100) / 100, nb = !prev || t < prev;
-    if (nb) prog.trials[k] = t; saveGhostK(k, r.time, r.trail); save();
+    const kept = keepCards(r.cards); if (nb) prog.trials[k] = t; saveGhostK(k, r.time, r.trail); save();
     const reg = REGIONS[r.trial];
     $('#ov').innerHTML = '<div class="book"><p class="kicker">Time trial · the ' + esc(byId(r.id).name) + '</p><h2>' + esc(reg.name) + ': ' + fmtT(t) + '</h2>' +
-      '<p class="unlock">' + (nb ? (prev ? 'A new best! ' + fmtT(prev - t) + ' faster than before. Your ghost now runs this race.' : 'Your first time on this stage. Race again to beat your ghost!') : (t === prev ? 'You matched your best time exactly!' : 'Your best is ' + fmtT(prev) + '. Your ghost is still ' + fmtT(t - prev) + ' ahead.')) + '</p>' +
+      '<p class="unlock">' + (nb ? (prev ? 'A new best! ' + fmtT(prev - t) + ' faster than before. Your ghost now runs this race.' : 'Your first time on this stage. Race again to beat your ghost!') : (t === prev ? 'You matched your best time exactly!' : 'Your best is ' + fmtT(prev) + '. Your ghost is still ' + fmtT(t - prev) + ' ahead.')) + '</p>' + kept +
       '<p class="row"><button class="btn" id="tr-again">Race it again</button> <button class="btn ghost" id="tr-other">Another stage</button> <button class="btn ghost" id="tr-done">Back to the animals</button></p></div>';
     $('#ov').hidden = false; newCard(); $('#tr-again').focus();
     $('#tr-again').onclick = () => startAlt(lastAlt); $('#tr-other').onclick = () => { GAME.stop(); openTrials(r.id); }; $('#tr-done').onclick = closeAlt;
   }
   function relayEnd(r) {
-    prog.relay = prog.relay || {}; const k = tellKey(), prev = prog.relay[k], nb = !prev || r.place < prev; if (nb) prog.relay[k] = r.place; save();
+    prog.relay = prog.relay || {}; const k = tellKey(), prev = prog.relay[k], nb = !prev || r.place < prev, kept = keepCards(r.cards); if (nb) prog.relay[k] = r.place; save();
     const n = r.all.filter(e => !e.asleep).length + (r.all.some(e => e.you) ? 0 : 1);
     $('#ov').innerHTML = '<div class="book"><p class="kicker">Relay race</p><h2>Your team came ' + GAME.ord(r.place) + ' of ' + n + '</h2>' +
-      '<p>' + r.team.map((id, i) => 'Runner ' + (i + 1) + ': the ' + esc(byId(id).name)).join(' · ') + '</p><p>Time: ' + fmtT(r.time) + '.' + (nb && prev ? ' A new best relay!' : prev && !nb ? ' Your best relay here: ' + GAME.ord(prev) + '.' : '') + '</p>' +
+      '<p>' + r.team.map((id, i) => 'Runner ' + (i + 1) + ': the ' + esc(byId(id).name)).join(' · ') + '</p><p>Time: ' + fmtT(r.time) + '.' + (nb && prev ? ' A new best relay!' : prev && !nb ? ' Your best relay here: ' + GAME.ord(prev) + '.' : '') + '</p>' + kept +
       '<p class="row"><button class="btn" id="rl-again">Race again</button> <button class="btn ghost" id="rl-team">Change the team</button> <button class="btn ghost" id="rl-done">Back to the animals</button></p></div>';
     $('#ov').hidden = false; newCard(); $('#rl-again').focus();
     $('#rl-again').onclick = () => startAlt(lastAlt); $('#rl-team').onclick = () => { GAME.stop(); openRelay(); }; $('#rl-done').onclick = closeAlt;
   }
+  const runner = () => { const S = GAME.state; return S && S.team ? S.o.id : pick; }; // in a relay, the animal running now
   let lastS = -1;
-  function spMeter(f, on, lead) { const v = Math.floor(f * 20) / 20 + (on ? 2 : 0) + (lead ? 4 : 0); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', lead ? 0 : Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on && !lead); b.classList.toggle('on', on); b.classList.toggle('lead', !!lead && !on); const n = ELEMENTS[elOf(pick)].power.n; $('#sp-name').textContent = on ? n + '!' : lead ? 'Leading' : n; }
+  function spMeter(f, on, lead) { const v = runner() + (Math.floor(f * 20) / 20 + (on ? 2 : 0) + (lead ? 4 : 0)); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', lead ? 0 : Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on && !lead); b.classList.toggle('on', on); b.classList.toggle('lead', !!lead && !on); const n = ELEMENTS[elOf(runner())].power.n; $('#sp-name').textContent = on ? n + '!' : lead ? 'Leading' : n; }
   // The storybook screen between stages. The race is frozen behind it.
   function stage(s) {
     const skip = '<p class="small"><button class="btn ghost sm-btn" id="cards-off" type="button">Skip stage cards from now on</button></p>';
@@ -727,7 +730,7 @@
     $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; wake(); GAME.resume(); $('#cv').focus({ preventScroll: true }); };
   }
   let lastP = -1;
-  function meter(f, riding) { const v = Math.floor(f * 20) / 20 + (riding ? 2 : 0); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(pick).abN; }
+  function meter(f, riding) { const v = runner() + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(runner()).abN; }
   function end(r) {
     if (r.trial != null) return trialEnd(r);
     if (r.team) return relayEnd(r);
