@@ -2870,5 +2870,13 @@
     "slower than": "，慢過",
     "Send your time back": "把你的成績發回去",
     "Challenge a friend with this time": "用這個成績向朋友下戰書",
+    "Watch how it works": "看看怎麼保存",
+    "Video: how saving works, 43 seconds": "視頻：怎樣保存，43 秒",
+    "A short video about saving, bookmarks and your privacy. It has music and words on the screen, in English, and no speech.": "一段關於保存、書籤和隱私的短片。有音樂和屏幕文字（英文），沒有人聲。",
+    "Read the video as text": "閱讀視頻的文字內容",
+    "How do you save a game with no account? Your browser does it for you. After every race, your progress stays in your own browser.": "沒有賬號，怎麼保存遊戲？瀏覽器會幫你保存。每場比賽後，進度都留在你自己的瀏覽器裡。",
+    "For a spare copy, bookmark the page. Your progress is packed into the page address, after the #. Open the bookmark any time, and your stars, stickers and charms load by themselves.": "想留一份備份，就把這一頁加入書籤。你的進度就在網址裡 # 的後面。隨時打開書籤，星星、貼紙和吉祥物都會自動載入。",
+    "If you have played more since then, nothing is lost. The game always keeps the best of both.": "之後又玩了也沒關係，什麼都不會丟。遊戲總會保留兩邊最好的成績。",
+    "There is no account, and we do not ask for your name, email or age. There are no cookies, no tracking and no ads. The code holds only your game progress, and it is never sent to any website.": "沒有賬號，我們也不問你的名字、電子郵件或年齡。沒有 Cookie，沒有跟蹤，沒有廣告。代碼裡只有遊戲進度，絕不會發送給任何網站。",
   });
 }
