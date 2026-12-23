@@ -18,7 +18,7 @@ const BTNS = cut('<div class="bar-btns">', '</div>');
 
 // up: the way from the page to the top folder ('/' for 404.html, which is shown at any address).
 function page({ up, addr, title, desc, image, body, ld, telling, noindex }) {
-  const home = up || './', nav = [['', 'Home'], ['tellings/', 'Tellings', 1], ['#play', 'Play'], ['#animals', 'Animals'], ['#watch', 'Story'], ['#finder', 'Birthday'], ['#newyear', 'New Year'], ['#games', 'Games'], ['#sources', 'Sources']];
+  const home = up || './', nav = [['', 'Home'], ['#play', 'Play'], ['#games', 'Games'], ['#watch', 'Story'], ['tellings/', 'Tellings', 1], ['#newyear', 'New Year'], ['#finder', 'Birthday'], ['#animals', 'Animals'], ['#sources', 'Sources']];
   return '<!DOCTYPE html>\n<html lang="en" data-home="' + home + '"' + (telling ? ' data-telling="' + telling + '"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + headScript +
     '\n<title>' + esc(title) + '</title>\n<meta name="description" content="' + esc(desc) + '">\n<meta name="theme-color" content="#c8102e">\n' + (noindex ? '<meta name="robots" content="noindex">\n' : '<link rel="canonical" href="' + addr + '">\n' +
     [['og:type', 'article'], ['og:site_name', 'The Great Race'], ['og:url', addr], ['og:title', title], ['og:description', desc], ['og:image', image], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', title], ['og:locale', 'en_US']].map(([k, v]) => '<meta property="' + k + '" content="' + esc(v) + '">').join('\n') +
@@ -28,7 +28,7 @@ function page({ up, addr, title, desc, image, body, ld, telling, noindex }) {
     '<footer class="band foot"><div class="wrap">\n<p>The Great Race is a free game and storybook about the twelve-year animal cycle, as it is told across Asia. <a href="' + home + '#sources">Our sources, open questions, and how to suggest a correction</a>.</p>\n' +
     '<p class="themepick" id="themepick"><label for="theme">Colours</label> <select id="theme"><option value="">Auto (match my device)</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option><option value="contrast-dark">High contrast dark</option></select></p>\n' +
     '<p><button class="btn ghost sm-btn" type="button" data-panel="dlg-a11y" aria-haspopup="dialog">Colours, text size and accessibility</button></p>\n' +
-    '<p class="small"><a href="' + home + '#privacy">Privacy and saving: we keep no data</a> · <a href="' + home + '#classroom">For classrooms</a></p>\n</div></footer>\n' +
+    '<p class="small"><a href="' + home + '#privacy">Privacy and saving: we keep no data</a> · <a href="' + home + '#classroom">For classrooms</a></p>\n<p class="small copy">© 2026 The Great Race. The words, pictures and code are ours. The traditional stories belong to the peoples who tell them.</p>\n</div></footer>\n' +
     ['i18n', 'yang', 'page', 'a11y', 'narrate'].map(f => '<script src="' + home + 'js/' + f + '.js' + V + '"></script>').join('\n') + '\n</body>\n</html>\n';
 }
 const slot = zy => ((zy - 4) % 12 + 12) % 12, element = (t, y) => t.elements === 'none' ? '' : (e => t.elements === 'tibetan' && e === 'Metal' ? 'Iron' : e)(EL_ORDER[y % 10]);

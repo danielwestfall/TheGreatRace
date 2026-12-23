@@ -2995,5 +2995,6 @@
     "You never have to tell us your name, email, age or anything else about you. A few cards have a box for a name. It is optional, a nickname is fine, and what you type is never sent to us.": "你不需要告诉我们你的姓名、电子邮件、年龄或其他任何个人信息。有几种卡片上有写名字的地方。那是可以不填的，写昵称也行，你写的内容绝不会发送给我们。",
     "These links hold only what you put in them: the animals or times you chose, and the name you typed in the From box, if any. The other words on an invitation are only in its picture and its message. Like a save link, that part stays after {0}, so it is never sent to us. We do not save the name.": "这些链接里只有你放进去的内容：你选的动物或成绩，以及你在“来自”一栏写的名字（如果有）。邀请卡上的其他文字只在图片和消息里。和保存链接一样，这部分在 {0} 后面，绝不会发送给我们。我们不保存这个名字。",
     "The Cat is usually locked until you finish the Rat’s chapter. This challenge opens it for you now.": "平时要先完成老鼠的故事，才能用猫比赛。这次挑战现在就为你打开。",
+    "© 2026 The Great Race. The words, pictures and code are ours. The traditional stories belong to the peoples who tell them.": "© 2026 The Great Race。文字、图片和代码属于我们。传统故事属于讲述它们的各族人民。",
   });
 }
