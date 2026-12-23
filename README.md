@@ -46,3 +46,7 @@ Eight tellings can be played, each with its own animals, stages, story mode and 
 ## Art, music, sound and narration
 
 `docs/ASSET_PROMPTS.md` has one ready-to-paste prompt per asset (regenerate with `node tools/export-prompts.js`); `docs/ASSET_SPEC.md` has the technical rules; `docs/narration_script.csv` has every narrated line with a direction (regenerate with `node tools/export-narration.js`).
+
+## Copyright
+
+© 2026 The Great Race. All rights reserved. Please do not copy or reuse the words, pictures, sounds or code: see [LICENSE.md](LICENSE.md). The fonts keep their own open licence.

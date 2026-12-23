@@ -1,6 +1,5 @@
 // Drives headless Chrome to render all spec-compliant WebP sprite sheets, 3840x1080 4-layer
-// parallax backdrops, branding icons, social preview card (og.jpg), assets/manifest.json,
-// and assets/CREDITS.md.
+// parallax backdrops, branding icons, social preview card (og.jpg) and assets/manifest.json.
 // Run from repo root: node tools/build-art.js
 const http = require('http');
 const fs = require('fs');
@@ -201,13 +200,8 @@ const server = http.createServer((req, res) => {
       const { manifest, marginWarnings, seamCheckMaxDiff, partial } = JSON.parse(buf.toString('utf8'));
       if (partial) { res.writeHead(200); res.end('ok'); console.log('Done.'); if (chromeProc) chromeProc.kill(); server.close(); setTimeout(() => process.exit(0), 200); return; }
       fs.writeFileSync(path.join(ROOT, 'assets', 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-      const credits = `# Asset Credits & Licence\n\n` +
-        `All character sprite sheets (\`assets/sprites/\`, 28 animals × 5 animation strips), 4-layer seamless 3840×1080 parallax backdrops (\`assets/backgrounds/\`, 67 places × 4 layers), social preview card (\`assets/og.jpg\`), and app icons (\`assets/icons/\`) were created specifically for **The Great Race** (\`greatzodiacrace.com\`) via \`tools/art-renderer.js\` & \`tools/build-art.js\` following \`docs/ASSET_SPEC.md\` and \`docs/ASSET_PROMPTS.md\`.\n\n` +
-        `- **Fonts**: Fredoka, Nunito, and Ma Shan Zheng (SIL Open Font License 1.1, see \`assets/fonts/LICENSE-OFL.txt\`).\n` +
-        `- **Original v1 Artwork**: in the git history at commit \`29c5c40\`.\n` +
-        `- **Licence**: CC BY 4.0 / MIT — licensed freely for educational and public web use on The Great Race, including modification and redistribution.\n`;
-      fs.writeFileSync(path.join(ROOT, 'assets', 'CREDITS.md'), credits);
-      console.log(`Done! Wrote ${writtenFiles} image files (${(totalBytes / 1048576).toFixed(2)} MB), assets/manifest.json, and assets/CREDITS.md.`);
+      // assets/CREDITS.md is written by hand, so that running this tool cannot undo a change to the credits or the licence.
+      console.log(`Done! Wrote ${writtenFiles} image files (${(totalBytes / 1048576).toFixed(2)} MB) and assets/manifest.json.`);
       console.log(`Seam check max edge diff (0..255): ${seamCheckMaxDiff}`);
       if (marginWarnings.length) console.log('Margin warnings:', marginWarnings);
       else console.log('All 28 sprite sheets passed 256x256 frame margin check!');
