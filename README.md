@@ -35,11 +35,12 @@ python3 -m http.server
 - `js/saved.js` — the "Your saved game" page (#save): what is in the save, what to unlock next, and how to update a bookmark. It only reads progress
 - `js/festival.js` — which New Year is on today, next or just past, and the scene shown while one is on (backdrop, two things from its customs, the animal of the year). To see one early, open the site with `?fest=` and its id: `cn`, `vn`, `ko`, `jp`, `bo`, `mn`, `kz`, `th`, `tai`, `dai`, `tamu`
 - `assets/games/`, `assets/fests/` — the pictures on the game cards and the celebration cards. Do not edit them: change the drawing in `tools/build-game-art.js` or `js/festival.js`, then run `node tools/build-game-art.js` or `node tools/build-fest-art.js`
+- `assets/backgrounds/` — the backdrops. Places that share a sky or a hill share one file; after `tools/build-art.js`, run `node tools/share-backdrops.js`
 - `js/site.js`, `js/lny.js` — page navigation, birthday finder, Lunar New Year dates
 
 ## Tellings
 
-Eight tellings can be played, each with its own animals, stages, story mode and new-year date: Chinese, Vietnamese, Korean, Japanese, Thai, Lanna, Tibetan (Losar by the Phugpa calendar), Mongolian (Tsagaan Sar by the Mongolian calendar), Kazakh, Tamu (Gurung) and the Buddha's gathering. See docs/TELLINGS_PLAN.md for sources and what still needs checking.
+Eight tellings can be played, each with its own animals, stages, story mode and new-year date: Chinese, Vietnamese, Korean, Japanese, Tibetan (Losar by the Phugpa calendar), Mongolian (Tsagaan Sar by the Mongolian calendar), Kazakh and the Buddha's gathering. Four more traditions, where we found the twelve animals but no story of a race, have an information page and can be picked in a custom race: Thai, Lanna, Dai and Tamu (Gurung). See docs/TELLINGS_PLAN.md for sources and what still needs checking.
 
 
 ## Art, music, sound and narration

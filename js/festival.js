@@ -51,7 +51,8 @@ const FESTIVE = (() => {
       plate() + `<g fill="none"><ellipse cx="66" cy="150" rx="40" ry="24" stroke="${O}" stroke-width="30"/><ellipse cx="66" cy="150" rx="40" ry="24" stroke="#d98a34" stroke-width="18"/><ellipse cx="136" cy="146" rx="40" ry="24" stroke="${O}" stroke-width="30"/><ellipse cx="136" cy="146" rx="40" ry="24" stroke="#e59a40" stroke-width="18"/><ellipse cx="100" cy="108" rx="42" ry="25" stroke="${O}" stroke-width="30"/><ellipse cx="100" cy="108" rx="42" ry="25" stroke="#eba94e" stroke-width="18"/></g>`],
   };
   const prop = (id, i) => `<svg class="fest-prop" viewBox="0 0 200 200" aria-hidden="true">${(PROP[id] || PROP.cn)[i]}</svg>`;
-  const bg = id => 'background-image:' + ['near', 'mid', 'far', 'sky'].map(l => `url(assets/backgrounds/${BG[id]}/${l}.s.webp)`).join(',');
+  const SHARED = { 'kzAul/near': 'mnCamp', 'kzAul/sky': 'mnCamp' }; // the same picture for two places is kept once: see tools/share-backdrops.js
+  const bg = id => 'background-image:' + ['near', 'mid', 'far', 'sky'].map(l => `url(assets/backgrounds/${SHARED[BG[id] + '/' + l] || BG[id]}/${l}.s.webp)`).join(',');
   // The place, with its things, as a picture: the home page puts the animal in the middle; tools/build-fest-art.js makes the card pictures from it.
   const scene = (id, mid = '') => `<div class="fest-scene" style="${bg(id)}" aria-hidden="true">${prop(id, 0)}${mid}${prop(id, 1)}</div>`;
   return { today, all, on, show, slot, animal, scene, gap, SPAN, TEST };
