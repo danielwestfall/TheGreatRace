@@ -2303,7 +2303,6 @@
     "Daily race:": "每日比赛：",
     "The short version: we do not collect, keep or receive any information about you. There are no accounts, no sign-in, no cookies, no ads and no tracking. Your progress is saved only by you, on your own device or in your own bookmark.": "简单来说：我们不收集、不保存、也不接收任何关于你的信息。没有账号，不用登录，没有 Cookie，没有广告，也没有跟踪。你的进度只由你自己保存在你的设备或书签里。",
     "What we never do": "我们从不做的事",
-    "We never ask for your name, email, age or anything else about you.": "我们从不询问你的姓名、电子邮件、年龄或其他任何个人信息。",
     "We have no database and no server of our own. Nothing you do in the game is sent to us.": "我们没有数据库，也没有自己的服务器。你在游戏里做的一切都不会发送给我们。",
     "We use no cookies, no analytics, no advertising and no tracking of any kind.": "我们不使用 Cookie、分析工具、广告或任何形式的跟踪。",
     "The pictures, music, fonts and code all come from this site itself, so playing does not contact any other company.": "图片、音乐、字体和代码都来自本网站，所以玩游戏时不会联系其他任何公司。",
@@ -2993,5 +2992,8 @@
     "Thai": "泰国",
     "Lanna": "兰纳",
     "Dai": "傣族",
+    "You never have to tell us your name, email, age or anything else about you. A few cards have a box for a name. It is optional, a nickname is fine, and what you type is never sent to us.": "你不需要告诉我们你的姓名、电子邮件、年龄或其他任何个人信息。有几种卡片上有写名字的地方。那是可以不填的，写昵称也行，你写的内容绝不会发送给我们。",
+    "These links hold only what you put in them: the animals or times you chose, and the name you typed in the From box, if any. The other words on an invitation are only in its picture and its message. Like a save link, that part stays after {0}, so it is never sent to us. We do not save the name.": "这些链接里只有你放进去的内容：你选的动物或成绩，以及你在“来自”一栏写的名字（如果有）。邀请卡上的其他文字只在图片和消息里。和保存链接一样，这部分在 {0} 后面，绝不会发送给我们。我们不保存这个名字。",
+    "The Cat is usually locked until you finish the Rat’s chapter. This challenge opens it for you now.": "平时要先完成老鼠的故事，才能用猫比赛。这次挑战现在就为你打开。",
   });
 }

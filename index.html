@@ -38,8 +38,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=art52">
-<link rel="stylesheet" href="css/style.css?v=art52">
+<link rel="stylesheet" href="css/fonts.css?v=art53">
+<link rel="stylesheet" href="css/style.css?v=art53">
 </head>
 <body>
 <header class="top">
@@ -229,7 +229,7 @@
     <div class="wrap prose">
       <h2>What we never do</h2>
       <ul>
-        <li>We never ask for your name, email, age or anything else about you.</li>
+        <li>You never have to tell us your name, email, age or anything else about you. A few cards have a box for a name. It is optional, a nickname is fine, and what you type is never sent to us.</li>
         <li>We have no database and no server of our own. Nothing you do in the game is sent to us.</li>
         <li>We use no cookies, no analytics, no advertising and no tracking of any kind.</li>
         <li>The pictures, music, fonts and code all come from this site itself, so playing does not contact any other company.</li>
@@ -260,7 +260,7 @@
       </ul>
 
       <h2>Invitations and challenge cards</h2>
-      <p>These links hold only what you put in them: the animals or times you chose, and the name you typed, if any. Like a save link, that part stays after <code>#</code>, so it is never sent to us. We do not save the name.</p>
+      <p>These links hold only what you put in them: the animals or times you chose, and the name you typed in the From box, if any. The other words on an invitation are only in its picture and its message. Like a save link, that part stays after <code>#</code>, so it is never sent to us. We do not save the name.</p>
 
       <h2 id="homescreen">Put the game on your home screen</h2>
       <p>You can add The Great Race to your phone or tablet’s home screen, so it opens like an app, full screen and without the address bar. Nothing is downloaded from an app store, and it still keeps no data about you.</p>
@@ -318,7 +318,7 @@
         <div class="czgrid" id="inv-animals"></div>
         <h2>2. Your message</h2>
         <label>To (optional) <input id="inv-to" maxlength="30" placeholder="Their name"></label>
-        <label>From <input id="inv-from" autocomplete="nickname" maxlength="30" placeholder="Your name"></label>
+        <label>From (optional) <input id="inv-from" autocomplete="nickname" maxlength="30" placeholder="Your name"></label>
         <label>Message <textarea id="inv-msg" maxlength="220" rows="3">Come and race with me! Pick your zodiac animal and see if you can beat the legend.</textarea></label>
       </div>
       <div class="inv-out">
@@ -536,31 +536,31 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
   var b = document.createElement('div'); b.id = 'load-err'; b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;padding:14px 18px;background:#5a0f1a;color:#fff;font:600 18px/1.5 sans-serif;text-align:center';
   b.innerHTML = '<span>Part of the game did not load. Check your internet connection, then press Reload.</span> <button type="button" style="min-height:44px;min-width:44px;margin:4px 8px;padding:8px 20px;border:2px solid #fff;border-radius:12px;background:#fff;color:#5a0f1a;font:inherit">Reload</button>';
   b.querySelector('button').onclick = function () { location.reload(); }; document.body.appendChild(b); }, true);</script>
-<script src="js/i18n.js?v=art52"></script>
-<script src="js/lny.js?v=art52"></script>
-<script src="js/yang.js?v=art52"></script>
-<script src="js/data.js?v=art52"></script>
-<script src="js/tellings.js?v=art52"></script>
-<script src="js/invite.js?v=art52"></script>
-<script src="js/custom.js?v=art52"></script>
-<script src="js/keep.js?v=art52"></script>
-<script src="js/assets.js?v=art52"></script>
-<script src="js/plush.js?v=art52"></script>
-<script src="js/scenes.js?v=art52"></script>
-<script src="js/a11y.js?v=art52"></script>
-<script src="js/audio.js?v=art52"></script>
-<script src="js/game.js?v=art52"></script>
-<script src="js/story.js?v=art52"></script>
-<script src="js/narrate.js?v=art52"></script>
-<script src="js/minigames.js?v=art52"></script>
-<script src="js/storygames.js?v=art52"></script>
-<script src="js/moregames.js?v=art52"></script>
-<script src="js/quiz.js?v=art52"></script>
-<script src="js/savelink.js?v=art52"></script>
-<script src="js/saved.js?v=art52"></script>
-<script src="js/invites.js?v=art52"></script>
-<script src="js/challenge.js?v=art52"></script>
-<script src="js/festival.js?v=art52"></script>
-<script src="js/site.js?v=art52"></script>
+<script src="js/i18n.js?v=art53"></script>
+<script src="js/lny.js?v=art53"></script>
+<script src="js/yang.js?v=art53"></script>
+<script src="js/data.js?v=art53"></script>
+<script src="js/tellings.js?v=art53"></script>
+<script src="js/invite.js?v=art53"></script>
+<script src="js/custom.js?v=art53"></script>
+<script src="js/keep.js?v=art53"></script>
+<script src="js/assets.js?v=art53"></script>
+<script src="js/plush.js?v=art53"></script>
+<script src="js/scenes.js?v=art53"></script>
+<script src="js/a11y.js?v=art53"></script>
+<script src="js/audio.js?v=art53"></script>
+<script src="js/game.js?v=art53"></script>
+<script src="js/story.js?v=art53"></script>
+<script src="js/narrate.js?v=art53"></script>
+<script src="js/minigames.js?v=art53"></script>
+<script src="js/storygames.js?v=art53"></script>
+<script src="js/moregames.js?v=art53"></script>
+<script src="js/quiz.js?v=art53"></script>
+<script src="js/savelink.js?v=art53"></script>
+<script src="js/saved.js?v=art53"></script>
+<script src="js/invites.js?v=art53"></script>
+<script src="js/challenge.js?v=art53"></script>
+<script src="js/festival.js?v=art53"></script>
+<script src="js/site.js?v=art53"></script>
 </body>
 </html>

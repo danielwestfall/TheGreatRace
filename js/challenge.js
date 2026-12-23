@@ -25,12 +25,13 @@ const CHALLENGE = (() => {
   }
   // ---- the page
   const who = () => rival.from || 'Your friend';
+  const catLocked = items => !KEEP.box.progress.v.done.rat && items.some(i => { const x = about(i.k); return x.t.catBonus && x.a === x.t.data.cat; }); // a challenge may be raced with the Cat before it is unlocked; the Play page keeps it locked
   const row = (x, time) => '<b>' + esc(x.a.name) + '</b> <span>' + esc(x.place) + '</span> <span class="small">' + esc(x.t.name) + '</span> <span class="cg-time">' + H.fmt(time) + '</span>';
   function drawRival() {
     const el = $('#cg-in'); el.hidden = !rival; if (!rival) return;
     if (!rival.items.length) { el.innerHTML = '<h2>We could not read this challenge</h2><p>Part of the link may be missing. Ask your friend to send it again.</p>'; return; }
     el.innerHTML = '<h2><span data-l10n="off">' + (rival.from ? esc(rival.from) + ' ' : '') + '</span><span>' + (rival.from ? 'has challenged you!' : 'You have a challenge!') + '</span></h2><p>Race as the same animal, and try to be faster.</p><ul class="cg-list">' + rival.items.map(i => { const x = about(i.k);
-      return '<li>' + H.pc(x.a.id, 'sm') + '<div>' + row(x, i.t) + '</div><button class="btn sm-btn" type="button" data-cg-go="' + i.k + '">Take the challenge</button></li>'; }).join('') + '</ul>';
+      return '<li>' + H.pc(x.a.id, 'sm') + '<div>' + row(x, i.t) + '</div><button class="btn sm-btn" type="button" data-cg-go="' + i.k + '">Take the challenge</button></li>'; }).join('') + '</ul>' + (catLocked(rival.items) ? '<p class="note" id="cg-cat">The Cat is usually locked until you finish the Rat\u2019s chapter. This challenge opens it for you now.</p>' : '');
   }
   const picked = () => mine().filter(x => chosen.has(x.k));
   const opts = () => ({ title: 'Can you beat my time?', kicker: 'A challenge for you', from: $('#cg-from').value.trim(), animals: [...new Set(picked().map(x => x.a.id))], lines: picked().map(x => ['The ' + x.a.name + ', ' + (x.stage < 0 ? 'whole race' : x.place), H.fmt(x.time), x.t.name]) });
