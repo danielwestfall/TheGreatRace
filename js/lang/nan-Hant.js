@@ -743,6 +743,7 @@ L10N.add('nan-Hant', {
   "↓ Down": "↓ 下跤",
   "Drag stickers to move them, or select one and use the Move buttons. You can also make it bigger or smaller, flip it or remove it; with a keyboard, the arrow keys move it too. Your card stays on this device.": "拖貼紙會當徙位，抑是揀一張，閣用「徙位」的鈕仔。嘛會當放大、縮細、翻面抑是提掉；用鍵盤的話，方向鍵嘛會當徙。你的卡片干焦留佇這臺設備。",
   "Drag a sticker on the card to move it. When one is selected (dashed box), the buttons under the card move it too, and {0}, {1}, {2} and {3} change it. With a keyboard: the arrow keys move it, {4} and {5} resize it.": "拖卡片頂的貼紙來徙位。揀了後（有虛線框），卡片下跤的鈕仔嘛會當徙伊，閣會當用{0}、{1}、{2}佮{3}來改變伊。用鍵盤的話：方向鍵徙位，{4} 佮 {5} 縮放。",
+  "▶ Play the story": "▶ 播放故事",
   "In the legend, the Rat rode across the river on the Water Buffalo’s back and leapt ahead to come first.": "佇傳說內底，鳥鼠坐佇水牛的尻脊骿過河，最後跳去頭前，得著第一名。",
   "In the legend, the Water Buffalo came second after carrying the Rat across the river.": "佇傳說內底，水牛載鳥鼠過河，得著第二名。",
   "In the Vietnamese legend, the Cat swam the river and came fourth.": "佇越南的傳說內底，貓泅過大河，得著第四名。",

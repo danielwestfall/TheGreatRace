@@ -429,10 +429,10 @@ const STORYMODE = (() => {
   function go(i) {
     S.i = Math.max(0, Math.min(BY().length - 1, i)); S.t = 0; S.spoken = false; S.did = false; S.held = 0; S.told = false;
     const sc = BY()[S.i]; S.ask = join ? askOf(sc) : null; ui.ask && ui.ask(null); S.T = Math.max(sc.dur || 0, est(N(sc.text)));
-    AUDIO.play(sc.bg);
+    if (!S.wait) AUDIO.play(sc.bg);
     for (const n of BY().slice(S.i, S.i + 2)) { ASSETS.bg(n.bg, cv); ASSETS.warmSprites((n.cast || []).map(m => m.id)); }
     const me = S.i;
-    NARRATE.say([{ key: 'story-' + (TELL.id || 'cn') + '-' + S.i, text: N(sc.text) }], () => { if (S && S.i === me) S.spoken = true; });
+    if (!S.wait) NARRATE.say([{ key: 'story-' + (TELL.id || 'cn') + '-' + S.i, text: N(sc.text) }], () => { if (S && S.i === me) S.spoken = true; });
     ui.scene && ui.scene(S.i, BY().length, N(sc.text));
   }
   function update(dt) {
@@ -561,14 +561,14 @@ const STORYMODE = (() => {
   let live = 0;
   function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (S) { if (!S.paused && !A11Y.open) live += dt; update(dt); draw(); } raf = requestAnimationFrame(loop); }
   function start(canvas, hooks) {
-    ui = hooks || {}; cv = canvas; c = cv.getContext('2d'); S = { i: 0, t: 0, T: 1, paused: false, spoken: false, ended: false };
+    ui = hooks || {}; cv = canvas; c = cv.getContext('2d'); S = { i: 0, t: 0, T: 1, wait: true, paused: true, spoken: false, ended: false }; // it waits on the first page, silent, until someone presses Play
     resize(); if (!start.bound) { start.bound = 1; new ResizeObserver(() => cv && S && resize()).observe(cv); }
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); go(0);
   }
   function stop() { cancelAnimationFrame(raf); S = null; NARRATE.stop(); AUDIO.play('menu'); }
-  function pause(v) { if (!S) return; S.paused = v; if (v) NARRATE.stop(); else { S.spoken = true; } }
+  function pause(v) { if (!S) return; if (S.wait) { if (!v) { S.wait = S.paused = false; go(S.i); } return; } S.paused = v; if (v) NARRATE.stop(); else { S.spoken = true; } }
   function next() { if (!S) return; if (S.i >= BY().length - 1) { if (!S.ended) { S.ended = true; ui.end && ui.end(); } return; } S.ended = false; go(S.i + 1); } // Next on the last page ends the story
   function prev() { if (S) { S.ended = false; go(S.i - 1); } }
-  function replay() { if (S) { S.ended = false; go(0); } }
+  function replay() { if (S) { S.ended = S.wait = S.paused = false; go(0); } }
   return { scenesFor: id => (id === 'vn' ? SCENES_VN : id === 'jp' ? SCENES_JP : id === 'ko' ? SCENES_KO : id === 'kz' ? SCENES_KZ : id === 'th' ? SCENES_TH : id === 'tai' ? SCENES_TAI : id === 'bo' ? SCENES_BO : id === 'mn' ? SCENES_MN : id === 'tamu' ? SCENES_TAMU : id === 'buddha' ? SCENES_BD : id === 'dai' ? SCENES_DAI : SCENES), start, stop, pause, next, prev, replay, help, askOf, get asking() { return asking(); }, get join() { return join; }, set join(v) { join = v; try { localStorage.setItem('gr-join', v ? '1' : '0'); } catch (e) {} if (S && !v) { S.ask = null; ui.ask && ui.ask(null); } else if (S) S.ask = askOf(BY()[S.i]); }, get state() { return S; }, get count() { return BY().length; }, _update: dt => update(dt) };
 })();

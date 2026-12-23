@@ -2968,5 +2968,6 @@
     "↓ Down": "↓ 下",
     "Drag stickers to move them, or select one and use the Move buttons. You can also make it bigger or smaller, flip it or remove it; with a keyboard, the arrow keys move it too. Your card stays on this device.": "拖動貼紙可以移動它，也可以選取一張，再用「移動」按鈕。還可以放大、縮小、翻轉或移除；用鍵盤的話，方向鍵也能移動。你的卡片只留在這臺設備上。",
     "Drag a sticker on the card to move it. When one is selected (dashed box), the buttons under the card move it too, and {0}, {1}, {2} and {3} change it. With a keyboard: the arrow keys move it, {4} and {5} resize it.": "拖動卡片上的貼紙來移動它。選取後（有虛線框），也可以用卡片下面的按鈕移動它，還可以用{0}、{1}、{2}和{3}來改變它。用鍵盤的話：方向鍵移動，{4} 和 {5} 縮放。",
+    "▶ Play the story": "▶ 播放故事",
   });
 }

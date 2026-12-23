@@ -92,6 +92,8 @@
   const wake = () => { if (!paused) return false; paused = false; GAME.pause(false); return true; }; // go on after a pause; true if it was paused
   const toPick = () => { if (GAME.state && !GAME.state.done) return; if (GAME.state) GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; paintPortraits($('#pick')); }; // no race is running: back to the animals
   let cameFrom = null; // the page before the race: the window at the end of a race leads back to it
+  // The menu shows where you are, by colour and for screen readers.
+  const markNav = v => $$('nav a').forEach(a => { const on = a.getAttribute('href') === (v === 'home' ? '#' : '#' + v); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   function show(v) {
     if (v !== 'play' && v !== 'custom') cameFrom = { v, h: v === 'tellings' && needTell ? 'tellings' : routeOf() || 'home' };
     NARRATE.stop();
@@ -99,13 +101,12 @@
     if (!$('#ov').hidden && (v !== 'play' || !(typeof GAME !== 'undefined' && GAME.state && !GAME.state.done))) $('#ov').hidden = true; // don't leave an intro or result open over another page
     $$('main > section').forEach(s => s.hidden = true);
     const el = $('#v-' + v); if (el) el.hidden = false;
-    $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v || (v === 'home' && a.getAttribute('href') === '#')));
+    markNav(v === 'play' && routeOf() === 'watch' ? 'watch' : v);
     if (v === 'play') toPick();
     if (v !== 'play') { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); } }
     if (STORYMODE.state) { STORYMODE.stop(); $('#watch').hidden = true; $('#pick').hidden = false; }
     paintPortraits(el || document);
     window.scrollTo(0, 0);
-    $$('nav a').forEach(a => a.classList.contains('on') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     // Tell screen readers about the new page: its title, and focus on its heading (not on the first load).
     delete document.documentElement.dataset.title; const h1 = el && el.querySelector('h1'), name = v === 'home' || !h1 ? '' : L10N.read(h1);
     document.title = (name ? name + ' · ' : '') + 'The Great Race' + (name ? '' : ': the zodiac animals\u2019 New Year story');
@@ -554,16 +555,18 @@
     GAME.stop(); $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = true; $('#watch').hidden = false;
     $('#watch').scrollIntoView({ block: 'start' });
     const nb = $('#w-nar'); nb.textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; nb.setAttribute('aria-pressed', NARRATE.on); nb.hidden = !NARRATE.available;
-    $('#w-pause').textContent = 'Pause'; joinLabel();
+    joinLabel();
     STORYMODE.start($('#scv'), { ask: t => { const b = $('#w-do'), had = document.activeElement === b; b.hidden = !t; if (t) { b.textContent = t; if (!document.activeElement || document.activeElement === document.body) b.focus({ preventScroll: true }); } else if (had) $('#w-pause').focus({ preventScroll: true }); }, scene: (i, n, text) => { $('#watch-text').textContent = 'Page ' + (i + 1) + ' of ' + n + '. ' + (text || ''); }, end: storyEnd });
+    playLabel(); $('#w-start').focus({ preventScroll: true });
   }
+  const playLabel = () => { const s = STORYMODE.state; $('#w-start').hidden = !s || !s.wait; $('#w-pause').textContent = s && s.paused ? 'Play' : 'Pause'; };
   const joinLabel = () => { const b = $('#w-join'); b.textContent = STORYMODE.join ? 'Join in: on' : 'Join in: off'; b.setAttribute('aria-pressed', STORYMODE.join); };
-  function leaveWatch() { STORYMODE.stop(); setTimeout(() => A11Y.land('#watch-btn'), 0); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (SAVELINK.code ? '!s=' + SAVELINK.code : '')); renderPick(); }
+  function leaveWatch() { STORYMODE.stop(); setTimeout(() => A11Y.land('#watch-btn'), 0); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (SAVELINK.code ? '!s=' + SAVELINK.code : '')); renderPick(); markNav('play'); }
   function storyEnd() {
     $('#ov').innerHTML = '<div class="book"><h2>The end</h2><p>' + (TELL.T.id === 'cn' ? 'That is the legend of the Great Race and the twelve animals of the Chinese zodiac.' : 'That is ' + esc(theName(TELL.T)) + ' of the twelve animals.' + (TELL.T.id === 'buddha' ? '' : ' The race is told our way, and the Sources page says which parts come from the tradition.')) + '</p><p class="row"><button class="btn" id="s-play">Play the race</button> <button class="btn ghost" id="s-again">Watch again</button> <a class="btn ghost" href="#finder">Find your animal</a></p></div>';
     $('#ov').hidden = false; newCard(); $('#s-play').focus();
     $('#s-play').onclick = () => leaveWatch();
-    $('#s-again').onclick = () => { $('#ov').hidden = true; STORYMODE.replay(); };
+    $('#s-again').onclick = () => { $('#ov').hidden = true; STORYMODE.replay(); playLabel(); $('#w-pause').focus({ preventScroll: true }); };
   }
   function begin(id, flags) {
     paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
@@ -754,11 +757,12 @@
   $('#t-next').addEventListener('click', () => stepTelling(1));
   $('#w-prev').addEventListener('click', () => STORYMODE.prev());
   $('#w-next').addEventListener('click', () => STORYMODE.next());
-  $('#w-pause').addEventListener('click', () => { const s = STORYMODE.state; if (!s) return; STORYMODE.pause(!s.paused); $('#w-pause').textContent = s.paused ? 'Play' : 'Pause'; });
+  $('#w-pause').addEventListener('click', () => { const s = STORYMODE.state; if (!s) return; STORYMODE.pause(!s.paused); playLabel(); });
+  $('#w-start').addEventListener('click', () => { const s = STORYMODE.state; if (!s || !s.wait) return; STORYMODE.pause(false); playLabel(); $('#w-pause').focus({ preventScroll: true }); });
   $('#w-nar').addEventListener('click', () => { NARRATE.set(!NARRATE.on); $('#w-nar').textContent = NARRATE.on ? 'Narrator on' : 'Narrator off'; $('#w-nar').setAttribute('aria-pressed', NARRATE.on); });
   $('#w-join').addEventListener('click', () => { STORYMODE.join = !STORYMODE.join; joinLabel(); });
   $('#w-do').addEventListener('click', () => STORYMODE.help());
-  $('#scv').addEventListener('click', () => STORYMODE.help());
+  $('#scv').addEventListener('click', () => { const s = STORYMODE.state; s && s.wait ? $('#w-start').click() : STORYMODE.help(); });
   $('#w-quit').addEventListener('click', leaveWatch);
   $('#bday').addEventListener('change', find);
   $('#jump').addEventListener('pointerdown', e => { e.preventDefault(); if (!wake()) GAME.jump(); });

@@ -736,6 +736,7 @@ L10N.add('yue-Hant', {
   "↓ Down": "↓ 下",
   "Drag stickers to move them, or select one and use the Move buttons. You can also make it bigger or smaller, flip it or remove it; with a keyboard, the arrow keys move it too. Your card stays on this device.": "拖動貼紙可以移動佢，亦可以揀一張，再用「移動」掣。仲可以放大、縮細、反轉或者移除；用鍵盤嘅話，方向鍵都郁到。你張卡只會留喺呢部機。",
   "Drag a sticker on the card to move it. When one is selected (dashed box), the buttons under the card move it too, and {0}, {1}, {2} and {3} change it. With a keyboard: the arrow keys move it, {4} and {5} resize it.": "拖動卡片上嘅貼紙嚟移動佢。揀咗之後（有虛線框），卡片下面嘅掣都郁到佢，仲可以用{0}、{1}、{2}同{3}嚟改變佢。用鍵盤嘅話：方向鍵移動，{4} 同 {5} 縮放。",
+  "▶ Play the story": "▶ 播放故事",
   "In the legend, the Rat rode across the river on the Water Buffalo’s back and leapt ahead to come first.": "喺傳說入面，老鼠騎喺水牛背脊過河，最後跳前去，攞咗第一。",
   "In the legend, the Water Buffalo came second after carrying the Rat across the river.": "喺傳說入面，水牛載老鼠過河，攞咗第二。",
   "In the Vietnamese legend, the Cat swam the river and came fourth.": "喺越南嘅傳說入面，貓游過大河，攞咗第四。",

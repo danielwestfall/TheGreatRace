@@ -711,6 +711,7 @@ nav a.on{outline:2px solid Highlight;outline-offset:-3px;text-decoration:underli
 :root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad-x{position:static;order:-2;flex:1 0 100%;justify-content:flex-end}:root[data-pad=left] #stage .pad-x{justify-content:flex-start}
 }
 .unlock a:not(.btn){color:#3a1a00 !important;text-decoration:underline}
+.frame:has(>.w-start){position:relative}.w-start{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);font-size:calc(22px*var(--ts));min-height:64px;padding:12px 30px;box-shadow:0 4px 18px rgba(0,0,0,.45);white-space:nowrap}.w-start[hidden]{display:none}
 /* the words of the story, as real text under the picture. Two lines are kept free, so the buttons below stay where they are from page to page */
 .wt{margin:10px 6px 0;min-height:3em;line-height:1.5;font-size:calc(18px*var(--ts))}
 @media (max-width:760px) and (min-height:501px){#v-play .wt{flex:1 1 0;min-height:3em;overflow:auto;margin:0 4px}}

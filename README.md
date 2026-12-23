@@ -5,7 +5,7 @@ A browser game and guide to the Chinese zodiac legend of the Great Race. Play as
 ## Modes
 
 - **Race**: pick an animal and an element. Easy, Normal or Legendary difficulty. Each stage opens with a storybook screen.
-- **Story**: watch the whole legend as a narrated, animated storybook (`js/story.js`).
+- **Story**: watch the whole legend as a narrated, animated storybook; it waits for Play (`js/story.js`).
 
 ## Run it
 
