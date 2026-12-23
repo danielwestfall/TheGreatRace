@@ -71,6 +71,7 @@
     }
   }
   const ink = k => k === 'red' || k === 'night' ? ['#fffaf0', '#ffe08a'] : ['#5a0a12', '#8a0a1e'];
+  const MOVES = [['ArrowLeft', '← Left'], ['ArrowRight', '→ Right'], ['ArrowUp', '↑ Up'], ['ArrowDown', '↓ Down']];
   function postcard(root) {
     let card = data.card && data.card.items ? JSON.parse(JSON.stringify(data.card)) : null;
     if (card) { if (!BGS.some(b => b[0] === card.bg)) card.bg = 'red'; if (!GREET[card.greet]) card.greet = 1; card.items = card.items.filter(i => i.t === 'a' || SYMS.some(s => s[0] === i.k)); }
@@ -87,7 +88,7 @@
       '</div><div class="pc-main"><canvas class="pc-cv" width="' + CW + '" height="' + CH + '" role="application" aria-label="Your New Year postcard. The arrow keys move the selected sticker."></canvas><p class="sr" role="status" id="pc-said"></p>' +
       '<div class="pc-sel row" aria-live="polite"></div>' +
       '<p class="row"><button class="btn" id="pc-dl">Download the picture</button> <button class="btn ghost" id="pc-share" hidden>Share</button> <button class="btn ghost" id="pc-new">Start a new card</button></p>' +
-      '<p class="small">Drag stickers to move them. Select one to make it bigger or smaller, flip it or remove it; with a keyboard, the arrow keys move it too. Your card stays on this device.</p></div></div>';
+      '<p class="small">Drag stickers to move them, or select one and use the Move buttons. You can also make it bigger or smaller, flip it or remove it; with a keyboard, the arrow keys move it too. Your card stays on this device.</p></div></div>';
     const $ = s => root.querySelector(s), cv = $('.pc-cv'), c = cv.getContext('2d');
     root.querySelectorAll('canvas[data-sym]').forEach(x => { const g = x.getContext('2d'); g.translate(32, 34); sym(g, x.dataset.sym, .5); });
     $('#pc-bg').value = card.bg; $('#pc-gr').value = card.greet; $('#pc-to').value = card.to; $('#pc-from').value = card.from; $('#pc-line').value = card.line;
@@ -109,11 +110,17 @@
     function box(it) { const h = it.t === 'a' ? 40 * it.s : 60 * it.s; return [it.x - h, it.y - (it.t === 'a' ? h * 1.6 : h), it.x + h, it.y + (it.t === 'a' ? h * .2 : h)]; }
     function selUI() {
       const it = card.items[sel], el = $('.pc-sel');
-      const html = it ? '<b>Selected: ' + esc(it.t === 'a' ? nameOf(it.k) : SYMS.find(s => s[0] === it.k)[1]) + '</b> <button class="btn ghost small-btn" data-do="big">Bigger</button><button class="btn ghost small-btn" data-do="small">Smaller</button><button class="btn ghost small-btn" data-do="flip">Flip</button><button class="btn ghost small-btn" data-do="front">To the front</button><button class="btn ghost small-btn" data-do="del">Remove</button><button class="btn ghost small-btn" data-do="none">Done</button>' : '<span class="small">Tap a sticker on the card to select it' + (card.items.length ? ', or pick one here: ' : '.') + '</span>' + card.items.map((it, i) => '<button class="btn ghost small-btn" data-pick="' + i + '">' + esc(it.t === 'a' ? nameOf(it.k) : SYMS.find(s => s[0] === it.k)[1]) + '</button>').join('');
+      const html = it ? '<b>Selected: ' + esc(it.t === 'a' ? nameOf(it.k) : SYMS.find(s => s[0] === it.k)[1]) + '</b> <button class="btn ghost small-btn" data-do="big">Bigger</button><button class="btn ghost small-btn" data-do="small">Smaller</button><button class="btn ghost small-btn" data-do="flip">Flip</button><button class="btn ghost small-btn" data-do="front">To the front</button><button class="btn ghost small-btn" data-do="del">Remove</button><button class="btn ghost small-btn" data-do="none">Done</button><span class="pc-mv" role="group" aria-label="Move the sticker"><span>Move:</span>' + MOVES.map(([k, t]) => '<button class="btn ghost small-btn" data-mv="' + k + '">' + t + '</button>').join('') + '</span>' : '<span class="small">Tap a sticker on the card to select it' + (card.items.length ? ', or pick one here: ' : '.') + '</span>' + card.items.map((it, i) => '<button class="btn ghost small-btn" data-pick="' + i + '">' + esc(it.t === 'a' ? nameOf(it.k) : SYMS.find(s => s[0] === it.k)[1]) + '</button>').join('');
       if (html === shown) return; shown = html; // nothing new to say: the buttons and the focus stay as they are
       A11Y.hold(el, () => { el.innerHTML = html; }, '.pc-sel [data-pick="' + Math.min(last, card.items.length - 1) + '"]', '#pc-an button');
       el.querySelectorAll('[data-do]').forEach(b => b.onclick = () => act(b.dataset.do));
+      el.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => move(b.dataset.mv, 40));
       el.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { sel = +b.dataset.pick; draw(); cv.focus(); });
+    }
+    // The same step for the arrow keys and the Move buttons. The sticker's own point always stays on the card.
+    function move(k, st) {
+      const it = card.items[sel], d = { ArrowLeft: [-1, 0, 'Moved left'], ArrowRight: [1, 0, 'Moved right'], ArrowUp: [0, -1, 'Moved up'], ArrowDown: [0, 1, 'Moved down'] }[k]; if (!it || !d) return false;
+      it.x = Math.max(0, Math.min(CW, it.x + d[0] * st)); it.y = Math.max(0, Math.min(CH, it.y + d[1] * st)); store(); draw(); $('#pc-said').textContent = d[2] + (said++ % 2 ? '\u00a0' : ''); return true;
     }
     function act(d) {
       const it = card.items[sel]; if (!it && d !== 'none') return; last = Math.max(0, sel);
@@ -131,8 +138,8 @@
     cv.addEventListener('pointerdown', e => { const [x, y] = pt(e); sel = -1; for (let i = card.items.length - 1; i >= 0; i--) { const r = box(card.items[i]); if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) { sel = i; drag = { dx: x - card.items[i].x, dy: y - card.items[i].y }; cv.setPointerCapture(e.pointerId); break; } } draw(); });
     cv.addEventListener('pointermove', e => { if (!drag || sel < 0) return; const [x, y] = pt(e), it = card.items[sel]; it.x = Math.max(0, Math.min(CW, x - drag.dx)); it.y = Math.max(0, Math.min(CH, y - drag.dy)); draw(); });
     cv.addEventListener('pointerup', () => { if (drag) store(); drag = null; });
-    cv.addEventListener('keydown', e => { const it = card.items[sel]; if (!it) return; const st = e.shiftKey ? 40 : 10, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
-      if (mv) { e.preventDefault(); it.x += mv[0]; it.y += mv[1]; store(); draw(); $('#pc-said').textContent = ({ ArrowLeft: 'Moved left', ArrowRight: 'Moved right', ArrowUp: 'Moved up', ArrowDown: 'Moved down' })[e.key] + (said++ % 2 ? '\u00a0' : ''); } if (e.key === '+' || e.key === '=') act('big'); if (e.key === '-') act('small'); if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); act('del'); } });
+    cv.addEventListener('keydown', e => { const it = card.items[sel]; if (!it) return; 
+      if (move(e.key, e.shiftKey ? 40 : 10)) e.preventDefault(); if (e.key === '+' || e.key === '=') act('big'); if (e.key === '-') act('small'); if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); act('del'); } });
     const blob = () => new Promise(r => { const was = sel; sel = -1; draw(); cv.toBlob(b => { sel = was; draw(); r(b); }, 'image/png'); });
     $('#pc-dl').onclick = async () => { INVITE.send.download(await blob(), 'new-year-card.png'); data.card = card; data.postcard = { best: (data.postcard && data.postcard.best || 0) + 1 }; M.keep(); dispatchEvent(new Event('card:sent')); };
     if (navigator.canShare && navigator.share) { $('#pc-share').hidden = false; $('#pc-share').onclick = async () => { const b = await blob(), f = new File([b], 'new-year-card.png', { type: 'image/png' }); if (navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'A New Year card' }).then(() => dispatchEvent(new Event('card:sent'))).catch(() => {}); }; }
@@ -195,7 +202,7 @@
     postcard: [
       { t: 'Choose the look', hl: '.pc-tools', b: '<p>Pick a <b>background</b> and a <b>greeting</b>. Add who it is <b>to</b>, a <b>message</b> and who it is <b>from</b>.</p>' },
       { t: 'Add stickers', hl: '#pc-an', focus: '#pc-an button', b: '<p>Tap an animal or a New Year sticker to add it to the card.</p>', todo: 'Add a sticker.', until: c => c.card.items.length > 0 && c.sel >= 0 },
-      { t: 'Move and resize', hl: '.pc-main', b: '<p>Drag a sticker on the card to move it. When one is selected (dashed box), use <b>Bigger</b>, <b>Smaller</b>, <b>Flip</b> or <b>Remove</b>. With a keyboard: the arrow keys move it, <kbd>+</kbd> and <kbd>-</kbd> resize it.</p>' },
+      { t: 'Move and resize', hl: '.pc-main', b: '<p>Drag a sticker on the card to move it. When one is selected (dashed box), the buttons under the card move it too, and <b>Bigger</b>, <b>Smaller</b>, <b>Flip</b> and <b>Remove</b> change it. With a keyboard: the arrow keys move it, <kbd>+</kbd> and <kbd>-</kbd> resize it.</p>' },
       { t: 'Save your card', hl: '#pc-dl', b: '<p><b>Download the picture</b> to keep it, print it, or send it to someone. Your card also stays on this device for next time.</p>', endLabel: 'Make my card' }
     ],
     spot: [

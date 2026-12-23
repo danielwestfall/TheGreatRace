@@ -2962,5 +2962,13 @@
     "Press {0}. Steps that are right from the start stay in place and show what they mean; the rest go back to the pile. Put those in order and check again, as many times as you like.": "按{0}。从头开始排对的步骤会留在原位，并告诉你它的含义；其余的会放回去。把它们重新排好再检查，试多少次都可以。",
     "Read it as one page:": "在一个页面上阅读：",
     "The stories to read": "可以阅读的故事",
+    "Move:": "移动：",
+    "Move the sticker": "移动贴纸",
+    "← Left": "← 左",
+    "→ Right": "→ 右",
+    "↑ Up": "↑ 上",
+    "↓ Down": "↓ 下",
+    "Drag stickers to move them, or select one and use the Move buttons. You can also make it bigger or smaller, flip it or remove it; with a keyboard, the arrow keys move it too. Your card stays on this device.": "拖动贴纸可以移动它，也可以选取一张，再用“移动”按钮。还可以放大、缩小、翻转或移除；用键盘的话，方向键也能移动。你的卡片只留在这台设备上。",
+    "Drag a sticker on the card to move it. When one is selected (dashed box), the buttons under the card move it too, and {0}, {1}, {2} and {3} change it. With a keyboard: the arrow keys move it, {4} and {5} resize it.": "拖动卡片上的贴纸来移动它。选取后（有虚线框），也可以用卡片下面的按钮移动它，还可以用{0}、{1}、{2}和{3}来改变它。用键盘的话：方向键移动，{4} 和 {5} 缩放。",
   });
 }
