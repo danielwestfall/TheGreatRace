@@ -199,20 +199,20 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.16);color:#fff !important}
 .other p{margin:.15em 0}.other .warn{color:var(--link)}.other,.other a:not(.btn){color:var(--ink)}
 html[data-telling=vn] .han{font-family:var(--fd)}
 /* festival banner and decorations */
-#fest{background:linear-gradient(90deg,#b3001b,#e0262e);color:#fff}
-.fest-in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
+#fest{background:linear-gradient(90deg,#b3001b,#c8102e);color:#fff}
+.fest-in{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:16px max(5vw,16px);max-width:calc(1240px + 10vw)}.fest-in p{margin:.2em 0}.fest-yr{font:600 calc(19px*var(--ts)) var(--fd)}.fest-also{flex-basis:100%}
 .fest-in h2{margin:.1em 0;color:#ffe08a}.fest-greet{margin:0;font:600 calc(18px*var(--ts)) var(--fd)}.fest-greet .nat{color:#fff}
-html[data-fest=cn] header.top::after,html[data-fest=vn] header.top::after{content:"";display:block;height:34px;background-repeat:repeat-x;background-size:68px 34px}
-html[data-fest=cn] header.top::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 34'%3E%3Cpath d='M0 2Q34 14 68 2' stroke='%23f2b822' fill='none' stroke-width='1.5'/%3E%3Cline x1='34' y1='8' x2='34' y2='12' stroke='%23f2b822'/%3E%3Cellipse cx='34' cy='20' rx='9' ry='8' fill='%23e0262e'/%3E%3Crect x='30' y='11' width='8' height='2' fill='%23f2b822'/%3E%3Crect x='30' y='27' width='8' height='2' fill='%23f2b822'/%3E%3C/svg%3E")}
-html[data-fest=vn] header.top::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 34'%3E%3Cpath d='M0 6Q20 16 40 8T68 10' stroke='%236a3a2a' fill='none' stroke-width='2'/%3E%3Cg fill='%23f6d03a'%3E%3Ccircle cx='12' cy='11' r='4'/%3E%3Ccircle cx='46' cy='8' r='4'/%3E%3C/g%3E%3Cg fill='%23f4a0b8'%3E%3Ccircle cx='28' cy='13' r='4'/%3E%3Ccircle cx='60' cy='12' r='4'/%3E%3C/g%3E%3C/svg%3E")}
+html[data-fest=cn] #garland,html[data-fest=vn] #garland{content:"";display:block;height:34px;background-repeat:repeat-x;background-size:68px 34px}
+html[data-fest=cn] #garland{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 34'%3E%3Cpath d='M0 2Q34 14 68 2' stroke='%23f2b822' fill='none' stroke-width='1.5'/%3E%3Cline x1='34' y1='8' x2='34' y2='12' stroke='%23f2b822'/%3E%3Cellipse cx='34' cy='20' rx='9' ry='8' fill='%23e0262e'/%3E%3Crect x='30' y='11' width='8' height='2' fill='%23f2b822'/%3E%3Crect x='30' y='27' width='8' height='2' fill='%23f2b822'/%3E%3C/svg%3E")}
+html[data-fest=vn] #garland{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 34'%3E%3Cpath d='M0 6Q20 16 40 8T68 10' stroke='%236a3a2a' fill='none' stroke-width='2'/%3E%3Cg fill='%23f6d03a'%3E%3Ccircle cx='12' cy='11' r='4'/%3E%3Ccircle cx='46' cy='8' r='4'/%3E%3C/g%3E%3Cg fill='%23f4a0b8'%3E%3Ccircle cx='28' cy='13' r='4'/%3E%3Ccircle cx='60' cy='12' r='4'/%3E%3C/g%3E%3C/svg%3E")}
 .hub .lat{font:700 calc(clamp(15px,2vw,22px)*var(--ts)) var(--fd);white-space:normal}
 .tell h2{color:var(--ink)}
 .tell .small,.other .small{color:var(--soft)}
 .tell .small b,.tell b{color:var(--ink)}
 .tell .nat{color:light-dark(#7a3a2a,#ffc9b8)}
-html[data-fest=jp] header.top::after{content:"";display:block;height:34px;background-repeat:repeat-x;background-size:90px 34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 34'%3E%3Cpath d='M0 4Q45 16 90 4' stroke='%23d8c08a' fill='none' stroke-width='4'/%3E%3Cpath d='M30 10l3 6-3 4 3 6h-2l-3-6 3-4-3-6z' fill='%23fff'/%3E%3Cpath d='M60 10l3 6-3 4 3 6h-2l-3-6 3-4-3-6z' fill='%23fff'/%3E%3C/svg%3E")}
+html[data-fest=jp] #garland{content:"";display:block;height:34px;background-repeat:repeat-x;background-size:90px 34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 34'%3E%3Cpath d='M0 4Q45 16 90 4' stroke='%23d8c08a' fill='none' stroke-width='4'/%3E%3Cpath d='M30 10l3 6-3 4 3 6h-2l-3-6 3-4-3-6z' fill='%23fff'/%3E%3Cpath d='M60 10l3 6-3 4 3 6h-2l-3-6 3-4-3-6z' fill='%23fff'/%3E%3C/svg%3E")}
 html[data-telling=ko] .han{font-family:var(--fd)}
-html[data-fest=ko] header.top::after{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#e0306a 0 24px,#f2b822 24px 48px,#3ab86a 48px 72px,#2a8ad8 72px 96px,#ffffff 96px 120px,#8a4ad8 120px 144px)}
+html[data-fest=ko] #garland{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#e0306a 0 24px,#f2b822 24px 48px,#3ab86a 48px 72px,#2a8ad8 72px 96px,#ffffff 96px 120px,#8a4ad8 120px 144px)}
 /* home: page through the tellings */
 .tnav{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .tarrow{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:700 calc(30px*var(--ts))/1 var(--fd);cursor:pointer;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}
@@ -224,21 +224,21 @@ html[data-fest=ko] header.top::after{content:"";display:block;height:12px;backgr
 html[data-home-tell=vn] .spoke b,html[data-home-tell=ko] .spoke b,html[data-home-tell=th] .spoke b,html[data-home-tell=tai] .spoke b,html[data-home-tell=kz] .spoke b,html[data-home-tell=mn] .spoke b,html[data-home-tell=bo] .spoke b{font-family:var(--fd);font-weight:600}
 #nextyear .nat{color:#fff0b8}
 /* Nauryz: a band of ram's-horn (qoshqar müyiz) curls in Kazakh blue and gold */
-html[data-fest=kz] header.top::after{content:"";display:block;height:26px;background-repeat:repeat-x;background-size:52px 26px;background-color:#1f8ac0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 26'%3E%3Cpath d='M26 22V12M26 12c0-6-10-8-12-2s6 7 7 2M26 12c0-6 10-8 12-2s-6 7-7 2' stroke='%23ffd24a' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+html[data-fest=kz] #garland{content:"";display:block;height:26px;background-repeat:repeat-x;background-size:52px 26px;background-color:#1f8ac0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 26'%3E%3Cpath d='M26 22V12M26 12c0-6-10-8-12-2s6 7 7 2M26 12c0-6 10-8 12-2s-6 7-7 2' stroke='%23ffd24a' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
 html[data-telling=kz] .han{font-family:var(--fd);font-weight:600}
 /* Songkran: a string of jasmine and marigold garlands */
-html[data-fest=th] header.top::after{content:"";display:block;height:30px;background-repeat:repeat-x;background-size:60px 30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Cpath d='M0 3Q30 14 60 3' stroke='%233a9a4a' fill='none' stroke-width='1.5'/%3E%3Cellipse cx='30' cy='16' rx='6' ry='8' fill='%23fffaf0' stroke='%23d8c8a8'/%3E%3Cellipse cx='30' cy='16' rx='3' ry='5' fill='%23f2a03a'/%3E%3Ccircle cx='30' cy='26' r='2.5' fill='%23e0306a'/%3E%3C/svg%3E")}
+html[data-fest=th] #garland{content:"";display:block;height:30px;background-repeat:repeat-x;background-size:60px 30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Cpath d='M0 3Q30 14 60 3' stroke='%233a9a4a' fill='none' stroke-width='1.5'/%3E%3Cellipse cx='30' cy='16' rx='6' ry='8' fill='%23fffaf0' stroke='%23d8c8a8'/%3E%3Cellipse cx='30' cy='16' rx='3' ry='5' fill='%23f2a03a'/%3E%3Ccircle cx='30' cy='26' r='2.5' fill='%23e0306a'/%3E%3C/svg%3E")}
 html[data-telling=th] .han{font-family:var(--fd);font-weight:600}
 /* Pi Mai Mueang: a line of paper tung flags */
-html[data-fest=tai] header.top::after{content:"";display:block;height:30px;background-repeat:repeat-x;background-size:72px 30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 30'%3E%3Cpath d='M0 3H72' stroke='%236a4a2a' stroke-width='1.5'/%3E%3Cpath d='M8 3h10v22l-5-4-5 4z' fill='%23e0306a'/%3E%3Cpath d='M26 3h10v22l-5-4-5 4z' fill='%23ffd24a'/%3E%3Cpath d='M44 3h10v22l-5-4-5 4z' fill='%233a9adf'/%3E%3Cpath d='M62 3h10v22l-5-4-5 4z' fill='%233ab86a'/%3E%3C/svg%3E")}
+html[data-fest=tai] #garland{content:"";display:block;height:30px;background-repeat:repeat-x;background-size:72px 30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 30'%3E%3Cpath d='M0 3H72' stroke='%236a4a2a' stroke-width='1.5'/%3E%3Cpath d='M8 3h10v22l-5-4-5 4z' fill='%23e0306a'/%3E%3Cpath d='M26 3h10v22l-5-4-5 4z' fill='%23ffd24a'/%3E%3Cpath d='M44 3h10v22l-5-4-5 4z' fill='%233a9adf'/%3E%3Cpath d='M62 3h10v22l-5-4-5 4z' fill='%233ab86a'/%3E%3C/svg%3E")}
 html[data-telling=tai] .han{font-family:var(--fd);font-weight:600}
 /* Losar: a line of lungta prayer flags */
-html[data-fest=bo] header.top::after{content:"";display:block;height:24px;background-repeat:repeat-x;background-size:80px 24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'%3E%3Cpath d='M0 2H80' stroke='%236a5a4a'/%3E%3Crect x='2' y='2' width='13' height='18' fill='%232a6ad8'/%3E%3Crect x='18' y='2' width='13' height='18' fill='%23fff'/%3E%3Crect x='34' y='2' width='13' height='18' fill='%23d8282a'/%3E%3Crect x='50' y='2' width='13' height='18' fill='%232fa04a'/%3E%3Crect x='66' y='2' width='13' height='18' fill='%23f2c418'/%3E%3C/svg%3E")}
+html[data-fest=bo] #garland{content:"";display:block;height:24px;background-repeat:repeat-x;background-size:80px 24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'%3E%3Cpath d='M0 2H80' stroke='%236a5a4a'/%3E%3Crect x='2' y='2' width='13' height='18' fill='%232a6ad8'/%3E%3Crect x='18' y='2' width='13' height='18' fill='%23fff'/%3E%3Crect x='34' y='2' width='13' height='18' fill='%23d8282a'/%3E%3Crect x='50' y='2' width='13' height='18' fill='%232fa04a'/%3E%3Crect x='66' y='2' width='13' height='18' fill='%23f2c418'/%3E%3C/svg%3E")}
 html[data-telling=bo] .han{font-family:Fredoka,Nunito,serif;font-weight:500}
 /* Tsagaan Sar: blue khadag scarves and white */
-html[data-fest=mn] header.top::after{content:"";display:block;height:14px;background:repeating-linear-gradient(90deg,#4a9ae8 0 40px,#ffffff 40px 48px,#f2c418 48px 56px,#ffffff 56px 64px)}
+html[data-fest=mn] #garland{content:"";display:block;height:14px;background:repeating-linear-gradient(90deg,#4a9ae8 0 40px,#ffffff 40px 48px,#f2c418 48px 56px,#ffffff 56px 64px)}
 /* Tamu Lhosar: prayer flags over a red and gold band */
-html[data-fest=tamu] header.top::after{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#2a6ad8 0 14px,#ffffff 14px 28px,#d8282a 28px 42px,#2fa04a 42px 56px,#f2c418 56px 70px)}
+html[data-fest=tamu] #garland{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#2a6ad8 0 14px,#ffffff 14px 28px,#d8282a 28px 42px,#2fa04a 42px 56px,#f2c418 56px 70px)}
 /* footnotes, sources and feedback */
 .fn{margin:.6em 0;padding:.5em .8em;border-left:3px solid var(--gold,#f2b822);background:var(--alt);border-radius:6px;font-size:.88rem;color:var(--ink)}
 .fn p{margin:.25em 0}.fn sup{font-weight:700;color:var(--link);margin-right:.2em}
@@ -248,7 +248,7 @@ html[data-fest=tamu] header.top::after{content:"";display:block;height:12px;back
 .srcblock{background:var(--card);color:var(--ink);border-radius:16px;padding:16px 20px;box-shadow:0 2px 0 rgba(0,0,0,.06)}
 .srcblock h2{margin:.1em 0 .4em}.srcblock h3{font-size:1rem;margin:.8em 0 .3em}.srcblock ul{margin:.2em 0 .4em 1.1em;padding:0}.srcblock li{margin:.25em 0}
 .gaps li{color:var(--soft)}.gapnote{color:var(--soft)}
-html[data-fest=dai] header.top::after{content:"";display:block;height:14px;background:repeating-radial-gradient(circle at 10px 7px,#4ab0e8 0 4px,transparent 5px 20px)}
+html[data-fest=dai] #garland{content:"";display:block;height:14px;background:repeating-radial-gradient(circle at 10px 7px,#4ab0e8 0 4px,transparent 5px 20px)}
 html[data-telling=tamu] .han,html[data-telling=dai] .han,html[data-telling=mn] .han{font-family:var(--fd);font-weight:600}
 .foot a{color:#ffe08a}
 .nostory{grid-column:1/-1;color:#3a2416;margin:28px 0 6px;padding:16px 20px;border-radius:14px;background:#fff6e4;border:2px dashed #d8b47a}
@@ -347,8 +347,7 @@ html[data-home-tell=vn] .wlab b,html[data-home-tell=ko] .wlab b,html[data-home-t
 #stk-list{padding-bottom:40px}
 #stk-list,#ny-list{padding-left:20px;padding-right:20px}
 .daily{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:rgba(255,224,138,.16);border:1px solid rgba(255,224,138,.5);border-radius:14px;padding:8px 14px;margin:0 0 12px}
-.daily .pt,.daily-home .pt{width:42px;height:42px;vertical-align:middle;margin-right:6px}
-.daily-home span{display:block;margin:4px 0 10px}
+.daily .pt{width:42px;height:42px;vertical-align:middle;margin-right:6px}
 .lookpick button[disabled]{opacity:.55;cursor:not-allowed}
 .invite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;padding:20px 20px 40px}
 @media (max-width:900px){.invite{grid-template-columns:1fr}}
@@ -722,3 +721,32 @@ nav a.on{outline:2px solid Highlight;outline-offset:-3px;text-decoration:underli
 @media (max-height:500px) and (max-width:700px){:root:is([data-pad=above],[data-pad=below]) #v-play #stage .ctl{font-size:calc(15px*min(var(--ts),1.1));padding-inline:9px;min-width:72px}:root:is([data-pad=above],[data-pad=below]) #v-play #stage .ctl.sm{font-size:calc(13px*min(var(--ts),1.1));padding-inline:8px;min-width:44px}:root:is([data-pad=above],[data-pad=below]) #v-play :is(#jump,#sp,#pw){min-width:72px}}
 /* opened from the home screen of a phone, the page reaches under the clock: the bar and the windows start below it */
 :root[data-bar=slim] .bar{padding-top:max(4px,env(safe-area-inset-top))}:root:not([data-bar=slim]) .top{padding-top:env(safe-area-inset-top)}.ov{padding-top:max(16px,env(safe-area-inset-top))}
+
+/* ---- celebrations: the garland under the menu, the scene on the home page, the calendar cards */
+#garland{display:none}html[data-fest]:not([data-fest=""]) #garland{display:block}html:is([data-fest=cn],[data-fest=vn],[data-fest=jp],[data-fest=th],[data-fest=tai],[data-fest=bo]) #garland{background-color:var(--red)}
+html:is([data-fest=cn],[data-fest=vn]) #garland{height:52px;background-size:104px 52px}html[data-fest=jp] #garland{height:50px;background-size:132px 50px}html[data-fest=th] #garland{height:46px;background-size:92px 46px}html[data-fest=tai] #garland{height:44px;background-size:106px 44px}html[data-fest=bo] #garland{height:38px;background-size:127px 38px}
+.fest-scene{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,4vw,70px);height:clamp(170px,24vw,300px);padding:0 12px 10px;background-size:auto 124%;background-position:50% 100%;background-repeat:repeat-x;background-color:#bfe0ee;overflow:hidden}
+.fest-prop{width:clamp(72px,15vw,190px);height:auto;flex:none;filter:drop-shadow(0 6px 0 rgba(43,23,18,.18))}.fest-an{width:clamp(130px,23vw,280px);height:auto;aspect-ratio:1;flex:none;margin-bottom:-2.2%}
+@media (prefers-reduced-motion:no-preference){:root:not([data-motion=less]):not([data-motion=off]) .fest-an{animation:fest-hop .75s ease-in-out .3s 6}}
+@keyframes fest-hop{0%,100%{transform:none}45%{transform:translateY(-9%) rotate(-2deg)}}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 20px;margin-bottom:12px}.hd h2{margin:0}.more,.cal-card a,.linkish{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.linkish{border:0;background:none;padding:0;font:700 1em/1.4 var(--ft);color:var(--link);text-decoration:underline;cursor:pointer;text-align:left}
+#v-home .hero{padding-top:clamp(20px,2.4vw,34px);padding-bottom:clamp(20px,2.4vw,34px)}#v-home .wheel{max-width:max(420px,20rem)}
+.cal,.home-play{padding-top:clamp(24px,3vw,40px);padding-bottom:clamp(26px,3vw,44px)}
+.cal-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(250px*var(--ts))),1fr));gap:18px}
+.cal-card{background:var(--card);border-radius:20px;overflow:hidden;border:3px solid transparent;box-shadow:0 3px 0 var(--line);display:flex;flex-direction:column}.cal-card.now{border-color:light-dark(#c8102e,#f2b822)}
+.cal-card>img{display:block;width:100%;height:auto;aspect-ratio:16/7;object-fit:cover}.cal-card>div{padding:12px 16px 8px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.cal-tag{background:var(--gold);color:#3a1a00;border-radius:999px;padding:3px 12px;font:600 calc(14px*var(--ts))/1.4 var(--fd)}.cal-card h3{font-size:calc(23px*var(--ts));line-height:1.2;color:var(--ink);font-weight:600;margin:8px 0 0}.cal-card p{margin:1px 0}.cal-when{font-weight:700}.cal-yr{display:flex;align-items:center;gap:6px;font-size:calc(15px*var(--ts))}.cal-yr .pt{width:40px;height:40px;flex:none}.cal-yr{margin-bottom:auto!important}
+.hp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:stretch}@media(max-width:900px){.hp{grid-template-columns:minmax(0,1fr)}}
+.race-card{background:var(--card);border-radius:22px;overflow:hidden;border:3px solid var(--gold);height:100%;display:flex;flex-direction:column}.race-card>div{padding:12px 18px 16px}.race-card :is(h2,h3){font-size:calc(26px*var(--ts));color:var(--ink);font-weight:700;margin:4px 0 0}.race-card p{margin:.3em 0 .6em}.race-card .mg-art{flex:1 1 auto;min-height:190px}
+#mg .race-card{flex-direction:row;flex-wrap:wrap;align-items:center;height:auto}#mg .race-card .mg-art{flex:1 1 300px;max-height:250px;min-height:0}#mg .race-card>div{flex:1 1 280px}
+.mg-art{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.minis.six{grid-template-columns:repeat(auto-fill,minmax(min(46%,calc(170px*var(--ts))),1fr))}@media(max-width:560px){.minis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{display:flex;flex-direction:column;background:var(--card);color:var(--ink)!important;text-decoration:none;border-radius:18px;overflow:hidden;border:3px solid transparent;box-shadow:0 3px 0 var(--line);text-align:center}.mini b{padding:8px 8px 10px;font-size:calc(18px*var(--ts));line-height:1.2;margin:auto}.mini:hover,.mini:focus-visible{border-color:var(--gold)}
+.pick-more{margin-top:34px}
+.mg-card{overflow:hidden}.mg-card .mg-art{width:calc(100% + 32px);height:auto;margin:-16px -16px 4px;max-width:none;align-self:auto}
+.hero.slim{padding-top:18px;padding-bottom:18px}.hero.slim h1{margin:0;font-size:calc(clamp(28px,3.4vw,40px)*var(--ts))}
+.mini .mg-art{flex:1 1 auto}.mini b{margin:0}
+.legend .finder{background:var(--card);border-radius:20px;padding:20px 24px;box-shadow:0 3px 0 var(--line)}
+@media(max-width:700px){#cal{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:0 calc(-1*max(5vw,16px));padding:4px max(5vw,16px) 12px;scroll-padding:0 max(5vw,16px)}#cal .cal-card{flex:0 0 min(78%,calc(280px*var(--ts)));scroll-snap-align:start}}
+@media(max-height:480px){html[data-fest]:not([data-fest=""]) #garland{height:16px;background-position:50% 0}.fest-scene{height:92px;padding-bottom:4px}.fest-an{width:96px}.fest-prop{width:66px}.fest-in{padding-top:8px;padding-bottom:10px}}

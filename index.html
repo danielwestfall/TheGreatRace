@@ -38,8 +38,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=art51">
-<link rel="stylesheet" href="css/style.css?v=art51">
+<link rel="stylesheet" href="css/fonts.css?v=art52">
+<link rel="stylesheet" href="css/style.css?v=art52">
 </head>
 <body>
 <header class="top">
@@ -51,10 +51,11 @@
     </div>
   </div>
   <a class="tchip" id="tchip" href="#tellings"></a>
-  <nav class="scroll"><a href="#">Home</a><a href="#save">Saved game</a><a href="#tellings">Tellings</a><a href="#play">Play</a><a href="#animals">Animals</a><a href="#watch">Story</a><a href="#places">Places</a><a href="#finder">Birthday</a><a href="#newyear">New Year</a><a href="#games">Games</a><a href="#stickers">Stickers</a><a href="#invite">Invite</a><a href="#sources">Sources</a></nav>
+  <nav class="scroll"><a href="#">Home</a><a href="#play">Play</a><a href="#games">Games</a><a href="#watch">Story</a><a href="#tellings">Tellings</a><a href="#newyear">New Year</a><a href="#finder">Birthday</a><a href="#animals">Animals</a><a href="#places">Places</a><a href="#stickers">Stickers</a><a href="#save">Saved game</a><a href="#invite">Invite</a><a href="#sources">Sources</a></nav>
 </header>
 <main>
   <noscript><div class="wrap prose"><h1>The Great Race</h1><p>The game needs JavaScript. You can read the stories without it: <a href="tellings/">zodiac stories from across Asia</a>.</p></div></noscript>
+  <div id="garland" aria-hidden="true"></div>
   <div id="fest" hidden></div>
   <section id="v-home">
     <div class="band hero">
@@ -70,14 +71,26 @@
       </div>
     </div>
     <div class="band alt sv-home" id="sv-home" hidden></div>
-    <div class="band">
+    <div class="band alt cal">
+      <div class="wrap">
+        <div class="hd"><h2>New Year celebrations</h2><a class="more" href="#newyear">See the whole year</a></div>
+        <ul class="cal-cards" id="cal"></ul>
+      </div>
+    </div>
+    <div class="band home-play">
+      <div class="wrap">
+        <div class="hd"><h2>Play</h2><a class="more" href="#games">See all the games</a></div>
+        <div class="hp"><div id="race-card"></div><div class="minis" id="home-games"></div></div>
+      </div>
+    </div>
+    <div class="band alt">
       <div class="wrap">
         <h2 id="stages-h">Six stages through China</h2>
         <p id="stages-p">The race runs from the rice terraces of Yunnan to the Jade Emperor&rsquo;s palace in the clouds above Beijing.</p>
         <div class="places" id="home-places"></div>
       </div>
     </div>
-    <div class="band alt">
+    <div class="band legend">
       <div class="wrap two-t">
         <div>
           <h2>The legend in a minute</h2>
@@ -87,12 +100,6 @@
           <h2>What&rsquo;s your animal?</h2>
           <p>Enter a birthday to find its zodiac animal and element.</p>
           <a class="btn" href="#finder">Open the birthday finder</a>
-        </div>
-        <div class="finder daily-home" id="daily-home"></div>
-        <div class="finder">
-          <h2>How is New Year celebrated?</h2>
-          <p>The race is a story told at New Year. Find out how each place welcomes the new year: the food, the greetings and the customs.</p>
-          <a class="btn" href="#newyear">New Year customs</a>
         </div>
       </div>
     </div>
@@ -125,6 +132,7 @@
         <div class="opts"><label class="optrow"><input type="checkbox" class="opt-cards"> Show a story card at each stage <span class="small">(turn off for quicker replays)</span></label><label class="optrow"><input type="checkbox" class="opt-ghost"> Race against my best (a ghost of your fastest run)</label></div>
         <div class="grid" id="grid"></div>
         <div class="yang-pick" id="yang-pick"></div>
+        <div class="pick-more"><div class="hd"><h2>Other games</h2><a class="more" href="#games">See all the games</a></div><div class="minis six" id="play-games"></div></div>
       </div>
       <div class="wrap" id="watch" hidden>
         <div class="frame"><canvas id="scv" role="img" aria-label="The story of the Great Race, told in pictures."></canvas><button class="btn w-start" id="w-start" type="button" hidden>▶ Play the story</button></div>
@@ -470,10 +478,9 @@
   </section>
 
   <section id="v-games" hidden>
-    <div class="band hero">
+    <div class="band hero slim">
       <div class="wrap">
-        <h1>New Year games</h1>
-        <p>Games and customs from the places where the race is told: throw yut sticks like a Korean family at Seollal, toss Mongolian shagai, solve lantern riddles, cook a New Year dish, and drum for the lion dance. Then play moments from the race itself.</p>
+        <h1>Games</h1>
       </div>
     </div>
     <div id="mg" data-tl="cn"></div>
@@ -486,6 +493,7 @@
         <p><a href="#games">Play New Year games</a>: yunnori, shagai, lantern riddles, a New Year kitchen and the lion dance.</p>
       </div>
     </div>
+    <div class="band alt cal"><div class="wrap"><h2>The year in celebrations</h2><ul class="cal-cards" id="ny-cal"></ul></div></div>
     <div class="wrap" id="ny-list"></div>
   </section>
 
@@ -528,30 +536,31 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
   var b = document.createElement('div'); b.id = 'load-err'; b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;padding:14px 18px;background:#5a0f1a;color:#fff;font:600 18px/1.5 sans-serif;text-align:center';
   b.innerHTML = '<span>Part of the game did not load. Check your internet connection, then press Reload.</span> <button type="button" style="min-height:44px;min-width:44px;margin:4px 8px;padding:8px 20px;border:2px solid #fff;border-radius:12px;background:#fff;color:#5a0f1a;font:inherit">Reload</button>';
   b.querySelector('button').onclick = function () { location.reload(); }; document.body.appendChild(b); }, true);</script>
-<script src="js/i18n.js?v=art51"></script>
-<script src="js/lny.js?v=art51"></script>
-<script src="js/yang.js?v=art51"></script>
-<script src="js/data.js?v=art51"></script>
-<script src="js/tellings.js?v=art51"></script>
-<script src="js/invite.js?v=art51"></script>
-<script src="js/custom.js?v=art51"></script>
-<script src="js/keep.js?v=art51"></script>
-<script src="js/assets.js?v=art51"></script>
-<script src="js/plush.js?v=art51"></script>
-<script src="js/scenes.js?v=art51"></script>
-<script src="js/a11y.js?v=art51"></script>
-<script src="js/audio.js?v=art51"></script>
-<script src="js/game.js?v=art51"></script>
-<script src="js/story.js?v=art51"></script>
-<script src="js/narrate.js?v=art51"></script>
-<script src="js/minigames.js?v=art51"></script>
-<script src="js/storygames.js?v=art51"></script>
-<script src="js/moregames.js?v=art51"></script>
-<script src="js/quiz.js?v=art51"></script>
-<script src="js/savelink.js?v=art51"></script>
-<script src="js/saved.js?v=art51"></script>
-<script src="js/invites.js?v=art51"></script>
-<script src="js/challenge.js?v=art51"></script>
-<script src="js/site.js?v=art51"></script>
+<script src="js/i18n.js?v=art52"></script>
+<script src="js/lny.js?v=art52"></script>
+<script src="js/yang.js?v=art52"></script>
+<script src="js/data.js?v=art52"></script>
+<script src="js/tellings.js?v=art52"></script>
+<script src="js/invite.js?v=art52"></script>
+<script src="js/custom.js?v=art52"></script>
+<script src="js/keep.js?v=art52"></script>
+<script src="js/assets.js?v=art52"></script>
+<script src="js/plush.js?v=art52"></script>
+<script src="js/scenes.js?v=art52"></script>
+<script src="js/a11y.js?v=art52"></script>
+<script src="js/audio.js?v=art52"></script>
+<script src="js/game.js?v=art52"></script>
+<script src="js/story.js?v=art52"></script>
+<script src="js/narrate.js?v=art52"></script>
+<script src="js/minigames.js?v=art52"></script>
+<script src="js/storygames.js?v=art52"></script>
+<script src="js/moregames.js?v=art52"></script>
+<script src="js/quiz.js?v=art52"></script>
+<script src="js/savelink.js?v=art52"></script>
+<script src="js/saved.js?v=art52"></script>
+<script src="js/invites.js?v=art52"></script>
+<script src="js/challenge.js?v=art52"></script>
+<script src="js/festival.js?v=art52"></script>
+<script src="js/site.js?v=art52"></script>
 </body>
 </html>

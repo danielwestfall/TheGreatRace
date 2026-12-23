@@ -102,6 +102,7 @@
     $$('main > section').forEach(s => s.hidden = true);
     const el = $('#v-' + v); if (el) el.hidden = false;
     markNav(v === 'play' && routeOf() === 'watch' ? 'watch' : v);
+    if (v === 'home') renderFest(); else $('#fest').hidden = true;
     if (v === 'play') toPick();
     if (v !== 'play') { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); } }
     if (STORYMODE.state) { STORYMODE.stop(); $('#watch').hidden = true; $('#pick').hidden = false; }
@@ -172,13 +173,13 @@
   }
   // ---- tellings
   let needTell = '';
-  const FEST_TEST = new URLSearchParams(location.search).get('fest'); // e.g. ?fest=vn previews a festival
-  const festToday = () => FEST_TEST ? TELLINGS.filter(t => t.id === FEST_TEST) : TELL.festNow();
+  const festToday = () => FESTIVE.on().map(x => x.t); // ?fest=vn previews a festival (js/festival.js)
   // None of the stories we found says where the race took place, so every telling shows this note beside its stages.
   const placesNote = T => T.id === 'buddha' ? 'The stories do not say where the animals travelled from. In our game, the stages are real places in India and Nepal linked to the Buddha\u2019s life.' : 'The story does not say where the race took place. In our game, the stages are real places in ' + (T.country || 'the region') + ', where this telling is told.';
   // ---- New Year customs: the chosen telling first, then the other tellings, then those with no story
   function renderNewYear() {
     const order = [TELL.T, ...TELLINGS.filter(t => t !== TELL.T && !t.nostory), ...TELLINGS.filter(t => t !== TELL.T && t.nostory)];
+    $('#ny-cal').innerHTML = calYear(); paintPortraits($('#ny-cal'));
     $('#ny-list').innerHTML = order.filter(t => NEWYEAR[t.id]).map(t => {
       const n = NEWYEAR[t.id];
       if (n.none) return '<div class="nyblock" id="ny-' + t.id + '"><h2>' + esc(t.name) + '</h2><p>' + esc(n.none) + '</p></div>';
@@ -235,7 +236,7 @@
     if (d.remix === 'shuffle') bits.push('stages shuffled'); if (d.remix === 'mix') bits.push('stages from every telling'); if (d.twist && d.twist !== 'none') bits.push(esc(CUSTOM.TWISTS[d.twist].name.toLowerCase()));
     return (where === 'home' ? '<h2>' + esc(d.title) + '</h2>' : '<b>' + esc(d.title) + ':</b> ') + '<span>' + pc(d.player) + bits.join(' · ') + '. A new race every day, the same for everyone.' + (best ? ' Your best today: ' + GAME.ord(best) + '.' : '') + '</span> <button class="btn' + (where === 'home' ? '' : ' sm-btn') + '" data-daily="' + d.key + '" type="button">' + (best ? 'Race again' : 'Race today\u2019s race') + '</button>';
   }
-  function renderDaily() { for (const [id, w] of [['#daily-home', 'home'], ['#daily-play', 'play']]) { const el = $(id); if (el) { el.innerHTML = dailyHTML(w); paintPortraits(el); } } }
+  function renderDaily() { for (const [id, w] of [['#daily-play', 'play']]) { const el = $(id); if (el) { el.innerHTML = dailyHTML(w); paintPortraits(el); } } }
   function dailyStart(k) { const d = CUSTOM.daily(new Date(k / 1e4 | 0, (k / 100 | 0) % 100 - 1, k % 100, 12)); /* the race on the card, even if midnight has passed */ TELL.setCustom(CUSTOM.build(Object.assign({}, d, { rng: CUSTOM.seeded(d.key + 7), daily: d.key }))); mode = 'normal'; refreshAll(); pick = d.player; history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); intro(d.player); }
   document.addEventListener('click', e => { const b = e.target.closest('[data-daily]'); if (b) dailyStart(+b.dataset.daily); });
   // ---- Japanese epilogue: the Cat, told the wrong day, chases the Rat
@@ -308,14 +309,31 @@
       TELLINGS.filter(t => t.nostory).map(card).join('');
     paintPortraits($('#tells'));
   }
+  // While a celebration is on: its garland on every page, and its place and things on the home page with the animal of the new year.
+  const newYearName = x => { const T = x.t, y = T.prevYear ? x.y + 1 : x.y, e = elementOf(y), five = T.elements === 'five' ? e + ' ' : T.elements === 'tibetan' ? (e === 'Metal' ? 'Iron' : e) + ' ' : ''; return 'Year of the ' + five + T.lineup[FESTIVE.slot(x)].replace(/\*+$/, ''); };
   function renderFest() {
-    const f = festToday(), box = $('#fest'); document.documentElement.dataset.fest = f.length ? f[0].deco : '';
+    const f = FESTIVE.on(), box = $('#fest'); document.documentElement.dataset.fest = f.length ? f[0].t.deco : '';
     if (!f.length) { box.hidden = true; return; }
-    const t = f[0];
-    box.innerHTML = '<div class="wrap fest-in"><div><p class="fest-greet">' + (t.greet[0] ? '<span class="nat">' + esc(t.greet[0]) + '</span> ' : '') + '<span>' + esc(t.greet[1]) + '</span></p><h2>It is ' + esc(t.festival) + '!</h2></div>' +
-      (t.ready ? '<button class="btn big" data-tell-go="' + t.id + '">Play ' + esc(theName(t)) + '</button>' : t.nostory ? '<a class="btn ghost" href="#nostory">About the ' + esc(t.name.replace(/ telling$/, '')) + ' twelve animals</a>' : '<a class="btn ghost" href="#tellings">' + esc(TheName(t)) + ' is coming soon</a>') + '</div>';
-    box.hidden = false;
+    const x = f[0], t = x.t;
+    box.innerHTML = FESTIVE.scene(t.id, pc(FESTIVE.animal(x), 'fest-an')) + '<div class="wrap fest-in"><div><p class="fest-greet">' + (t.greet[0] ? '<span class="nat">' + esc(t.greet[0]) + '</span> ' : '') + '<span>' + esc(t.greet[1]) + '</span></p><h2>It is ' + esc(t.festival.replace(/^The /, 'the ')) + '!</h2><p class="fest-yr">' + esc(newYearName(x)) + '</p></div><p class="row">' +
+      (t.ready ? '<button class="btn big" type="button" data-tell-go="' + t.id + '">Play ' + esc(theName(t)) + '</button>' : t.nostory ? '<a class="btn" href="#nostory">About the ' + esc(t.name.replace(/ telling$/, '')) + ' twelve animals</a>' : '') + ' <a class="btn ghost" href="#ny-' + t.id + '">How it is celebrated</a></p>' +
+      (f.length > 1 ? '<p class="row fest-also"><span>Also today:</span> ' + f.slice(1).map(o => '<button class="btn ghost sm-btn" type="button" data-fest-show="' + o.t.id + '">' + esc(o.t.festival) + '</button>').join(' ') + '</p>' : '') + '</div>';
+    box.hidden = routeOf() !== '' && routeOf() !== 'home'; paintPortraits(box);
   }
+  // ---- the calendar of celebrations
+  const calDate = x => { const d = n => MON[n.getMonth()] + ' ' + n.getDate(); if (FESTIVE.SPAN.includes(x.t.id)) return (x.t.approx ? 'around ' : '') + d(x.from) + ' to ' + x.to.getDate(); return (x.t.approx ? 'around ' : '') + d(x.start) + ', ' + x.start.getFullYear(); };
+  const inDays = n => n === 1 ? 'tomorrow' : 'in ' + n + ' days';
+  const calCard = (x, tag, now) => { const t = x.t; return '<li class="cal-card' + (now ? ' now' : '') + '" data-fest-id="' + t.id + '"><img alt="" src="assets/fests/' + t.id + '.webp" width="640" height="280" loading="lazy"><div>' + (tag ? '<span class="cal-tag">' + esc(tag) + '</span>' : '') + '<h3>' + esc(t.festival) + '</h3><p class="cal-when">' + esc(calDate(x)) + '</p><p class="small">' + esc((t.country || '').replace(/^./, c => c.toUpperCase())) + '</p><p class="cal-yr">' + pc(FESTIVE.animal(x)) + '<span>' + esc(newYearName(x)) + '</span></p><a href="#ny-' + t.id + '">How it is celebrated</a>' + (t.ready ? '<button class="linkish" type="button" data-tell-go="' + t.id + '">Play ' + esc(theName(t)) + '</button>' : '<a href="#nostory">Its twelve animals</a>') + '</div></li>'; };
+  function renderCal() {
+    const A = FESTIVE.all(), left = x => FESTIVE.gap(A.d, x.start), cards = [];
+    if (A.recent) cards.push(calCard(A.recent, 'Most recent'));
+    for (const x of FESTIVE.on()) cards.push(calCard(x, 'Happening now', true));
+    const n = Math.max(1, 4 - cards.length); A.next.slice(0, n).forEach((x, i) => cards.push(calCard(x, left(x) > 28 ? 'Coming up: ' + MON[x.start.getMonth()] : (i ? 'Then: ' : 'Next: ') + inDays(left(x)), !i && !A.now.length)));
+    $('#cal').innerHTML = cards.join(''); $('#race-card').innerHTML = MINI.raceCard(CUSTOM.daily().key); $('#home-games').innerHTML = $('#play-games').innerHTML = MINI.minis(['lion', 'yut', 'kitchen', 'riddles', 'raft', 'quiz']); paintPortraits($('#cal'));
+    const row = $('#cal'), first = row.querySelector('.now'); if (first && row.scrollWidth > row.clientWidth + 4) row.scrollLeft = first.offsetLeft - row.firstChild.offsetLeft; // on a phone the row starts at what is on now, or next
+  }
+  const calYear = () => { const A = FESTIVE.all(), seen = new Set(); return [...FESTIVE.on(), ...A.next].filter(x => !seen.has(x.t.id) && seen.add(x.t.id)).map(x => calCard(x, A.now.some(n => n.t === x.t) ? 'Happening now' : '', A.now.some(n => n.t === x.t))).join(''); };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-fest-show]'); if (!b) return; FESTIVE.show(b.dataset.festShow); renderFest(); const h = $('#fest h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); });
   function renderChip() { const t = TELL.T; $('#tchip').textContent = TELL.chosen ? t.name : 'Choose a telling'; $('#tchip').classList.toggle('pick', !TELL.chosen); }
   // The home page pages through every telling with arrows. Ready tellings switch the whole site;
   // planned ones show a preview of their animals, story and places.
@@ -336,7 +354,7 @@
   }
   function renderHome() {
     try { renderDaily(); } catch (e) {}
-    renderElements(); renderFest(); renderChip(); SAVED.home();
+    renderElements(); renderFest(); renderCal(); renderChip(); SAVED.home();
     const T = homeT(), preview = !T.ready;
     $('#t-name').textContent = T.name + (preview ? ' (coming soon)' : '');
     $('#t-dots').innerHTML = HT.map((t, i) => '<i class="' + (i === homeIdx ? 'on' : '') + (t.ready ? '' : ' soon') + '"></i>').join('');

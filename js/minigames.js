@@ -97,10 +97,15 @@ const MINI = (() => {
   }
 
   const langOf = g => g.lang || (g.id === 'yut' ? 'ko' : g.id === 'shagai' ? 'mn' : 'zh');
+  // The picture on a game's card (tools/build-game-art.js draws them).
+  const art = id => '<img class="mg-art" alt="" src="assets/games/' + id + '.webp" width="800" height="500" loading="lazy">';
+  // Small cards for other pages, and the race itself as a card.
+  const minis = ids => ids.map(byId).filter(Boolean).map(g => '<a class="mini" href="' + (g.href || '#g-' + g.id) + '">' + art(g.id) + '<b>' + esc(g.name) + '</b></a>').join('');
+  const raceCard = (daily, h = 'h3') => '<div class="race-card">' + art('race') + '<div><' + h + '>The Great Race</' + h + '><p>Pick an animal and race through six real places.</p><p class="row"><a class="btn" href="#play">Play the race</a> ' + (daily ? '<button class="btn ghost" type="button" data-daily="' + daily + '">Race today\u2019s race</button>' : '') + '</p></div></div>';
   function cardsHTML(list) {
-    return '<div class="mg-cards">' + list.map(g => '<a class="mg-card" href="' + (g.href || '#g-' + g.id) + '"><img alt="" src="' + pic(g.pic) + '"><span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span><b>' + esc(g.name) + '</b><span class="small">' + esc(g.from) + '</span><span>' + esc(g.blurb) + '</span>' + (best(g.id) ? '<span class="mg-best">' + esc(best(g.id)) + '</span>' : '') + '</a>').join('') + '</div>';
+    return '<div class="mg-cards">' + list.map(g => '<a class="mg-card" href="' + (g.href || '#g-' + g.id) + '">' + art(g.id) + '<span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span><b>' + esc(g.name) + '</b><span class="small">' + esc(g.from) + '</span><span>' + esc(g.blurb) + '</span>' + (best(g.id) ? '<span class="mg-best">' + esc(best(g.id)) + '</span>' : '') + '</a>').join('') + '</div>';
   }
-  function hub(root) { stop(); root.innerHTML = '<div class="band"><div class="wrap"><h2>New Year games</h2><p>Real games and customs from the places where the race is told. Every game has a guided practice, and your best results stay on this device.</p>' + cardsHTML(GAMES.filter(g => g.group !== 'story')) +
+  function hub(root) { stop(); root.innerHTML = '<div class="band"><div class="wrap">' + raceCard(CUSTOM.daily().key, 'h2') + '<h2 class="mg-h2">New Year games</h2><p>Real games and customs from the places where the race is told. Every game has a guided practice, and your best results stay on this device.</p>' + cardsHTML(GAMES.filter(g => !g.group)) +
     (GAMES.some(g => g.group === 'story') ? '<h2 class="mg-h2">Games from the stories</h2><p>Play the moments from the race itself.</p>' + cardsHTML(GAMES.filter(g => g.group === 'story')) : '') +
     (GAMES.some(g => g.group === 'more') ? '<h2 class="mg-h2">More ways to play</h2><p>New ways to race, a card to make, and a puzzle about the tellings.</p>' + cardsHTML(GAMES.filter(g => g.group === 'more')) : '') + '</div></div>'; }
   function aboutHTML(g, extra = []) {
@@ -1146,7 +1151,7 @@ const MINI = (() => {
   }
   Object.assign(FN, { yut: yunnori, shagai, riddles, kitchen, lion });
   TUTORIALS();
-  return { hub, best, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
+  return { minis, raceCard, hub, best, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
     // What goes into a save link: results only. The postcard draft can hold people's names, so it stays on this device.
     forLink: () => Object.fromEntries(Object.entries(data).filter(([k]) => k !== 'card')),
     set onSave(f) { hook = f; } };

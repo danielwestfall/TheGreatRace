@@ -33,6 +33,8 @@ python3 -m http.server
 - `js/challenge.js` — challenge cards (#challenge): send your best times as a picture and a link, and race against a friend's
 - `tellings/`, `404.html`, `sitemap.xml` — a plain page for each telling, for search engines and people without JavaScript. Do not edit them: run `node tools/build-pages.js` after changing `js/tellings.js`, `js/data.js`, the top bar or the `?v=` stamp (and `tools/build-page-art.js` after changing the art)
 - `js/saved.js` — the "Your saved game" page (#save): what is in the save, what to unlock next, and how to update a bookmark. It only reads progress
+- `js/festival.js` — which New Year is on today, next or just past, and the scene shown while one is on (backdrop, two things from its customs, the animal of the year). To see one early, open the site with `?fest=` and its id: `cn`, `vn`, `ko`, `jp`, `bo`, `mn`, `kz`, `th`, `tai`, `dai`, `tamu`
+- `assets/games/`, `assets/fests/` — the pictures on the game cards and the celebration cards. Do not edit them: change the drawing in `tools/build-game-art.js` or `js/festival.js`, then run `node tools/build-game-art.js` or `node tools/build-fest-art.js`
 - `js/site.js`, `js/lny.js` — page navigation, birthday finder, Lunar New Year dates
 
 ## Tellings
