@@ -223,7 +223,7 @@
     const C = TELLINGS.find(t => t.id === cz.course);
     $('#cz-remix').value = cz.remix;
     $('#cz-twist').innerHTML = Object.entries(CUSTOM.TWISTS).map(([k, v]) => '<option value="' + k + '"' + (k === cz.twist ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('');
-    drawPlaces(C);
+    drawPlaces(C); renderQuick(true); paintQuick(true);
     $('#cz-course-p').textContent = (cz.remix === 'pick' ? 'Your own route, then the ' + C.data.regions[C.data.regions.length - 1].name.replace(/^The /, '') + ' finish.' : cz.remix === 'mix' ? 'Five stages picked at random from every telling, then the ' + C.data.regions[C.data.regions.length - 1].name.replace(/^The /, '') + ' finish.' : cz.remix === 'shuffle' ? 'The stages of this course in a new order each race, ending at ' + C.data.regions[C.data.regions.length - 1].name.replace(/^The /, 'the ') + '.' : C.data.regions.map(r => r.name).join(' \u2192 ') + '.') + (cz.twist !== 'none' ? ' Twist: ' + CUSTOM.TWISTS[cz.twist].d : '');
     $$('#cz-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
     $('#cz-mode-note').textContent = mode === 'legend' ? 'Legendary: each animal takes its place from one of its versions, chosen at random. Animals with the same place tie, and you must defy fate to finish higher.' : MODE_NOTE[mode];
@@ -255,6 +255,36 @@
     else return;
     renderCustom();
   }
+  // ---- quick play: one tap starts a race, with the last animal (or any animal) and the rest chosen for you
+  let quickWho = null;
+  const someOf = a => a[Math.random() * a.length | 0];
+  const quickAnimal = custom => { if (custom) return cz.player; const ids = playable().map(a => a.id); if (!ids.includes(quickWho)) quickWho = pick && ids.includes(pick) ? pick : someOf(ids); return quickWho; };
+  function renderQuick(custom) {
+    const box = $(custom ? '#quick-custom' : '#quick-play'), id = quickAnimal(custom), a = custom ? CUSTOM.pool()[id].a : byId(id);
+    const b = (k, t) => '<button type="button" class="btn sm-btn" data-q="' + k + '">' + esc(t) + '</button>';
+    const modes = custom ? [['surprise', 'Surprise race'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['surprise', 'Surprise race']];
+    const tile = (k, r, name) => '<button type="button" class="qtile" data-q="' + k + '"><canvas data-scene="' + r.id + '" data-bg="' + r.bg + '" data-mech="' + r.mech + '" data-a="" aria-hidden="true"></canvas><b>' + esc(name) + '</b></button>';
+    box.querySelector('.q-who').innerHTML = pc(id) + '<span>One tap and you race as the <b>' + esc(a.name) + '</b>.</span> <button type="button" class="btn ghost sm-btn" data-q="who">Another animal</button>'; paintPortraits(box.querySelector('.q-who'));
+    if (box.querySelector('.q-new').firstChild) return; // the rest never changes
+    box.querySelector('.q-modes').innerHTML = modes.map(([k, t]) => b(k, t)).join('');
+    box.querySelector('.q-new').innerHTML = CUSTOM.PLACES.map(r => tile('lv:' + r.id, r, r.name)).join('') + tile('time', CUSTOM.ERAS[0], 'Cities through time') + (custom ? CUSTOM.ERAS.map(r => tile('lv:' + r.id, r, r.name)).join('') : '');
+  }
+  const paintQuick = custom => requestAnimationFrame(() => paintScenes($(custom ? '#quick-custom' : '#quick-play'), true));
+  function quick(k, custom) {
+    if (k === 'who') { const ids = custom ? CUSTOM.list().map(e => e.id) : playable().map(a => a.id), now = quickAnimal(custom), id = someOf(ids.filter(x => x !== now)); if (custom) { cz.player = id; cz.rivals = cz.rivals.filter(x => x !== id); if (!cz.rivals.length) czRandom(); renderCustom(); } else { quickWho = id; renderQuick(false); } const w = $(custom ? '#quick-custom [data-q=who]' : '#quick-play [data-q=who]'); if (w) w.focus({ preventScroll: true }); return; }
+    const who = quickAnimal(custom), own = { surprise: ['mix', someOf(Object.keys(CUSTOM.TWISTS))], mix: ['mix'], time: ['pick', 'none', CUSTOM.ERAS.map(r => r.id)] }[k] || (k.startsWith('tw:') ? ['none', k.slice(3)] : k.startsWith('lv:') ? ['pick', 'none', [k.slice(3)]] : null);
+    if (own) { // a custom race
+      const L = CUSTOM.list().map(e => e.id).filter(id => id !== who), rivals = []; while (rivals.length < 11) rivals.push(L.splice(Math.random() * L.length | 0, 1)[0]);
+      players = 1; TELL.setCustom(CUSTOM.build({ player: who, rivals, course: 'cn', remix: own[0], twist: own[1] || 'none', stages: own[2] || [] })); refreshAll(); pick = who; history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); return begin(who, {});
+    }
+    if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); }
+    const all = playable().map(a => a.id), me = all.includes(who) ? who : someOf(all), rest = all.filter(id => id !== me); pick = me;
+    if (k === 'relay') { relayTeam = [me]; while (relayTeam.length < 3) relayTeam.push(rest.splice(Math.random() * rest.length | 0, 1)[0]); return startAlt({ id: me, team: relayTeam.slice(), els: Object.fromEntries(relayTeam.map(i => [i, elOf(i)])) }); }
+    if (k === 'trial') return startAlt({ id: me, trial: Math.random() * REGIONS.length | 0 });
+    players = k === 'two' ? 2 : 1; if (k === 'two') { if (!rest.includes(pick2)) pick2 = someOf(rest); if (mode === 'legend') mode = 'normal'; } else mode = k;
+    const ch = CHOICES[me]; begin(me, ch && ch.r === 0 && ch.f === 0 ? { [ch.a[1].flag]: true } : {}); // the Rat's opening question is answered as in the legend
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) quick(b.dataset.q, !!b.closest('#quick-custom')); });
   // ---- daily race
   function dailyHTML(where) {
     const d = CUSTOM.daily(), P = CUSTOM.pool(), a = P[d.player].a, C = TELLINGS.find(t => t.id === d.course), best = prog.daily[d.key];
@@ -543,6 +573,7 @@
   const renderPick = () => A11Y.hold($('#pick'), drawPick, '#ch-' + pick);
   function drawPick() {
     try { renderDaily(); } catch (e) {}
+    renderQuick(false); paintQuick(false);
     $('#grid').innerHTML = ALL.filter(a => a !== TELL.T.extra && !(TELL.T.chase && a.id !== 'cat')).map((a, i) => {
       const lock = a.id === 'cat' && !catOpen() && !TELL.T.custom, dn = done(a.id);
       return '<button class="ch' + (pick === a.id ? ' sel' : '') + '" data-id="' + a.id + '"' + (lock ? ' disabled' : '') + ' id="ch-' + a.id + '">' + pc(a.id) +
