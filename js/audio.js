@@ -99,6 +99,7 @@ const AUDIO = (() => {
     if (kind === 'coin') { I.zheng(f(8), t, .2, .18, sfx); I.zheng(f(10), t + .07, .2, .14, sfx); }
     if (kind === 'card') { [5, 7, 8, 10, 12].forEach((n, i) => I.zheng(f(n), t + i * .07, .3, .14, sfx)); }
     if (kind === 'splash') noise(t, .35, 'lowpass', 1400, .35, sfx);
+    if (kind === 'rumble') { noise(t, .9, 'lowpass', 220, .5, sfx); I.drum(t, .35, sfx); I.drum(t + .22, .3, sfx); }
     if (kind === 'wind') noise(t, 1.5, 'bandpass', 700, .22, sfx);
     if (kind === 'bump') { I.drum(t, .5, sfx); }
     if (kind === 'power') { I.gong(t, .16, sfx); noise(t, .5, 'bandpass', 900, .15, sfx); }

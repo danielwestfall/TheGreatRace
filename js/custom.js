@@ -40,13 +40,13 @@ const CUSTOM = (() => {
   };
   // Places that are only in custom races, with ground of their own: ice, and hills to run up and down.
   const PLACES = [
-    { id: 'cn-harbin', mech: 'ice', bg: 'cnHarbin', name: 'The ice city of Harbin', place: 'Harbin, Heilongjiang', len: 2600,
+    { id: 'cn-harbin', mech: 'ice', bg: 'cnHarbin', name: 'The ice city of Harbin', place: 'Harbin, Heilongjiang', len: 3900,
       fact: 'The ice for Harbin\u2019s palaces and towers is sawn from the frozen Songhua River, in blocks two to three feet thick.', about: 'Harbin is in China\u2019s far north-east, where the winters are long and very cold. Its ice lantern shows began in 1963. Today, from late December to late February, whole streets of palaces and towers are built from river ice and lit from inside in every colour.',
-      see: ['Ice palaces glowing after dark', 'Blocks of ice being sawn from the river', 'The green dome of Saint Sophia Cathedral'], stage: 'Slide across the ice between the glowing towers. Jump the ice blocks and the thin, cracked ice.',
+      see: ['Ice palaces glowing after dark', 'Blocks of ice being sawn from the river', 'The green dome of Saint Sophia Cathedral'], stage: 'Slide down the great ice hills and fly off the ramps. Jump the ice blocks, the thin ice and any snowball that chases you.',
       story: 'The river has frozen as hard as stone, and towers of ice glow in every colour. It is fast out here, and very slippery!' },
-    { id: 'cn-danxia', mech: 'hills', bg: 'cnDanxia', name: 'The rainbow hills of Zhangye', place: 'Zhangye, Gansu', len: 3000,
+    { id: 'cn-danxia', mech: 'hills', bg: 'cnDanxia', name: 'The rainbow hills of Zhangye', place: 'Zhangye, Gansu', len: 3400,
       fact: 'The stripes are layers of sandstone and siltstone. Iron and other minerals colour them red, yellow and green.', about: 'These striped hills stand near the Qilian mountains in north-west China. Layers of sand and mud slowly turned to stone, one on top of another. Then the land was pushed up and folded, and wind and rain wore it into hills that show every layer.',
-      see: ['Red, orange and yellow stripes running over the hills', 'Colours that change with the light', 'Wooden walkways up to the viewpoints'], stage: 'Run up and over the striped hills. Jump at the gold arrows, land on the way down to speed up, and leap the rolling rocks.',
+      see: ['Red, orange and yellow stripes running over the hills', 'Colours that change with the light', 'Wooden walkways up to the viewpoints'], stage: 'Run up and over the striped hills. Jump at the gold arrows, land on the way down to speed up, and leap the rolling rocks, even the ones behind you.',
       story: 'The path climbs over hills striped like a rainbow. Slow going up, and then... whee, all the way down!' },
     { id: 'cn-mingsha', mech: 'dunes', bg: 'cnMingsha', name: 'The singing sands of Dunhuang', place: 'Dunhuang, Gansu', len: 3000,
       fact: 'The name of these dunes, Mingsha, means "singing sand". They hum and drum when the wind blows, and scientists still discuss exactly why.', about: 'Dunhuang was a resting place for travellers on the Silk Road. Tall dunes rise beside the town, and between them lies Crescent Lake, a small spring-fed lake shaped like a new moon. The Mogao Caves, full of Buddhist paintings, are not far away.',

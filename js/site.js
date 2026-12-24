@@ -426,9 +426,8 @@
       const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = cv.dataset.bg ? null : regById(id), bg = cv.dataset.bg || (rg ? (rg.bg || rg.id) : id), mech = cv.dataset.mech || (rg ? (rg.mech || rg.id) : id);
       SCENE.sky(c, W, bg, bg, 0); if (SCENE.far(c, 900, W, bg, 1)) cv.dataset.art = 1; else delete cv.dataset.art;
       const who = cv.dataset.a || (rg ? ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id : 'rat'); if (cv.dataset.a !== '' && !ASSETS.sprite(who)) delete cv.dataset.art;
-      if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else if (mech === 'hills' || mech === 'dunes') SCENE.hills(c, bg, 0, W, x => 38 * (1 - Math.cos(x / 62))); else SCENE.ground(c, bg, 0, W, false);
-      if (mech === 'ice') SCENE.ice(c, 0, W);
-      if (!/river|peaks|hills|dunes/.test(mech)) SCENE.near(c, bg, 0, W, 1, 3);
+      if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else if (/^(hills|dunes|ice)$/.test(mech)) SCENE.hills(c, bg, 0, W, x => 38 * (1 - Math.cos(x / 62)), mech === 'ice' && { x0: 0, x1: W }); else SCENE.ground(c, bg, 0, W, false);
+      if (!/river|peaks|hills|dunes|ice/.test(mech)) SCENE.near(c, bg, 0, W, 1, 3);
       if (cv.dataset.a !== '') PLUSH.draw(c, who, W * .45, mech === 'river' ? 310 : 300, 1, {});
     });
   }

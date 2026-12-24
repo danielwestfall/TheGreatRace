@@ -19,11 +19,13 @@ const GAME = (() => {
   function hillAt(L, x) { for (const q of L.hills) if (x > q.x0 && x < q.x1) { const u = (x - q.x0) / (q.x1 - q.x0), v = u < q.c ? u / q.c / 2 : .5 + (u - q.c) / (1 - q.c) / 2; return q.h * (1 - Math.cos(v * Math.PI * 2)) / 2; } return 0; }
   const slopeAt = (L, x) => L.hills.length ? (hillAt(L, x + 5) - hillAt(L, x - 5)) / 10 : 0; // above 0 = going up
   const onIce = (L, x) => L.ice.some(q => x > q.x0 && x < q.x1);
-  const footing = (L, x) => (L.hills.length ? Math.max(.7, Math.min(1.35, 1 - .7 * slopeAt(L, x))) : 1) * (L.ice.length && onIce(L, x) ? 1.22 : 1); // slower uphill, faster downhill and on ice
+  const footing = (L, x) => (L.hills.length ? (s => s > 0 ? Math.max(.85, 1 - .3 * s) : Math.min(1.4, 1 - .8 * s))(slopeAt(L, x)) : 1) * (L.ice.length && onIce(L, x) ? 1.22 : 1); // a little slower uphill, much faster downhill, and fast on ice
 
   const inRace = id => S.o.id === id || S.rivals.some(r => r.id === id); // a custom race may leave out the Ox or the Horse
   const nameOf = id => { const a = byId(id) || (CUSTOM.pool()[id] || {}).a; return a ? a.name : 'other animal'; };
 
+  // A rock (or a snowball) that waits at the top of a hill until you have gone over, then comes down after you.
+  const chaser = (x, w, c, snow) => ({ x: x + w * c - 30, w: 32, h: 30, kind: 'chaser', top: x + w * c, end: x + w + 150, snow });
   function build(only) {
     const rnd = TELL.T.daily && only == null ? CUSTOM.seeded(TELL.T.daily + 13) : Math.random, R = (a, b) => a + rnd() * (b - a); // the daily race has the same obstacles and gifts for everyone
     let x = 0; const regs = (only == null ? REGIONS : [REGIONS[only]]).map(r => { const o = { ...r, mech: mech(r), bg: bgOf(r), x0: x, x1: x + r.len }; x += r.len; return o; });
@@ -56,26 +58,36 @@ const GAME = (() => {
       } else if (r.mech === 'hills' || r.mech === 'dunes') { // up and over: gifts float past each top, and the way down is always clear
         const sand = r.mech === 'dunes'; let p = a - 60;
         for (;;) {
-          const w = sand ? R(460, 640) : R(380, 540), h = sand ? R(70, 100) : R(46, 80), top = sand ? .62 : .5; if (p + w > b) break;
+          const w = sand ? R(460, 640) : R(400, 560), h = sand ? R(74, 108) : R(56, 100), top = sand ? .62 : .5; if (p + w > b) break;
           L.hills.push({ x0: p, x1: p + w, h, c: top });
           const nth = L.hills.length; if (sand) { if (rnd() < .4) L.obs.push({ x: p + w * .2, w: 56, h: 0, kind: 'sand' }); }
           else if (nth > 1 && rnd() < .6) L.obs.push({ x: p + w * .4, w: 26, h: 24, kind: 'roller', stop: p - 10 }); // waits near the top, then rolls down towards you; never on the first hill
           if (rnd() < .7) gift(p + w * top + R(30, 70), GY - R(56, 80));
+          if (!sand && nth > 1 && !L.obs.some(o => o.kind === 'roller' && o.x > p) && p + w + 330 < b) { L.obs.push(chaser(p, w, top)); p += w + 330; continue; } // instead of a rock coming up, one that comes after you
           p += w; const flat = nth > 1 && rnd() < .4 ? 24 : R(170, 280); // sometimes two hills in a row, like a roller coaster
           if (flat > 190 && p + flat < b) L.obs.push(sand && rnd() < .5 ? { x: p + flat / 2 + 10, w: 56, h: 0, kind: 'sand' } : { x: p + flat / 2 + 30, w: 28, h: 22, kind: 'rock' });
           p += flat;
         }
       } else {
-        if (r.mech === 'ice') L.ice.push({ x0: r.x0 + (r.x0 ? 200 : 260), x1: r.x1 - 120 });
-        let p = a;
-        while (p < b) {
-          p += R(240, 420); if (p > b) break;
+        let p = a, end = b;
+        if (r.mech === 'ice') { // flat ice first, then the great slides: a short climb, a long way down, and at the foot a ramp or a snowball
+          L.ice.push({ x0: r.x0 + (r.x0 ? 200 : 260), x1: r.x1 - 120 }); end = a + 430;
+          for (let q = end + 60, n = 0; ; n++) {
+            const w = R(540, 660), h = R(84, 118), c = .38; if (q + w + 330 > b) break;
+            L.hills.push({ x0: q, x1: q + w, h, c });
+            if (n % 2) L.obs.push(chaser(q, w, c, true));
+            else { L.springs.push({ x: q + w + 26, w: 46, ramp: true }); gift(q + w + 26 + 96, GY - 142); if (n && rnd() < .6) L.obs.push({ x: q + w * .26, w: 26, h: 24, kind: 'roller', stop: q - 10, snow: true }); }
+            q += w + (n % 2 ? 260 : 400);
+          }
+        }
+        while (p < end) {
+          p += R(240, 420); if (p > end) break;
           const k = rnd();
           if (r.mech === 'terraces') L.obs.push(k < .65 ? { x: p, w: 28, h: 22, kind: 'rock' } : { x: p, w: 70, h: 0, kind: 'puddle' });
           if (r.mech === 'bamboo') { if (k < .6) L.obs.push({ x: p, w: 22, h: 26, kind: 'stump', tree: !BAMBOO.test(r.bg) }); else L.springs.push({ x: p, w: 40 }); }
           if (r.mech === 'wall') L.obs.push(k < .55 ? { x: p, w: 80, h: 0, kind: 'drift' } : { x: p, w: 30, h: 24, kind: 'brick' });
           if (r.mech === 'palace' && p < x - 700) L.obs.push({ x: p, w: 30, h: 26, kind: 'drum' });
-          if (r.mech === 'ice') { p += 90; if (p > b) break; /* the ice is fast, so there is more room to see what is coming */ L.obs.push(k < .5 ? { x: p, w: 30, h: 24, kind: 'iceblock' } : { x: p, w: 74, h: 0, kind: 'thin' }); }
+          if (r.mech === 'ice') { p += 90; if (p > end) break; /* the ice is fast, so there is more room to see what is coming */ L.obs.push(k < .5 ? { x: p, w: 30, h: 24, kind: 'iceblock' } : { x: p, w: 74, h: 0, kind: 'thin' }); }
           if (r.mech === 'town') L.obs.push(k < .6 ? { x: p, w: 30, h: 22, kind: 'basket' } : { x: p, w: 70, h: 0, kind: 'puddle' });
           if (rnd() < .55) gift(p + R(100, 160), GY - R(40, 80));
         }
@@ -218,7 +230,7 @@ const GAME = (() => {
   // The next thing to jump over: a rock, puddle, whirlpool or gap starting within `ahead` seconds of running.
   function hazard(p, L, ahead) {
     const v = p.vx || 170, d = Math.max(16, v * ahead);
-    return L.obs.find(o => !o.hit && o.x + o.w > p.x && o.x - p.x < d + 12 && (o.kind === 'whirl' ? p.surf === 'water' : true)) || L.gaps.find(g => g.x1 > p.x && g.x0 - p.x < Math.min(d, ahead > .25 ? 60 : 18));
+    return L.obs.find(o => !o.hit && o.x + o.w > p.x && o.x - p.x < d + 12 && (o.kind === 'whirl' ? p.surf === 'water' : o.kind !== 'chaser')) || L.obs.find(o => o.kind === 'chaser' && o.go && !o.hit && o.x < p.x && p.x - o.x - o.w < 12 + 200 * Math.min(.13, ahead)) || L.gaps.find(g => g.x1 > p.x && g.x0 - p.x < Math.min(d, ahead > .25 ? 60 : 18));
   }
   function assist(p, L) {
     if (S.two || p.sleepT > 0 || p.pause > 0 || p.gust) return;
@@ -242,7 +254,7 @@ const GAME = (() => {
   function lesson() {
     const T = S.teach, p = S.p, L = S.L; if (T.on) return true; if (!T.todo.length || p.fin) { skipTeach(); return false; }
     if (S.raceT < T.next || !p.ground || p.sleepT > 0 || p.pause > 0 || p.stunT > 0 || p.slowT > 0 || p.ride || p.gust || p.sprT > 0 || p.abT > 0 || p.leap) return false;
-    const v = p.vx || 170, ob = L.obs.find(o => !o.hit && o.kind !== 'whirl' && o.x + o.w > p.x), d = ob ? ob.x - p.x : 1e9, k = T.todo[0]; let now = false;
+    const v = p.vx || 170, ob = L.obs.find(o => !o.hit && o.kind !== 'whirl' && o.kind !== 'chaser' && o.x + o.w > p.x), d = ob ? ob.x - p.x : 1e9, k = T.todo[0]; let now = false;
     if (k === 'jump') { if (A11Y.get('autoJump') || A11Y.get('gentle')) { T.todo.shift(); return false; } now = ob && p.surf === 'land' && d > 8 && d < Math.max(16, (v * .7 * S.A.jump - ob.w) / 2); }
     else if (A11Y.get('autoPower')) { T.todo.shift(); return false; }
     else if (k === 'sprint') now = p.spr >= 1 && !leading(p) && (d > 230 || S.raceT > T.next + 6);
@@ -352,8 +364,8 @@ const GAME = (() => {
       if (id === 'buffalo') return 'Tip: you are a strong swimmer. Whirlpools cannot spin you around.';
       return 'Tip: jump over the whirlpools. They spin you around and slow you down.';
     }
-    if (rid === 'ice') return 'Tip: ice is fast but slippery. A bump takes longer to shake off, so jump the ice blocks and the thin, cracked ice.';
-    if (rid === 'hills') return 'Tip: jump at the gold arrow on top of a hill and land on the way down for a burst of speed. Watch for rocks rolling towards you!';
+    if (rid === 'ice') return 'Tip: slide down the ice hills and off the ramps for big jumps. If a snowball rolls after you, jump when it reaches you.';
+    if (rid === 'hills') return 'Tip: jump at the gold arrow on top of a hill and land on the way down for a burst of speed. Jump the rocks that roll at you, and the ones that chase you!';
     if (rid === 'dunes') return 'Tip: jump at the gold arrow on top of a dune and land on the steep side for a burst of speed. When the sand blows, stay on the ground.';
     if (rid === 'peaks') return 'Tip: jump at the very edge of each cliff.';
     if (rid === 'wall') return TELL.T.id === 'jp' || TELL.T.id === 'kz' || TELL.T.herd ? 'Tip: snow drifts and piles of firewood slow you down. Jump them.' : 'Tip: snow drifts and fallen bricks slow you down. Jump them.';
@@ -447,7 +459,7 @@ const GAME = (() => {
     // obstacles
     const ep = p.sprT > 0 ? S.el : '';
     if (p.flyT <= 0 && !A11Y.get('gentle')) for (const o of L.obs) {
-      if (o.hit || p.x + 10 < o.x || p.x - 10 > o.x + o.w) continue;
+      if (o.hit || (o.kind === 'chaser' && !o.go) || p.x + 10 < o.x || p.x - 10 > o.x + o.w) continue; // a chaser is not there until it rolls
       if (p.abT > 0 && p.kind === 'shell') { if (!o.hit && o.h > 0) puff(o.x + o.w / 2, GY - 6, 5, '#d9b48a'); o.hit = true; continue; } // the Snail rolls over it in its shell
       if (ep === 'Metal' && o.h > 0 && p.y > GY - o.h + 3) { o.hit = true; o.smashed = true; AUDIO.fx('bump'); puff(o.x + o.w / 2, GY - o.h / 2, 12, '#c9c0d4', -160); continue; }
       if ((ep === 'Water' || ep === 'Earth') && o.h === 0) { o.hit = true; continue; }
@@ -455,7 +467,7 @@ const GAME = (() => {
       if (o.kind === 'whirl' && p.ground && p.surf === 'water' && S.o.id !== 'ox' && S.o.id !== 'buffalo') { o.hit = true; p.slowT = 1.1; toast('A whirlpool spins you around!', 1.5); }
       if ((o.kind === 'puddle' || o.kind === 'drift' || o.kind === 'sand' || o.kind === 'thin') && p.ground) { o.hit = true; p.slowT = .8; if (o.kind === 'thin') AUDIO.fx('bump'); puff(p.x, GY, 6, { drift: '#ffffff', thin: '#d8f4ff', sand: '#e8c488' }[o.kind] || '#8a6a4a'); }
     }
-    for (const s of L.springs) if (!s.hit && p.ground && p.x > s.x && p.x < s.x + s.w) { s.hit = true; p.vy = -720; p.ground = false; p.boostT = 1; p.jumps = 1; AUDIO.fx('jump'); }
+    for (const s of L.springs) if (!s.hit && p.ground && p.x > s.x && p.x < s.x + s.w) { s.hit = true; p.vy = s.ramp ? -(560 + .3 * p.vx) : -720; p.ground = false; p.boostT = 1; p.jumps = 1; AUDIO.fx('jump'); if (s.ramp) { say(p, 'Wheee!', 1.2); puff(p.x, GY, 10, '#e4f8ff', -160); } }
     checkItems(p);
     if ((TELL.T.course || TELL.T.id) === 'buddha' && !p.fin) for (const r of S.rivals) { // the gathering: everyone you pass gets a cheer and a lift
       if (r.out || r.asleep || r.fin || r.mode === 'ride') continue;
@@ -471,7 +483,12 @@ const GAME = (() => {
   function hillsMove(dt, L, p) {
     if (!S.hillTip && L.hills.some(q => p.x > q.x0 && p.x < q.x0 + 60)) { S.hillTip = 1; toast('Jump at the gold arrow and land on the way down to go faster.', 3); }
     if (S.two && p === S.two.p) return; // once a frame is enough
-    for (const o of L.obs) if (o.kind === 'roller' && !o.hit && o.x > o.stop && (o.go || o.x - p.x < 430)) { o.go = true; o.x -= (30 + 190 * Math.max(0, slopeAt(L, o.x))) * dt; o.turn = (o.turn || 0) - dt * 7; }
+    for (const o of L.obs) if (o.kind === 'roller' && !o.smashed && o.x > o.stop && (o.go || o.x - p.x < 430)) { o.go = true; o.x -= (30 + 190 * Math.max(0, slopeAt(L, o.x))) * dt; o.turn = (o.turn || 0) - dt * 7; }
+    for (const o of L.obs) if (o.kind === 'chaser' && !o.smashed) {
+      if (!o.go) { if (p.x > o.top + 40) { o.go = true; o.x = p.x - 390; AUDIO.fx('rumble'); if (!S.chaseTip) { S.chaseTip = 1; toast(o.snow ? 'A snowball is rolling after you! Jump when it reaches you.' : 'A boulder is rolling after you! Jump when it reaches you.', 3); } } continue; }
+      o.x += (Math.max(150, p.vx || 170) + (o.x < p.x ? 200 : 260)) * dt; o.turn = (o.turn || 0) + dt * 11;
+      if (o.x > o.end && o.x > p.x + 30) { o.hit = o.smashed = true; if (o.x < p.x + W) puff(o.x, GY - 8, 12, o.snow ? '#ffffff' : '#c8643c', -150); } // it breaks up at the foot of the hill
+    }
     const rg = L.regs[regAt(L, p.x)], open = rg.mech === 'dunes' && p.x > rg.x0 + 500 && p.x < rg.x1 - 260;
     if (!open) { S.blow = 0; S.blowIn = 1.5; return; }
     if (S.blow > 0) { S.blow -= dt; if (S.blow <= 0) S.blowIn = 1.6; return; }
@@ -599,13 +616,12 @@ const GAME = (() => {
       if (r.x1 < x0 || r.x0 > x1) continue;
       const cuts = [...L.water, ...L.gaps.map(g => ({ x0: g.x0, x1: g.x1 }))].filter(w => w.x1 > r.x0 && w.x0 < r.x1).sort((a, b) => a.x0 - b.x0);
       let s = Math.max(r.x0, x0);
-      if (r.mech === 'hills' || r.mech === 'dunes') { SCENE.hills(c, r.bg, s, Math.min(r.x1, x1), x => hillAt(L, x)); continue; }
+      if (r.mech === 'hills' || r.mech === 'dunes' || r.mech === 'ice') { SCENE.hills(c, r.bg, s, Math.min(r.x1, x1), x => hillAt(L, x), L.ice.find(q => q.x0 < r.x1 && q.x1 > r.x0)); continue; }
       for (const w of cuts) { if (w.x0 > s) SCENE.ground(c, r.bg, s, Math.min(w.x0, x1), r.mech === 'peaks'); s = Math.max(s, w.x1); }
       if (s < Math.min(r.x1, x1)) SCENE.ground(c, r.bg, s, Math.min(r.x1, x1), r.mech === 'peaks');
       SCENE.near(c, r.bg, Math.max(r.x0, x0), Math.min(r.x1, x1), t, r.x0 * .001, x => inGap(L, x) || inWater(L, x));
       for (const w of cuts) { if (w.x0 > x0 && w.x0 < x1) SCENE.edge(c, w.x0); if (w.x1 > x0 && w.x1 < x1) SCENE.edge(c, w.x1); }
     }
-    for (const q of L.ice) if (q.x1 > x0 && q.x0 < x1) SCENE.ice(c, Math.max(q.x0, x0), Math.min(q.x1, x1));
     // clouds in the Huangshan gaps
     for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) {
       c.fillStyle = 'rgba(61,33,24,.38)';
@@ -641,9 +657,15 @@ const GAME = (() => {
       const y = GY - hillAt(L, top) - 8 + (RM() ? 0 : Math.sin(t * 6 + top) * 3); c.lineJoin = 'round'; c.lineCap = 'round';
       for (const [col, lw] of [[SCENE.INK, 8], ['#ffd23a', 4.5]]) { c.strokeStyle = col; c.lineWidth = lw; for (const k of [0, 11]) { c.beginPath(); c.moveTo(top - 10, y - k); c.lineTo(top, y - 9 - k); c.lineTo(top + 10, y - k); c.stroke(); } } }
     if (S.el === 'Earth' && p.sprT > 0) for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) { c.fillStyle = '#a8835a'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; for (let x = g.x0 - 4; x < g.x1; x += 22) { c.beginPath(); c.roundRect(x, GY - 2, 24, 14, 5); c.fill(); c.stroke(); } }
-    const hilly = L.hills.length || L.ice.length, marks = () => { for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && d > -12 && d < 760 && o.x < x1) warn(o.x + o.w / 2, (o.kind === 'whirl' ? WS : GY - o.h) - 26 - hillAt(L, o.x + o.w / 2), t); } };
+    const hilly = L.hills.length || L.ice.length, marks = () => { for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && o.kind !== 'chaser' && d > -12 && d < 760 && o.x < x1) warn(o.x + o.w / 2, (o.kind === 'whirl' ? WS : GY - o.h) - 26 - hillAt(L, o.x + o.w / 2), t); } };
     if (!hilly) marks();
-    for (const s of L.springs) { if (s.x < x0 || s.x > x1) continue; const up = s.hit ? 1 : 0;
+    for (const s of L.springs) { if (s.x < x0 - 60 || s.x > x1) continue;
+      if (s.ramp) { // a ramp of packed snow and ice
+        c.lineJoin = 'round'; c.fillStyle = '#bfe8fa'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(s.x - 14, GY); c.quadraticCurveTo(s.x + 26, GY - 2, s.x + s.w, GY - 30); c.lineTo(s.x + s.w + 7, GY); c.closePath(); c.fill(); c.stroke();
+        c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.beginPath(); c.moveTo(s.x - 4, GY - 3); c.quadraticCurveTo(s.x + 26, GY - 5, s.x + s.w - 4, GY - 27); c.stroke();
+        const b = RM() ? 0 : Math.sin(t * 6 + s.x) * 3; for (const [col, lw] of [[SCENE.INK, 7], ['#ffd23a', 4]]) { c.strokeStyle = col; c.lineWidth = lw; for (const k of [0, 11]) { c.beginPath(); c.moveTo(s.x + 34 + k, GY - 46 - k + b); c.lineTo(s.x + 48 + k, GY - 48 - k + b); c.lineTo(s.x + 48 + k, GY - 34 - k + b); c.stroke(); } }
+        continue; }
+      const up = s.hit ? 1 : 0;
       c.lineCap = 'round'; c.beginPath(); c.moveTo(s.x - 10, GY); c.quadraticCurveTo(s.x + 30, GY - (up ? 60 : 20), s.x + 60, GY - (up ? 70 : 34));
       c.strokeStyle = SCENE.INK; c.lineWidth = 10; c.stroke(); c.strokeStyle = up ? '#8fc06a' : '#5fae3a'; c.lineWidth = 6; c.stroke();
       c.fillStyle = '#7fd04e'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.2; c.beginPath(); c.ellipse(s.x + 62, GY - (up ? 72 : 36), 14, 5, -.4, 0, 7); c.fill(); c.stroke();
@@ -667,7 +689,8 @@ const GAME = (() => {
     ps.el = S.el; ps.look = OPTS.look; drawRunner(S.o.id, p.x, p.y, ps.run, inWater(L, p.x) && p.surf === 'water', S.o.id, p, 1, ps);
     if (S.two) { const q = S.two.p, qs = { run: q.ground && q.pause <= 0 && !q.fin || q.ride, air: !q.ground && !q.ride, vy: q.vy, el: S.two.el }; drawRunner(S.two.o.id, q.x, q.y, qs.run, inWater(L, q.x) && q.surf === 'water', S.two.o.id, q, 1, qs); }
     for (const r of runners) if (r.mode === 'ride' || r.mode === 'hoof') drawRunner(r.id, r.x, r.y, false, false, r.id, r, .95, { run: r.mode === 'hoof' });
-    if (hilly) { for (const o of L.obs) if (o.kind === 'roller' && o.go && !o.hit && o.x > x0 && o.x < x1) onHill(L, o.x + o.w / 2, () => drawObs(o, t)); marks(); } // in front of the pack, so nothing coming at you is hidden
+    if (hilly) { for (const o of L.obs) if ((o.kind === 'roller' || o.kind === 'chaser') && o.go && !o.smashed && o.x > x0 && o.x < x1) onHill(L, o.x + o.w / 2, () => drawObs(o, t)); marks();
+      for (const o of L.obs) if (o.kind === 'chaser' && o.go && !o.hit && o.x < p.x) { const mx = Math.max(o.x + o.w / 2, camX + 20); warn(mx, GY - o.h - 26 - hillAt(L, mx), t); } } // in front of the pack, so nothing coming at you is hidden
     // water front, covering what is under the surface
     for (const w of L.water) { if (w.x1 < x0 || w.x0 > x1) continue; c.fillStyle = 'rgba(40,110,150,.72)'; c.fillRect(w.x0, WS + 4, w.x1 - w.x0, 100);
       c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; for (let x = Math.max(w.x0, x0 - (x0 % 60)); x < Math.min(w.x1, x1); x += 60) { const y = WS + 2 + Math.sin(t * 2 + x) * 1.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 12, y - 3, x + 24, y); c.stroke(); } }
@@ -766,9 +789,10 @@ const GAME = (() => {
       c.fillStyle = '#3f9fd8'; c.beginPath(); c.ellipse(x + w / 2, GY, w / 2 - 4, 4.5, 0, 0, 7); c.fill();
       c.strokeStyle = '#d6f0ff'; c.lineWidth = 1.6; const b = Math.sin(t * 4 + x) * 2; c.beginPath(); c.moveTo(x + w * .25 + b, GY - 1); c.lineTo(x + w * .45 + b, GY - 1); c.moveTo(x + w * .58 - b, GY + 1); c.lineTo(x + w * .72 - b, GY + 1); c.stroke();
     }
-    if (o.kind === 'roller') { // a round red rock with bands, turning as it rolls
-      const r = h / 2 + 2, cx = x + w / 2; c.save(); c.translate(cx, GY - r); c.rotate(o.turn || 0); c.fillStyle = '#b8452f'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.save(); c.clip(); c.fillStyle = '#f2c47c'; c.fillRect(-r, -4, r * 2, 5); c.fillStyle = '#8a2f22'; c.fillRect(-r, 5, r * 2, 4); c.restore(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); c.restore();
-      if (o.go && o.x > o.stop) { c.strokeStyle = 'rgba(255,240,215,.9)'; c.lineWidth = 2; for (const k of [0, 8]) { c.beginPath(); c.moveTo(x + w + 6, GY - 8 - k); c.lineTo(x + w + 18, GY - 8 - k); c.stroke(); } }
+    if (o.kind === 'roller' || o.kind === 'chaser') { // a round red rock with bands, or a snowball, turning as it rolls
+      if (o.kind === 'chaser' && !o.go) { c.restore(); return; }
+      const r = h / 2 + 2, cx = x + w / 2; c.save(); c.translate(cx, GY - r); c.rotate(o.turn || 0); c.fillStyle = o.snow ? '#ffffff' : '#b8452f'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.save(); c.clip(); c.fillStyle = o.snow ? '#cfe6f6' : '#f2c47c'; c.fillRect(-r, -4, r * 2, 5); c.fillStyle = o.snow ? '#a4c8e4' : '#8a2f22'; c.fillRect(-r, 5, r * 2, 4); c.restore(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); c.restore();
+      if (o.go && o.kind === 'roller' && o.x > o.stop) { c.strokeStyle = 'rgba(255,240,215,.9)'; c.lineWidth = 2; for (const k of [0, 8]) { c.beginPath(); c.moveTo(x + w + 6, GY - 8 - k); c.lineTo(x + w + 18, GY - 8 - k); c.stroke(); } }
     }
     if (o.kind === 'sand') { // a hollow of soft sand
       c.fillStyle = '#b07a3a'; c.beginPath(); c.ellipse(x + w / 2, GY + 1, w / 2 + 3, 7, 0, 0, 7); c.fill(); c.stroke();

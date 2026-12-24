@@ -1428,7 +1428,7 @@ const SCENE = (() => {
     }
   });
   // Hilly ground: the same path as below, but its top follows up(x), the height of the hill at x.
-  function hills(c, rid, x0, x1, up) {
+  function hills(c, rid, x0, x1, up, sheet) { // sheet: the part covered with ice
     if (x1 <= x0) return;
     const [lip, soil, stripe] = GROUND[rid] || GROUND.terraces, xs = []; for (let x = x0; x < x1; x += 8) xs.push(x); xs.push(x1);
     const line = (dy, k = 1) => { c.beginPath(); xs.forEach((x, i) => c[i ? 'lineTo' : 'moveTo'](x, GY + dy - up(x) * k)); };
@@ -1437,15 +1437,11 @@ const SCENE = (() => {
     line(0); c.lineTo(x1, 410); c.lineTo(x0, 410); c.closePath(); c.fillStyle = g; c.fill();
     if (rid === 'cnDanxia') ['#f0bc6a', '#b8432f', '#f4dcae', '#d8703f', '#8e9c80', '#c04e36', '#eeb05c'].forEach((col, k) => band(20 + k * 15, 28 + k * 15, col, 1 - k * .07)); // rock layers
     else { band(36, 44, stripe, .85); band(70, 75, stripe, .6); if (rid === 'cnMingsha') { c.strokeStyle = 'rgba(255,240,205,.5)'; c.lineWidth = 1.4; for (const k of [22, 54, 88]) { line(k, 1 - k / 200); c.stroke(); } } }
+    if (sheet) { const all = xs.slice(), keep = f => { xs.length = 0; xs.push(...all.filter(x => x >= sheet.x0 && x <= sheet.x1)); if (xs.length > 1) f(); xs.length = 0; xs.push(...all); };
+      band(-2, 11, lip); keep(() => { band(-1, 21, '#7cc6e8'); band(-1, 9, '#d4f2ff'); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); for (let x = Math.ceil(xs[0] / 58) * 58; x < xs[xs.length - 1] - 20; x += 58) { const d = x + hash(x) * 20; c.moveTo(d, GY + 7 - up(d)); c.lineTo(d + 9, GY + 15 - up(d + 9)); } c.stroke(); });
+      c.strokeStyle = INK; c.lineWidth = 2.5; c.lineJoin = 'round'; line(-2); c.stroke(); keep(() => { c.strokeStyle = 'rgba(30,60,90,.5)'; c.lineWidth = 1.3; line(21); c.stroke(); }); return; }
     band(9, 15, 'rgba(20,10,8,.2)'); band(-2, 11, lip); band(-1.5, 2, mix(lip, '#ffffff', .42));
     c.strokeStyle = INK; c.lineWidth = 2.5; c.lineJoin = 'round'; line(-2); c.stroke(); c.strokeStyle = 'rgba(42,23,18,.38)'; c.lineWidth = 1.3; line(11); c.stroke();
-  }
-  // A sheet of ice laid over the path.
-  function ice(c, x0, x1) {
-    const g = c.createLinearGradient(0, GY - 2, 0, GY + 22); g.addColorStop(0, '#e2f7ff'); g.addColorStop(.5, '#8fd2ee'); g.addColorStop(1, '#5aa6cf');
-    c.fillStyle = g; c.fillRect(x0, GY - 1, x1 - x0, 22); c.fillStyle = '#ffffff'; c.fillRect(x0, GY - 1, x1 - x0, 3);
-    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); for (let x = Math.ceil(x0 / 58) * 58; x < x1 - 20; x += 58) { const d = hash(x) * 20; c.moveTo(x + d, GY + 7); c.lineTo(x + d + 9, GY + 15); c.moveTo(x + d + 8, GY + 6); c.lineTo(x + d + 14, GY + 11); } c.stroke();
-    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, GY - 2); c.lineTo(x1, GY - 2); c.stroke(); c.strokeStyle = 'rgba(30,60,90,.5)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x0, GY + 21); c.lineTo(x1, GY + 21); c.stroke();
   }
   // Painted parallax layers from assets/manifest.json, each covering the full 400-unit height and tiling sideways.
   function layers(c, camX, W, b) {
@@ -1647,5 +1643,5 @@ const SCENE = (() => {
     if (style !== 'th') for (const dx of [-2, 212]) lantern(c, f + dx + 8, GY - 158, 1.2, t, true);
     fgCloudRow(c, f);
   }
-  return { sky, far, near, ground, hills, ice, edge, lantern, roof, cloud, GY, hash, INK, FG_INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, lotusGate, prayerFlags, pagoda, panda };
+  return { sky, far, near, ground, hills, edge, lantern, roof, cloud, GY, hash, INK, FG_INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, lotusGate, prayerFlags, pagoda, panda };
 })();
