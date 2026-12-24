@@ -61,9 +61,32 @@ const CUSTOM = (() => {
       see: ['Dinosaurs as tall as houses, glowing from inside', 'Silk stretched over wire frames', 'Whole streets lit up for the Spring Festival'], stage: 'Jump onto a stall or bounce off an awning to run along the rooftops, or stay in the street for the gifts. Watch for runaway carts and sleeping cats.',
       story: 'Every roof and doorway is hung with lights, and a dinosaur glows above the houses. Will you run along the rooftops, or through the market below?' }
   ];
+  // One city after another, each older than the last. A round gate leads from one to the next.
+  const ERAS = [
+    { id: 'time-shanghai', mech: 'city', era: 'modern', gate: true, bg: 'eraModernCity', name: 'Shanghai today', place: 'Shanghai, today', len: 2700,
+      fact: 'Shanghai Tower is 632 metres tall and has 127 floors above the ground. It is the tallest building in China.', about: 'Shanghai is one of the biggest cities in the world. On one side of its river stand the old stone buildings of the Bund. On the other side, in Pudong, stand some of the tallest towers on Earth. Metro trains carry people under the streets and over them.',
+      see: ['Shanghai Tower, which twists as it rises', 'The round pink balls of the Oriental Pearl Tower', 'Trains on bridges above the street'], stage: 'Hop onto a van, then up onto the trains, or stay in the street for the gifts. The trains are the quickest way. Watch out for delivery robots.',
+      story: 'What if the Great Race were run today? The animals line up under the towers, and a train rushes by overhead. Up ahead, a round gate opens, and the years begin to turn back...' },
+    { id: 'time-bund', mech: 'city', era: 'old', gate: true, bg: 'eraOldCity', name: 'Shanghai in the 1930s', place: 'Shanghai, the 1930s', len: 2700,
+      fact: 'Shanghai\u2019s first electric tram line opened in 1908, and ran from Jing\u2019an Temple to the Bund. The last tram on the old lines ran in 1975.', about: 'In the 1930s Shanghai was already a busy, modern port. Trams rolled along the streets, neon signs glowed over the shops, and grand stone banks and hotels looked out over the river.',
+      see: ['Trams waiting at their stops', 'Neon signs over the shops', 'Clock towers and domes along the river'], stage: 'Climb the crates to the tram roofs, or weave through the street. Jump the suitcases and the runaway rickshaws.',
+      story: 'What if the animals had come by tram? Bells ring, neon flickers, and somebody has left their suitcases all over the road.' },
+    { id: 'time-kaifeng', mech: 'city', era: 'song', gate: true, bg: 'eraSong', name: 'Kaifeng, the river city', place: 'Kaifeng, about 900 years ago', len: 2700,
+      fact: 'The Rainbow Bridge in Kaifeng crossed the river in one great wooden arch, with no posts in the water, so boats could pass underneath.', about: 'Kaifeng was the capital of the Northern Song dynasty and one of the largest cities in the world. A famous painted scroll, Along the River During the Qingming Festival, shows its shops, boats, bridge and crowds. It is said that some shops stayed open all night.',
+      see: ['The great wooden Rainbow Bridge', 'Boats on the river beside the shops', 'Cloth signs hanging over the doors'], stage: 'Run along the shop roofs, or through the busy street below. Then run up the bridge and leap from the top.',
+      story: 'What if you could step inside an old painting? Here are the willows, the boats and the bridge, and a street full of things to jump over.' },
+    { id: 'time-changan', mech: 'city', era: 'tang', gate: true, bg: 'eraTangCity', name: 'Chang\u2019an, city of a million', place: 'Chang\u2019an (now Xi\u2019an), about 1,250 years ago', len: 2700,
+      fact: 'In the 700s about a million people lived inside the walls of Chang\u2019an. It was one of the biggest cities in the world.', about: 'Chang\u2019an was the capital of the Tang dynasty, at the eastern end of the Silk Road. Straight avenues divided it into blocks, each with its own wall, and traders from many lands came to its two great markets. Most nights everyone had to stay inside their block, but for the Lantern Festival people could stay out for three nights.',
+      see: ['A tall brick pagoda', 'Bales of silk for the Silk Road', 'Trees behind the walls of the blocks'], stage: 'Leap along the tiled roofs, or dodge the bales of silk and the carts in the avenue.',
+      story: 'What if you were a trader on the Silk Road? After months in the desert, you walk through the gate, and there is a city of a million people.' },
+    { id: 'time-zhengzhou', mech: 'city', era: 'shang', gate: true, bg: 'eraShang', name: 'The walled town at Zhengzhou', place: 'Zhengzhou, about 3,500 years ago', len: 2700,
+      fact: 'The inner wall of this town was almost 7 kilometres long. People built it by pounding earth into thin layers, one on top of another.', about: 'In the time of the Shang dynasty a great walled town stood where the city of Zhengzhou is today. Its workshops made pottery, bone tools and heavy bronze vessels. The builders pounded each layer of the wall until it was hard, and each layer was only about as thick as a hand is wide.',
+      see: ['Walls of pounded earth, layer on layer', 'Smoke from the bronze workshops', 'Halls with thick thatched roofs'], stage: 'Run along the earth walls, or down among the workshops. Jump the bronze vessels and the runaway chariots.',
+      story: 'What if there had been a race this long ago? No trains, no trams, no lanterns of silk. Only earth walls, bronze, and the sound of paws.' }
+  ];
   const MOST = 8; // places in one race, before the finish
   // Every place a custom race can go through, in groups. A course's last stage is its finish, so it is not in the list.
-  const places = () => [{ id: 'new', name: 'New places', list: PLACES }, ...TELLINGS.map(t => ({ id: t.id, name: short(t), list: t.data.regions.slice(0, -1) }))];
+  const places = () => [{ id: 'new', name: 'New places', list: PLACES }, { id: 'time', name: 'Cities through time', list: ERAS }, ...TELLINGS.map(t => ({ id: t.id, name: short(t), list: t.data.regions.slice(0, -1) }))];
   const placeById = id => { for (const g of places()) { const r = g.list.find(r => r.id === id); if (r) return r; } return null; };
   // Course remixes: keep the course, shuffle its stages, mix in stages from every telling, or pick the places yourself. The last stage (the finish) always stays.
   function regionsFor(C, remix, rnd, stages) {
@@ -78,7 +101,7 @@ const CUSTOM = (() => {
     }
     return [...regs, fin];
   }
-  const storyOf = id => { const N = PLACES.find(r => r.id === id); if (N) return { all: N.story }; for (const t of TELLINGS) { const v = t.data.story && t.data.story[id]; if (v) return v; } return null; };
+  const storyOf = id => { const N = [...PLACES, ...ERAS].find(r => r.id === id); if (N) return { all: N.story }; for (const t of TELLINGS) { const v = t.data.story && t.data.story[id]; if (v) return v; } return null; };
   // Build a telling for one race. cfg: { player, rivals: [ids], course: telling id, remix, twist, rng }
   function build(cfg) {
     const P = pool(), C = TELLINGS.find(t => t.id === cfg.course) || TELLINGS[0], rnd = cfg.rng || Math.random;
@@ -118,5 +141,5 @@ const CUSTOM = (() => {
     const tw = Object.keys(TWISTS), twist = tw[rnd() * tw.length | 0], remix = ['none', 'shuffle', 'mix'][rnd() * 3 | 0];
     return { key, player, course, remix, twist, title: 'Daily race', rivals: ids.slice(0, 11) };
   }
-  return { PLACES, MOST, places, placeById, list, versions, build, pool, TWISTS, daily, seeded };
+  return { PLACES, ERAS, MOST, places, placeById, list, versions, build, pool, TWISTS, daily, seeded };
 })();
