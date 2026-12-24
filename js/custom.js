@@ -52,10 +52,14 @@ const CUSTOM = (() => {
       fact: 'The name of these dunes, Mingsha, means "singing sand". They hum and drum when the wind blows, and scientists still discuss exactly why.', about: 'Dunhuang was a resting place for travellers on the Silk Road. Tall dunes rise beside the town, and between them lies Crescent Lake, a small spring-fed lake shaped like a new moon. The Mogao Caves, full of Buddhist paintings, are not far away.',
       see: ['Crescent Lake and its pavilion among the dunes', 'Lines of camels crossing the sand', 'The painted Mogao Caves nearby'], stage: 'Climb the long side of each dune, then fly down the steep side. When the sand blows, stay on the ground.',
       story: 'The dunes are humming! Climb the long side, leap from the top, and let the sand carry you down.' },
-    { id: 'cn-huashan', mech: 'mountain', bg: 'cnHuashan', name: 'The cliffs of Mount Hua', place: 'Huayin, Shaanxi', len: 6500,
+    { id: 'cn-huashan', mech: 'mountain', bg: 'cnHuashan', name: 'The cliffs of Mount Hua', place: 'Huayin, Shaanxi', len: 6700,
       fact: 'The plank walk on Mount Hua is only about 30 centimetres (1 foot) wide in places, with a sheer drop below. Real climbers wear a safety harness.', about: 'Mount Hua, or Huashan, stands about 120 kilometres east of Xi\u2019an. It has five peaks, and the highest, South Peak, is about 2,155 metres tall. For centuries people have climbed it on steps cut into the rock, holding on to chains. There are temples on its slopes and peaks.',
       see: ['Steep stone steps with chains to hold', 'Planks fixed to the side of a cliff', 'Pine trees growing out of bare rock'], stage: 'Jump up the ledges at the gold arrows. Take the quick planks or the path below with more gifts. Then race down the far side ahead of an avalanche.',
-      story: 'Up and up, on steps cut into the rock, until the clouds are below your feet. And then there is only one way down...' }
+      story: 'Up and up, on steps cut into the rock, until the clouds are below your feet. And then there is only one way down...' },
+    { id: 'cn-zigong', mech: 'city', era: 'lantern', bg: 'cnLantern', name: 'The lantern streets of Zigong', place: 'Zigong, Sichuan', len: 4000,
+      fact: 'For the 2026 lantern festival, Zigong\u2019s makers built a lion-like beast from 100 kilograms of straw and a phoenix from 15,000 red chillies.', about: 'Zigong, in Sichuan, grew rich from its salt wells. People there have shown lanterns for the Spring Festival since the Tang dynasty, more than a thousand years ago. Dinosaur bones have been found nearby too, so many of today\u2019s giant lanterns are dinosaurs.',
+      see: ['Dinosaurs as tall as houses, glowing from inside', 'Silk stretched over wire frames', 'Whole streets lit up for the Spring Festival'], stage: 'Jump onto a stall or bounce off an awning to run along the rooftops, or stay in the street for the gifts. Watch for runaway carts and sleeping cats.',
+      story: 'Every roof and doorway is hung with lights, and a dinosaur glows above the houses. Will you run along the rooftops, or through the market below?' }
   ];
   const MOST = 8; // places in one race, before the finish
   // Every place a custom race can go through, in groups. A course's last stage is its finish, so it is not in the list.

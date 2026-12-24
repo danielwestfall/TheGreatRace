@@ -21,7 +21,7 @@ const SCENE = (() => {
     mnSteppe: ['#f4a98a', '#ffeccc'], mnGobi: ['#a8d0ec', '#fff0d8'], mnOrkhon: ['#a8d4ec', '#f6f4dc'], mnAltai: ['#bcd0ec', '#f6ecec'], mnCamp: ['#a8d4ec', '#f6f4dc'], mnHill: ['#e98a7a', '#ffd89a'],
     tmTerraces: ['#9ccaee', '#fdf2dc'], tmRiver: ['#a8d0e8', '#f8f0e0'], tmPeaks: ['#9cc0ec', '#f6f0ec'], tmVillage: ['#a8cce8', '#fbf0e0'], tmHall: ['#2a2a5a', '#e88a5a'],
     bdLumbini: ['#a8d4ec', '#fbf4dc'], bdSal: ['#c8e0b4', '#f8f4e0'], bdGanga: ['#f4b48a', '#fff0d0'], bdVulture: ['#c8d4e8', '#fbf0e0'], bdBodhgaya: ['#f4c08a', '#fff2d8'], bdKushi: ['#f6c080', '#fff4d8'],
-    cnHuashan: ['#9cc4ea', '#fbeee4'], cnHarbin: ['#34437f', '#f2c4d2'], cnDanxia: ['#8fc4e8', '#fff0dc'], cnMingsha: ['#f4a878', '#fff0cc'],
+    cnLantern: ['#2a2458', '#d86a6a'], cnHuashan: ['#9cc4ea', '#fbeee4'], cnHarbin: ['#34437f', '#f2c4d2'], cnDanxia: ['#8fc4e8', '#fff0dc'], cnMingsha: ['#f4a878', '#fff0cc'],
     daiFields: ['#a8d8e8', '#fbf6dc'], daiForest: ['#b8dcb0', '#f4f6e0'], daiTea: ['#c4dcd8', '#f6f4e8'], daiVillage: ['#f4b48a', '#fff0d4']
   };
   // ground: lip on top of the path, soil, soil stripe
@@ -38,7 +38,7 @@ const SCENE = (() => {
     mnSteppe: ['#9cc84a', '#8a6a48', '#765a3c'], mnGobi: ['#e0a86a', '#b8683a', '#9a5430'], mnOrkhon: ['#8cbf4a', '#8a6a48', '#765a3c'], mnAltai: ['#fbfcff', '#8a8078', '#766c64'], mnCamp: ['#8cbf4a', '#8a6a48', '#765a3c'], mnHill: ['#a8c858', '#8a6a3a', '#74582e'],
     tmTerraces: ['#8cbf4a', '#9a6a40', '#845a36'], tmRiver: ['#9cb85a', '#8a7058', '#76604b'], tmPeaks: ['#b8b4ac', '#8e8a84', '#7a766f'], tmVillage: ['#b8b0a4', '#7a7068', '#665c56'], tmHall: ['#c8b898', '#6a4a30', '#583c26'],
     bdLumbini: ['#9cc84a', '#9a6a40', '#845a36'], bdSal: ['#7aac4a', '#7a5a3c', '#664a30'], bdGanga: ['#d8c898', '#a8805a', '#906c4a'], bdVulture: ['#c8b08a', '#9a7a5a', '#846648'], bdBodhgaya: ['#e0d0a8', '#a87850', '#906444'], bdKushi: ['#f4e8c8', '#c89a4a', '#a8803a'],
-    cnHuashan: ['#b4bc8c', '#a39c98', '#8a8380'], cnHarbin: ['#f4faff', '#7fa8cc', '#6892b8'], cnDanxia: ['#e8a05a', '#c8573a', '#a84430'], cnMingsha: ['#f2cd8c', '#d09a56', '#b98446'],
+    cnLantern: ['#c8b8b0', '#75606c', '#614e5c'], cnHuashan: ['#b4bc8c', '#a39c98', '#8a8380'], cnHarbin: ['#f4faff', '#7fa8cc', '#6892b8'], cnDanxia: ['#e8a05a', '#c8573a', '#a84430'], cnMingsha: ['#f2cd8c', '#d09a56', '#b98446'],
     daiFields: ['#9cc84a', '#9a6a40', '#845a36'], daiForest: ['#6aa84a', '#7a5a3c', '#664a30'], daiTea: ['#7aac4a', '#8a6a48', '#765a3c'], daiVillage: ['#d8c8a0', '#9a6a40', '#845a36']
   };
 
@@ -1394,7 +1394,39 @@ const SCENE = (() => {
       c.lineWidth = 3.4 * s; c.beginPath(); c.moveTo(q + 12 * s, base - 19 * s + b); c.quadraticCurveTo(q + 20 * s, base - 16 * s + b, q + 20 * s, base - 29 * s + b); c.stroke(); c.beginPath(); c.ellipse(q + 23 * s, base - 30 * s + b, 5 * s, 2.8 * s, .1, 0, 7); c.fill();
       c.lineWidth = 2.2 * s; for (const [dx, p] of [[-10, 0], [-6, 2], [7, 1], [11, 3]]) { c.beginPath(); c.moveTo(q + dx * s, base - 16 * s); c.lineTo(q + dx * s + Math.sin(t * 3 + p * 1.6 + i) * 2.5 * s, base); c.stroke(); } }
   }
+  // A giant lantern shape: silk over a frame, lit from inside, with the ribs showing.
+  function giantLantern(c, x, base, s, col, glow, path, ribs) {
+    const g = c.createRadialGradient(x, base - 44 * s, 6, x, base - 44 * s, 110 * s); g.addColorStop(0, glow + '88'); g.addColorStop(1, glow + '00'); c.fillStyle = g; c.fillRect(x - 110 * s, base - 150 * s, 220 * s, 190 * s);
+    c.save(); c.translate(x, base); c.scale(s, s); c.beginPath(); path(c); const f = c.createRadialGradient(0, -40, 4, 0, -40, 80); f.addColorStop(0, glow); f.addColorStop(1, col); c.fillStyle = f; c.fill(); c.strokeStyle = 'rgba(70,30,50,.55)'; c.lineWidth = 2; c.stroke(); c.clip(); c.lineWidth = 1.1; for (let k = -ribs; k <= ribs; k++) { c.beginPath(); c.moveTo(k * 13, -120); c.quadraticCurveTo(k * 13 + 8, -50, k * 13, 6); c.stroke(); } c.restore();
+  }
+  const DINO = c => { c.moveTo(-86, -30); c.quadraticCurveTo(-50, -34, -34, -56); c.quadraticCurveTo(-4, -78, 26, -58); c.quadraticCurveTo(44, -70, 48, -104); c.quadraticCurveTo(50, -122, 68, -120); c.quadraticCurveTo(84, -116, 82, -108); c.quadraticCurveTo(66, -104, 64, -94); c.quadraticCurveTo(62, -54, 36, -30); c.lineTo(34, 0); c.lineTo(20, 0); c.lineTo(18, -22); c.lineTo(-14, -22); c.lineTo(-16, 0); c.lineTo(-30, 0); c.lineTo(-34, -26); c.quadraticCurveTo(-56, -16, -86, -30); };
+  const CARP = c => { c.moveTo(58, -50); c.quadraticCurveTo(30, -88, -14, -74); c.quadraticCurveTo(-34, -66, -46, -52); c.quadraticCurveTo(-66, -76, -86, -76); c.quadraticCurveTo(-72, -50, -84, -22); c.quadraticCurveTo(-62, -26, -46, -44); c.quadraticCurveTo(-20, -20, 14, -26); c.quadraticCurveTo(44, -30, 58, -50); };
+  // Something standing in the street or on a roof. Each has a dark outline, like every hazard.
+  function prop(c, look, x, w, h, t, turn) {
+    const box = (dx, dy, bw, bh, col, r = 3) => { c.fillStyle = col; c.beginPath(); c.roundRect(x + dx, GY - dy, bw, bh, r); c.fill(); c.stroke(); }, wheel = (dx, r, spokes = 6) => { c.save(); c.translate(x + dx, GY - r); c.fillStyle = '#7a5230'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#e8c890'; c.beginPath(); c.arc(0, 0, r - 3, 0, 7); c.fill(); c.rotate(turn); c.lineWidth = 1.8; for (let k = 0; k < spokes; k++) { c.rotate(Math.PI * 2 / spokes); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, r - 3); c.stroke(); } c.restore(); c.lineWidth = 2.6; };
+    c.strokeStyle = INK; c.lineWidth = 2.6; c.lineJoin = 'round'; c.lineCap = 'round';
+    if (look === 'fruit') { c.fillStyle = '#c99a4a'; c.beginPath(); c.moveTo(x, GY - h); c.lineTo(x + w, GY - h); c.lineTo(x + w - 4, GY); c.lineTo(x + 4, GY); c.closePath(); c.fill(); c.stroke(); for (const [dx, col] of [[7, '#f2a63a'], [14, '#e8413a'], [21, '#f2a63a']]) { c.fillStyle = col; c.beginPath(); c.arc(x + dx, GY - h - 2, 4.6, 0, 7); c.fill(); c.stroke(); } }
+    if (look === 'cat') { const b = Math.sin(t * 2) * .8; c.fillStyle = '#e8933a'; c.beginPath(); c.ellipse(x + w / 2, GY - 7 - b / 2, w / 2, 8 + b, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x + 1, GY - 12); c.lineTo(x + 2, GY - 21); c.lineTo(x + 7, GY - 17); c.lineTo(x + 12, GY - 21); c.lineTo(x + 14, GY - 11); c.arc(x + 7.5, GY - 10, 7, .2, 3); c.closePath(); c.fill(); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 4, GY - 11); c.lineTo(x + 6, GY - 11); c.moveTo(x + 9, GY - 11); c.lineTo(x + 11, GY - 11); c.moveTo(x + 18, GY - 14); c.lineTo(x + 19, GY - 8); c.moveTo(x + 23, GY - 13); c.lineTo(x + 24, GY - 7); c.stroke(); } // a street cat, fast asleep
+    if (look === 'barrow') { box(4, h, w - 2, 12, '#b8763a'); for (const [dx, col] of [[9, '#e8413a'], [18, '#f2c83a'], [27, '#e8413a']]) { c.fillStyle = col; c.beginPath(); c.arc(x + dx, GY - h - 3, 5.5, 0, 7); c.fill(); c.stroke(); } c.beginPath(); c.moveTo(x + w, GY - h + 5); c.lineTo(x + w + 13, GY - h - 1); c.stroke(); wheel(12, 9); }
+  }
+  // An awning you can bounce on.
+  function awning(c, s, g, t) {
+    const x = s.x - 6, w = s.w + 12, d = t ? Math.sin(t * 5 + s.x) * 1.5 : 9; c.strokeStyle = INK; c.lineWidth = 3; c.lineCap = 'round'; for (const q of [x + 3, x + w - 3]) { c.beginPath(); c.moveTo(q, g); c.lineTo(q, g - 26); c.stroke(); }
+    c.lineWidth = 2.4; c.lineJoin = 'round'; for (let k = 0; k < 4; k++) { c.fillStyle = k % 2 ? '#fff4dc' : '#e8413a'; const a = x + w * k / 4, e = x + w * (k + 1) / 4, y = q => g - 28 + d * Math.sin((q - x) / w * Math.PI); c.beginPath(); c.moveTo(a, y(a)); c.lineTo(e, y(e)); c.lineTo(e, y(e) + 9); c.quadraticCurveTo((a + e) / 2, y(a) + 16, a, y(a) + 9); c.closePath(); c.fill(); c.stroke(); }
+  }
   Object.assign(FAR, {
+    cnLantern(c, camX, W, t) { // Zigong on a festival night: giant lanterns of dinosaurs and fish over the roofs
+      const H = (col, d) => haze('cnLantern', col, d);
+      c.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 36; i++) { c.globalAlpha = .3 + .5 * hash(i * 3); c.fillRect(hash(i) * W, hash(i + 90) * 110, 1.8, 1.8); } c.globalAlpha = 1;
+      c.fillStyle = '#fff2cc'; c.beginPath(); c.arc(W * .8, 74, 21, 0, 7); c.fill();
+      for (let i = 0; i < 9; i++) { const x = ((hash(i) * W * 1.3 - camX * .03 + Math.sin(t * .4 + i) * 8) % (W + 40) + W + 40) % (W + 40) - 20, y = 60 + hash(i + 5) * 110 - (t * 3 + i * 9) % 26; c.fillStyle = 'rgba(255,190,90,.9)'; c.beginPath(); c.roundRect(x, y, 7, 10, 3); c.fill(); } // sky lanterns
+      each(camX, W, .05, 210, (x, i) => hall(c, x, 250 - hash(i) * 16, 120, 26, H('#5a3a6a', .3), H('#8a4a6a', .35), '#ffd27a'));
+      each(camX, W, .05, 760, x => pagoda(c, x + 90, 246, 1.15, H('#6a3a62', .25), H('#e8945a', .15), 6));
+      mistBand(c, W, 256, 18, 'rgba(255,170,120,.5)');
+      each(camX, W, .13, 420, (x, i) => i % 2 ? giantLantern(c, x + 60, 282, 1.1, '#3a9a6a', '#d8ffb0', DINO, 6) : giantLantern(c, x + 60, 286 + Math.sin(t + i) * 3, 1.15, '#e8583a', '#ffe28a', CARP, 6));
+      each(camX, W, .2, 230, (x, i) => hall(c, x, 290, 150, 26, H('#4a2a52', .08), H('#a8485a', .15), '#ffd98a'));
+      lanternString(c, camX, W, .16, 40, t, 1, 16);
+    },
     cnHuashan(c, camX, W, t) { // sheer pale peaks with pines on every edge, and a temple on one of them
       const H = (col, d) => haze('cnHuashan', col, d);
       sun(c, W * .76, 92, 26, '#fffaf0', 'rgba(255,246,220,.65)');
@@ -1482,6 +1514,13 @@ const SCENE = (() => {
   // One platform of a high path. y = its top, g = the ground below it.
   function deck(c, q, y, g, t) {
     const w = q.x1 - q.x0; c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK;
+    if (q.kind === 'stall') { // a market stall: a sturdy table with a striped cloth
+      c.lineWidth = 3; for (const x of [q.x0 + 8, q.x1 - 8]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, g); c.stroke(); } c.lineWidth = 2.4; c.fillStyle = '#c98a4a'; c.beginPath(); c.roundRect(q.x0, y - 1, w, 9, 3); c.fill(); c.stroke();
+      for (let k = 0; k < 6; k++) { const a = q.x0 + 4 + (w - 8) * k / 6; c.fillStyle = k % 2 ? '#fff0d0' : '#d8413a'; c.beginPath(); c.moveTo(a, y + 8); c.lineTo(a + (w - 8) / 6, y + 8); c.lineTo(a + (w - 8) / 6, y + 19); c.quadraticCurveTo(a + (w - 8) / 12, y + 26, a, y + 19); c.closePath(); c.fill(); } }
+    if (q.kind === 'tile') { // a shop: soft walls behind the street, and a firm tiled roof to run on
+      const wall = ['#8a5062', '#7a5a78', '#9a5a54'][(q.n || 0) % 3]; c.fillStyle = wall; c.fillRect(q.x0 + 12, y + 8, w - 24, g - y - 8); c.fillStyle = 'rgba(255,206,120,.75)'; const nw = Math.max(2, Math.round((w - 40) / 46)); for (let k = 0; k < nw; k++) { const a = q.x0 + 24 + (w - 48) * k / nw, ww = (w - 48) / nw - 10; c.fillRect(a, y + 30, ww, 34); c.fillStyle = wall; c.fillRect(a + ww / 2 - 1, y + 30, 2, 34); c.fillRect(a, y + 46, ww, 2); c.fillStyle = 'rgba(255,206,120,.75)'; }
+      c.lineWidth = 2.5; c.fillStyle = '#4a5a72'; c.beginPath(); c.moveTo(q.x0 - 8, y + 13); c.quadraticCurveTo(q.x0 - 1, y + 9, q.x0 + 3, y - 1); c.lineTo(q.x1 - 3, y - 1); c.quadraticCurveTo(q.x1 + 1, y + 9, q.x1 + 8, y + 13); c.lineTo(q.x1 - 6, y + 18); c.lineTo(q.x0 + 6, y + 18); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#8a9ab4'; c.fillRect(q.x0 + 5, y, w - 10, 3); c.lineWidth = 1.4; c.strokeStyle = 'rgba(20,20,40,.5)'; for (let x = q.x0 + 14; x < q.x1 - 8; x += 12) { c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x, y + 16); c.stroke(); }
+      for (const x of [q.x0 + 20, q.x1 - 20]) lantern(c, x, y + 20, .62, t + x); }
     if (q.kind === 'plank') { // boards on beams set in the rock, with a chain along the cliff
       c.strokeStyle = '#6a4a34'; c.lineWidth = 6; for (let x = q.x0 + 14; x < q.x1 - 6; x += 52) { c.beginPath(); c.moveTo(x, y + 6); c.lineTo(x - 9, y + 24); c.stroke(); }
       if (q.h > 60) { c.strokeStyle = 'rgba(80,66,60,.8)'; c.lineWidth = 2; c.setLineDash([5, 3]); c.beginPath(); c.moveTo(q.x0 + 4, y - 40); for (let x = q.x0 + 4; x < q.x1 - 30; x += 56) c.quadraticCurveTo(x + 28, y - 30, Math.min(q.x1 - 4, x + 56), y - 40); c.stroke(); c.setLineDash([]); }
@@ -1701,5 +1740,5 @@ const SCENE = (() => {
     if (style !== 'th') for (const dx of [-2, 212]) lantern(c, f + dx + 8, GY - 158, 1.2, t, true);
     fgCloudRow(c, f);
   }
-  return { sky, far, near, ground, hills, mountain, deck, avalanche, cloudSea, edge, lantern, roof, cloud, GY, hash, INK, FG_INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, lotusGate, prayerFlags, pagoda, panda };
+  return { sky, far, near, ground, hills, mountain, prop, awning, deck, avalanche, cloudSea, edge, lantern, roof, cloud, GY, hash, INK, FG_INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, lotusGate, prayerFlags, pagoda, panda };
 })();
