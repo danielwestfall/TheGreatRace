@@ -38,6 +38,14 @@ const CUSTOM = (() => {
     gifts: { name: 'Gift shower', d: 'Twice as many New Year gifts along the way.' },
     sleepy: { name: 'Sleepy rivals', d: 'Your rivals keep stopping for little naps.' },
   };
+  // The weather any race can have (js/weather.js).
+  const SKIES = {
+    none: { name: 'Fair weather', d: 'Dry ground and a clear view.' },
+    rain: { name: 'Rain', d: 'Jump the puddles. On wet ground your sprint slides on for longer.' },
+    snow: { name: 'Snow', d: 'Jump the snow drifts. When the wind blows, a jump carries you further.' },
+    fog: { name: 'Fog', d: 'You cannot see far. Take the lanterns to clear the fog for a while.' },
+    night: { name: 'Moonlight', d: 'Clouds cover the moon and it gets dark. Take the lanterns to see further.' }
+  };
   // Places that are only in custom races, with ground of their own: ice, and hills to run up and down.
   const PLACES = [
     { id: 'cn-harbin', mech: 'ice', bg: 'cnHarbin', name: 'The ice city of Harbin', place: 'Harbin, Heilongjiang', len: 3900,
@@ -169,5 +177,5 @@ const CUSTOM = (() => {
     const tw = Object.keys(TWISTS), twist = tw[rnd() * tw.length | 0], remix = ['none', 'shuffle', 'mix'][rnd() * 3 | 0];
     return { key, player, course, remix, twist, title: 'Daily race', rivals: ids.slice(0, 11) };
   }
-  return { PLACES, WILDS, ERAS, NEW, MOST, places, placeById, list, versions, build, pool, TWISTS, daily, seeded };
+  return { PLACES, WILDS, ERAS, NEW, MOST, places, placeById, list, versions, build, pool, TWISTS, SKIES, daily, seeded };
 })();

@@ -10,7 +10,7 @@ const KEEP = (() => {
   const LOOKS = ['coin', 'lantern', 'blossom', 'bell'], TID = new Set(TELLINGS.map(t => t.id)), RID = new Set([...TELLINGS.flatMap(t => t.data.regions.map(r => r.id)), ...CUSTOM.NEW.map(r => r.id)]);
   const AID = new Set(['cat', ...TELLINGS.flatMap(t => [...t.data.animals, t.extra, t.data.cat].filter(Boolean).map(a => a.id))]);
   const any = s => '(?:' + [...s].join('|') + ')', A = any(AID), T = any(TID), R = any(RID);
-  const COURSE = '(?:' + T + '|c:(?:jp-chase|' + T + '(?::' + R + '(?:-' + R + '){0,11})?(?:~(?:' + Object.keys(CUSTOM.TWISTS).join('|') + '))?))'; // the course a race was run on, custom courses too
+  const COURSE = '(?:(?:' + T + '|c:(?:jp-chase|' + T + '(?::' + R + '(?:-' + R + '){0,11})?(?:~(?:' + Object.keys(CUSTOM.TWISTS).join('|') + '))?))(?:\\^(?:' + Object.keys(CUSTOM.SKIES).join('|') + '))?)'; // the course a race was run on, custom courses too, and its weather
   const is = re => { const x = new RegExp('^(?:' + re + ')$'); return k => k.length < 240 && x.test(k); };
   const K = { animal: k => AID.has(k), tell: k => TID.has(k), run: is('(?:(?:custom|' + T + '):)?' + A), course: is(COURSE), trial: is('t:' + COURSE + ':' + R + ':' + A), ghost: is('(?:' + COURSE + '|t:' + COURSE + ':' + R + '):' + A), day };
   function day(k) { if (!/^20\d{6}$/.test(k)) return false; const y = +k.slice(0, 4), m = +k.slice(4, 6), d = +k.slice(6), t = new Date(y, m - 1, d); return y > 2024 && t.getMonth() === m - 1 && t.getDate() === d && t - Date.now() < 2 * 864e5; }

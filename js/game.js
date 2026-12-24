@@ -11,6 +11,7 @@ const GAME = (() => {
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {};
   let S = null; // the race state
 
+  const skyNow = () => TELL.T.sky || (TELL.T.daily || TELL.T.chase ? 'none' : OPTS.sky); // the daily race is the same for everyone
   const inCur = (L, x) => L.cur && L.cur.some(q => x >= q.x0 && x <= q.x1 && (!q.tide || L.flood));
   const FLY = id => id === 'dragon' || id === 'garuda'; // these rivals fly over the river and gaps
   function byId(id) { const X = TELL.T.extra; return id === 'cat' ? CAT : X && id === X.id ? X : ANIMALS.find(a => a.id === id); }
@@ -124,6 +125,7 @@ const GAME = (() => {
     }
     if (L.decks.length) L.items = L.items.filter(i => !i.twin || L.items.includes(i.twin)); // never half a pair
     if (TELL.T.twist === 'gifts') for (const it of L.items.slice()) if (it.twin) { if (it.kind === 'env' && !it.high) twins(L, { x: it.x + 70, y: it.y - 26, kind: 'env' }, { x: it.twin.x + 70, y: it.twin.y, kind: 'env' }); } else if (it.kind === 'env' && it.x + 70 < L.fin - 60) L.items.push({ x: it.x + 70, y: inWater(L, it.x + 70) ? it.y : it.y - 26, kind: 'env' }); // gift shower
+    WEATHER.add(L, skyNow(), rnd);
     L.tall = L.hills.length + L.rise.length; L.busy = L.tall || L.ice.length || L.obs.some(o => o.kind === 'roller'); // things that roll at you are drawn in front of the pack
     return L;
   }
@@ -366,7 +368,7 @@ const GAME = (() => {
       if (lag && !inWater(L, lead - 180) && !L.gaps.some(g => lead - 180 > g.x0 - 20 && lead - 180 < g.x1 + 20)) { lag.x = lead - 180; lag.y = GY; lag.vy = 0; lag.ground = true; lag.surf = 'land'; puff(lag.x, GY - 30, 10, '#ffffff'); toast((lag === p ? 'Player 1' : 'Player 2') + ' is carried along by the wind!', 1.6); }
     }
     if (L.rise.length) S.camY = (S.camY || 0) + (Math.min(riseAt(L, P2 ? (p.x + P2.x) / 2 : p.x), riseAt(L, p.x + 340) + 14) - (S.camY || 0)) * Math.min(1, dt * 5); // the view climbs with you, and on the way down it looks ahead
-    WILD.step(dt, S, L, P2 ? [p, P2] : [p], WILDAPI); waterAt(WILD.tide(S, L, p.x)); if (L.turned) { if (!p.fin) toast(L.turned === 'in' ? 'The tide is coming in: the bright currents carry you along!' : 'The tide is going out: look for sandbanks to hop on!', 2.6); L.turned = ''; }
+    WEATHER.step(dt, S, L, p, WILDAPI); WILD.step(dt, S, L, P2 ? [p, P2] : [p], WILDAPI); waterAt(WILD.tide(S, L, p.x)); if (L.turned) { if (!p.fin) toast(L.turned === 'in' ? 'The tide is coming in: the bright currents carry you along!' : 'The tide is going out: look for sandbanks to hop on!', 2.6); L.turned = ''; }
     for (const r of S.rivals) updateRival(r, dt * ff, L);
     if (S.mode === 'legend') updateFate();
     if (p.fin && (!P2 || P2.fin) && !S.done && (S.waitT = (S.waitT || 0) + dt) > 20) // a safety net: after 20 seconds (160 of race time) nobody waits any longer, and the rest are placed where they are
@@ -402,7 +404,7 @@ const GAME = (() => {
       runner: S.o.id, relay: !!S.team, trial: S.trial != null, rank: placeOf(S.p), of: S.rivals.filter(r => !r.asleep && !r.out).length + 1, mode: S.mode, fate: S.mode === 'legend' ? S.fate : 0, regroup: S.mode === 'easy' && ri > 0, key: S.o.id + '-' + r.id };
   }
   // Stage cards can be turned off for quick replays: then a banner names the stage and the race runs on.
-  const OPTS = { cards: true, ghost: null, ghostOn: true, look: null, flip: false }; // ghost: { t, p: [x0, y0, x1, y1, ...] } sampled every 0.1 s of race time
+  const OPTS = { cards: true, ghost: null, ghostOn: true, look: null, flip: false, sky: 'none' }; // ghost: { t, p: [x0, y0, x1, y1, ...] } sampled every 0.1 s of race time
   const warmStage = ri => { for (const r of S.L.regs.slice(ri, ri + 2)) ASSETS.bg(r.bg, cv); }; // this stage's backdrop and the next one
   function stageBreak(ri) {
     if (ri) warmStage(ri);
@@ -495,6 +497,7 @@ const GAME = (() => {
     if (p.sprT > 0) { const e = EP[S.el]; m *= p.surf === 'water' && e.xw ? e.xw : e.x; if (Math.random() < .5) puff(p.x - 16, p.y - R(4, 30), 1, e.fx[Math.random() < .5 ? 0 : 1], -40); }
     if (p.leap) m *= 1.8;
     if (TELL.T.twist === 'swift') m *= 1.25;
+    if (L.sky) { m *= WEATHER.speed(S, p); if (p.sprT > 0) p.sprT += dt * WEATHER.slide(S, p); }
     const sea = WILD.within(L.sea, p.x), flow = sea && WILD.flowAt(L, p.x, p.y); if (sea) { if (p.leap && p.vy > -60) p.leap = false; m *= flow ? 1.55 : p.ground ? .9 : 1; if (flow && !S.flowTip) { S.flowTip = 1; toast('A warm current! Stay in it to ride along.', 2.4); } }
     if (p.deck) m *= p.deck.kind === 'train' ? 1.4 : 1.3; // the high path is quicker, and a train is quickest of all
     if (L.tall || L.ice.length || L.decks.length) {
@@ -758,6 +761,7 @@ const GAME = (() => {
     SCENE.sky(c, W, rb, nb, k);
     c.save(); c.globalAlpha = 1; if (camY) c.translate(0, camY * .1); SCENE.far(c, camX, W, rb, t, camY); c.restore(); if (camY > 1 && reg.mech !== 'pillars') SCENE.cloudSea(c, camX, W, camY, t);
     if (k > 0 && nx) { c.save(); c.globalAlpha = k; SCENE.sky(c, W, nb, nb, 0); SCENE.far(c, camX, W, nb, t); c.restore(); }
+    WEATHER.backdrop(c, L, camX, W);
     c.save(); c.translate(-camX, camY);
     const x0 = camX - 40, x1 = camX + W + 40;
     // ground, with holes for water and gaps
@@ -792,6 +796,7 @@ const GAME = (() => {
       c.fillStyle = '#7d6a52'; c.beginPath(); c.moveTo(w.x0 - 2, GY); c.lineTo(w.x0 + 24, 400); c.lineTo(w.x0 - 2, 400); c.fill(); c.beginPath(); c.moveTo(w.x1 + 2, GY); c.lineTo(w.x1 - 24, 400); c.lineTo(w.x1 + 2, 400); c.fill();
       c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(w.x0, GY - 2); c.lineTo(w.x0 + 24, 400); c.moveTo(w.x1, GY - 2); c.lineTo(w.x1 - 24, 400); c.stroke();
     }
+    WEATHER.ground(c, S, L, x0, x1, x => hillAt(L, x));
     for (const q of L.plats) { if (q.x + q.w < x0 || q.x > x1) continue; const bob = q.kind === 'log' || q.kind === 'boat' ? Math.sin(t * 2 + q.x) * 1.5 : 0; if (q.kind === 'boat' || q.kind === 'bank') { WILD.plat(c, q, t, bob); continue; }
       c.strokeStyle = SCENE.INK; c.lineWidth = 2.5;
       if (q.kind === 'stone') {
@@ -817,7 +822,7 @@ const GAME = (() => {
       for (const [col, lw] of [[SCENE.INK, 8], ['#ffd23a', 4.5]]) { c.strokeStyle = col; c.lineWidth = lw; for (const k of [0, 11]) { c.beginPath(); c.moveTo(top - 10, y - k); c.lineTo(top, y - 9 - k); c.lineTo(top + 10, y - k); c.stroke(); } } }
     if (S.el === 'Earth' && p.sprT > 0) for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) { c.fillStyle = '#a8835a'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; for (let x = g.x0 - 4; x < g.x1; x += 22) { c.beginPath(); c.roundRect(x, GY - 2, 24, 14, 5); c.fill(); c.stroke(); } }
     const hilly = L.busy, marks = () => { for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && o.kind !== 'chaser' && d > -12 && d < 760 && o.x < x1) warn(o.x + o.w / 2, (o.kind === 'whirl' ? WS : GY - o.h - (o.up || 0)) - 26 - hillAt(L, o.x + o.w / 2), t); } };
-    if (!hilly && !L.dark.length) marks();
+    const dim = L.dark.length || WEATHER.veiled(L.sky); if (!hilly && !dim) marks();
     for (const s of L.springs) { if (s.x < x0 - 60 || s.x > x1) continue; onHill(L, s.x + 23, () => { if (s.steam) { const d = s.x + s.w / 2 - p.x, near = d > -40 && d < 420; WILD.vent(c, s, t, near, S.t - (s.usedAt ?? -9) < .9); if (near) goldArrow(s.x + s.w / 2, GY - 40, t); return; } // a ramp on a slope stands on the snow
       if (s.ramp) { // a ramp of packed snow and ice
         c.lineJoin = 'round'; c.fillStyle = '#bfe8fa'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(s.x - 14, GY); c.quadraticCurveTo(s.x + 26, GY - 2, s.x + s.w, GY - 30); c.lineTo(s.x + s.w + 7, GY); c.closePath(); c.fill(); c.stroke();
@@ -849,7 +854,7 @@ const GAME = (() => {
     ps.el = S.el; ps.look = OPTS.look; drawRunner(S.o.id, p.x, p.y, ps.run, inWater(L, p.x) && p.surf === 'water', S.o.id, p, 1, ps);
     if (S.two) { const q = S.two.p, qs = { run: q.ground && q.pause <= 0 && !q.fin || q.ride, air: !q.ground && !q.ride, vy: q.vy, el: S.two.el }; drawRunner(S.two.o.id, q.x, q.y, qs.run, inWater(L, q.x) && q.surf === 'water', S.two.o.id, q, 1, qs); }
     for (const r of runners) if (r.mode === 'ride' || r.mode === 'hoof') drawRunner(r.id, r.x, r.y, false, false, r.id, r, .95, { run: r.mode === 'hoof' });
-    if (hilly) { for (const o of L.obs) if ((o.kind === 'roller' || o.kind === 'chaser') && o.go && !o.smashed && o.x > x0 && o.x < x1) { c.save(); if (o.up) c.translate(0, -o.up); onHill(L, o.x + o.w / 2, () => drawObs(o, t)); c.restore(); } if (!L.dark.length) marks();
+    if (hilly) { for (const o of L.obs) if ((o.kind === 'roller' || o.kind === 'chaser') && o.go && !o.smashed && o.x > x0 && o.x < x1) { c.save(); if (o.up) c.translate(0, -o.up); onHill(L, o.x + o.w / 2, () => drawObs(o, t)); c.restore(); } if (!dim) marks();
       for (const o of L.obs) if (o.kind === 'chaser' && o.go && !o.hit && o.x < p.x) { const mx = Math.max(o.x + o.w / 2, camX + 20); warn(mx, GY - o.h - 26 - hillAt(L, mx), t); } } // in front of the pack, so nothing coming at you is hidden
     if (S.avX) SCENE.avalanche(c, S.avX, x0, x => GY - hillAt(L, x), RM() ? 0 : t);
     // water front, covering what is under the surface
@@ -863,8 +868,9 @@ const GAME = (() => {
       for (let i = 0, n = RM() ? 10 : 34; i < n; i++) { const len = 40 + SCENE.hash(i) * 70, sx = camX + W - ((SCENE.hash(i + 9) * W * 1.4 + (RM() ? 0 : t * (420 + 260 * SCENE.hash(i + 4)))) % (W + 140)), sy = 90 + SCENE.hash(i + 30) * 210; c.strokeStyle = i % 3 ? 'rgba(255,244,214,.85)' : 'rgba(150,96,40,.6)'; c.lineWidth = 1.6 + i % 2; c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(sx + len / 2, sy - 7, sx + len, sy); c.stroke(); }
       c.restore(); }
     if (WILD.within(L.storm, camX + W * .5)) WILD.rain(c, camX, W, t); if (WILD.within(L.sea, camX + W * .5)) WILD.water(c, camX, W, t);
-    if (S.dark > 0) { c.fillStyle = WILD.dark(c, p.x, p.y - hillAt(L, p.x), W, A11Y.get('gentle') ? Math.max(480, S.reach) : S.reach || 250, S.dark); c.fillRect(camX, -camY, W, 400 + camY); for (const it of L.items) if (it.kind === 'glow' && !it.got && it.x > x0 && it.x < x1) drawItem(it, t); }
-    if (L.dark.length) marks();
+    WEATHER.over(c, S, L, camX, camY, W, t, { x: p.x, y: p.y - hillAt(L, p.x) });
+    if (S.dark > 0) { c.fillStyle = WILD.dark(c, p.x, p.y - hillAt(L, p.x), W, A11Y.get('gentle') ? Math.max(480, S.reach) : S.reach || 250, S.dark); c.fillRect(camX, -camY, W, 400 + camY); }
+    if (dim) { for (const it of L.items) if (it.kind === 'glow' && !it.got && it.x > x0 && it.x < x1) drawItem(it, t); marks(); }
     // name labels, skipping ones that would overlap; yours always shows
     const shown = S.labels.filter(l => l.you); // players' labels always show (both, in a two-player race)
     for (const l of S.labels.sort((a, b) => a.x - b.x)) if (!l.you && shown.every(o => Math.abs(o.x - l.x) > 56 || Math.abs(o.y - l.y) > 16)) shown.push(l);
@@ -1166,5 +1172,5 @@ const GAME = (() => {
   function stop() { cancelAnimationFrame(raf); S = null; AUDIO.play('menu'); }
   function pause(v) { if (!S) return; const was = S.paused; S.paused = v; if (!S.done && (S.phase === 'race' || S.phase === 'count') && (v || was)) ui.say && ui.say(v ? 'Paused. Tap the race or press any key to go on.' : 'Go!'); }
   const two = fn => (...a) => { if (S && S.two) asTwo(() => fn(...a)); };
-  return { start, stop, jump, power, sprint, jump2: two(jump), power2: two(power), sprint2: two(sprint), resume, pause, skipTeach, ord, fmt, opts: OPTS, get state() { return S; }, _update: dt => update(dt) };
+  return { start, stop, skyNow, jump, power, sprint, jump2: two(jump), power2: two(power), sprint2: two(sprint), resume, pause, skipTeach, ord, fmt, opts: OPTS, get state() { return S; }, _update: dt => update(dt) };
 })();

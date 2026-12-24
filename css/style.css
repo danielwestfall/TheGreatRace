@@ -818,3 +818,4 @@ html:is([data-fest=cn],[data-fest=vn]) #garland{height:52px;background-size:104p
 @media(hover:none) and (pointer:coarse){.keyhint,:is(.ar-pad,.lion-pad) kbd,.ar-help{display:none}}
 @media screen{#cl-sheet{padding:0 var(--gut)}}
 .yut-opts.coach-hl:not(:empty){margin:16px 0}
+.wx-h .small{font-weight:400}.wx{margin:2px 0}.czstep .wx-h{margin:12px 0 4px}

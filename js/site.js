@@ -21,7 +21,9 @@
   const starsOf = id => prog.stars[pk(id)] || 0;
   // Ghosts: your best run for each animal on each course, kept on this device.
   const ghosts = KEEP.box.ghosts.v;
-  const ghostKey = id => (TELL.T.custom ? 'c:' + (TELL.T.courseKey || TELL.T.course) : TELL.T.id) + ':' + id;
+  // The course that a time counts for. A race in the rain is not a race in the sun, so each weather has times of its own.
+  const tellKey = () => { const w = GAME.skyNow(); return (TELL.T.custom ? 'c:' + (TELL.T.courseKey || TELL.T.course) : TELL.T.id) + (w === 'none' ? '' : '^' + w); };
+  const ghostKey = id => tellKey() + ':' + id;
   function saveGhost(id, time, trail) { return saveGhostK(ghostKey(id), time, trail); }
   function saveGhostK(k, time, trail) {
     const old = ghosts[k]; if (!trail || trail.length < 20 || (old && old.t <= time)) return false;
@@ -266,10 +268,16 @@
     const modes = custom ? [['surprise', 'Surprise race'], ['rtl', 'Right to left'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['hard', 'Tough race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['rtl', 'Right to left'], ['surprise', 'Surprise race']];
     const tile = (k, r, name) => '<button type="button" class="qtile" data-q="' + k + '"><canvas data-scene="' + r.id + '" data-bg="' + r.bg + '" data-mech="' + r.mech + '" data-a="" aria-hidden="true"></canvas><b>' + esc(name) + '</b></button>';
     box.querySelector('.q-who').innerHTML = pc(id) + '<span>One tap and you race as the <b>' + esc(a.name) + '</b>.</span> <button type="button" class="btn ghost sm-btn" data-q="who">Another animal</button>'; paintPortraits(box.querySelector('.q-who'));
-    if (box.querySelector('.q-new').firstChild) return; // the rest never changes
+    renderSky(); if (box.querySelector('.q-new').firstChild) return; // the rest never changes
     box.querySelector('.q-modes').innerHTML = modes.map(([k, t]) => b(k, t)).join('');
     box.querySelector('.q-new').innerHTML = [...CUSTOM.WILDS, ...CUSTOM.PLACES].map(r => tile('lv:' + r.id, r, r.name)).join('') + tile('time', CUSTOM.ERAS[0], 'Cities through time') + (custom ? CUSTOM.ERAS.map(r => tile('lv:' + r.id, r, r.name)).join('') : '');
   }
+  function renderSky() {
+    const now = GAME.opts.sky, K = WEATHER.KINDS;
+    $$('.wx').forEach(b => { if (!b.firstChild) b.innerHTML = Object.entries(K).map(([k, v]) => '<button type="button" data-sky="' + k + '">' + esc(v.name) + '</button>').join(''); [...b.children].forEach(x => x.setAttribute('aria-pressed', x.dataset.sky === now)); });
+    $$('.wx-d').forEach(p => { p.textContent = K[now].d; });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-sky]'); if (b) { GAME.opts.sky = b.dataset.sky; renderSky(); } });
   const paintQuick = custom => requestAnimationFrame(() => paintScenes($(custom ? '#quick-custom' : '#quick-play'), true));
   function quick(k, custom) {
     if (k === 'who') { const ids = custom ? CUSTOM.list().map(e => e.id) : playable().map(a => a.id), now = quickAnimal(custom), id = someOf(ids.filter(x => x !== now)); if (custom) { cz.player = id; cz.rivals = cz.rivals.filter(x => x !== id); if (!cz.rivals.length) czRandom(); renderCustom(); } else { quickWho = id; renderQuick(false); } const w = $(custom ? '#quick-custom [data-q=who]' : '#quick-play [data-q=who]'); if (w) w.focus({ preventScroll: true }); return; }
@@ -673,7 +681,6 @@
   }
   // ---- other ways to play: a relay team of three, and time trials of one stage
   const fmtT = t => { const s = Math.round(t * 10) / 10, m = Math.floor(s / 60), r = s - m * 60; return m ? m + ':' + r.toFixed(1).padStart(4, '0') : r.toFixed(1) + ' s'; };
-  const tellKey = () => TELL.T.custom ? 'c:' + (TELL.T.courseKey || TELL.T.course) : TELL.T.id;
   const trialKey = (ri, id) => 't:' + tellKey() + ':' + REGIONS[ri].id + ':' + id;
   const playable = () => ALL.filter(a => a !== TELL.T.extra && !(a.id === 'cat' && !catOpen() && !TELL.T.custom));
   let relayTeam = [], lastAlt = null;
