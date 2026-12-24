@@ -45,6 +45,7 @@ const GAME = (() => {
       // early enough on the last stage for the slowest animal to get there before the sun.
       const lastReg = r === regs[regs.length - 1], reach = !lastReg ? r.x1 : TELL.T.gate === 'sun' && only == null ? r.x0 + 1050 : L.fin - 80;
       const gift = (gx, gy) => { if (TELL.T.twist === 'low' && !inWater(L, gx) && !inGap(L, gx)) gy = Math.max(gy, GY - 54); /* low gravity makes jumps so long that high gifts close together cannot all be caught */ if (gx <= reach) L.items.push({ x: gx, y: gy, kind: 'env' }); };
+      const either = (gx, hx) => { if (Math.max(gx, hx) <= reach) twins(L, { x: gx, y: GY - R(44, 58), kind: 'env' }, { x: hx, y: GY - HIGH - R(44, 54), kind: 'env' }); }; // a gift on the low path and the same one on the high path
       if (r.mech === 'river') {
         const w0 = r.x0 + 180, w1 = r.x1 - 180; L.water.push({ x0: w0, x1: w1 });
         let p = w0 + 140;
@@ -77,8 +78,8 @@ const GAME = (() => {
           if (flat > 190 && p + flat < b) L.obs.push(sand && rnd() < .5 ? { x: p + flat / 2 + 10, w: 56, h: 0, kind: 'sand' } : { x: p + flat / 2 + 30, w: 28, h: 22, kind: 'rock' });
           p += flat;
         }
-      } else if (r.mech === 'mountain') climb(L, r, a, b, R, rnd, gift);
-      else if (r.mech === 'city') city(L, r, a, b, R, gift);
+      } else if (r.mech === 'mountain') climb(L, r, a, b, R, rnd, gift, either);
+      else if (r.mech === 'city') city(L, r, a, b, R, gift, either);
       else {
         let p = a, end = b;
         if (r.mech === 'ice') { // flat ice first, then the great slides: a short climb, a long way down, and at the foot a ramp or a snowball
@@ -110,45 +111,50 @@ const GAME = (() => {
         if (q) { cx = q.x + q.w * .6; cy = q.top - 96; }
       }
       if (L.hills.length && !own) { const near = L.hills.filter(q => q.x0 > r.x0 && q.x1 < r.x1 && q.x0 + (q.x1 - q.x0) * q.c < reach - 40).map(q => q.x0 + (q.x1 - q.x0) * q.c).sort((q, u) => Math.abs(q - cx) - Math.abs(u - cx)); if (near.length) { cx = near[0]; L.items = L.items.filter(i => i.kind === 'card' || Math.abs(i.x - cx) > 110); } } // on the top of a hill, by itself
-      L.items.push({ x: cx, y: cy, kind: 'card', region: r.id });
+      const roofs = own || L.hills.some(q => q.x0 > r.x0 && q.x1 < r.x1) ? [] : L.decks.filter(q => q.first && q.x0 > r.x0 && q.x0 + 150 < Math.min(r.x1, reach - 40)).map(q => q.x0 + 150).sort((q, u) => Math.abs(q - cx) - Math.abs(u - cx));
+      if (roofs.length) twins(L, { x: roofs[0], y: GY - 80, kind: 'card', region: r.id }, { x: roofs[0], y: GY - HIGH - 40, kind: 'card', region: r.id });
+      else L.items.push({ x: cx, y: cy, kind: 'card', region: r.id });
     }
     if (TELL.T.twist === 'low') { // a low-gravity jump is long: leave room to land around cards, springs and cliffs
       const high = [...L.items.filter(i => i.kind === 'card').map(i => i.x), ...L.springs.map(q => q.x), ...L.gaps.map(g => g.x0)];
       L.items = L.items.filter(i => i.kind === 'card' || !high.some(h => i.x > h - 330 && i.x < h + 480));
     }
-    if (TELL.T.twist === 'gifts') for (const it of L.items.slice()) if (it.kind === 'env' && it.x + 70 < L.fin - 60) L.items.push({ x: it.x + 70, y: inWater(L, it.x + 70) ? it.y : it.y - 26, kind: 'env' }); // gift shower
+    if (L.decks.length) L.items = L.items.filter(i => !i.twin || L.items.includes(i.twin)); // never half a pair
+    if (TELL.T.twist === 'gifts') for (const it of L.items.slice()) if (it.twin) { if (it.kind === 'env' && !it.high) twins(L, { x: it.x + 70, y: it.y - 26, kind: 'env' }, { x: it.twin.x + 70, y: it.twin.y, kind: 'env' }); } else if (it.kind === 'env' && it.x + 70 < L.fin - 60) L.items.push({ x: it.x + 70, y: inWater(L, it.x + 70) ? it.y : it.y - 26, kind: 'env' }); // gift shower
     L.tall = L.hills.length + L.rise.length; L.busy = L.tall || L.ice.length || L.obs.some(o => o.kind === 'roller'); // things that roll at you are drawn in front of the pack
     return L;
   }
-  // A city street with rooftops above it. Up on the roofs it is quicker, with gaps to jump; down in the street there are more things in the way, and the gifts.
+  // Where the way splits, every gift and card is on both paths, so neither path has more. Taking one takes the other too, and the pair counts once.
+  const twins = (L, low, high) => { low.twin = high; high.twin = low; high.high = true; L.items.push(low, high); };
+  // A city street with rooftops above it. Up on the roofs it is quicker, with gaps to jump; down in the street there are more things in the way.
   // up = something asleep or loose on the roofs, low = what stands in the street, cart = what comes rolling down it.
   const CITY = { lantern: { roof: 'tile', step: 'stall', up: ['cat', 'loose'], low: 'fruit', cart: 'barrow' },
     modern: { roof: 'train', step: 'car', up: ['vent', 'vent'], low: 'cone', cart: 'robot' }, old: { roof: 'tram', step: 'crates', up: ['cat', 'vent'], low: 'case', cart: 'rickshaw' },
     song: { roof: 'tile', step: 'stall', up: ['cat', 'loose'], low: 'jar', cart: 'barrow', arch: true }, tang: { roof: 'tile', step: 'stall', up: ['loose', 'cat'], low: 'silk', cart: 'silkcart' },
     shang: { roof: 'earth', step: 'mound', up: ['pots', 'loose'], low: 'ding', cart: 'chariot' } };
-  function city(L, r, a, b, R, gift) {
+  function city(L, r, a, b, R, gift, either) {
     const K = CITY[r.era] || CITY.lantern, prop = (x, look, up, w = 28, h = 22) => L.obs.push(look === 'loose' ? { x, w: 34, h: 0, up, kind: 'loose' } : { x, w, h, up, kind: 'prop', look });
     let x = a - 60;
     for (let n = 0; ; n++) {
       const m = r.len > 3000 && n % 2 ? 3 : 2, W3 = m > 2 ? 1180 : 790; if (x + W3 > b) break;
       let q; if (n % 2) { L.springs.push({ x, w: 46, awning: true }); q = x + 100; } else { L.decks.push({ x0: x, x1: x + 100, h: STEP, kind: K.step, era: r.era }); q = x + 142; }
-      const s = q; for (let i = 0; i < m; i++) { const w = i ? R(305, 325) : R(175, 205); L.decks.push({ x0: q, x1: q + w, h: HIGH, kind: K.roof, era: r.era, n: n * 3 + i }); if (i) prop(q + 195, /* room to land first, and to jump again after */ K.up[(n + i) % 2], HIGH, 28, 16); q += w + R(56, 70); }
-      gift(s + 60, GY - R(44, 58)); prop(s + 150, K.low); gift(s + 262, GY - R(44, 58));
-      L.obs.push({ x: q - 90, w: 34, h: 24, kind: 'roller', look: K.cart, stop: Math.max(s + 300, q - 400), v: 75 }); if (m > 2) gift(s + 420, GY - R(44, 58));
+      const s = q, up = []; for (let i = 0; i < m; i++) { const w = i ? R(305, 325) : R(175, 205); L.decks.push({ x0: q, x1: q + w, h: HIGH, kind: K.roof, era: r.era, n: n * 3 + i, first: !i }); up.push(q + (!i ? 85 : TELL.T.twist === 'swift' ? 130 : 100)); if (i) prop(q + 195, /* room to land first, and to jump again after */ K.up[(n + i) % 2], HIGH, 28, 16); q += w + R(56, 70); }
+      either(s + 60, up[0]); prop(s + 150, K.low); either(s + (TELL.T.twist === 'low' ? 330 : 262), up[1]); /* long jumps land further on */
+      L.obs.push({ x: q - 90, w: 34, h: 24, kind: 'roller', look: K.cart, stop: Math.max(s + 300, q - 400), v: 75 }); if (m > 2) either(s + 420, up[2]);
       if (m > 2) prop(q - 470, K.low); x = q + R(60, 90); if (x + 260 < b) { if (K.arch) { if (x + 380 > b) break; L.hills.push({ x0: x, x1: x + 310, h: 58, c: .5, arch: true }); x += R(370, 400); continue; } if (n % 2) prop(x, K.low); else L.obs.push({ x, w: 66, h: 0, kind: 'puddle' }); gift(x + 130, GY - R(56, 78)); x += R(230, 270); }
     }
     if (x + 150 < b) { prop(x + 60, K.low); gift(x + 170, GY - R(56, 78)); }
   }
   // One big mountain: ledges and stone stairs, a cliff walk with a high path of planks and a low path below it, more ledges with rocks
   // rolling down, the summit, and then a long slide down the snow with an avalanche behind.
-  function climb(L, r, a, b, R, rnd, gift) {
+  function climb(L, r, a, b, R, rnd, gift, either) {
     let x = a - 60, y = 0; const run = (w, up = 0) => { L.rise.push({ x0: x, x1: x + w, a: y, b: y + up }); x += w; y += up; }, ledge = d => { L.ledges.push({ x, d }); y += d; };
     const rock = q => L.obs.push({ x: q, w: 28, h: 22, kind: 'rock' });
     for (let i = 0; i < 4; i++) { ledge(R(34, 40)); if (i % 2) { run(100); run(R(170, 210), R(56, 70)); run(70); } else { const s = x, w = R(270, 310); run(w); if (i) rock(s + w * .5); else gift(s + w * .5, GY - R(50, 70)); } }
     { const s = x, w = 1330; run(w); L.walls.push({ x0: s + 60, x1: s + w - 60 }); // the plank walk: quicker, but there are gaps, and creaky boards that slow you down
-      const top = HIGH; let q = s + 150; L.decks.push({ x0: q, x1: q + 120, h: STEP, kind: 'plank' }); q += 170;
-      for (let i = 0; i < 3; i++) { const w2 = i ? R(300, 315) : R(180, 200); L.decks.push({ x0: q, x1: q + w2, h: top, kind: 'plank' }); if (i) L.obs.push({ x: q + 190, w: 34, h: 0, up: top, kind: 'loose' }); q += w2 + R(58, 74); }
-      rock(s + 400); gift(s + 520, GY - R(44, 60)); L.obs.push({ x: s + 640, w: 64, h: 0, kind: 'puddle' }); gift(s + 760, GY - R(44, 60)); rock(s + 900); gift(s + 1030, GY - R(44, 60)); L.obs.push({ x: s + 1150, w: 64, h: 0, kind: 'puddle' }); }
+      const top = HIGH, up = []; let q = s + 150; L.decks.push({ x0: q, x1: q + 120, h: STEP, kind: 'plank' }); q += 170;
+      for (let i = 0; i < 3; i++) { const w2 = i ? R(300, 315) : R(180, 200); L.decks.push({ x0: q, x1: q + w2, h: top, kind: 'plank' }); up.push(q + (i ? 100 : 85)); if (i) L.obs.push({ x: q + 190, w: 34, h: 0, up: top, kind: 'loose' }); q += w2 + R(58, 74); }
+      rock(s + 400); either(s + 520, up[0]); L.obs.push({ x: s + 640, w: 64, h: 0, kind: 'puddle' }); either(s + 760, up[1]); rock(s + 900); either(s + 1030, up[2]); L.obs.push({ x: s + 1150, w: 64, h: 0, kind: 'puddle' }); }
     for (let i = 0; i < 4; i++) { ledge(R(36, 42)); const s = x, w = i % 2 ? 440 : R(280, 320); run(w); if (i % 2) L.obs.push({ x: s + w - 50, w: 26, h: 24, kind: 'roller', stop: s + 60, v: 95 }); else if (i) L.obs.push({ x: s + w * .5, w: 30, h: 24, kind: 'iceblock' }); else gift(s + w * .5, GY - R(50, 70)); }
     { const s = x; run(R(170, 200), R(56, 70)); run(380); L.cardX = x - 210; L.top = { x: x - 60, y }; }
     const s = x, w = b - 150 - x; run(w, -y); L.slides.push({ x0: s, x1: s + w }); L.snowY = y || 0;
@@ -202,7 +208,7 @@ const GAME = (() => {
     // Legendary: everyone's place in the legend. You start at your own and must defy fate to move up.
     const order = legend().map(id => id === o.id ? 'you' : id); if (o.id === 'cat' && !order.includes('you')) order.push('you'); if (catCame) order.push('cat');
     if (TELL.T.chase && !alt) rivals.forEach(r => { r.x += 560; r.k = (r.k || 1) * .97; }); // a head start, but the Rat is a little slower than a sprinting Cat
-    const nItems = L.items.length;
+    const nItems = L.items.filter(i => !i.high).length;
     S = { o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: TELL.T.fatePlace ? TELL.T.fatePlace[o.id] : order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' && !TELL.T.custom ? 10 : 0, spr: 1, sprT: 0 },
       reg: 0, trial: o.trial == null ? null : o.trial, team: o.team || null, els: o.els || {}, story: null, toast: '', toastT: 0, two: o.p2 ? mkTwo(o.p2) : null, teach: o.teach ? { todo: ['jump', 'sprint', 'power'], on: '', next: 0 } : null, parts: [], env: 0, cards: [], labels: [], events: {}, flags: o.flags, choiceDone: {}, done: false };
     if (TELL.T.chase && S.two) S.two.p.x = S.two.p.safe = 320; // the Rat (Player 2) gets a head start on the Cat
@@ -295,7 +301,7 @@ const GAME = (() => {
     if (p.ride) return;
     if (A11Y.get('cue') && p.ground) { const h = hazard(p, L, .34) || edge(p, L, .34); if (h && !h.cued) { h.cued = true; AUDIO.fx('cue'); } }
     if (A11Y.get('autoJump') && p.ground) {
-      const v = p.vx || 170, high = L.items.some(i => !i.got && i.y < p.y - 58 && i.x > p.x && i.x - p.x < v * .32);
+      const v = p.vx || 170, high = L.items.some(i => !i.got && !(i.high && !p.deck) && i.y < p.y - 58 && i.x > p.x && i.x - p.x < v * .32);
       if (high || hazard(p, L, .2) || edge(p, L, .2) || (L.hills.length && !(S.blow > 0) && L.hills.some(q => { const t = q.x0 + (q.x1 - q.x0) * q.c; return p.x > t - 45 && p.x < t; }))) jump();
     }
     if (A11Y.get('autoPower')) {
@@ -421,9 +427,9 @@ const GAME = (() => {
       if (id === 'buffalo') return 'Tip: you are a strong swimmer. Whirlpools cannot spin you around.';
       return 'Tip: jump over the whirlpools. They spin you around and slow you down.';
     }
-    if (rid === 'city' && S.L.regs[0].gate) return 'Tip: jump at the gold arrow to reach the high path. It is quicker up there, but the street has the gifts.';
-    if (rid === 'city') return 'Tip: jump onto a stall or bounce off an awning to reach the rooftops. It is quicker up there, but the street has the gifts.';
-    if (rid === 'mountain') return 'Tip: jump at each gold arrow to climb the ledges. The planks are quicker, and the path below has more gifts. On the way down, stay ahead of the snow!';
+    if (rid === 'city' && S.L.regs[0].gate) return 'Tip: jump at the gold arrow to reach the high path. It is quicker up there, and both paths have the same gifts.';
+    if (rid === 'city') return 'Tip: jump onto a stall or bounce off an awning to reach the rooftops. It is quicker up there, and both paths have the same gifts.';
+    if (rid === 'mountain') return 'Tip: jump at each gold arrow to climb the ledges. The planks are quicker, and both paths have the same gifts. On the way down, stay ahead of the snow!';
     if (rid === 'ice') return 'Tip: slide down the ice hills and off the ramps for big jumps. If a snowball rolls after you, jump when it reaches you.';
     if (rid === 'hills') return 'Tip: jump at the gold arrow on top of a hill and land on the way down for a burst of speed. Jump the rocks that roll at you, and the ones that chase you!';
     if (rid === 'dunes') return 'Tip: jump at the gold arrow on top of a dune and land on the steep side for a burst of speed. When the sand blows, stay on the ground.';
@@ -518,7 +524,7 @@ const GAME = (() => {
           if (p.fromTop && p.airT > .3 && f === GY && slopeAt(L, p.x) < -.1) { S.swoops = (S.swoops || 0) + 1; p.row = p.topN === p.lastTop + 1 ? p.row + 1 : 1; p.lastTop = p.topN; p.swoopT = 1 + .3 * Math.min(3, p.row); if (p.row > 1) say(p, p.row + ' in a row!', 1.2); AUDIO.fx('coin'); puff(p.x - 10, GY, 8, '#ffe9a0', -110); if (S.swoops === 1) toast('Whee! You jumped from the top and landed on the way down: a burst of speed!', 2.4); }
           p.airT = 0; p.fromTop = false; p.runT = 0;
         }
-        p.y = f; p.vy = 0; p.ground = true; p.jumps = 0; p.leap = p.bounce = p.under = false;
+        p.y = f; p.vy = 0; p.ground = true; p.from = GY - f; p.fromX = p.x; /* so a jump in the very moment of landing counts from here */ p.jumps = 0; p.leap = p.bounce = p.under = false;
         p.surf = (f === SWIM || f === WS - 2) ? (f === WS - 2 ? 'raft' : 'water') : 'land';
         if (p.surf === 'raft') p.surf = 'land';
         if (f === GY) p.safe = p.x;
@@ -589,7 +595,7 @@ const GAME = (() => {
     const mine = S.two && p === S.two.p ? S.two : S, tall = p.ride || p.flyT > 0 ? 95 : 34; // riding or flying, you cannot choose your height, so you pick up everything you pass
     for (const it of S.L.items) {
       if (it.got || Math.abs(it.x - p.x) > 26 || Math.abs(it.y - (p.y - 22)) > tall) continue;
-      it.got = true;
+      it.got = true; if (it.twin) { it.twin.got = true; if (Math.abs(it.twin.y - it.y) > 50) puff(it.twin.x, it.twin.y, 4, '#ffcc3a'); }
       if (it.kind === 'cheer') { p.spr = 1; AUDIO.fx('cheer'); puff(it.x, it.y, 10, '#ffcc3a'); { const CH = cheerOf(); toast(CH[0] + ' ' + CH[1] + ' The crowd cheers you on. Sprint is ready!', 2.4); } continue; }
       mine.got++; // each player's gifts and cards are their own
       if (it.kind === 'env') { mine.env++; p.boostT = Math.max(p.boostT, 1.2); p.cd = Math.max(0, p.cd - 1); p.spr = Math.min(1, p.spr + .2); AUDIO.fx('coin'); puff(it.x, it.y, 6, '#ffcc3a'); }
@@ -756,18 +762,18 @@ const GAME = (() => {
     if (S.el === 'Earth' && p.sprT > 0) for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) { c.fillStyle = '#a8835a'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; for (let x = g.x0 - 4; x < g.x1; x += 22) { c.beginPath(); c.roundRect(x, GY - 2, 24, 14, 5); c.fill(); c.stroke(); } }
     const hilly = L.busy, marks = () => { for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && o.kind !== 'chaser' && d > -12 && d < 760 && o.x < x1) warn(o.x + o.w / 2, (o.kind === 'whirl' ? WS : GY - o.h - (o.up || 0)) - 26 - hillAt(L, o.x + o.w / 2), t); } };
     if (!hilly) marks();
-    for (const s of L.springs) { if (s.x < x0 - 60 || s.x > x1) continue;
+    for (const s of L.springs) { if (s.x < x0 - 60 || s.x > x1) continue; onHill(L, s.x + 23, () => { // a ramp on a slope stands on the snow
       if (s.ramp) { // a ramp of packed snow and ice
         c.lineJoin = 'round'; c.fillStyle = '#bfe8fa'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(s.x - 14, GY); c.quadraticCurveTo(s.x + 26, GY - 2, s.x + s.w, GY - 30); c.lineTo(s.x + s.w + 7, GY); c.closePath(); c.fill(); c.stroke();
         c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.beginPath(); c.moveTo(s.x - 4, GY - 3); c.quadraticCurveTo(s.x + 26, GY - 5, s.x + s.w - 4, GY - 27); c.stroke();
         const b = RM() ? 0 : Math.sin(t * 6 + s.x) * 3; for (const [col, lw] of [[SCENE.INK, 7], ['#ffd23a', 4]]) { c.strokeStyle = col; c.lineWidth = lw; for (const k of [0, 11]) { c.beginPath(); c.moveTo(s.x + 34 + k, GY - 46 - k + b); c.lineTo(s.x + 48 + k, GY - 48 - k + b); c.lineTo(s.x + 48 + k, GY - 34 - k + b); c.stroke(); } }
-        continue; }
-      if (s.awning) { SCENE.awning(c, s, GY, s.hit ? 0 : RM() ? 1 : t); goldArrow(s.x + s.w / 2, GY - 58, t); continue; }
+        return; }
+      if (s.awning) { SCENE.awning(c, s, GY, s.hit ? 0 : RM() ? 1 : t); goldArrow(s.x + s.w / 2, GY - 58, t); return; }
       const up = s.hit ? 1 : 0;
       c.lineCap = 'round'; c.beginPath(); c.moveTo(s.x - 10, GY); c.quadraticCurveTo(s.x + 30, GY - (up ? 60 : 20), s.x + 60, GY - (up ? 70 : 34));
       c.strokeStyle = SCENE.INK; c.lineWidth = 10; c.stroke(); c.strokeStyle = up ? '#8fc06a' : '#5fae3a'; c.lineWidth = 6; c.stroke();
       c.fillStyle = '#7fd04e'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.2; c.beginPath(); c.ellipse(s.x + 62, GY - (up ? 72 : 36), 14, 5, -.4, 0, 7); c.fill(); c.stroke();
-      if (!up) { const b = Math.sin(t * 6 + s.x) * 3; c.strokeStyle = '#f2b822'; c.lineWidth = 3.5; c.lineJoin = 'round'; for (const k of [0, 10]) { c.beginPath(); c.moveTo(s.x + 18, GY - 40 - k + b); c.lineTo(s.x + 26, GY - 48 - k + b); c.lineTo(s.x + 34, GY - 40 - k + b); c.stroke(); } } }
+      if (!up) { const b = Math.sin(t * 6 + s.x) * 3; c.strokeStyle = '#f2b822'; c.lineWidth = 3.5; c.lineJoin = 'round'; for (const k of [0, 10]) { c.beginPath(); c.moveTo(s.x + 18, GY - 40 - k + b); c.lineTo(s.x + 26, GY - 48 - k + b); c.lineTo(s.x + 34, GY - 40 - k + b); c.stroke(); } } }); }
     for (const it of L.items) { if (it.got || it.x < x0 || it.x > x1) continue; c.save(); c.translate(0, -hillAt(L, it.x)); drawItem(it, t); c.restore(); }
     gates(c, L, t, x0, x1);
     // animals
