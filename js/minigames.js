@@ -246,7 +246,7 @@ const MINI = (() => {
       S.sides = [0, 1].map(() => ({ p: [0, 1, 2, 3].map(() => ({ pos: null, hist: [] })) }));
       Object.assign(S, { practice: false, script: [], turn: 0, phase: 'throw', q: [], sel: 0, over: false, trail: null, log: 'Throw the sticks to start. Each new piece enters at the bottom-right corner and travels up the right side.' });
       $('.mg-setup').hidden = true; $('.yut').hidden = false; render(); $('#ythrow').focus({ preventScroll: true });
-      $('.yut').scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); // the board and every button of a turn fit in the window from here (style.css, .yut)
+      $('.yut').scrollIntoView({ block: 'start' }); // the board and every button of a turn fit in the window from here (style.css, .yut)
     }
     const FIX = { 5: [0, 0, 0, 0], 1: [0, 1, 0, 0], '-1': [1, 0, 0, 0], 2: [0, 1, 1, 0], 3: [0, 1, 1, 1], 4: [1, 1, 1, 1] };
     function roll() { if (S.script && S.script.length) { const v = S.script.shift(); S.sticks = FIX[v].slice(); return v; }

@@ -218,10 +218,10 @@ const GAME = (() => {
   // ---- the first race: it stops at the first rock, and at the first good moment for a sprint and for the animal's
   // power, and waits there, however long it takes, until the player has pressed that button.
   function lesson() {
-    const T = S.teach, p = S.p, L = S.L; if (T.on) return true; if (!T.todo.length || p.fin) { S.teach = null; return false; }
+    const T = S.teach, p = S.p, L = S.L; if (T.on) return true; if (!T.todo.length || p.fin) { skipTeach(); return false; }
     if (S.raceT < T.next || !p.ground || p.sleepT > 0 || p.pause > 0 || p.stunT > 0 || p.slowT > 0 || p.ride || p.gust || p.sprT > 0 || p.abT > 0 || p.leap) return false;
     const v = p.vx || 170, ob = L.obs.find(o => !o.hit && o.kind !== 'whirl' && o.x + o.w > p.x), d = ob ? ob.x - p.x : 1e9, k = T.todo[0]; let now = false;
-    if (k === 'jump') { if (A11Y.get('autoJump') || A11Y.get('gentle')) { T.todo.shift(); return false; } now = p.surf === 'land' && d > 8 && d < Math.max(16, (v * .7 * S.A.jump - ob.w) / 2); }
+    if (k === 'jump') { if (A11Y.get('autoJump') || A11Y.get('gentle')) { T.todo.shift(); return false; } now = ob && p.surf === 'land' && d > 8 && d < Math.max(16, (v * .7 * S.A.jump - ob.w) / 2); }
     else if (A11Y.get('autoPower')) { T.todo.shift(); return false; }
     else if (k === 'sprint') now = p.spr >= 1 && !leading(p) && (d > 230 || S.raceT > T.next + 6);
     else { const wet = inWater(L, p.x), near = S.rivals.find(r => r.id === S.A.abT); now = p.cd <= 0 && (S.A.ab === 'swim' || S.A.ab === 'raft' ? wet : S.A.ab === 'ride' ? near && !near.fin && Math.abs(near.x - p.x) < 300 : d > 200 || S.raceT > T.next + 6); }
@@ -229,7 +229,8 @@ const GAME = (() => {
     T.on = k; if (ui.teach) ui.teach(k); return true;
   }
   // The button asked for was pressed: the race goes on. Any other button does nothing meanwhile.
-  function learnt(k) { const T = S && S.teach; if (!T || !T.on) return true; if (T.on !== k) return false; T.todo.shift(); T.on = ''; T.next = S.raceT + 2.5; if (ui.teach) ui.teach(''); return true; }
+  function learnt(k) { const T = S && S.teach; if (!T) return true; if (!T.on) { T.todo = T.todo.filter(x => x !== k); return true; } if (T.on !== k) return false; // a button found without help needs no lesson
+    T.todo.shift(); T.on = ''; T.next = S.raceT + 2.5; if (ui.teach) ui.teach(''); return true; }
   function skipTeach() { if (S && S.teach) { S.teach = null; if (ui.teach) ui.teach(''); } }
 
   // ---- update

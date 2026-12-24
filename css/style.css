@@ -572,7 +572,7 @@ button.sp-c{cursor:pointer}button.sp-c:hover,button.sp-c:focus-visible{border-co
 .coach .co-top{position:sticky;top:-4px;background:var(--card);margin-bottom:-6px}.coach h3{margin:0 0 2px;font-size:calc(18px*var(--ts))}.coach p{margin:4px 0}.coach .row{gap:8px}
 .coach .co-skip{display:none}/* the cross in the corner does the same */
 .guided .mg-wrap{padding-bottom:50dvh}
-.guided .yut-board svg{max-height:max(130px,calc(56dvh - var(--bar) - 130px - 84px*var(--ts)))}.guided :is(.yut-why,.yut-key){display:none}
+.guided .yut-board svg{max-height:max(130px,calc(56dvh - var(--bar) - 130px - 84px*var(--ts)),calc(74dvh - var(--bar) - 480px))}.guided :is(.yut-why,.yut-key){display:none}
 }
 .guided .mg-body :is(.ar-top,.ar-help){display:none}
 /* The guide's buttons stay in reach, however long its words are; on short screens the game makes itself smaller to fit beside or above it */

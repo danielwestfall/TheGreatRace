@@ -86,12 +86,13 @@
         S.at += sp0 * mv * dt; // the banks, the water and everything on it move past the raft together
         if (!S.practice || S.go) S.dist += dt * 1.65 * mv;
         S.next -= dt; if (S.next <= 0 && S.dist < 93) { const types = S.only || ['weed', 'log', 'fog', 'weed', 'log']; S.obs.push({ x: W + 40, type: types[Math.floor(Math.random() * types.length)] }); S.n++; S.next = S.practice ? 2.2 : Math.max(.95, 1.7 - S.dist / 120) + rnd(0, .5); }
-        for (const a of ['weed', 'log', 'fog']) if (S.tap[a]) {
+        S.mix = Math.max(0, (S.mix || 0) - dt); // after a mix-up the friends need a moment
+        for (const a of ['weed', 'log', 'fog']) if (S.tap[a] && !(S.mix > 0)) {
           S.hop[a] = .35; hit('click', .6);
           const o = S.obs.find(o => !o.done && o.x > ZX0 - 20 && o.x < ZX1 && o.type === a);
           if (o) { o.done = true; o.dt = 0; S.clears[a]++; S.score += 100; pop(S, o.x, 250, RAFT_T[a][1] + '!', '#ffe9b0'); hit(a === 'fog' ? 'chime' : 'drum', .5); }
           else { const w = S.obs.find(o => !o.done && o.x > ZX0 - 20 && o.x < ZX1); if (w && S.hint <= 0) { api.say('That is a job for the ' + RAFT_T[w.type][1] + ': ' + RAFT_T[w.type][2] + '.'); S.hint = 1.5; }
-            if (w && !S.practice) { S.slips++; if (S.score > 0) { S.score = Math.max(0, S.score - 25); pop(S, 230, 230, '\u221225', '#ffe9b0'); } } } // the wrong friend costs a little, so pressing everything at once does not win
+            if (w && !S.practice) { S.slips++; if (S.score > 0) { S.score = Math.max(0, S.score - 25); pop(S, 230, 230, '\u221225', '#ffe9b0'); } S.mix = .9; } } // the wrong friend costs a little, so pressing everything at once does not win
         }
         S.obs.forEach(o => { o.x -= sp0 * mv * dt; if (o.done) o.dt += dt;
           if (!o.done && !o.hit && o.x < ZX0 - 40) { o.hit = true; S.hits++; if (o.type === 'fog') { S.fog = 4; api.say('The fog rolled over the raft. The Rooster can help next time.'); } else { S.slow = 1.2; hit('low'); api.say('Bump! The raft lurches; the friends hold on tight.'); } } });
