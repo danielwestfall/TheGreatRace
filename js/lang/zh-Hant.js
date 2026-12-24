@@ -3106,6 +3106,8 @@
     "Jump at the gold arrow and land on the way down to go faster.": "在金色箭頭處起跳，落在下坡上，就能跑得更快。",
     "The sand is blowing! Stay on the ground: jumping into the wind slows you down.": "起風沙了！不要跳：迎著風跳會變慢。",
     "Wind blowing": "風聲",
+    "Right to left": "從右往左跑",
+    "Race from right to left": "比賽從右往左跑",
     "Quick play": "快速開始",
     "New levels": "新關卡",
     "One tap and you race as the {0}.": "點一下就開跑，你的動物是{0}。",

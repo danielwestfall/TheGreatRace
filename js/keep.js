@@ -108,7 +108,7 @@ const KEEP = (() => {
 
   // ---- progress files
   const oneOf = (...a) => v => a.includes(v) ? v : null, flag = oneOf('0', '1'), onOff = oneOf('on', 'off');
-  const SET = { 'gr-tell': v => TELLINGS.some(t => t.id === v && t.ready) ? v : null, 'gr-cards': onOff, 'gr-ghost-on': onOff, 'gr-yang': oneOf('goat', 'sheep', 'ram'), 'gr-theme': oneOf('light', 'dark', 'contrast', 'contrast-dark'), 'gr-muted': flag, 'gr-narrate': flag, 'gr-join': flag,
+  const SET = { 'gr-tell': v => TELLINGS.some(t => t.id === v && t.ready) ? v : null, 'gr-cards': onOff, 'gr-ghost-on': onOff, 'gr-rtl': onOff, 'gr-yang': oneOf('goat', 'sheep', 'ram'), 'gr-theme': oneOf('light', 'dark', 'contrast', 'contrast-dark'), 'gr-muted': flag, 'gr-narrate': flag, 'gr-join': flag,
     'gr-a11y': v => { const o = parse(v); return isObj(o) ? str(list(o, k => /^[a-zA-Z]{1,12}$/.test(k), x => typeof x === 'boolean' || Number.isFinite(x), false, 40)) : null; },
     'gr-lang': v => { const o = parse(v); return isObj(o) ? str(list(o, k => ['text', 'second', 'voice', 'draft'].includes(k), x => typeof x === 'boolean' || (typeof x === 'string' && /^[A-Za-z-]{0,12}$/.test(x)), false, 9)) : null; } };
   const CLEAN = { 'gr-progress': progress, 'gr-mini': mini, 'gr-ghosts': ghosts, 'gr-el': elements };

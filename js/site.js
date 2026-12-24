@@ -255,6 +255,7 @@
     else return;
     renderCustom();
   }
+  let rtl = false, rtlOnce = false; // races from right to left: always (the tick box), or just this one (the quick play button)
   // ---- quick play: one tap starts a race, with the last animal (or any animal) and the rest chosen for you
   let quickWho = null;
   const someOf = a => a[Math.random() * a.length | 0];
@@ -262,7 +263,7 @@
   function renderQuick(custom) {
     const box = $(custom ? '#quick-custom' : '#quick-play'), id = quickAnimal(custom), a = custom ? CUSTOM.pool()[id].a : byId(id);
     const b = (k, t) => '<button type="button" class="btn sm-btn" data-q="' + k + '">' + esc(t) + '</button>';
-    const modes = custom ? [['surprise', 'Surprise race'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['surprise', 'Surprise race']];
+    const modes = custom ? [['surprise', 'Surprise race'], ['rtl', 'Right to left'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['rtl', 'Right to left'], ['surprise', 'Surprise race']];
     const tile = (k, r, name) => '<button type="button" class="qtile" data-q="' + k + '"><canvas data-scene="' + r.id + '" data-bg="' + r.bg + '" data-mech="' + r.mech + '" data-a="" aria-hidden="true"></canvas><b>' + esc(name) + '</b></button>';
     box.querySelector('.q-who').innerHTML = pc(id) + '<span>One tap and you race as the <b>' + esc(a.name) + '</b>.</span> <button type="button" class="btn ghost sm-btn" data-q="who">Another animal</button>'; paintPortraits(box.querySelector('.q-who'));
     if (box.querySelector('.q-new').firstChild) return; // the rest never changes
@@ -272,7 +273,8 @@
   const paintQuick = custom => requestAnimationFrame(() => paintScenes($(custom ? '#quick-custom' : '#quick-play'), true));
   function quick(k, custom) {
     if (k === 'who') { const ids = custom ? CUSTOM.list().map(e => e.id) : playable().map(a => a.id), now = quickAnimal(custom), id = someOf(ids.filter(x => x !== now)); if (custom) { cz.player = id; cz.rivals = cz.rivals.filter(x => x !== id); if (!cz.rivals.length) czRandom(); renderCustom(); } else { quickWho = id; renderQuick(false); } const w = $(custom ? '#quick-custom [data-q=who]' : '#quick-play [data-q=who]'); if (w) w.focus({ preventScroll: true }); return; }
-    const who = quickAnimal(custom), own = { surprise: ['mix', someOf(Object.keys(CUSTOM.TWISTS))], mix: ['mix'], time: ['pick', 'none', CUSTOM.ERAS.map(r => r.id)] }[k] || (k.startsWith('tw:') ? ['none', k.slice(3)] : k.startsWith('lv:') ? ['pick', 'none', [k.slice(3)]] : null);
+    rtlOnce = k === 'rtl'; if (rtlOnce && !custom) k = mode;
+    const who = quickAnimal(custom), own = { surprise: ['mix', someOf(Object.keys(CUSTOM.TWISTS))], mix: ['mix'], rtl: ['mix'], time: ['pick', 'none', CUSTOM.ERAS.map(r => r.id)] }[k] || (k.startsWith('tw:') ? ['none', k.slice(3)] : k.startsWith('lv:') ? ['pick', 'none', [k.slice(3)]] : null);
     if (own) { // a custom race
       const L = CUSTOM.list().map(e => e.id).filter(id => id !== who), rivals = []; while (rivals.length < 11) rivals.push(L.splice(Math.random() * L.length | 0, 1)[0]);
       players = 1; TELL.setCustom(CUSTOM.build({ player: who, rivals, course: 'cn', remix: own[0], twist: own[1] || 'none', stages: own[2] || [] })); refreshAll(); pick = who; history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); return begin(who, {});
@@ -448,18 +450,22 @@
   }
   // small painted scene thumbnails
   // onlyMissing: repaint just the ones still waiting for their painted art, so the sticker book settles instead of reloading for ever.
-  function paintScenes(root = document, onlyMissing = false) {
-    root.querySelectorAll('canvas[data-scene]').forEach(cv => {
-      if (onlyMissing && cv.dataset.art) return;
-      const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; const d = Math.min(2, devicePixelRatio || 1);
-      cv.width = r.width * d; cv.height = r.height * d; const c = cv.getContext('2d'); const s = r.height / 400 * d; c.scale(s, s);
-      const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = cv.dataset.bg ? null : regById(id), bg = cv.dataset.bg || (rg ? (rg.bg || rg.id) : id), mech = cv.dataset.mech || (rg ? (rg.mech || rg.id) : id);
-      SCENE.sky(c, W, bg, bg, 0); if (SCENE.far(c, 900, W, bg, 1)) cv.dataset.art = 1; else delete cv.dataset.art;
-      const who = cv.dataset.a || (rg ? ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id : 'rat'); if (cv.dataset.a !== '' && !ASSETS.sprite(who)) delete cv.dataset.art;
-      if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else if (mech === 'city') { SCENE.ground(c, bg, 0, W, false); for (const x of [-.12, .42, .96]) SCENE.deck(c, { x0: W * x, x1: W * (x + .42), h: 96, kind: ({ eraModernCity: 'train', eraOldCity: 'tram', eraShang: 'earth' })[bg] || 'tile', era: ({ eraSong: 'song', eraTangCity: 'tang' })[bg], n: 1 }, 300 - 96, 300, 1); } else if (mech === 'mountain') { const st = [0, .2, .38, .56, .74].map(k => k * W), up = x => 34 * (st.filter(q => q < x).length - 1); SCENE.mountain(c, bg, 0, W, up, st.slice(1).map(x => ({ x, d: 34 })), [], [], 410, 1); } else if (/^(hills|dunes|ice)$/.test(mech)) SCENE.hills(c, bg, 0, W, x => 38 * (1 - Math.cos(x / 62)), mech === 'ice' && { x0: 0, x1: W }); else SCENE.ground(c, bg, 0, W, false);
-      if (!/river|peaks|hills|dunes|ice|mountain|city/.test(mech)) SCENE.near(c, bg, 0, W, 1, 3);
-      if (cv.dataset.a !== '') PLUSH.draw(c, who, W * .45, mech === 'river' ? 310 : mech === 'mountain' ? 232 : mech === 'city' ? 204 : 300, 1, {});
-    });
+  // Pictures more than a screen away wait until they come near, so their files are not downloaded for nothing.
+  const soon = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; soon.unobserve(e.target); if (e.target.dataset.poster) e.target.poster = e.target.dataset.poster; else paintScene(e.target); }), { rootMargin: '100% 0px' }) : null;
+  $$('video[data-poster]').forEach(v => { if (soon) soon.observe(v); else v.poster = v.dataset.poster; });
+  const paintScenes = (root = document, onlyMissing = false) => root.querySelectorAll('canvas[data-scene]').forEach(cv => {
+    if (onlyMissing && cv.dataset.art) return; const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
+    if (soon && (r.top > innerHeight * 2 || r.bottom < -innerHeight)) { delete cv.dataset.art; soon.observe(cv); } else paintScene(cv, r);
+  });
+  function paintScene(cv, r = cv.getBoundingClientRect()) {
+    if (!r.width || !r.height) return; const d = Math.min(2, devicePixelRatio || 1);
+    cv.width = r.width * d; cv.height = r.height * d; const c = cv.getContext('2d'); const s = r.height / 400 * d; c.scale(s, s);
+    const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = cv.dataset.bg ? null : regById(id), bg = cv.dataset.bg || (rg ? (rg.bg || rg.id) : id), mech = cv.dataset.mech || (rg ? (rg.mech || rg.id) : id);
+    SCENE.sky(c, W, bg, bg, 0); if (SCENE.far(c, 900, W, bg, 1)) cv.dataset.art = 1; else delete cv.dataset.art;
+    const who = cv.dataset.a || (rg ? ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id : 'rat'); if (cv.dataset.a !== '' && !ASSETS.sprite(who)) delete cv.dataset.art;
+    if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else if (mech === 'city') { SCENE.ground(c, bg, 0, W, false); for (const x of [-.12, .42, .96]) SCENE.deck(c, { x0: W * x, x1: W * (x + .42), h: 96, kind: ({ eraModernCity: 'train', eraOldCity: 'tram', eraShang: 'earth' })[bg] || 'tile', era: ({ eraSong: 'song', eraTangCity: 'tang' })[bg], n: 1 }, 300 - 96, 300, 1); } else if (mech === 'mountain') { const st = [0, .2, .38, .56, .74].map(k => k * W), up = x => 34 * (st.filter(q => q < x).length - 1); SCENE.mountain(c, bg, 0, W, up, st.slice(1).map(x => ({ x, d: 34 })), [], [], 410, 1); } else if (/^(hills|dunes|ice)$/.test(mech)) SCENE.hills(c, bg, 0, W, x => 38 * (1 - Math.cos(x / 62)), mech === 'ice' && { x0: 0, x1: W }); else SCENE.ground(c, bg, 0, W, false);
+    if (!/river|peaks|hills|dunes|ice|mountain|city/.test(mech)) SCENE.near(c, bg, 0, W, 1, 3);
+    if (cv.dataset.a !== '') PLUSH.draw(c, who, W * .45, mech === 'river' ? 310 : mech === 'mountain' ? 232 : mech === 'city' ? 204 : 300, 1, {});
   }
 
   // ---- animal page
@@ -588,7 +594,8 @@
     $('#yang-pick').innerHTML = ANIMALS.some(a => a.id === 'goat') && TELL.T.yang !== false ? '<span>羊 can be a goat, a sheep or a ram. Race as the</span> ' + yangSeg() : '';
     paintPortraits($('#grid'));
   }
-  function intro(id) {
+  function intro(id, again) {
+    if (!again) rtlOnce = false;
     const a = byId(id); if (!a || !ALL.includes(a)) { pick = null; $('#ov').hidden = true; return; } pick = id; cardAt = 0; // this window is opened by choosing an animal, so its buttons work at once
     const el = elOf(id);
     $('#ov').innerHTML = '<div class="book intro"><button class="x" id="x" aria-label="Back to the animals">\u00d7</button>' + pc(id, 'mid', el, lookOf(id)) + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
@@ -656,6 +663,7 @@
     $({ jump: '#jump', sprint: '#sp', power: '#pw' }[k]).classList.add('teach-hl'); el.querySelector('p').textContent = { jump: t ? 'Something is in the way! Tap Jump.' : 'Something is in the way! Press Space to jump.', sprint: t ? 'You are behind. Tap the blue button to sprint!' : 'You are behind. Press F to sprint!', power: t ? 'Now your special move. Tap the yellow button!' : 'Now your special move. Press E!' }[k];
   }
   function begin(id, flags) {
+    GAME.opts.flip = rtl || rtlOnce;
     paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
     GAME.opts.ghost = ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
@@ -669,6 +677,7 @@
   const playable = () => ALL.filter(a => a !== TELL.T.extra && !(a.id === 'cat' && !catOpen() && !TELL.T.custom));
   let relayTeam = [], lastAlt = null;
   function startAlt(o) {
+    GAME.opts.flip = rtl;
     lastAlt = o; paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false; $('#stage').scrollIntoView({ block: 'start' });
     pick = o.id;
     GAME.opts.ghost = o.trial != null ? (ghosts[trialKey(o.trial, o.id)] || null) : null; GAME.opts.look = lookOf(o.id) || null;
@@ -738,7 +747,7 @@
     $('#ov').hidden = false; newCard(); $('#rl-again').focus(); bindClose();
     $('#rl-again').onclick = () => startAlt(lastAlt); $('#rl-team').onclick = () => { GAME.stop(); openRelay(); }; $('#rl-done').onclick = closeAlt;
   }
-  const runner = () => { const S = GAME.state; return S && S.team ? S.o.id : pick; }; // in a relay, the animal running now
+  const runner = () => { const S = GAME.state; return S ? S.o.id : pick; }; // the animal running now (it changes in a relay), whatever has been picked on the page since
   let lastS = -1;
   function spMeter(f, on, lead) { const v = runner() + (Math.floor(f * 20) / 20 + (on ? 2 : 0) + (lead ? 4 : 0)); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', lead ? 0 : Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on && !lead); b.classList.toggle('on', on); b.classList.toggle('lead', !!lead && !on); const n = ELEMENTS[elOf(runner())].power.n; $('#sp-name').textContent = on ? n + '!' : lead ? 'Leading' : n; }
   // The storybook screen between stages. The race is frozen behind it.
@@ -756,7 +765,7 @@
     $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; wake(); GAME.resume(); }; // the focus goes back to the race below, where the window closes
   }
   let lastP = -1;
-  function meter(f, riding) { const v = runner() + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : byId(runner()).abN; }
+  function meter(f, riding) { const v = runner() + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : (byId(runner()) || {}).abN || ''; }
   // The Jade Emperor is only in the Chinese, Vietnamese and Korean tellings, and Vietnam has a Water Buffalo where others have an Ox.
   const endOf = f => TELL.T.id === 'vn' && !TELL.T.custom && ENDINGS[f + 'Vn'] ? f + 'Vn' : (TELL.T.custom || !['cn', 'vn', 'ko'].includes(TELL.T.id)) && ENDINGS[f + 'Own'] ? f + 'Own' : f;
   // Puts a finished race into the progress, and says what was new about it. Nothing is drawn here.
@@ -796,7 +805,7 @@
       (TELL.T.id === 'jp' && !TELL.T.custom ? '<p class="unlock">Epilogue: the Cat arrives a day late. <button class="btn sm-btn" id="chase" type="button">Play the Cat\u2019s chase</button></p>' : '') + '<p class="row"><button class="btn" id="again">Race again</button> <button class="btn ghost" id="other">Choose another animal</button> ' + waysOut() + '<a class="btn ghost" href="#' + r.id + '">About the ' + a.name + '</a> ' + narBtn() + '</p></div>';
     $('#ov').hidden = false; newCard(); paintPortraits($('#ov'));
     const rp = () => NARRATE.say([{ key: 'place-' + r.place, text: 'You came ' + GAME.ord(r.place) + '!' }, { key: nk(r.id + '-end'), text: a.end }, ...ends.map(f => ({ key: 'end-' + f, text: ENDINGS[f] }))]); bindNar(rp); rp();
-    $('#again').onclick = () => intro(r.id); bindClose(); { const ch = $('#chase'); if (ch) ch.onclick = chaseStart; }
+    $('#again').onclick = () => intro(r.id, true); bindClose(); { const ch = $('#chase'); if (ch) ch.onclick = chaseStart; }
     if (TELL.T.custom && !TELL.T.chase) { const ff = TELL.T.fateFrom[r.id]; $('#ov .two-t > div').insertAdjacentHTML('beforeend', '<p class="small">Custom race on the ' + esc(short(TELLINGS.find(t => t.id === TELL.T.course))) + ' course. Your place in the legend came from the ' + esc(ff.tn) + (ff.pos ? ' version (' + GAME.ord(ff.pos) + ')' : ' version, where the ' + esc(ff.name) + ' has no place') + (TELL.T.ties(r.id) ? ', tied with another animal' : '') + '.</p>'); }
     $('#other').onclick = () => { NARRATE.stop(); GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); };
   }
@@ -885,7 +894,7 @@
     } else {
     if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(); }
     if (['KeyE', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(e.code)) { e.preventDefault(); GAME.power(); }
-    if (['KeyF', 'ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); GAME.sprint(); }
+    if (['KeyF', 'ArrowRight', 'KeyD'].includes(e.code) || e.code === 'ArrowLeft' && GAME.state && GAME.state.flip) { e.preventDefault(); GAME.sprint(); }
     }
     if (e.code === 'KeyP' || e.code === 'Escape') { paused = !paused; GAME.pause(paused); }
   });
@@ -899,6 +908,9 @@
   const setGhost = (on, keep = true) => { GAME.opts.ghostOn = on; if (keep) try { localStorage.setItem('gr-ghost-on', on ? 'on' : 'off'); } catch (e) {} $$('.opt-ghost').forEach(c => { c.checked = on; }); };
   try { setGhost(localStorage.getItem('gr-ghost-on') !== 'off', false); } catch (e) { setGhost(true, false); }
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-ghost')) setGhost(e.target.checked); });
+  const setRtl = (on, keep = true) => { rtl = on; if (keep) try { localStorage.setItem('gr-rtl', on ? 'on' : 'off'); } catch (e) {} $$('.opt-rtl').forEach(c => { c.checked = on; }); };
+  try { setRtl(localStorage.getItem('gr-rtl') === 'on', false); } catch (e) { setRtl(false, false); }
+  $$('.opt-rtl').forEach(c => { c.onchange = () => setRtl(c.checked); });
   const setCards = (on, keep = true) => { GAME.opts.cards = on; if (keep) try { localStorage.setItem('gr-cards', on ? 'on' : 'off'); } catch (e) {} $$('.opt-cards').forEach(c => { c.checked = on; }); };
   try { setCards(localStorage.getItem('gr-cards') !== 'off', false); } catch (e) { setCards(true, false); }
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-cards')) setCards(e.target.checked); });

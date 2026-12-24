@@ -245,8 +245,10 @@ const SCENE = (() => {
     if (!grainTile) { grainTile = document.createElement('canvas'); grainTile.width = grainTile.height = 96; const x = grainTile.getContext('2d'), d = x.createImageData(96, 96);
       for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() < .5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() * 16; }
       x.putImageData(d, 0, 0); }
-    let pat = grainPats.get(c); if (!pat) { pat = c.createPattern(grainTile, 'repeat'); grainPats.set(c, pat); }
-    c.fillStyle = pat; c.fillRect(0, 0, W, GY);
+    // The tile is made at the size of the screen's own pixels: a pattern that has to be stretched on every frame is many times slower.
+    const m = c.getTransform(), d = Math.hypot(m.a, m.b), px = Math.max(8, Math.round(96 * d)); let g = grainPats.get(c);
+    if (!g || g.px !== px) { const e = document.createElement('canvas'); e.width = e.height = px; e.getContext('2d').drawImage(grainTile, 0, 0, px, px); g = { px, pat: c.createPattern(e, 'repeat') }; grainPats.set(c, g); }
+    c.save(); c.scale(1 / d, 1 / d); c.fillStyle = g.pat; c.fillRect(0, 0, W * d, GY * d); c.restore();
   }
   function panda(c, x, y, t, k = '#4a5048', w = '#f3f3ea', munch) {
     const e = (X, Y, rx, ry, f) => { c.beginPath(); c.ellipse(X, Y, rx, ry, 0, 0, 7); c.fillStyle = f; c.fill(); };
@@ -1641,6 +1643,12 @@ const SCENE = (() => {
   }
   // Painted parallax layers from assets/manifest.json, each covering the full 400-unit height and tiling sideways.
   function layers(c, camX, W, b) {
+    const m = c.getTransform(), d = m.d, fit = !m.b && !m.c && d > 0 && Math.abs(m.a) === d && ASSETS.fitted(b, Math.round(400 * d));
+    if (fit) { // copies of exactly the right size, laid on whole pixels
+      c.save(); c.setTransform(Math.sign(m.a), 0, 0, 1, Math.round(m.e), Math.round(m.f));
+      for (const l of fit) { const w = l.img.width, off = ((Math.round(camX * (l.pf || 0) * d)) % w + w) % w; for (let x = -off; x < W * d; x += w) c.drawImage(l.img, x, 0); }
+      c.restore(); return;
+    }
     for (const l of b.layers) {
       const im = l.img, dh = 400, dw = im.width * dh / im.height, off = ((camX * (l.pf || 0)) % dw + dw) % dw;
       for (let x = -off; x < W; x += dw) c.drawImage(im, x, 0, dw, dh);

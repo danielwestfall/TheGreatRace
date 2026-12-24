@@ -209,7 +209,7 @@ const GAME = (() => {
     const order = legend().map(id => id === o.id ? 'you' : id); if (o.id === 'cat' && !order.includes('you')) order.push('you'); if (catCame) order.push('cat');
     if (TELL.T.chase && !alt) rivals.forEach(r => { r.x += 560; r.k = (r.k || 1) * .97; }); // a head start, but the Rat is a little slower than a sprinting Cat
     const nItems = L.items.filter(i => !i.high).length;
-    S = { o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: TELL.T.fatePlace ? TELL.T.fatePlace[o.id] : order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' && !TELL.T.custom ? 10 : 0, spr: 1, sprT: 0 },
+    S = { flip: OPTS.flip, raceT: 0, o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: TELL.T.fatePlace ? TELL.T.fatePlace[o.id] : order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' && !TELL.T.custom ? 10 : 0, spr: 1, sprT: 0 },
       reg: 0, trial: o.trial == null ? null : o.trial, team: o.team || null, els: o.els || {}, story: null, toast: '', toastT: 0, two: o.p2 ? mkTwo(o.p2) : null, teach: o.teach ? { todo: ['jump', 'sprint', 'power'], on: '', next: 0 } : null, parts: [], env: 0, cards: [], labels: [], events: {}, flags: o.flags, choiceDone: {}, done: false };
     if (TELL.T.chase && S.two) S.two.p.x = S.two.p.safe = 320; // the Rat (Player 2) gets a head start on the Cat
     if (mode === 'legend') { // line up in legend order around you, ahead or behind
@@ -393,7 +393,7 @@ const GAME = (() => {
       runner: S.o.id, relay: !!S.team, trial: S.trial != null, rank: placeOf(S.p), of: S.rivals.filter(r => !r.asleep && !r.out).length + 1, mode: S.mode, fate: S.mode === 'legend' ? S.fate : 0, regroup: S.mode === 'easy' && ri > 0, key: S.o.id + '-' + r.id };
   }
   // Stage cards can be turned off for quick replays: then a banner names the stage and the race runs on.
-  const OPTS = { cards: true, ghost: null, ghostOn: true, look: null }; // ghost: { t, p: [x0, y0, x1, y1, ...] } sampled every 0.1 s of race time
+  const OPTS = { cards: true, ghost: null, ghostOn: true, look: null, flip: false }; // ghost: { t, p: [x0, y0, x1, y1, ...] } sampled every 0.1 s of race time
   const warmStage = ri => { for (const r of S.L.regs.slice(ri, ri + 2)) ASSETS.bg(r.bg, cv); }; // this stage's backdrop and the next one
   function stageBreak(ri) {
     if (ri) warmStage(ri);
@@ -695,9 +695,21 @@ const GAME = (() => {
   }
 
   // ---- drawing
+  // A race from right to left is the same race seen in a mirror: only the drawing is turned over, so times and ghosts stay fair.
+  // Writing is turned back again, about its own middle, so every sign and name still reads the right way.
+  const readable = name => function (txt, x, y, ...max) {
+    if (!turned) return CanvasRenderingContext2D.prototype[name].call(this, txt, x, y, ...max);
+    const w = this.textAlign === 'center' ? 0 : this.measureText(txt).width / 2;
+    this.save(); this.translate(x + w, y); this.scale(-1, 1); CanvasRenderingContext2D.prototype[name].call(this, txt, -w, 0, ...max); this.restore();
+  };
+  let turned = false;
   function draw() {
+    turned = S.flip; if (turned && !Object.hasOwn(c, 'fillText')) { c.fillText = readable('fillText'); c.strokeText = readable('strokeText'); }
+    try { drawRace(); } finally { turned = false; }
+  }
+  function drawRace() {
     const L = S.L, p = S.p, t = S.t;
-    c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    c.setTransform((S.flip ? -scale : scale) * dpr, 0, 0, scale * dpr, S.flip ? cv.width : 0, 0);
     const P2c = S.two && S.two.p, camX = Math.max(0, P2c ? (Math.max(p.x, P2c.x) + Math.min(p.x, P2c.x)) / 2 - W * .45 : p.x - W * .3), camY = S.camY || 0;
     const ri = regAt(L, camX + W * .5), reg = L.regs[ri], nx = L.regs[ri + 1], rb = reg.bg, nb = nx ? nx.bg : rb;
     const k = nx ? Math.max(0, Math.min(1, (camX + W * .5 - (reg.x1 - 500)) / 500)) : 0;
@@ -815,7 +827,7 @@ const GAME = (() => {
     // speech bubbles
     for (const r of runners) if (r.sayT > 0) bubble(r.x, r.y - 60 - hillAt(L, r.x), r.say);
     if (p.sayT > 0) bubble(p.x, p.y - 66 - hillAt(L, p.x), p.say);
-    c.restore();
+    c.restore(); turned = false;
     hud(L, p);
   }
   function goldArrow(x, y, t) { y += RM() ? 0 : Math.sin(t * 6 + x) * 3; c.lineJoin = 'round'; c.lineCap = 'round'; for (const [col, lw] of [[SCENE.INK, 8], ['#ffd23a', 4.5]]) { c.strokeStyle = col; c.lineWidth = lw; for (const k of [0, 11]) { c.beginPath(); c.moveTo(x - 10, y - k); c.lineTo(x, y - 9 - k); c.lineTo(x + 10, y - k); c.stroke(); } } }
@@ -1042,12 +1054,12 @@ const GAME = (() => {
     }
     if (S.lightT > 0 && !RM()) { c.fillStyle = 'rgba(255,236,170,' + (S.lightT / 1.8 * .55).toFixed(3) + ')'; c.fillRect(0, 0, W, 400); }
     // route strip
-    const x0 = 16, w = W - 32, y = 12, total = L.fin;
+    const x0 = 16, w = W - 32, y = 12, total = L.fin; c.save(); if (S.flip) { c.translate(W, 0); c.scale(-1, 1); }
     c.fillStyle = 'rgba(40,20,10,.45)'; c.beginPath(); c.roundRect(x0 - 6, y - 4, w + 12, 26, 13); c.fill();
     const cols = { terraces: '#8fb85a', bamboo: '#4f8a3a', river: '#4f9bc2', peaks: '#a7a3b4', wall: '#e4ecf4', palace: '#e7a923', town: '#f2c94c', ice: '#9fe0f6', hills: '#e88a5c', dunes: '#ecc77c' };
     for (const r of L.regs) { const a = x0 + w * r.x0 / total, b = x0 + w * Math.min(r.x1, total) / total; c.fillStyle = cols[r.mech]; c.fillRect(a, y + 6, b - a - 2, 6); }
     for (const r of S.rivals) { const dx = x0 + w * Math.min(1, r.x / total); c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(dx, y + 9, 4, 0, 7); c.fill(); }
-    const px = x0 + w * Math.min(1, p.x / total); c.fillStyle = '#d2141e'; c.strokeStyle = '#ffd24a'; c.lineWidth = 2; c.beginPath(); c.arc(px, y + 9, 7, 0, 7); c.fill(); c.stroke();
+    const px = x0 + w * Math.min(1, p.x / total); c.fillStyle = '#d2141e'; c.strokeStyle = '#ffd24a'; c.lineWidth = 2; c.beginPath(); c.arc(px, y + 9, 7, 0, 7); c.fill(); c.stroke(); c.restore();
     // place and time
     const ahead = S.rivals.filter(r => !r.asleep && !r.out && (r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x)).length + 1;
     c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 4;

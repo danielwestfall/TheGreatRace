@@ -38,8 +38,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=art68">
-<link rel="stylesheet" href="css/style.css?v=art68">
+<link rel="stylesheet" href="css/fonts.css?v=art69">
+<link rel="stylesheet" href="css/style.css?v=art69">
 </head>
 <body>
 <header class="top">
@@ -130,7 +130,7 @@
         <p class="small mode-note" id="mode-note"></p>
         <div class="seg" id="players" role="group" aria-label="Players"><button data-pl="1" aria-pressed="true">1 player</button><button data-pl="2" aria-pressed="false">2 players, one keyboard</button></div>
         <p class="small" id="players-note"></p>
-        <div class="opts"><label class="optrow"><input type="checkbox" class="opt-cards"> Show a story card at each stage <span class="small">(turn off for quicker replays)</span></label><label class="optrow"><input type="checkbox" class="opt-ghost"> Race against my best (a ghost of your fastest run)</label></div>
+        <div class="opts"><label class="optrow"><input type="checkbox" class="opt-cards"> Show a story card at each stage <span class="small">(turn off for quicker replays)</span></label><label class="optrow"><input type="checkbox" class="opt-ghost"> Race against my best (a ghost of your fastest run)</label><label class="optrow"><input type="checkbox" class="opt-rtl"> Race from right to left</label></div>
         <div class="grid" id="grid"></div>
         <div class="yang-pick" id="yang-pick"></div>
         <div class="pick-more"><div class="hd"><h2>Other games</h2><a class="more" href="#games">See all the games</a></div><div class="minis six" id="play-games"></div></div>
@@ -215,7 +215,7 @@
           <div class="czstep"><h2>1. Your animal</h2><div class="czgrid" id="cz-you"></div><div class="czinfo" id="cz-info"></div></div>
           <div class="czstep"><h2>2. Your rivals <span class="small" id="cz-count"></span></h2><p class="row"><button class="btn ghost sm-btn" id="cz-rand" type="button">Pick 11 at random</button> <button class="btn ghost sm-btn" id="cz-legend" type="button">One for each place</button> <button class="btn ghost sm-btn" id="cz-clear" type="button">Clear</button></p><div class="czgrid" id="cz-riv"></div></div>
           <div class="czstep"><h2>3. The course</h2><p class="row"><select id="cz-course" aria-label="Course"></select> <select id="cz-remix" aria-label="Stages"><option value="none">Stages in order</option><option value="shuffle">Shuffle the stages</option><option value="mix">Mix in stages from every telling</option><option value="pick">Pick my own places</option></select> <select id="cz-twist" aria-label="Twist"></select></p><p class="small" id="cz-course-p"></p><p id="cz-new-p"><button class="btn ghost sm-btn" id="cz-new" type="button">Try all the new places</button> <button class="btn ghost sm-btn" id="cz-time" type="button">Race back through time</button></p><div id="cz-pick" hidden><h3>Your route</h3><ol class="czroute" id="cz-route"></ol><h3>Places <span class="small" id="cz-places-n"></span></h3><p class="small">Tap a place to add it, and tap it again to take it out. The numbers show the order.</p><p class="row"><button class="btn ghost sm-btn" id="cz-p-rand" type="button">Surprise me</button> <button class="btn ghost sm-btn" id="cz-p-clear" type="button">Clear</button></p><div id="cz-places"></div></div></div>
-          <div class="czstep"><h2>4. Difficulty</h2><div class="seg" id="cz-mode" role="group" aria-label="Difficulty"><button data-m="easy">Easy</button><button data-m="normal">Normal</button><button data-m="legend">Legendary</button></div><p class="small" id="cz-mode-note"></p><label class="optrow"><input type="checkbox" class="opt-cards"> Show a story card at each stage</label><label class="optrow"><input type="checkbox" class="opt-ghost"> Race against my best</label></div>
+          <div class="czstep"><h2>4. Difficulty</h2><div class="seg" id="cz-mode" role="group" aria-label="Difficulty"><button data-m="easy">Easy</button><button data-m="normal">Normal</button><button data-m="legend">Legendary</button></div><p class="small" id="cz-mode-note"></p><label class="optrow"><input type="checkbox" class="opt-cards"> Show a story card at each stage</label><label class="optrow"><input type="checkbox" class="opt-ghost"> Race against my best</label><label class="optrow"><input type="checkbox" class="opt-rtl"> Race from right to left</label></div>
         </div>
         <p class="row"><button class="btn big" id="cz-go" type="button">Start the custom race</button></p>
       </div>
@@ -417,7 +417,7 @@
       <h2 id="sv-update">Update your save</h2>
       <p>The game saves by itself in this browser after every race. In the same browser you never need to update anything: even an old bookmark opens your newest game. A bookmark is also a spare copy, and the way to move to another device. That copy keeps the progress from the moment you made it, so make a new one after a good session.</p>
       <div class="sv-film">
-        <video controls playsinline preload="none" width="1080" height="1920" poster="assets/video/saving.jpg" aria-label="Video: how saving works, 43 seconds"><source src="assets/video/saving.mp4" type="video/mp4"></video>
+        <video controls playsinline preload="none" width="1080" height="1920" data-poster="assets/video/saving.jpg" aria-label="Video: how saving works, 43 seconds"><source src="assets/video/saving.mp4" type="video/mp4"></video>
         <div><h3>Watch how it works</h3>
           <p>A short video about saving, bookmarks and your privacy. It has music and words on the screen, in English, and no speech.</p>
           <details><summary>Read the video as text</summary>
@@ -540,31 +540,31 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
   var b = document.createElement('div'); b.id = 'load-err'; b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;padding:14px 18px;background:#5a0f1a;color:#fff;font:600 18px/1.5 sans-serif;text-align:center';
   b.innerHTML = '<span>Part of the game did not load. Check your internet connection, then press Reload.</span> <button type="button" style="min-height:44px;min-width:44px;margin:4px 8px;padding:8px 20px;border:2px solid #fff;border-radius:12px;background:#fff;color:#5a0f1a;font:inherit">Reload</button>';
   b.querySelector('button').onclick = function () { location.reload(); }; document.body.appendChild(b); }, true);</script>
-<script src="js/i18n.js?v=art68"></script>
-<script src="js/lny.js?v=art68"></script>
-<script src="js/yang.js?v=art68"></script>
-<script src="js/data.js?v=art68"></script>
-<script src="js/tellings.js?v=art68"></script>
-<script src="js/invite.js?v=art68"></script>
-<script src="js/custom.js?v=art68"></script>
-<script src="js/keep.js?v=art68"></script>
-<script src="js/assets.js?v=art68"></script>
-<script src="js/plush.js?v=art68"></script>
-<script src="js/scenes.js?v=art68"></script>
-<script src="js/a11y.js?v=art68"></script>
-<script src="js/audio.js?v=art68"></script>
-<script src="js/game.js?v=art68"></script>
-<script src="js/story.js?v=art68"></script>
-<script src="js/narrate.js?v=art68"></script>
-<script src="js/minigames.js?v=art68"></script>
-<script src="js/storygames.js?v=art68"></script>
-<script src="js/moregames.js?v=art68"></script>
-<script src="js/quiz.js?v=art68"></script>
-<script src="js/savelink.js?v=art68"></script>
-<script src="js/saved.js?v=art68"></script>
-<script src="js/invites.js?v=art68"></script>
-<script src="js/challenge.js?v=art68"></script>
-<script src="js/festival.js?v=art68"></script>
-<script src="js/site.js?v=art68"></script>
+<script src="js/i18n.js?v=art69"></script>
+<script src="js/lny.js?v=art69"></script>
+<script src="js/yang.js?v=art69"></script>
+<script src="js/data.js?v=art69"></script>
+<script src="js/tellings.js?v=art69"></script>
+<script src="js/invite.js?v=art69"></script>
+<script src="js/custom.js?v=art69"></script>
+<script src="js/keep.js?v=art69"></script>
+<script src="js/assets.js?v=art69"></script>
+<script src="js/plush.js?v=art69"></script>
+<script src="js/scenes.js?v=art69"></script>
+<script src="js/a11y.js?v=art69"></script>
+<script src="js/audio.js?v=art69"></script>
+<script src="js/game.js?v=art69"></script>
+<script src="js/story.js?v=art69"></script>
+<script src="js/narrate.js?v=art69"></script>
+<script src="js/minigames.js?v=art69"></script>
+<script src="js/storygames.js?v=art69"></script>
+<script src="js/moregames.js?v=art69"></script>
+<script src="js/quiz.js?v=art69"></script>
+<script src="js/savelink.js?v=art69"></script>
+<script src="js/saved.js?v=art69"></script>
+<script src="js/invites.js?v=art69"></script>
+<script src="js/challenge.js?v=art69"></script>
+<script src="js/festival.js?v=art69"></script>
+<script src="js/site.js?v=art69"></script>
 </body>
 </html>

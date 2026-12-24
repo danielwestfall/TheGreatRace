@@ -27,7 +27,18 @@ const ASSETS = (() => {
   }
   function trim(small) {
     const done = [...live].filter(([, e]) => e.small === small && e.ready);
-    for (const [k] of done.slice(0, Math.max(0, done.length - KEEP[small ? 'small' : 'full']))) live.delete(k);
+    for (const [k, e] of done.slice(0, Math.max(0, done.length - KEEP[small ? 'small' : 'full']))) { unfit(e); live.delete(k); }
+  }
+  // Shrinking four wide pictures on every frame was most of the work of drawing a race. So a backdrop that is drawn again and again
+  // at one size is resized once, in the background, and those copies are used from then on. Without them the originals are drawn.
+  const FIT_AFTER = 20, FIT_KEEP = 3, fits = []; // drawn this many times at one height; copies of this many backdrops are kept
+  function unfit(e) { const i = fits.indexOf(e); if (i >= 0) fits.splice(i, 1); const L = e.fit; e.fit = null; if (L) L.forEach(l => l.img.close()); }
+  async function makeFit(e, h) {
+    e.fitting = h; let L = null;
+    try { L = await Promise.all(e.layers.map(async l => ({ pf: l.pf, img: await createImageBitmap(l.img, { resizeWidth: Math.round(l.img.width * h / l.img.height), resizeHeight: h, resizeQuality: 'high' }) }))); } catch (x) { e.noFit = true; }
+    e.fitting = 0; if (!L) return; if (L.some(l => l.img.height !== h)) { e.noFit = true; L.forEach(l => l.img.close()); return; } // this browser does not resize
+    if (e.h !== h || ![...live.values()].includes(e)) { L.forEach(l => l.img.close()); return; } // the size changed meanwhile, or it is not needed any more
+    unfit(e); e.fit = L; e.fitH = h; fits.push(e); while (fits.length > FIT_KEEP) unfit(fits[0]);
   }
   async function load() {
     let j; try { const r = await fetch('assets/manifest.json', { cache: 'no-cache' }); if (!r.ok) return; j = await r.json(); } catch (e) { return; }
@@ -63,6 +74,13 @@ const ASSETS = (() => {
       e = { small, left: b.layers.length, ready: false, bad: false }; live.set(key, e);
       const step = good => { if (!good) e.bad = true; if (--e.left) return; e.ready = !e.bad; trim(small); notify(); };
       e.layers = b.layers.map(l => { const i = new Image(); i.decoding = 'async'; i.onload = () => step(true); i.onerror = () => step(false); i.src = (b.base || 'assets/backgrounds/') + (small ? l.small : l.file) + ver(); return { img: i, pf: l.pf }; });
+      return null;
+    },
+    // The layers of a backdrop resized to exactly h real pixels high, or null while there are none.
+    fitted(e, h) {
+      if (e.h !== h) { e.h = h; e.n = 0; }
+      if (e.fit && e.fitH === h) return e.fit;
+      if (++e.n > FIT_AFTER && !e.fitting && !e.noFit && typeof createImageBitmap === 'function') makeFit(e, h);
       return null;
     },
     music(id) { return M.music && M.music[id] ? 'assets/music/' + M.music[id] : null; },
