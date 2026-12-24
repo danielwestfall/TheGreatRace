@@ -4,7 +4,6 @@ const BUILDER = (() => {
   let H = null, S = null, tool = 'r', from = null; const N = 24, CELL = 150, KEY = 'gr-level'; const $ = s => document.querySelector(s), esc = s => H.esc(s), GY = SCENE.GY;
   const THINGS = { r: 'Rock', p: 'Puddle', b: 'Rolling stone', l: 'Hill', g: 'Gap', w: 'River', s: 'Bouncy leaf', d: 'Market stall', t: 'Rooftop', e: 'Gift on the ground', u: 'Gift up high' };
   const BACKS = ['terraces', 'bamboo', 'wall', 'cn-danxia', 'cn-mingsha', 'cn-harbin', 'cn-zigong', 'mn-storm', 'cn-huashan', 'jp-beppu'];
-  const blank = () => ({ bg: 'terraces', sky: 'none', cells: '.'.repeat(N), name: '' });
   const FIRST = { bg: 'cn-danxia', sky: 'none', cells: '.re.lluse.gep.ddtte.sub.', name: '' }; // something to change, for the first visit
   const clean = o => { const c = String(o.cells || ''); return !BACKS.includes(o.bg) || !CUSTOM.SKIES[o.sky] || c.length !== N || [...c].some(x => x !== '.' && !THINGS[x]) ? null : { bg: o.bg, sky: o.sky, cells: c, name: String(o.name || '').replace(/\s+/g, ' ').trim().slice(0, 30) }; };
   const code = o => o.bg + '~' + o.sky + '~' + o.cells, uncode = (t, name) => { const [bg, sky, cells] = String(t).slice(0, 90).split('~'); return clean({ bg, sky, cells, name }); };

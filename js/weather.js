@@ -4,7 +4,7 @@ const WEATHER = (() => {
   const GY = SCENE.GY, hash = SCENE.hash, calm = () => A11Y.calm();
   const KINDS = CUSTOM.SKIES;
   const veiled = k => k === 'fog' || k === 'night'; // you see only what is near you
-  const LAMP = 7, WIND = 2.2; // how long a lantern helps, and how long the wind blows, in seconds
+  const WIND = 2.2; // how long the wind blows, in seconds
 
   // Things on the course that come with the weather, only where the ground is flat, dry and empty.
   const hit = (list, x, m) => list.some(q => x > q.x0 - m && x < q.x1 + m);

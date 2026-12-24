@@ -3,7 +3,7 @@
 const SAVED = (() => {
   let H = null, opened = null; // H: helpers from js/site.js. opened: the save in the link or bookmark this visit began with ('bad' if it could not be read)
   const P = () => KEEP.box.progress.v, $ = s => document.querySelector(s), STAR = [1, 2, 4], bits = b => STAR.filter(m => b & m).length;
-  const told = () => TELLINGS.filter(t => t.ready), key = (t, id) => KEEP.runKey(t.id, id);
+  const key = (t, id) => KEEP.runKey(t.id, id);
   const animals = t => [...t.data.animals, ...(t.catBonus && t.data.cat ? [t.data.cat] : [])];
   const customs = t => ((NEWYEAR[t.id] || {}).items || []).length;
   // ---- counting

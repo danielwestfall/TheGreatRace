@@ -1639,7 +1639,7 @@ const SCENE = (() => {
     c.save(); c.clip(); c.strokeStyle = stripe; c.lineWidth = 3; c.lineCap = 'round'; c.globalAlpha = .7; // cracks in the rock
     for (let i = Math.floor(x0 / 84); i <= Math.ceil(x1 / 84); i++) { const x = i * 84 + hash(i) * 50, y = GY - up(x) + 34 + hash(i + 7) * 40; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 9, y + 26); c.lineTo(x + 3, y + 52); c.moveTo(x + 9, y + 26); c.lineTo(x + 26, y + 40); c.stroke(); }
     c.restore();
-    const strip = (a, b, col, keep) => { c.fillStyle = col; let on = false; const seg = []; const flush = () => { if (seg.length > 1) { c.beginPath(); seg.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y + a)); for (let i = seg.length - 1; i >= 0; i--) c.lineTo(seg[i][0], seg[i][1] + b); c.closePath(); c.fill(); } seg.length = 0; }; xs.forEach((x, i) => { if (!keep || keep(ys[i])) seg.push([x, ys[i]]); else flush(); }); flush(); };
+    const strip = (a, b, col, keep) => { c.fillStyle = col; const seg = []; const flush = () => { if (seg.length > 1) { c.beginPath(); seg.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y + a)); for (let i = seg.length - 1; i >= 0; i--) c.lineTo(seg[i][0], seg[i][1] + b); c.closePath(); c.fill(); } seg.length = 0; }; xs.forEach((x, i) => { if (!keep || keep(ys[i])) seg.push([x, ys[i]]); else flush(); }); flush(); };
     strip(-2, 10, lip); strip(-3, 13, '#ffffff', y => GY - y > 250); strip(9, 14, 'rgba(120,150,190,.45)', y => GY - y > 250); // snow higher up
     c.strokeStyle = INK; c.lineWidth = 2.5; c.lineJoin = 'round'; line(-2); c.stroke();
     for (const q of rise) if (q.x1 > x0 && q.x0 < x1 && q.b - q.a > 40 && q.x1 - q.x0 < 260) { // stone stairs with a chain to hold

@@ -3109,6 +3109,7 @@
     "Jump at the gold arrow and land on the way down to go faster.": "在金色箭頭處起跳，落在下坡上，就能跑得更快。",
     "The sand is blowing! Stay on the ground: jumping into the wind slows you down.": "起風沙了！不要跳：迎著風跳會變慢。",
     "Wind blowing": "風聲",
+    "Show all levels": "顯示全部關卡",
     "Special races": "特別比賽",
     "Zodiac cup": "生肖杯",
     "Scare off Nian!": "趕走年獸！",

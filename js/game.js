@@ -166,7 +166,7 @@ const GAME = (() => {
       for (let i = 0; i < 3; i++) { const w2 = i ? R(300, 315) : R(180, 200); L.decks.push({ x0: q, x1: q + w2, h: top, kind: 'plank' }); up.push(q + (i ? 100 : 85)); if (i) L.obs.push({ x: q + 190, w: 34, h: 0, up: top, kind: 'loose' }); q += w2 + R(58, 74); }
       rock(s + 400); either(s + 520, up[0]); L.obs.push({ x: s + 640, w: 64, h: 0, kind: 'puddle' }); either(s + 760, up[1]); rock(s + 900); either(s + 1030, up[2]); L.obs.push({ x: s + 1150, w: 64, h: 0, kind: 'puddle' }); }
     for (let i = 0; i < 4; i++) { ledge(R(36, 42)); const s = x, w = i % 2 ? 440 : R(280, 320); run(w); if (i % 2) L.obs.push({ x: s + w - 50, w: 26, h: 24, kind: 'roller', stop: s + 60, v: 95 }); else if (i) L.obs.push({ x: s + w * .5, w: 30, h: 24, kind: 'iceblock' }); else gift(s + w * .5, GY - R(50, 70)); }
-    { const s = x; run(R(170, 200), R(56, 70)); run(380); L.cardX = x - 210; L.top = { x: x - 60, y }; }
+    { run(R(170, 200), R(56, 70)); run(380); L.cardX = x - 210; L.top = { x: x - 60, y }; }
     const s = x, w = b - 150 - x; run(w, -y); L.slides.push({ x0: s, x1: s + w }); L.snowY = y || 0;
     for (let q = s + 190, i = 0; q < s + w - 330; i++) { // snow bumps to leap from, rocks, and ramps
       if (i % 3 === 0) { L.hills.push({ x0: q, x1: q + 320, h: 42, c: .42 }); q += 320 + R(130, 170); }
@@ -823,7 +823,7 @@ const GAME = (() => {
     if (L.flows.length) WILD.flows(c, L, x0, x1, t);
     for (const o of L.obs) { if (o.x + o.w < x0 || o.x > x1 || o.smashed) continue; c.save(); if (o.up) c.translate(0, -o.up); onHill(L, o.x + o.w / 2, () => drawObs(o, t)); c.restore(); }
     for (const q of L.ledges) if (q.x > x0 && q.x < x1) goldArrow(q.x - 34, GY - riseAt(L, q.x - 2) - 34, t); // jump here
-    for (const [i, q] of L.decks.entries()) if (q.h < 60 && q.x0 > x0 && q.x0 < x1) goldArrow(q.x0 - 22, GY - riseAt(L, q.x0) - 40, t); // the way up to the high path
+    for (const q of L.decks) if (q.h < 60 && q.x0 > x0 && q.x0 < x1) goldArrow(q.x0 - 22, GY - riseAt(L, q.x0) - 40, t); // the way up to the high path
     for (const q of L.hills) { const top = q.x0 + (q.x1 - q.x0) * q.c - 20; if (top < x0 - 20 || top > x1 + 20) continue; // where to jump
       const y = GY - hillAt(L, top) - 8 + (RM() ? 0 : Math.sin(t * 6 + top) * 3); c.lineJoin = 'round'; c.lineCap = 'round';
       for (const [col, lw] of [[SCENE.INK, 8], ['#ffd23a', 4.5]]) { c.strokeStyle = col; c.lineWidth = lw; for (const k of [0, 11]) { c.beginPath(); c.moveTo(top - 10, y - k); c.lineTo(top, y - 9 - k); c.lineTo(top + 10, y - k); c.stroke(); } } }
@@ -1151,7 +1151,6 @@ const GAME = (() => {
     if (v > 0) { box(0); c.clip(); const fw = Math.max(5, w * Math.min(1, v)); c.fillStyle = '#ffcc3a'; c.fillRect(x, y, fw, h); if (v < 1) { c.fillStyle = '#fffaf0'; c.fillRect(x + fw, y, 2, h); } }
     c.restore();
   }
-  const wrap = (txt, w) => L10N.wrap(c, L10N.T(txt), w);
   const ord = n => (n = Math.floor(+n) || 0) + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 

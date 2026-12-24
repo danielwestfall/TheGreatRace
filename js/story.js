@@ -7,7 +7,6 @@
 // and optional: y ('swim', 'raft', 'air', 'hop', 'leap'), ride (host id, until a time), hoof (host id, until), sleep, say [time, words], flip, n (a number to show).
 const STORYMODE = (() => {
   const GY = SCENE.GY, WS = GY + 22, SWIM = WS + 12;
-  const LINE = (ids, x0, dx) => ids.map((id, i) => ({ id, k: [[0, x0 + i * dx]] }));
   const SCENES = [
     { bg: 'palace', ch: 'The Jade Emperor\u2019s race', gate: .6, cam: [0, 40],
       text: 'Long, long ago, the Jade Emperor, ruler of heaven, wanted a way to measure the years. So he announced a great race.' },

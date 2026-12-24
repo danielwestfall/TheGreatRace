@@ -253,7 +253,7 @@ const MINI = (() => {
       const s = [0, 1, 2, 3].map(() => Math.random() < PF ? 1 : 0), n = s.reduce((a, b) => a + b, 0); S.sticks = s; return n === 0 ? 5 : n === 1 ? (s[0] ? -1 : 1) : n; }
     function doThrow() {
       if (!S.sides || S.phase !== 'throw' || S.over) return;
-      hit('sticks'); const v = roll(); S.q.push(v); const [nm, ko, , en] = TH[v];
+      hit('sticks'); const v = roll(); S.q.push(v); const [nm, , , en] = TH[v];
       if (v === 4 || v === 5) S.log = sideName(S.turn) + ' threw ' + nm + ' (' + en + ', ' + (v) + ' steps). Throw again!';
       else { S.phase = 'move'; S.log = sideName(S.turn) + ' threw ' + nm + ' (' + en + (v > 0 ? ', ' + v + (v > 1 ? ' steps' : ' step') : ', one step back') + ').'; }
       S.sel = 0; settle(); render(); if (human() && S.phase === 'move') setTimeout(() => { const b = $('.yut-opts button'); b && b.focus(); }, 0);

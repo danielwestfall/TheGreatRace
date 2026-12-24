@@ -2,7 +2,7 @@
 // Every question comes from this site's own tellings, places and customs, so the answers always match the pages they link to.
 const QUIZ = (() => {
   const M = MINI, esc = M.esc, clean = n => n.replace(/\*+$/, '').replace(/ \(.*\)$/, ''), READY = TELLINGS.filter(t => t.ready), by = id => READY.find(t => t.id === id) || READY[0];
-  const the = T => /^the /i.test(T.name) ? 'the' + T.name.slice(3) : 'the ' + T.name, ORD = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+  const ORD = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   // Questions about each story: [question, right answer, two wrong answers, why]
   const STORY = {
     cn: [['Who carried the Rat across the river?', 'The Ox', ['The Tiger', 'The Horse'], 'The kind Ox let the Rat ride on its back, and the Rat leapt off at the end to come first.'],

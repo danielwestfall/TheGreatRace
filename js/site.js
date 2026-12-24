@@ -6,7 +6,7 @@
   const byId = id => ALL.find(a => a.id === id) || (id === 'cat' ? CN.cat : undefined), regById = id => REGIONS.find(r => r.id === id);
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   // "the Chinese telling", but never "the The Buddha's gathering"
-  const theName = T => /^the /i.test(T.name) ? 'the' + T.name.slice(3) : 'the ' + T.name, TheName = T => { const n = theName(T); return n[0].toUpperCase() + n.slice(1); };
+  const theName = T => /^the /i.test(T.name) ? 'the' + T.name.slice(3) : 'the ' + T.name;
   const prog = KEEP.box.progress.v; // cleaned, and shared with other open tabs (js/keep.js)
   const routeOf = SAVELINK.routeOf;
   let pick = null, mode = 'normal', players = 1, pick2 = null;
@@ -44,12 +44,8 @@
   const starText = (id, m, t) => m === 4 && legendOf(id) === 1 ? 'Match the legend: finish first' : t;
 
   // ---- zodiac maths
-  const lny = y => { const v = LNY[y - LNY_START]; return v ? { m: Math.floor(v / 100), d: v % 100 } : null; };
-  const animalOf = y => ANIMALS[((y - 4) % 12 + 12) % 12];
   const elementOf = y => EL_ORDER[((y % 10) + 10) % 10];
   const yearsOf = i => { const out = []; for (let y = 1924 + i; y <= 2031; y += 12) out.push(y); return out; };
-  const ny = new Date(); const thisZ = (() => { const y = ny.getFullYear(), l = lny(y); return (ny.getMonth() + 1) * 100 + ny.getDate() >= l.m * 100 + l.d ? y : y - 1; })();
-  const nextNY = thisZ + 1, nl = lny(nextNY);
 
   // ---- portraits
   // Portraits that are not on show are left alone: every page paints its own when it opens.
@@ -198,7 +194,6 @@
   // ---- custom race
   const short = T => T.name.replace(/ telling$/, '').replace(/^The /, '');
   const cz = { player: null, rivals: [], course: 'cn', remix: 'none', twist: 'none', stages: [] };
-  const CZ_PLACES = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
   function czRandom() { const ids = CUSTOM.list().map(e => e.id).filter(id => id !== cz.player); for (let i = ids.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; } cz.rivals = ids.slice(0, 11); }
   // one animal for each of the twelve places, drawn from any version (so the rivals make a full cycle)
   function czLegend() {
@@ -273,6 +268,8 @@
     box.querySelector('.q-modes').innerHTML = modes.map(([k, t]) => b(k, t)).join('');
     const ev = box.querySelector('.q-ev'); if (ev) { ev.innerHTML = EVENTS.tiles().map(([k, art, name]) => '<button type="button" class="qtile" data-q="' + k + '">' + art + '<b>' + esc(name) + '</b></button>').join(''); requestAnimationFrame(() => EVENTS.paint(ev)); }
     box.querySelector('.q-lv').innerHTML = [...CUSTOM.WILDS, ...CUSTOM.PLACES].map(r => tile('lv:' + r.id, r, r.name)).join('') + tile('time', CUSTOM.ERAS[0], 'Cities through time') + (custom ? CUSTOM.ERAS.map(r => tile('lv:' + r.id, r, r.name)).join('') : '');
+    const all = document.createElement('button'); all.type = 'button'; all.className = 'btn ghost sm-btn q-all'; all.textContent = 'Show all levels'; box.querySelector('.q-lv').after(all); // seen on phones only
+    all.onclick = () => { box.classList.add('all'); all.previousElementSibling.children[6].focus(); paintQuick(custom); };
   }
   function renderSky() {
     const now = GAME.opts.sky, K = WEATHER.KINDS;

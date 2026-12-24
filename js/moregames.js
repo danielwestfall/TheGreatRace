@@ -155,14 +155,14 @@
   const cousins = (a, b) => COUSIN.some(g => g.includes(a.toLowerCase()) && g.includes(b.toLowerCase()));
   function spot(root) {
     const base = TELLINGS.find(t => t.id === 'cn'), others = TELLINGS.filter(t => t.id !== 'cn' && t.id !== 'buddha' && t.lineup && t.sprites);
-    let ri = 0, found = new Set(), wrong = 0, tries = 0;
+    let ri = 0, found = new Set();
     const clean = s => String(s).replace(/\*+$/, '');
     const diffs = T => T.lineup.map((n, i) => clean(n).toLowerCase() !== base.lineup[i].toLowerCase() ? i : -1).filter(i => i >= 0);
     root.innerHTML = '<p class="row"><label>Compare the Chinese telling with <select id="sp-t">' + others.map((t, i) => '<option value="' + i + '">' + esc(t.name.replace(/ telling$/, '')) + '</option>').join('') + '</select></label> <button class="btn ghost small-btn" id="sp-next">Next telling \u2192</button></p><div class="sp-body"></div>';
     const $ = s => root.querySelector(s);
     $('#sp-t').onchange = e => { ri = +e.target.value; reset(); };
     $('#sp-next').onclick = () => { ri = (ri + 1) % others.length; $('#sp-t').value = ri; reset(); };
-    function reset() { found = new Set(); wrong = 0; tries = 0; if (!$('.sp-top')) $('.sp-body').innerHTML = '<div class="sp-top"></div><p class="sp-msg" role="status"></p><div class="sp-end"></div>'; draw(); }
+    function reset() { found = new Set(); if (!$('.sp-top')) $('.sp-body').innerHTML = '<div class="sp-top"></div><p class="sp-msg" role="status"></p><div class="sp-end"></div>'; draw(); }
     function row(T, clickable) {
       return '<div class="sp-row" data-tl="' + T.id + '" role="' + (clickable ? 'group' : 'list') + '" aria-label="' + esc(T.name) + '">' + T.lineup.map((n, i) => { const id = T.sprites[i], f = T !== base && found.has(i);
         return (clickable ? '<button class="sp-c' + (f ? ' found' : '') + '" data-i="' + i + '" aria-label="' + (i + 1) + ': ' + esc(clean(n)) + (f ? ', a difference you found' : '') + '">' : '<div role="listitem" class="sp-c' + (f ? ' found' : '') + '">') + '<span class="sp-n">' + (i + 1) + '</span><img alt="" src="' + M.pic(id) + '"><b>' + esc(clean(n)) + '</b>' + (clickable ? '</button>' : '</div>'); }).join('') + '</div>';
@@ -173,9 +173,9 @@
       $('.sp-msg').innerHTML = (done ? '<b>All ' + d.length + ' found!</b>' : 'Tap each animal in the <b>' + esc(T.name) + '</b> that is different. Found ' + found.size + ' of ' + d.length + '.') + (msg ? ' ' + msg : '');
       $('.sp-end').innerHTML = (done ? '<ul class="sp-notes">' + d.map(i => { const a = base.lineup[i], b = clean(T.lineup[i]); return '<li><b>' + (i + 1) + '.</b> ' + esc(b) + ' instead of ' + esc(a) + '. ' + (cousins(a, b) ? 'A close cousin: many languages use one word for both, so the tellings name it differently.' : 'A different animal.') + '</li>'; }).join('') + '</ul><p class="row"><button class="btn" id="sp-go">Next telling</button> <a class="btn ghost" href="#tellings">Read about the tellings</a></p>' : '');
       root.querySelectorAll('.sp-c[data-i]').forEach(b => b.onclick = () => {
-        const i = +b.dataset.i; if (found.has(i)) return; tries++;
+        const i = +b.dataset.i; if (found.has(i)) return;
         if (d.includes(i)) { found.add(i); hit('chime'); if (d.every(k => found.has(k))) { data.spot = data.spot || {}; data.spot[T.id] = 1; data.spot.best = Object.keys(data.spot).filter(k => k !== 'best').length; M.keep(); } draw(); const n = root.querySelector('.sp-c[data-i]:not(.found)') || root.querySelector('#sp-go'); n && n.focus(); }
-        else { wrong++; hit('low'); b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 500); draw('The ' + clean(T.lineup[i]) + ' is the same in both. Keep looking!'); root.querySelector('.sp-c[data-i="' + i + '"]').focus(); }
+        else { hit('low'); b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 500); draw('The ' + clean(T.lineup[i]) + ' is the same in both. Keep looking!'); root.querySelector('.sp-c[data-i="' + i + '"]').focus(); }
       });
       const go = $('#sp-go'); if (go) go.onclick = () => { $('#sp-next').click(); A11Y.land('.sp-c[data-i]'); };
     }
@@ -197,7 +197,6 @@
       about: ['The twelve-year cycle is shared across much of Asia, but some places have their own animals: the Cat in Vietnam, the Snow leopard and the Snail in Kazakhstan, the Naga in Thailand, the Elephant in Lanna and Dai calendars, and more.', 'Some changes are really one animal named two ways. The Chinese character 羊 (yáng) can mean goat or sheep, and 鼠 (shǔ) rat or mouse, so tellings translate them differently.'],
       ours: 'The lineups come from this site\u2019s tellings pages, which list their own sources. The Chinese telling is used as the one to compare with only because it is the best known. No telling here is the right one or the wrong one.', src: [] }
   ];
-  const ST = c => c;
   const TUTS = {
     postcard: [
       { t: 'Choose the look', hl: '.pc-tools', b: '<p>Pick a <b>background</b> and a <b>greeting</b>. Add who it is <b>to</b>, a <b>message</b> and who it is <b>from</b>.</p>' },
