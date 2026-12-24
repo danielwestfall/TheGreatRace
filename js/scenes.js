@@ -21,6 +21,7 @@ const SCENE = (() => {
     mnSteppe: ['#f4a98a', '#ffeccc'], mnGobi: ['#a8d0ec', '#fff0d8'], mnOrkhon: ['#a8d4ec', '#f6f4dc'], mnAltai: ['#bcd0ec', '#f6ecec'], mnCamp: ['#a8d4ec', '#f6f4dc'], mnHill: ['#e98a7a', '#ffd89a'],
     tmTerraces: ['#9ccaee', '#fdf2dc'], tmRiver: ['#a8d0e8', '#f8f0e0'], tmPeaks: ['#9cc0ec', '#f6f0ec'], tmVillage: ['#a8cce8', '#fbf0e0'], tmHall: ['#2a2a5a', '#e88a5a'],
     bdLumbini: ['#a8d4ec', '#fbf4dc'], bdSal: ['#c8e0b4', '#f8f4e0'], bdGanga: ['#f4b48a', '#fff0d0'], bdVulture: ['#c8d4e8', '#fbf0e0'], bdBodhgaya: ['#f4c08a', '#fff2d8'], bdKushi: ['#f6c080', '#fff4d8'],
+    cnHarbin: ['#34437f', '#f2c4d2'], cnDanxia: ['#8fc4e8', '#fff0dc'], cnMingsha: ['#f4a878', '#fff0cc'],
     daiFields: ['#a8d8e8', '#fbf6dc'], daiForest: ['#b8dcb0', '#f4f6e0'], daiTea: ['#c4dcd8', '#f6f4e8'], daiVillage: ['#f4b48a', '#fff0d4']
   };
   // ground: lip on top of the path, soil, soil stripe
@@ -37,6 +38,7 @@ const SCENE = (() => {
     mnSteppe: ['#9cc84a', '#8a6a48', '#765a3c'], mnGobi: ['#e0a86a', '#b8683a', '#9a5430'], mnOrkhon: ['#8cbf4a', '#8a6a48', '#765a3c'], mnAltai: ['#fbfcff', '#8a8078', '#766c64'], mnCamp: ['#8cbf4a', '#8a6a48', '#765a3c'], mnHill: ['#a8c858', '#8a6a3a', '#74582e'],
     tmTerraces: ['#8cbf4a', '#9a6a40', '#845a36'], tmRiver: ['#9cb85a', '#8a7058', '#76604b'], tmPeaks: ['#b8b4ac', '#8e8a84', '#7a766f'], tmVillage: ['#b8b0a4', '#7a7068', '#665c56'], tmHall: ['#c8b898', '#6a4a30', '#583c26'],
     bdLumbini: ['#9cc84a', '#9a6a40', '#845a36'], bdSal: ['#7aac4a', '#7a5a3c', '#664a30'], bdGanga: ['#d8c898', '#a8805a', '#906c4a'], bdVulture: ['#c8b08a', '#9a7a5a', '#846648'], bdBodhgaya: ['#e0d0a8', '#a87850', '#906444'], bdKushi: ['#f4e8c8', '#c89a4a', '#a8803a'],
+    cnHarbin: ['#f4faff', '#7fa8cc', '#6892b8'], cnDanxia: ['#e8a05a', '#c8573a', '#a84430'], cnMingsha: ['#f2cd8c', '#d09a56', '#b98446'],
     daiFields: ['#9cc84a', '#9a6a40', '#845a36'], daiForest: ['#6aa84a', '#7a5a3c', '#664a30'], daiTea: ['#7aac4a', '#8a6a48', '#765a3c'], daiVillage: ['#d8c8a0', '#9a6a40', '#845a36']
   };
 
@@ -1363,6 +1365,88 @@ const SCENE = (() => {
     c.fillStyle = '#ffe9a0'; c.fillRect(f + 82, GY - 98, 46, 98);
     prayerFlags(c, f - 30, GY - 200, f + 240, GY - 200, 30, t, 1.2, true);
   }
+  // ---- places that are only in custom races
+  function iceTower(c, x, base, s, col, glow, tiers) { // ice walls lit from inside: bright in the middle, with block joints and a spire
+    let w = 46 * s, y = base;
+    for (let k = 0; k < tiers; k++) { const h = (40 - k * 4) * s;
+      const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, col); g.addColorStop(.5, glow); g.addColorStop(1, col);
+      c.fillStyle = g; c.fillRect(x - w / 2, y - h, w, h); c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(x - w / 2 - 3 * s, y - h, w + 6 * s, 4 * s);
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); for (let q = 1; q < 4; q++) { c.moveTo(x - w / 2, y - h * q / 4); c.lineTo(x + w / 2, y - h * q / 4); } c.stroke();
+      c.fillStyle = 'rgba(40,50,110,.35)'; c.beginPath(); c.arc(x, y - h * .42, w * .14, Math.PI, 0); c.lineTo(x + w * .14, y); c.lineTo(x - w * .14, y); c.closePath(); c.fill();
+      y -= h; w *= .74; }
+    c.fillStyle = glow; c.beginPath(); c.moveTo(x - w * .5, y); c.lineTo(x, y - 34 * s); c.lineTo(x + w * .5, y); c.closePath(); c.fill();
+  }
+  function sophia(c, x, base, s, brick, dome, trim) { // Saint Sophia Cathedral, Harbin: red brick, one great green onion dome and smaller tent roofs
+    c.fillStyle = brick; c.fillRect(x - 44 * s, base - 46 * s, 88 * s, 46 * s); c.fillRect(x - 18 * s, base - 82 * s, 36 * s, 40 * s);
+    c.fillStyle = dome; c.beginPath(); c.moveTo(x - 20 * s, base - 82 * s); c.bezierCurveTo(x - 34 * s, base - 108 * s, x - 8 * s, base - 118 * s, x, base - 136 * s); c.bezierCurveTo(x + 8 * s, base - 118 * s, x + 34 * s, base - 108 * s, x + 20 * s, base - 82 * s); c.closePath(); c.fill();
+    for (const dx of [-32, 32]) { c.fillStyle = brick; c.fillRect(x + (dx - 9) * s, base - 60 * s, 18 * s, 20 * s); c.fillStyle = dome; c.beginPath(); c.moveTo(x + (dx - 11) * s, base - 60 * s); c.lineTo(x + dx * s, base - 88 * s); c.lineTo(x + (dx + 11) * s, base - 60 * s); c.closePath(); c.fill(); }
+    c.fillStyle = trim; for (const dx of [-32, -11, 11, 32]) { c.beginPath(); c.arc(x + dx * s, base - 26 * s, 5 * s, Math.PI, 0); c.lineTo(x + (dx + 5) * s, base - 12 * s); c.lineTo(x + (dx - 5) * s, base - 12 * s); c.closePath(); c.fill(); }
+    c.fillRect(x - 46 * s, base - 47 * s, 92 * s, 3 * s); c.fillRect(x - .8 * s, base - 146 * s, 1.6 * s, 11 * s);
+  }
+  function stripedRidge(c, camX, W, pf, base, amp, seed, cols, step) { // rock layers that follow the shape of the hill
+    const top = x => base - amp * ridgeY(camX * pf + x, seed, false);
+    cols.forEach((col, k) => { c.fillStyle = col; c.beginPath(); c.moveTo(-8, 400); for (let x = -8; x <= W + 16; x += 8) c.lineTo(x, top(x) + k * step + (k ? Math.sin((camX * pf + x) * .017 + k * 1.3 + seed) * step * .45 : 0)); c.lineTo(W + 16, 400); c.closePath(); c.fill(); });
+  }
+  function camelTrain(c, x, base, s, col, t) { // a line of two-humped Bactrian camels
+    c.fillStyle = col; c.strokeStyle = col; c.lineCap = 'round';
+    for (let i = 0; i < 4; i++) { const q = x + i * 44 * s, b = Math.sin(t * 2 + i) * .8 * s; c.beginPath(); c.ellipse(q, base - 19 * s + b, 13 * s, 6 * s, 0, 0, 7); c.fill();
+      for (const dx of [-5, 5]) { c.beginPath(); c.ellipse(q + dx * s, base - 25 * s + b, 4 * s, 6 * s, 0, 0, 7); c.fill(); }
+      c.lineWidth = 3.4 * s; c.beginPath(); c.moveTo(q + 12 * s, base - 19 * s + b); c.quadraticCurveTo(q + 20 * s, base - 16 * s + b, q + 20 * s, base - 29 * s + b); c.stroke(); c.beginPath(); c.ellipse(q + 23 * s, base - 30 * s + b, 5 * s, 2.8 * s, .1, 0, 7); c.fill();
+      c.lineWidth = 2.2 * s; for (const [dx, p] of [[-10, 0], [-6, 2], [7, 1], [11, 3]]) { c.beginPath(); c.moveTo(q + dx * s, base - 16 * s); c.lineTo(q + dx * s + Math.sin(t * 3 + p * 1.6 + i) * 2.5 * s, base); c.stroke(); } }
+  }
+  Object.assign(FAR, {
+    cnHarbin(c, camX, W, t) {
+      const H = (col, d) => haze('cnHarbin', col, d);
+      c.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 40; i++) { c.globalAlpha = .35 + .5 * hash(i * 3); c.fillRect(hash(i) * W, hash(i + 90) * 130, 1.8, 1.8); } c.globalAlpha = 1;
+      each(camX, W, .05, 46, (x, i) => { const h = 26 + hash(i) * 40; c.fillStyle = H('#5a5a94', .42); c.fillRect(x - 20, 262 - h, 40, h); c.fillStyle = 'rgba(255,226,160,.55)'; for (let k = 0; k < 6; k++) if (hash(i * 7 + k) < .55) c.fillRect(x - 14 + (k % 3) * 11, 268 - h + (k / 3 | 0) * 13, 4, 6); });
+      each(camX, W, .09, 900, x => sophia(c, x + 200, 266, .95, H('#a8483a', .2), H('#2f7a5c', .15), H('#f4dcc0', .1)));
+      const lit = [['#5a8ae8', '#c8f0ff'], ['#c85aa8', '#ffd8f0'], ['#3aa8b8', '#d0fff4'], ['#d88a4a', '#fff0c0'], ['#7a62d8', '#e4dcff']];
+      each(camX, W, .15, 170, (x, i) => { const [a, b] = lit[((i % 5) + 5) % 5], s = .8 + hash(i) * .5, g = c.createRadialGradient(x, 230, 6, x, 230, 90); g.addColorStop(0, a + '88'); g.addColorStop(1, a + '00'); c.fillStyle = g; c.fillRect(x - 90, 140, 180, 150); iceTower(c, x, 284, s, H(a, .12), b, 2 + (hash(i + 5) * 3 | 0)); });
+      c.fillStyle = '#eaf4ff'; c.beginPath(); c.moveTo(0, 400); for (let x = 0; x <= W + 12; x += 12) c.lineTo(x, 284 - 5 * Math.sin((x + camX * .24) * .011)); c.lineTo(W + 12, 400); c.fill();
+      each(camX, W, .3, 330, (x, i) => { const [a, b] = lit[(((i + 2) % 5) + 5) % 5]; c.fillStyle = H(a, .2); c.beginPath(); c.moveTo(x - 34, 298); c.lineTo(x - 34, 262); c.arc(x, 262, 34, Math.PI, 0); c.lineTo(x + 34, 298); c.lineTo(x + 21, 298); c.lineTo(x + 21, 264); c.arc(x, 264, 21, 0, Math.PI, true); c.lineTo(x - 21, 298); c.closePath(); c.fill(); c.strokeStyle = b; c.lineWidth = 2; c.stroke(); }); // ice arches
+    },
+    cnDanxia(c, camX, W, t) {
+      const H = (col, d) => haze('cnDanxia', col, d);
+      sun(c, W * .74, 96, 28, '#fff8e4', 'rgba(255,238,200,.7)');
+      for (let i = 0; i < 3; i++) cloud(c, ((i * 330 - camX * .02) % (W + 260) + W + 260) % (W + 260) - 130, 66 + (i % 2) * 34, .7, 'rgba(255,255,255,.75)');
+      each(camX, W, .03, 200, (x, i) => snowPeak(c, x, 216, 260, 74 + hash(i) * 34, H('#8fa0bc', .5), H('#7a8cac', .5), H('#ffffff', .1))); // the Qilian mountains
+      const S1 = ['#d86a48', '#f0b866', '#c04a3a', '#f4d8a0', '#b85a4a', '#e8934e', '#8aa088', '#cc5a40', '#f2c47c', '#b04838'];
+      stripedRidge(c, camX, W, .08, 236, 72, 2, S1.map(x => H(x, .42)), 9);
+      mistBand(c, W, 244, 14, 'rgba(255,240,224,.6)');
+      stripedRidge(c, camX, W, .16, 276, 84, 6, [...S1.slice(3), ...S1.slice(0, 3)].map(x => H(x, .2)), 10);
+    },
+    cnMingsha(c, camX, W, t) {
+      const H = (col, d) => haze('cnMingsha', col, d);
+      sun(c, W * .7, 128, 38, '#fff4cc', 'rgba(255,222,150,.75)');
+      each(camX, W, .04, 300, (x, i) => dune(c, x, 250, 560, 90 + hash(i) * 50, H('#eab878', .4), H('#cc8c58', .4)));
+      each(camX, W, .1, 420, (x, i) => { dune(c, x, 276, 640, 84 + hash(i + 3) * 40, H('#efbf7c', .22), H('#cf9258', .22)); });
+      each(camX, W, .16, 1100, x => { // Crescent Lake and its pavilion
+        const q = x + 420; c.fillStyle = H('#e4b878', .15); c.fillRect(q - 150, 270, 300, 30); c.fillStyle = H('#4aa0b8', .15); c.beginPath(); c.moveTo(q - 92, 278); c.quadraticCurveTo(q, 306, q + 92, 278); c.quadraticCurveTo(q, 290, q - 92, 278); c.fill();
+        c.fillStyle = H('#6a8a4a', .2); for (let k = -6; k < 7; k++) { c.beginPath(); c.ellipse(q + k * 13, 275 - Math.abs(k) % 2 * 2, 7, 5, 0, 0, 7); c.fill(); } pagoda(c, q + 40, 274, .62, H('#7a4a34', .15), H('#d89a6a', .2), 3); });
+      each(camX, W, .22, 620, (x, i) => { if (hash(i + 8) < .75) camelTrain(c, x, 288, .85, H('#7a4a2c', .12), t); });
+      c.fillStyle = H('#f0c482', .1); c.beginPath(); c.moveTo(0, 400); for (let x = 0; x <= W + 12; x += 12) c.lineTo(x, 288 - 7 * Math.sin((x + camX * .28) * .008)); c.lineTo(W + 12, 400); c.fill();
+    }
+  });
+  // Hilly ground: the same path as below, but its top follows up(x), the height of the hill at x.
+  function hills(c, rid, x0, x1, up) {
+    if (x1 <= x0) return;
+    const [lip, soil, stripe] = GROUND[rid] || GROUND.terraces, xs = []; for (let x = x0; x < x1; x += 8) xs.push(x); xs.push(x1);
+    const line = (dy, k = 1) => { c.beginPath(); xs.forEach((x, i) => c[i ? 'lineTo' : 'moveTo'](x, GY + dy - up(x) * k)); };
+    const band = (a, b, col, k = 1) => { line(a, k); for (let i = xs.length - 1; i >= 0; i--) c.lineTo(xs[i], GY + b - up(xs[i]) * k); c.closePath(); c.fillStyle = col; c.fill(); };
+    const g = c.createLinearGradient(0, GY - 90, 0, 405); g.addColorStop(0, mix(soil, '#ffffff', .12)); g.addColorStop(.6, soil); g.addColorStop(1, mix(soil, '#1a0e0a', .26));
+    line(0); c.lineTo(x1, 410); c.lineTo(x0, 410); c.closePath(); c.fillStyle = g; c.fill();
+    if (rid === 'cnDanxia') ['#f0bc6a', '#b8432f', '#f4dcae', '#d8703f', '#8e9c80', '#c04e36', '#eeb05c'].forEach((col, k) => band(20 + k * 15, 28 + k * 15, col, 1 - k * .07)); // rock layers
+    else { band(36, 44, stripe, .85); band(70, 75, stripe, .6); if (rid === 'cnMingsha') { c.strokeStyle = 'rgba(255,240,205,.5)'; c.lineWidth = 1.4; for (const k of [22, 54, 88]) { line(k, 1 - k / 200); c.stroke(); } } }
+    band(9, 15, 'rgba(20,10,8,.2)'); band(-2, 11, lip); band(-1.5, 2, mix(lip, '#ffffff', .42));
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.lineJoin = 'round'; line(-2); c.stroke(); c.strokeStyle = 'rgba(42,23,18,.38)'; c.lineWidth = 1.3; line(11); c.stroke();
+  }
+  // A sheet of ice laid over the path.
+  function ice(c, x0, x1) {
+    const g = c.createLinearGradient(0, GY - 2, 0, GY + 22); g.addColorStop(0, '#e2f7ff'); g.addColorStop(.5, '#8fd2ee'); g.addColorStop(1, '#5aa6cf');
+    c.fillStyle = g; c.fillRect(x0, GY - 1, x1 - x0, 22); c.fillStyle = '#ffffff'; c.fillRect(x0, GY - 1, x1 - x0, 3);
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); for (let x = Math.ceil(x0 / 58) * 58; x < x1 - 20; x += 58) { const d = hash(x) * 20; c.moveTo(x + d, GY + 7); c.lineTo(x + d + 9, GY + 15); c.moveTo(x + d + 8, GY + 6); c.lineTo(x + d + 14, GY + 11); } c.stroke();
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, GY - 2); c.lineTo(x1, GY - 2); c.stroke(); c.strokeStyle = 'rgba(30,60,90,.5)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x0, GY + 21); c.lineTo(x1, GY + 21); c.stroke();
+  }
   // Painted parallax layers from assets/manifest.json, each covering the full 400-unit height and tiling sideways.
   function layers(c, camX, W, b) {
     for (const l of b.layers) {
@@ -1563,5 +1647,5 @@ const SCENE = (() => {
     if (style !== 'th') for (const dx of [-2, 212]) lantern(c, f + dx + 8, GY - 158, 1.2, t, true);
     fgCloudRow(c, f);
   }
-  return { sky, far, near, ground, edge, lantern, roof, cloud, GY, hash, INK, FG_INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, lotusGate, prayerFlags, pagoda, panda };
+  return { sky, far, near, ground, hills, ice, edge, lantern, roof, cloud, GY, hash, INK, FG_INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, lotusGate, prayerFlags, pagoda, panda };
 })();

@@ -14,7 +14,7 @@ const SAVED = (() => {
   }
   function count() {
     const p = P(), tells = TELLINGS.map(tell), ready = tells.filter(x => x.t.ready), sum = (l, k) => l.reduce((n, x) => n + x[k], 0), games = MINI.GAMES.filter(g => !g.href);
-    return { tells, ready, stars: sum(ready, 'stars'), starsOf: sum(ready, 'starsOf'), stick: sum(tells, 'stick'), stickOf: sum(tells, 'stickOf'),
+    return { tells, ready, stars: sum(ready, 'stars'), starsOf: sum(ready, 'starsOf'), stick: sum(tells, 'stick') + CUSTOM.PLACES.filter(r => p.cards.includes(r.id)).length, stickOf: sum(tells, 'stickOf') + CUSTOM.PLACES.length,
       charms: Object.values(p.looks).reduce((n, l) => n + l.length, 0), charmsOf: CUSTOM.list().length * H.LOOKS.length, games, played: games.filter(g => MINI.best(g.id)).length,
       any: Object.keys(p.done).length + Object.keys(p.trials).length + Object.keys(p.relay).length + p.cards.length + games.filter(g => MINI.best(g.id)).length > 0 };
   }

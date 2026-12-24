@@ -38,9 +38,29 @@ const CUSTOM = (() => {
     gifts: { name: 'Gift shower', d: 'Twice as many New Year gifts along the way.' },
     sleepy: { name: 'Sleepy rivals', d: 'Your rivals keep stopping for little naps.' },
   };
-  // Course remixes: keep the course, shuffle its stages, or mix in stages from every telling. The last stage (the finish) always stays.
-  function regionsFor(C, remix, rnd) {
+  // Places that are only in custom races, with ground of their own: ice, and hills to run up and down.
+  const PLACES = [
+    { id: 'cn-harbin', mech: 'ice', bg: 'cnHarbin', name: 'The ice city of Harbin', place: 'Harbin, Heilongjiang', len: 2600,
+      fact: 'The ice for Harbin\u2019s palaces and towers is sawn from the frozen Songhua River, in blocks two to three feet thick.', about: 'Harbin is in China\u2019s far north-east, where the winters are long and very cold. Its ice lantern shows began in 1963. Today, from late December to late February, whole streets of palaces and towers are built from river ice and lit from inside in every colour.',
+      see: ['Ice palaces glowing after dark', 'Blocks of ice being sawn from the river', 'The green dome of Saint Sophia Cathedral'], stage: 'Slide across the ice between the glowing towers. Jump the ice blocks and the thin, cracked ice.',
+      story: 'The river has frozen as hard as stone, and towers of ice glow in every colour. It is fast out here, and very slippery!' },
+    { id: 'cn-danxia', mech: 'hills', bg: 'cnDanxia', name: 'The rainbow hills of Zhangye', place: 'Zhangye, Gansu', len: 3000,
+      fact: 'The stripes are layers of sandstone and siltstone. Iron and other minerals colour them red, yellow and green.', about: 'These striped hills stand near the Qilian mountains in north-west China. Layers of sand and mud slowly turned to stone, one on top of another. Then the land was pushed up and folded, and wind and rain wore it into hills that show every layer.',
+      see: ['Red, orange and yellow stripes running over the hills', 'Colours that change with the light', 'Wooden walkways up to the viewpoints'], stage: 'Run up and over the striped hills. Jump near the top and land on the way down to speed up.',
+      story: 'The path climbs over hills striped like a rainbow. Slow going up, and then... whee, all the way down!' },
+    { id: 'cn-mingsha', mech: 'dunes', bg: 'cnMingsha', name: 'The singing sands of Dunhuang', place: 'Dunhuang, Gansu', len: 3000,
+      fact: 'The name of these dunes, Mingsha, means "singing sand". They hum and drum when the wind blows, and scientists still discuss exactly why.', about: 'Dunhuang was a resting place for travellers on the Silk Road. Tall dunes rise beside the town, and between them lies Crescent Lake, a small spring-fed lake shaped like a new moon. The Mogao Caves, full of Buddhist paintings, are not far away.',
+      see: ['Crescent Lake and its pavilion among the dunes', 'Lines of camels crossing the sand', 'The painted Mogao Caves nearby'], stage: 'Climb the long side of each dune, then fly down the steep side. Soft sand slows you down.',
+      story: 'The dunes are humming! Climb the long side, leap from the top, and let the sand carry you down.' }
+  ];
+  const MOST = 8; // places in one race, before the finish
+  // Every place a custom race can go through, in groups. A course's last stage is its finish, so it is not in the list.
+  const places = () => [{ id: 'new', name: 'New places', list: PLACES }, ...TELLINGS.map(t => ({ id: t.id, name: short(t), list: t.data.regions.slice(0, -1) }))];
+  const placeById = id => { for (const g of places()) { const r = g.list.find(r => r.id === id); if (r) return r; } return null; };
+  // Course remixes: keep the course, shuffle its stages, mix in stages from every telling, or pick the places yourself. The last stage (the finish) always stays.
+  function regionsFor(C, remix, rnd, stages) {
     const regs = C.data.regions.slice(), fin = regs.pop();
+    if (remix === 'pick') { const mine = [...new Set(stages || [])].map(placeById).filter(Boolean).slice(0, MOST); if (mine.length) return [...mine, fin]; }
     if (remix === 'shuffle') { const orig = regs.map(r => r.id).join(); for (let i = regs.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [regs[i], regs[j]] = [regs[j], regs[i]]; } if (regs.map(r => r.id).join() === orig) regs.push(regs.shift()); }
     if (remix === 'mix') {
       const others = TELLINGS.flatMap(t => t.data.regions.slice(0, -1).map(r => ({ r, t: t.id })));
@@ -50,11 +70,11 @@ const CUSTOM = (() => {
     }
     return [...regs, fin];
   }
-  const storyOf = id => { for (const t of TELLINGS) { const v = t.data.story && t.data.story[id]; if (v) return v; } return null; };
+  const storyOf = id => { const N = PLACES.find(r => r.id === id); if (N) return { all: N.story }; for (const t of TELLINGS) { const v = t.data.story && t.data.story[id]; if (v) return v; } return null; };
   // Build a telling for one race. cfg: { player, rivals: [ids], course: telling id, remix, twist, rng }
   function build(cfg) {
     const P = pool(), C = TELLINGS.find(t => t.id === cfg.course) || TELLINGS[0], rnd = cfg.rng || Math.random;
-    const regions = regionsFor(C, cfg.remix || 'none', rnd);
+    const regions = regionsFor(C, cfg.remix || 'none', rnd, cfg.stages);
     const ids = [cfg.player, ...cfg.rivals.filter(id => id !== cfg.player && P[id])];
     const pickV = id => { const fr = P[id].from; return fr[rnd() * fr.length | 0]; }; // one version at random
     const chosen = ids.map(id => { const v = pickV(id); return { id, v, pos: v.pos || 13, r: rnd() }; });
@@ -90,5 +110,5 @@ const CUSTOM = (() => {
     const tw = Object.keys(TWISTS), twist = tw[rnd() * tw.length | 0], remix = ['none', 'shuffle', 'mix'][rnd() * 3 | 0];
     return { key, player, course, remix, twist, title: 'Daily race', rivals: ids.slice(0, 11) };
   }
-  return { list, versions, build, pool, TWISTS, daily, seeded };
+  return { PLACES, MOST, places, placeById, list, versions, build, pool, TWISTS, daily, seeded };
 })();

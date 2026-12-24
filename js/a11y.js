@@ -25,7 +25,7 @@ const A11Y = (() => {
 
   // Captions for sounds
   const SAYS = { splash: 'Splash', coin: 'Chime', card: 'Rising chimes', bump: 'Thump', power: 'Gong and wind', sprint: 'Whoosh', cheer: 'The crowd cheers', beep: 'Tick', go: 'Big gong', finish: 'Gong and firecrackers', cue: 'High note: jump!',
-    chime: 'Chime', low: 'Low note', tick: 'Tick', drum: 'Drum', cym: 'Cymbals', gong: 'Gong', click: 'Click', sticks: 'Sticks clatter', 'music:river': '\u266a Fast drums and fiddle', 'music:palace': '\u266a Festival drums', 'music:peaks': '\u266a Slow lute and gongs', 'music:wall': '\u266a Flute and drums', 'music:bamboo': '\u266a Flute and zither', 'music:terraces': '\u266a Gentle zither' };
+    chime: 'Chime', low: 'Low note', tick: 'Tick', drum: 'Drum', cym: 'Cymbals', gong: 'Gong', click: 'Click', sticks: 'Sticks clatter', 'music:river': '\u266a Fast drums and fiddle', 'music:palace': '\u266a Festival drums', 'music:peaks': '\u266a Slow lute and gongs', 'music:wall': '\u266a Flute and drums', 'music:bamboo': '\u266a Flute and zither', 'music:terraces': '\u266a Gentle zither', 'music:ice': '\u266a Bright lute and zither', 'music:hills': '\u266a Zither and drums', 'music:dunes': '\u266a Slow flute and drums' };
   let capT = 0;
   function heard(kind) { if (!set.captions || !SAYS[kind]) return; const el = document.getElementById('captions'); if (!el) return; el.textContent = kind.startsWith('music:') ? SAYS[kind] : '[' + SAYS[kind] + ']'; el.hidden = false; clearTimeout(capT); capT = setTimeout(() => { el.hidden = true; }, 1600); }
 

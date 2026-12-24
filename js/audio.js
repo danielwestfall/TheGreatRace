@@ -17,7 +17,10 @@ const AUDIO = (() => {
     river:    { th:'B', bpm:116, lead:'erhu',  acc:'bass',  perc:'drum' },
     peaks:    { th:'A', bpm:76,  lead:'pipa',  acc:'drone', perc:'gong' },
     wall:     { th:'B', bpm:108, lead:'dizi',  acc:'bass',  perc:'drum' },
-    palace:   { th:'B', bpm:132, lead:'erhu',  acc:'bass',  perc:'festival' }
+    palace:   { th:'B', bpm:132, lead:'erhu',  acc:'bass',  perc:'festival' },
+    ice:      { th:'A', bpm:92,  lead:'pipa',  acc:'arp',   perc:'block' },
+    hills:    { th:'B', bpm:112, lead:'zheng', acc:'bass',  perc:'drum' },
+    dunes:    { th:'B', bpm:92,  lead:'dizi',  acc:'drone', perc:'drum' }
   };
   let cur = 'menu', step = 0, next = 0, mi = 0, left = 0;
 

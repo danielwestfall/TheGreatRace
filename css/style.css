@@ -323,6 +323,12 @@ html[data-home-tell=vn] .wlab b,html[data-home-tell=ko] .wlab b,html[data-home-t
 .cz .pt{width:64px;height:64px}
 .cz b{font-size:.92em}.cztags{font-size:.7em;color:#7a5a40;line-height:1.2;text-align:center}
 .cz.sel{border-color:#c8102e;background:#fff1e0;box-shadow:0 0 0 2px #ffd24a inset}
+.czp{position:relative}.czp canvas{width:100%;height:70px;border-radius:9px;display:block}.czp .czn{position:absolute;top:10px;left:10px;min-width:28px;height:28px;border-radius:14px;background:#c8102e;color:#fff;font:700 calc(16px*var(--ts))/28px var(--fd);text-align:center}.czp .czn:empty{display:none}
+.czp-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(140px*var(--ts))),1fr));padding:4px 0 12px}
+#cz-places summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font:600 calc(17px*var(--ts)) var(--fd)}
+#cz-pick h3{margin:12px 0 6px}
+.czroute{list-style:none;margin:0;padding:0;display:grid;gap:6px}.czroute li{display:flex;align-items:center;gap:8px;min-height:44px}.czroute b{flex:1;min-width:0;overflow-wrap:anywhere}.czr-b{display:flex;gap:2px}.czr-b .btn{min-width:44px;padding:6px 8px}
+.czr-n{flex:none;width:28px;height:28px;border-radius:14px;background:#c8102e;color:#fff;font:700 16px/28px var(--fd);text-align:center}
 .czinfo{margin-top:10px;font-size:.92em}.czinfo ul{margin:4px 0 0 18px;padding:0}
 #cz-course{font:inherit;padding:6px 10px;border-radius:8px;max-width:100%}
 .optrow{display:flex;gap:8px;align-items:center;margin:6px 0 10px;cursor:pointer}

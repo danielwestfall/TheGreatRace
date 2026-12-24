@@ -194,7 +194,7 @@
   }
   // ---- custom race
   const short = T => T.name.replace(/ telling$/, '').replace(/^The /, '');
-  const cz = { player: null, rivals: [], course: 'cn', remix: 'none', twist: 'none' };
+  const cz = { player: null, rivals: [], course: 'cn', remix: 'none', twist: 'none', stages: [] };
   const CZ_PLACES = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
   function czRandom() { const ids = CUSTOM.list().map(e => e.id).filter(id => id !== cz.player); for (let i = ids.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; } cz.rivals = ids.slice(0, 11); }
   // one animal for each of the twelve places, drawn from any version (so the rivals make a full cycle)
@@ -223,11 +223,37 @@
     const C = TELLINGS.find(t => t.id === cz.course);
     $('#cz-remix').value = cz.remix;
     $('#cz-twist').innerHTML = Object.entries(CUSTOM.TWISTS).map(([k, v]) => '<option value="' + k + '"' + (k === cz.twist ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('');
-    $('#cz-course-p').textContent = (cz.remix === 'mix' ? 'Five stages picked at random from every telling, then the ' + C.data.regions[C.data.regions.length - 1].name.replace(/^The /, '') + ' finish.' : cz.remix === 'shuffle' ? 'The stages of this course in a new order each race, ending at ' + C.data.regions[C.data.regions.length - 1].name.replace(/^The /, 'the ') + '.' : C.data.regions.map(r => r.name).join(' \u2192 ') + '.') + (cz.twist !== 'none' ? ' Twist: ' + CUSTOM.TWISTS[cz.twist].d : '');
+    drawPlaces(C);
+    $('#cz-course-p').textContent = (cz.remix === 'pick' ? 'Your own route, then the ' + C.data.regions[C.data.regions.length - 1].name.replace(/^The /, '') + ' finish.' : cz.remix === 'mix' ? 'Five stages picked at random from every telling, then the ' + C.data.regions[C.data.regions.length - 1].name.replace(/^The /, '') + ' finish.' : cz.remix === 'shuffle' ? 'The stages of this course in a new order each race, ending at ' + C.data.regions[C.data.regions.length - 1].name.replace(/^The /, 'the ') + '.' : C.data.regions.map(r => r.name).join(' \u2192 ') + '.') + (cz.twist !== 'none' ? ' Twist: ' + CUSTOM.TWISTS[cz.twist].d : '');
     $$('#cz-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
     $('#cz-mode-note').textContent = mode === 'legend' ? 'Legendary: each animal takes its place from one of its versions, chosen at random. Animals with the same place tie, and you must defy fate to finish higher.' : MODE_NOTE[mode];
-    $('#cz-go').disabled = !cz.rivals.length;
+    $('#cz-go').disabled = !cz.rivals.length || (cz.remix === 'pick' && !cz.stages.length);
     paintPortraits($('#v-custom'));
+  }
+  // Picking the places: tap to add or take away; the numbers show the order. The pictures are made once and kept, as there are many.
+  function drawPlaces(C) {
+    const box = $('#cz-pick'); $('#cz-new-p').hidden = cz.remix === 'pick'; box.hidden = cz.remix !== 'pick'; if (box.hidden) return;
+    if (!cz.stages.length && !cz.picked) cz.stages = CUSTOM.PLACES.map(r => r.id); cz.picked = true; // the first time, start with the new places
+    const list = $('#cz-places');
+    if (!list.firstChild) {
+      list.innerHTML = CUSTOM.places().map((g, i) => '<details' + (i ? '' : ' open') + '><summary>' + esc(g.name) + '</summary><div class="czgrid czp-grid">' + g.list.map(r => '<button type="button" class="cz czp" data-czp="' + r.id + '" aria-pressed="false"><canvas data-scene="' + r.id + '" data-bg="' + (r.bg || r.id) + '" data-mech="' + (r.mech || r.id) + '" data-a="" aria-hidden="true"></canvas><b>' + esc(r.name) + '</b><span class="cztags">' + esc(r.place) + '</span><span class="czn" aria-hidden="true"></span></button>').join('') + '</div></details>').join('');
+      list.addEventListener('toggle', e => { if (e.target.open) requestAnimationFrame(() => paintScenes(e.target, true)); }, true);
+      requestAnimationFrame(() => paintScenes(list));
+    }
+    const full = cz.stages.length >= CUSTOM.MOST;
+    $$('#cz-places .czp').forEach(b => { const k = cz.stages.indexOf(b.dataset.czp); b.classList.toggle('sel', k >= 0); b.setAttribute('aria-pressed', k >= 0); b.setAttribute('aria-disabled', full && k < 0); b.querySelector('.czn').textContent = k < 0 ? '' : k + 1; });
+    $('#cz-places-n').textContent = '(' + cz.stages.length + ' of ' + CUSTOM.MOST + ')';
+    $('#cz-route').innerHTML = cz.stages.map((id, i) => { const n = esc(CUSTOM.placeById(id).name), b = (d, sign, say, off) => '<button type="button" class="btn ghost sm-btn" data-czm="' + d + '" data-i="' + i + '" aria-label="' + say + ': ' + n + '"' + (off ? ' disabled' : '') + '>' + sign + '</button>';
+      return '<li><span class="czr-n">' + (i + 1) + '</span><b>' + n + '</b><span class="czr-b">' + b('up', '\u2191', 'Earlier', !i) + b('down', '\u2193', 'Later', i === cz.stages.length - 1) + b('out', '\u2715', 'Remove') + '</span></li>'; }).join('') + '<li class="czr-fin"><span class="czr-n">\u2691</span><b>' + esc(C.data.regions[C.data.regions.length - 1].name) + '</b></li>';
+  }
+  function placeTap(e) {
+    const p = e.target.closest('[data-czp]'), m = e.target.closest('[data-czm]'), a = cz.stages;
+    if (p) { const id = p.dataset.czp, k = a.indexOf(id); if (k >= 0) a.splice(k, 1); else if (a.length < CUSTOM.MOST) a.push(id); else return; }
+    else if (m) { const i = +m.dataset.i, d = m.dataset.czm; if (d === 'out') a.splice(i, 1); else { const j = i + (d === 'up' ? -1 : 1); [a[i], a[j]] = [a[j], a[i]]; } }
+    else if (e.target.closest('#cz-p-rand')) { const all = CUSTOM.places().flatMap(g => g.list.map(r => r.id)); cz.stages = []; while (cz.stages.length < 5) { const id = all.splice(Math.random() * all.length | 0, 1)[0]; cz.stages.push(id); } }
+    else if (e.target.closest('#cz-p-clear')) cz.stages = [];
+    else return;
+    renderCustom();
   }
   // ---- daily race
   function dailyHTML(where) {
@@ -250,7 +276,7 @@
     NARRATE.stop(); GAME.stop(); TELL.setCustom(T); mode = 'normal'; refreshAll(); pick = 'cat'; show('play'); renderPick(); intro(pick);
   }
   function czStart() {
-    if (!cz.rivals.length) return;
+    if (!cz.rivals.length || (cz.remix === 'pick' && !cz.stages.length)) return;
     TELL.setCustom(CUSTOM.build(cz)); refreshAll(); pick = cz.player;
     history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); intro(cz.player);
   }
@@ -265,6 +291,7 @@
     SAVELINK.update(); const h = routeOf(); if (GAME.state && !GAME.state.done && !$('#stage').hidden) return;
     if (!h || h === 'home') { renderHome(); paintPortraits(); } if (h === 'stickers') renderStickers(); if (h === 'save') SAVED.render(); if (h === 'challenge') CHALLENGE.render(); if (h === 'games') MINI.hub($('#mg')); if (h === 'play' && !$('#pick').hidden && $('#ov').hidden) renderPick();
   };
+  const stickerSet = (id, title, cards) => '<div class="stkset" data-tl="' + id + '"><h2>' + title + '</h2><div class="stkgrid">' + cards + '</div></div>';
   function renderStickers() {
     let got = 0, all = 0;
     const html = TELLINGS.map(t => {
@@ -273,9 +300,11 @@
         return '<div class="stk' + (on ? ' on' : '') + '">' + (on ? '<canvas data-scene="' + r.id + '" data-bg="' + (r.bg || r.id) + '" data-mech="' + (r.mech || r.id) + '" data-a=""></canvas><b>' + esc(r.name) + '</b><span>' + esc(r.place) + '</span>' : '<div class="q">?</div><b>A place</b><span>Find the treasure card on stage ' + (regs.indexOf(r) + 1) + '</span>') + '</div>'; }).join('');
       const cust = ny.map((it, i) => { all++; const on = i < nyGot; if (on) got++;
         return '<div class="stk cu' + (on ? ' on' : '') + '">' + (on ? '<div class="cuic">\u2728</div><b>' + esc(it[0]) + '</b><span>' + esc(it[1]) + '</span>' : '<div class="q">?</div><b>A New Year custom</b><span>Finish a race on this course to find it</span>') + '</div>'; }).join('');
-      return '<div class="stkset" data-tl="' + t.id + '"><h2>' + esc(t.name) + (t.nostory ? ' <span class="small">(no story; play it in a Custom race)</span>' : '') + '</h2><div class="stkgrid">' + places + cust + '</div></div>';
+      return stickerSet(t.id, esc(t.name) + (t.nostory ? ' <span class="small">(no story; play it in a Custom race)</span>' : ''), places + cust);
     }).join('');
-    $('#stk-list').innerHTML = html; $('#stk-count').textContent = got + ' of ' + all + ' stickers';
+    const extra = CUSTOM.PLACES.map(r => { all++; const on = prog.cards.includes(r.id); if (on) got++;
+      return '<div class="stk' + (on ? ' on' : '') + '">' + (on ? '<canvas data-scene="' + r.id + '" data-bg="' + r.bg + '" data-mech="' + r.mech + '" data-a=""></canvas><b>' + esc(r.name) + '</b><span>' + esc(r.place) + '</span>' : '<div class="q">?</div><b>A place</b><span>Pick a new place in a Custom race and find its treasure card</span>') + '</div>'; }).join('');
+    $('#stk-list').innerHTML = html + stickerSet('new', 'New places', extra); $('#stk-count').textContent = got + ' of ' + all + ' stickers';
     requestAnimationFrame(() => paintScenes($('#stk-list')));
   }
   // each finished race on a course reveals that telling's next New Year custom
@@ -397,8 +426,9 @@
       const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = cv.dataset.bg ? null : regById(id), bg = cv.dataset.bg || (rg ? (rg.bg || rg.id) : id), mech = cv.dataset.mech || (rg ? (rg.mech || rg.id) : id);
       SCENE.sky(c, W, bg, bg, 0); if (SCENE.far(c, 900, W, bg, 1)) cv.dataset.art = 1; else delete cv.dataset.art;
       const who = cv.dataset.a || (rg ? ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id : 'rat'); if (cv.dataset.a !== '' && !ASSETS.sprite(who)) delete cv.dataset.art;
-      if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else SCENE.ground(c, bg, 0, W, false);
-      if (mech !== 'river' && mech !== 'peaks') SCENE.near(c, bg, 0, W, 1, 3);
+      if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else if (mech === 'hills' || mech === 'dunes') SCENE.hills(c, bg, 0, W, x => 38 * (1 - Math.cos(x / 62))); else SCENE.ground(c, bg, 0, W, false);
+      if (mech === 'ice') SCENE.ice(c, 0, W);
+      if (!/river|peaks|hills|dunes/.test(mech)) SCENE.near(c, bg, 0, W, 1, 3);
       if (cv.dataset.a !== '') PLUSH.draw(c, who, W * .45, mech === 'river' ? 310 : 300, 1, {});
     });
   }
@@ -759,6 +789,8 @@
     if (e.target.closest('#cz-rand')) { czRandom(); renderCustom(); }
     if (e.target.closest('#cz-legend')) { czLegend(); renderCustom(); }
     if (e.target.closest('#cz-clear')) { cz.rivals = []; renderCustom(); }
+    if (e.target.closest('#cz-new')) { cz.remix = 'pick'; cz.stages = CUSTOM.PLACES.map(r => r.id); cz.picked = true; renderCustom(); $('#cz-remix').focus(); }
+    if (e.target.closest('#cz-pick')) placeTap(e);
     if (e.target.closest('#cz-go')) czStart();
     const yb = e.target.closest('[data-yang]'); if (yb) YANG.set(yb.dataset.yang);
     const tb = e.target.closest('[data-tell]'); if (tb) { TELL.set(tb.dataset.tell); const go = needTell || 'play'; needTell = ''; location.hash = go; if (location.hash === '#' + go) route(); }
