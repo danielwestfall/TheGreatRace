@@ -97,7 +97,7 @@
   // The menu shows where you are, by colour and for screen readers.
   const markNav = v => $$('nav a').forEach(a => { const on = a.getAttribute('href') === (v === 'home' ? '#' : '#' + v); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   function show(v) {
-    if (v !== 'play' && v !== 'custom') cameFrom = { v, h: v === 'tellings' && needTell ? 'tellings' : routeOf() || 'home' };
+    if (v !== 'play' && v !== 'custom' && v !== 'build') cameFrom = { v, h: v === 'tellings' && needTell ? 'tellings' : routeOf() || 'home' };
     NARRATE.stop();
     MINI.stop();
     if (!$('#ov').hidden && (v !== 'play' || !(typeof GAME !== 'undefined' && GAME.state && !GAME.state.done))) $('#ov').hidden = true; // don't leave an intro or result open over another page
@@ -132,6 +132,7 @@
     if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); const g = MINI.GAMES.find(x => x.id === h.slice(2)); if (g) own(g.name); return; }
     if (h === 'classroom') { QUIZ.classroom(); return show('classroom'); }
     if (h === 'challenge') { CHALLENGE.render(); return show('challenge'); }
+    if (h === 'build') { BUILDER.render(); return show('build'); }
     if (h === 'invite') { INVITES.render(); return show('invite'); }
     if (h === 'save') { SAVED.render(); show('save'); document.title = SAVED.title(); return; }
     if (h === 'stickers') { renderStickers(); return show('stickers'); }
@@ -268,9 +269,10 @@
     const modes = custom ? [['surprise', 'Surprise race'], ['rtl', 'Right to left'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['hard', 'Tough race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['rtl', 'Right to left'], ['surprise', 'Surprise race']];
     const tile = (k, r, name) => '<button type="button" class="qtile" data-q="' + k + '"><canvas data-scene="' + r.id + '" data-bg="' + r.bg + '" data-mech="' + r.mech + '" data-a="" aria-hidden="true"></canvas><b>' + esc(name) + '</b></button>';
     box.querySelector('.q-who').innerHTML = pc(id) + '<span>One tap and you race as the <b>' + esc(a.name) + '</b>.</span> <button type="button" class="btn ghost sm-btn" data-q="who">Another animal</button>'; paintPortraits(box.querySelector('.q-who'));
-    renderSky(); if (box.querySelector('.q-new').firstChild) return; // the rest never changes
+    renderSky(); if (box.querySelector('.q-lv').firstChild) return; // the rest never changes
     box.querySelector('.q-modes').innerHTML = modes.map(([k, t]) => b(k, t)).join('');
-    box.querySelector('.q-new').innerHTML = [...CUSTOM.WILDS, ...CUSTOM.PLACES].map(r => tile('lv:' + r.id, r, r.name)).join('') + tile('time', CUSTOM.ERAS[0], 'Cities through time') + (custom ? CUSTOM.ERAS.map(r => tile('lv:' + r.id, r, r.name)).join('') : '');
+    const ev = box.querySelector('.q-ev'); if (ev) { ev.innerHTML = EVENTS.tiles().map(([k, art, name]) => '<button type="button" class="qtile" data-q="' + k + '">' + art + '<b>' + esc(name) + '</b></button>').join(''); requestAnimationFrame(() => EVENTS.paint(ev)); }
+    box.querySelector('.q-lv').innerHTML = [...CUSTOM.WILDS, ...CUSTOM.PLACES].map(r => tile('lv:' + r.id, r, r.name)).join('') + tile('time', CUSTOM.ERAS[0], 'Cities through time') + (custom ? CUSTOM.ERAS.map(r => tile('lv:' + r.id, r, r.name)).join('') : '');
   }
   function renderSky() {
     const now = GAME.opts.sky, K = WEATHER.KINDS;
@@ -281,6 +283,7 @@
   const paintQuick = custom => requestAnimationFrame(() => paintScenes($(custom ? '#quick-custom' : '#quick-play'), true));
   function quick(k, custom) {
     if (k === 'who') { const ids = custom ? CUSTOM.list().map(e => e.id) : playable().map(a => a.id), now = quickAnimal(custom), id = someOf(ids.filter(x => x !== now)); if (custom) { cz.player = id; cz.rivals = cz.rivals.filter(x => x !== id); if (!cz.rivals.length) czRandom(); renderCustom(); } else { quickWho = id; renderQuick(false); } const w = $(custom ? '#quick-custom [data-q=who]' : '#quick-play [data-q=who]'); if (w) w.focus({ preventScroll: true }); return; }
+    if (k.startsWith('ev:')) return EVENTS.go(k.slice(3));
     rtlOnce = k === 'rtl'; if (rtlOnce && !custom) k = mode;
     const who = quickAnimal(custom), own = { surprise: ['mix', someOf(Object.keys(CUSTOM.TWISTS))], mix: ['mix'], rtl: ['mix'], time: ['pick', 'none', CUSTOM.ERAS.map(r => r.id)] }[k] || (k.startsWith('tw:') ? ['none', k.slice(3)] : k.startsWith('lv:') ? ['pick', 'none', [k.slice(3)]] : null);
     if (own) { // a custom race
@@ -344,10 +347,20 @@
     }).join('');
     const newSet = list => list.map(r => { all++; const on = prog.cards.includes(r.id); if (on) got++;
       return '<div class="stk' + (on ? ' on' : '') + '">' + (on ? '<canvas data-scene="' + r.id + '" data-bg="' + r.bg + '" data-mech="' + r.mech + '" data-a=""></canvas><b>' + esc(r.name) + '</b><span>' + esc(r.place) + '</span>' : '<div class="q">?</div><b>A place</b><span>Pick a new place in a Custom race and find its treasure card</span>') + '</div>'; }).join('');
-    $('#stk-list').innerHTML = html + stickerSet('new', 'New places', newSet(CUSTOM.PLACES)) + stickerSet('wild', 'Wild places', newSet(CUSTOM.WILDS)) + stickerSet('time', 'Cities through time', newSet(CUSTOM.ERAS)); $('#stk-count').textContent = got + ' of ' + all + ' stickers';
-    requestAnimationFrame(() => paintScenes($('#stk-list')));
+    const awardSet = set => EVENTS.AWARDS.filter(a => a.set === set).map(a => { all++; const v = prog.awards[a.id]; if (v) got++;
+      return '<div class="stk aw' + (v ? ' on' : '') + '">' + (v ? '<div class="cuic">' + (a.id.startsWith('cup:') ? EVENTS.trophy(v, 70) : a.id.startsWith('nian') ? '<canvas data-ev="nian-off" width="300" height="180" aria-hidden="true"></canvas>' : '\u2605') + '</div><b>' + esc(a.name) + '</b>' : '<div class="q">?</div><b>' + esc(a.name) + '</b><span>' + esc(a.how) + '</span>') + '</div>'; }).join('');
+    $('#stk-list').innerHTML = html + stickerSet('new', 'New places', newSet(CUSTOM.PLACES)) + stickerSet('wild', 'Wild places', newSet(CUSTOM.WILDS)) + stickerSet('time', 'Cities through time', newSet(CUSTOM.ERAS)) + stickerSet('cups', 'Trophies', awardSet('cups')) + stickerSet('week', 'Weekly challenges', awardSet('week')); $('#stk-count').textContent = got + ' of ' + all + ' stickers';
+    requestAnimationFrame(() => { paintScenes($('#stk-list')); EVENTS.paint($('#stk-list')); });
   }
   // each finished race on a course reveals that telling's next New Year custom
+  // ---- special races: the cup, the weekly challenge, Nian and levels you built (js/events.js, js/builder.js)
+  function eventOver() { const back = TELL.T.event === 'level' ? 'build' : ''; NARRATE.stop(); GAME.stop(); TELL.clearCustom(); refreshAll(); closeAlt(); if (back) location.hash = back; else A11Y.land('.q-ev .qtile', '#v-play h1'); }
+  const EV = { esc, pc, paint: paintPortraits, scenes: el => { paintScenes(el); EVENTS.paint(el); }, prog: () => prog, save, newCard: () => newCard(), cards: keepCards, mode: () => mode === 'legend' ? 'normal' : mode, name: id => CUSTOM.pool()[id].a.name, leave: eventOver,
+    away() { if (GAME.state && !GAME.state.done) GAME.stop(); },
+    who() { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); renderPick(); } return CUSTOM.pool()[quickAnimal(false)].a; },
+    other() { const ids = playable().map(a => a.id); quickWho = someOf(ids.filter(x => x !== quickWho)); renderQuick(false); },
+    start(T, who, m) { players = 1; rtlOnce = false; TELL.setCustom(T); refreshAll(); pick = who; if (routeOf() !== 'play') { history.pushState(null, '', '#play'); SAVELINK.stamp(); } show('play'); $('#ov').hidden = true; begin(who, {}, m); } };
+  EVENTS.init(EV); BUILDER.init(Object.assign({ show: EVENTS.show }, EV)); BUILDER.read(SAVELINK.first);
   CHALLENGE.init({ esc, pc, paint: paintPortraits, fmt: t => fmtT(t),
     go(tid, aid, st) { TELL.set(tid); if (TELL.isCustom) TELL.clearCustom(); refreshAll(); if (mode === 'legend') mode = 'normal'; players = 1; pick = aid; location.hash = 'play'; setTimeout(() => st >= 0 ? startAlt({ id: aid, trial: st }) : intro(aid), 60); } });
   CHALLENGE.read(SAVELINK.first);
@@ -671,13 +684,13 @@
     $$('.teach-hl').forEach(e => e.classList.remove('teach-hl')); el.hidden = !k; if (!k) { if (!GAME.state || !GAME.state.teach || !GAME.state.teach.todo.length) done(); return; }
     $({ jump: '#jump', sprint: '#sp', power: '#pw' }[k]).classList.add('teach-hl'); el.querySelector('p').textContent = { jump: t ? 'Something is in the way! Tap Jump.' : 'Something is in the way! Press Space to jump.', sprint: t ? 'You are behind. Tap the blue button to sprint!' : 'You are behind. Press F to sprint!', power: t ? 'Now your special move. Tap the yellow button!' : 'Now your special move. Press E!' }[k];
   }
-  function begin(id, flags) {
-    GAME.opts.flip = rtl || rtlOnce;
+  function begin(id, flags, m = mode) {
+    GAME.opts.flip = TELL.T.flip || rtl || rtlOnce;
     paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
-    GAME.opts.ghost = ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
-    GAME.start({ id, mode: players === 2 && mode === 'legend' ? 'normal' : mode, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null, teach: players !== 2 && !taught() && !TELL.T.chase }, { choice, end, teach, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
-    $('#pw-name').textContent = byId(id).abN; lastS = -1; if ($('#teach')) $('#teach').hidden = true;
+    GAME.opts.ghost = TELL.T.event ? null : ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
+    GAME.start({ id, mode: players === 2 && m === 'legend' ? 'normal' : m, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null, teach: players !== 2 && !taught() && !TELL.T.chase && !TELL.T.event }, { choice, end, teach, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
+    $('#pw-name').textContent = TELL.T.nian ? 'Firecracker' : byId(id).abN; lastS = lastP = -1; if ($('#teach')) $('#teach').hidden = true;
   }
   // ---- other ways to play: a relay team of three, and time trials of one stage
   const fmtT = t => { const s = Math.round(t * 10) / 10, m = Math.floor(s / 60), r = s - m * 60; return m ? m + ':' + r.toFixed(1).padStart(4, '0') : r.toFixed(1) + ' s'; };
@@ -773,7 +786,7 @@
     $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; wake(); GAME.resume(); }; // the focus goes back to the race below, where the window closes
   }
   let lastP = -1;
-  function meter(f, riding) { const v = runner() + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : (byId(runner()) || {}).abN || ''; }
+  function meter(f, riding) { const v = runner() + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : TELL.T.nian ? 'Firecracker' : (byId(runner()) || {}).abN || ''; }
   // The Jade Emperor is only in the Chinese, Vietnamese and Korean tellings, and Vietnam has a Water Buffalo where others have an Ox.
   const endOf = f => TELL.T.id === 'vn' && !TELL.T.custom && ENDINGS[f + 'Vn'] ? f + 'Vn' : (TELL.T.custom || !['cn', 'vn', 'ko'].includes(TELL.T.id)) && ENDINGS[f + 'Own'] ? f + 'Own' : f;
   // Puts a finished race into the progress, and says what was new about it. Nothing is drawn here.
@@ -793,6 +806,7 @@
     return { wasCat, won, oldStars, newStars, newLooks, newCustom, newCards, hadGhost, prevBest, newBest };
   }
   function end(r) {
+    if (TELL.T.event) return EVENTS.end(r);
     if (r.trial != null) return trialEnd(r);
     if (r.team) return relayEnd(r);
     const a = byId(r.id), { wasCat, won, oldStars, newStars, newLooks, newCustom, newCards, hadGhost, prevBest, newBest } = record(r);
@@ -878,7 +892,7 @@
   // Enter or Space on a focused button, a switch, a screen reader or voice control sends a click with no pointer (detail 0).
   for (const [id, fn] of [['#jump', 'jump'], ['#pw', 'power'], ['#sp', 'sprint']]) $(id).addEventListener('click', e => { if (e.detail === 0) { if (paused) { paused = false; GAME.pause(false); } else GAME[fn](); } });
   $('#cv').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
-  $('#quit').addEventListener('click', () => { if (TELL.isCustom) { GAME.stop(); $('#ov').hidden = true; location.hash = 'custom'; return; } GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); A11Y.land('#ch-' + pick, '#v-play h1'); });
+  $('#quit').addEventListener('click', () => { if (TELL.T.event) return eventOver(); if (TELL.isCustom) { GAME.stop(); $('#ov').hidden = true; location.hash = 'custom'; return; } GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); A11Y.land('#ch-' + pick, '#v-play h1'); });
   const mute = $('#mute'); const setM = () => { mute.textContent = AUDIO.muted ? 'Sound off' : 'Sound on'; mute.setAttribute('aria-pressed', !AUDIO.muted); };
   mute.addEventListener('click', () => { AUDIO.setMuted(!AUDIO.muted); setM(); }); setM();
   addEventListener('keydown', e => {
@@ -946,7 +960,7 @@
   // A bookmark opened in a tab that already shows the game only changes the part after #, so its save is taken in here.
   // A link from a telling's own page names the telling: #play!tell=vn
   const askedTell = q => { const t = q.get('tell'); if (t && t !== TELL.id && TELLINGS.some(x => x.id === t && x.ready)) TELL.set(t); };
-  addEventListener('hashchange', () => { const q = SAVELINK.params(); CHALLENGE.read(q); askedTell(q); INVITES.greet(q); if (q.get('s') && !SAVELINK.own()) SAVELINK.load(); route(); });
+  addEventListener('hashchange', () => { const q = SAVELINK.params(); CHALLENGE.read(q); BUILDER.read(q); askedTell(q); INVITES.greet(q); if (q.get('s') && !SAVELINK.own()) SAVELINK.load(); route(); });
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
   // New art, a new font or another width: one repaint for all of them. fresh: only scenes still waiting for their art.
   let rt = 0, all = false; function repaint(fresh) { all = all || !fresh; clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(document, !all); all = false; if (!$('#v-invite').hidden) INVITES.draw(); }, fresh ? 60 : 150); }

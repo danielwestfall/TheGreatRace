@@ -8,7 +8,7 @@ const SAVELINK = (() => {
   async function pipe(u8, T) { const st = new Blob([u8]).stream().pipeThrough(new T('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
   function packProg() { // the parts worth keeping; recent daily results only
     const dk = Object.keys(prog.daily || {}).sort().slice(-14), daily = {}; dk.forEach(k => { daily[k] = prog.daily[k]; });
-    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily, m: MINI.forLink(), t: prog.trials, r: prog.relay };
+    return { v: 1, d: prog.done, s: prog.stars, c: prog.cards, n: prog.ny, l: prog.looks, k: prog.look, y: daily, m: MINI.forLink(), t: prog.trials, r: prog.relay, a: prog.awards };
   }
   async function encodeProg() {
     const raw = new TextEncoder().encode(JSON.stringify(packProg()));

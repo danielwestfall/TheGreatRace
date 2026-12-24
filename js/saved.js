@@ -14,9 +14,9 @@ const SAVED = (() => {
   }
   function count() {
     const p = P(), tells = TELLINGS.map(tell), ready = tells.filter(x => x.t.ready), sum = (l, k) => l.reduce((n, x) => n + x[k], 0), games = MINI.GAMES.filter(g => !g.href);
-    return { tells, ready, stars: sum(ready, 'stars'), starsOf: sum(ready, 'starsOf'), stick: sum(tells, 'stick') + CUSTOM.NEW.filter(r => p.cards.includes(r.id)).length, stickOf: sum(tells, 'stickOf') + CUSTOM.NEW.length,
+    return { tells, ready, stars: sum(ready, 'stars'), starsOf: sum(ready, 'starsOf'), stick: sum(tells, 'stick') + CUSTOM.NEW.filter(r => p.cards.includes(r.id)).length + EVENTS.AWARDS.filter(a => p.awards[a.id]).length, stickOf: sum(tells, 'stickOf') + CUSTOM.NEW.length + EVENTS.AWARDS.length,
       charms: Object.values(p.looks).reduce((n, l) => n + l.length, 0), charmsOf: CUSTOM.list().length * H.LOOKS.length, games, played: games.filter(g => MINI.best(g.id)).length,
-      any: Object.keys(p.done).length + Object.keys(p.trials).length + Object.keys(p.relay).length + p.cards.length + games.filter(g => MINI.best(g.id)).length > 0 };
+      any: Object.keys(p.done).length + Object.keys(p.trials).length + Object.keys(p.relay).length + Object.keys(p.awards).length + p.cards.length + games.filter(g => MINI.best(g.id)).length > 0 };
   }
   // ---- what to do next: the nearest unlock of each kind, in the telling being played
   const need = x => { const m = STAR.find(m => !(x.stars & m)); return !m ? '' : m === 1 ? 'Finish in the top three' : m === 2 ? 'Collect every gift and treasure card' : x.first ? 'Match the legend: finish first' : 'Beat the legend\u2019s place'; };

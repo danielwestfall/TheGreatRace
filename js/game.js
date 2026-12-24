@@ -39,7 +39,7 @@ const GAME = (() => {
   const chaser = (x, w, c, snow) => ({ x: x + w * c - 30, w: 32, h: 30, kind: 'chaser', top: x + w * c, end: x + w + 150, snow });
   function build(only) {
     waterAt(0);
-    const rnd = TELL.T.daily && only == null ? CUSTOM.seeded(TELL.T.daily + 13) : Math.random, R = (a, b) => a + rnd() * (b - a); // the daily race has the same obstacles and gifts for everyone
+    const seed = TELL.T.seed || (TELL.T.daily ? TELL.T.daily + 13 : 0), rnd = seed && only == null ? CUSTOM.seeded(seed) : Math.random, R = (a, b) => a + rnd() * (b - a); // the daily and weekly races have the same obstacles and gifts for everyone
     let x = 0; const regs = (only == null ? REGIONS : [REGIONS[only]]).map(r => { const o = { ...r, mech: mech(r), bg: bgOf(r), x0: x, x1: x + r.len }; x += r.len; return o; });
     const L = { regs, fin: x - 260, water: [], gaps: [], plats: [], obs: [], items: [], springs: [], cur: [], hills: [], ice: [], rise: [], ledges: [], decks: [], slides: [], walls: [], ...WILD.empty() };
     for (const r of regs) {
@@ -81,6 +81,7 @@ const GAME = (() => {
           if (flat > 190 && p + flat < b) L.obs.push(sand && rnd() < .5 ? { x: p + flat / 2 + 10, w: 56, h: 0, kind: 'sand' } : { x: p + flat / 2 + 30, w: 28, h: 22, kind: 'rock' });
           p += flat;
         }
+      } else if (r.mech === 'built') { BUILDER.lay(L, r);
       } else if (WILD.LAYOUTS[r.mech]) WILD.LAYOUTS[r.mech](L, r, a, b, { R, rnd, gift, reach, WS: GY + 22, twins: (low, high) => twins(L, low, high), city: (p, q) => city(L, { ...r, len: 0 }, p, q, R, gift, either) });
       else if (r.mech === 'mountain') climb(L, r, a, b, R, rnd, gift, either);
       else if (r.mech === 'city' || r.mech === 'cave') { city(L, r, a, b, R, gift, either); if (r.mech === 'cave') L.dark.push({ x0: r.x0 + (r.x0 ? 120 : -200), x1: r.x1 - 120 }); }
@@ -108,6 +109,7 @@ const GAME = (() => {
           if (rnd() < .55) gift(p + R(100, 160), GY - R(40, 80));
         }
       }
+      if (r.mech === 'built') continue; // a level somebody built has only what they put in it
       // one treasure card per region, up high
       let cx = Math.min(r.x0 + r.len * .6, reach - 40), cy = GY - 105; const own = L.cardX && L.cardX > r.x0 && L.cardX < r.x1; if (own) cx = L.cardX;
       if (inWater(L, cx)) { // over the middle of a log, or of a stepping stone if there is no log, never over open water
@@ -126,7 +128,8 @@ const GAME = (() => {
     if (L.decks.length) L.items = L.items.filter(i => !i.twin || L.items.includes(i.twin)); // never half a pair
     if (TELL.T.twist === 'gifts') for (const it of L.items.slice()) if (it.twin) { if (it.kind === 'env' && !it.high) twins(L, { x: it.x + 70, y: it.y - 26, kind: 'env' }, { x: it.twin.x + 70, y: it.twin.y, kind: 'env' }); } else if (it.kind === 'env' && it.x + 70 < L.fin - 60) L.items.push({ x: it.x + 70, y: inWater(L, it.x + 70) ? it.y : it.y - 26, kind: 'env' }); // gift shower
     WEATHER.add(L, skyNow(), rnd);
-    L.tall = L.hills.length + L.rise.length; L.busy = L.tall || L.ice.length || L.obs.some(o => o.kind === 'roller'); // things that roll at you are drawn in front of the pack
+    L.tall = L.hills.length + L.rise.length; L.busy = L.tall || L.ice.length || L.obs.some(o => o.kind === 'roller');
+    if (TELL.T.nian) NIAN.add(L, rnd); // things that roll at you are drawn in front of the pack
     return L;
   }
   // Where the way splits, every gift and card is on both paths, so neither path has more. Taking one takes the other too, and the pair counts once.
@@ -215,8 +218,9 @@ const GAME = (() => {
     // Legendary: everyone's place in the legend. You start at your own and must defy fate to move up.
     const order = legend().map(id => id === o.id ? 'you' : id); if (o.id === 'cat' && !order.includes('you')) order.push('you'); if (catCame) order.push('cat');
     if (TELL.T.chase && !alt) rivals.forEach(r => { r.x += 560; r.k = (r.k || 1) * .97; }); // a head start, but the Rat is a little slower than a sprinting Cat
-    const nItems = L.items.filter(i => !i.high && i.kind !== 'glow').length;
-    S = { flip: OPTS.flip, raceT: 0, o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: TELL.T.fatePlace ? TELL.T.fatePlace[o.id] : order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' && !TELL.T.custom ? 10 : 0, spr: 1, sprT: 0 },
+    const nItems = L.items.filter(i => !i.high && i.kind !== 'glow' && i.kind !== 'cracker').length;
+    if (TELL.T.back) rivals.forEach(r => { r.x += TELL.T.back; }); // this week you start from the back
+    S = { nian: TELL.T.nian ? NIAN.start(mode) : null, rule: TELL.T.rule || {}, bumps: 0, hops: 0, flip: OPTS.flip, raceT: 0, o, A, L, rivals, mode, order, el: EP[o.el] ? o.el : defaultEl(o.id), fate: TELL.T.fatePlace ? TELL.T.fatePlace[o.id] : order.indexOf('you') + 1, defy: 0, good: 0, nItems, got: 0, cheerT: 6, goT: 0, t: 0, phase: 'stage', count: 3.4, p: { x: 60, y: GY, vy: 0, ground: true, surf: 'land', jumps: 0, stunT: 0, slowT: 0, boostT: 0, cd: 0, abT: 0, flyT: 0, raftT: 0, leap: false, ride: null, rideT: 0, pause: 0, say: '', sayT: 0, safe: 60, fin: 0, sleepT: o.id === 'cat' && !TELL.T.custom ? 10 : 0, spr: 1, sprT: 0 },
       reg: 0, trial: o.trial == null ? null : o.trial, team: o.team || null, els: o.els || {}, story: null, toast: '', toastT: 0, two: o.p2 ? mkTwo(o.p2) : null, teach: o.teach ? { todo: ['jump', 'sprint', 'power'], on: '', next: 0 } : null, parts: [], env: 0, cards: [], labels: [], events: {}, flags: o.flags, choiceDone: {}, done: false };
     if (TELL.T.chase && S.two) S.two.p.x = S.two.p.safe = 320; // the Rat (Player 2) gets a head start on the Cat
     if (mode === 'legend') { // line up in legend order around you, ahead or behind
@@ -247,6 +251,7 @@ const GAME = (() => {
   function jump() {
     if (!S || S.phase !== 'race' || S.paused) return; if (!learnt('jump')) return; const p = S.p;
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
+    if (S.rule.jumps && S.hops >= S.rule.jumps) return toast('You have no jumps left! Run on to the finish.', 1.8); S.hops++;
     if (p.ride) { if (!S.rideHint) { S.rideHint = 1; toast('Your ride jumps for you. Press E (or the power button) to leap off.', 2.4); } return; } // only E leaps off, so tapping jump never throws a young player off
     S.acts = (S.acts || 0) + 1; const vent = WILD.ventAt(S.L, p);
     if (vent) { vent.usedAt = S.t; p.vy = -790; p.ground = false; p.jumps = 1; p.bounce = true; p.boostT = 1.2; AUDIO.fx('jump'); AUDIO.fx('splash'); say(p, 'Wheee!', 1.2); puff(p.x, GY, 14, '#ffffff', -240); }
@@ -258,6 +263,7 @@ const GAME = (() => {
     if (!S || S.phase !== 'race' || S.paused) return; if (!learnt('power')) return; const p = S.p, A = S.A;
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
     if (p.ride) { dismount(); return; }
+    if (S.nian) { S.acts = (S.acts || 0) + 1; return NIAN.throwOne(S, WILDAPI); } if (S.rule.noPower) return toast('No special moves this week!', 1.6);
     if (p.cd > 0) return; S.acts = (S.acts || 0) + 1;
     p.cd = 8; AUDIO.fx('power');
     const near = S.rivals.find(r => r.id === A.abT);
@@ -277,13 +283,14 @@ const GAME = (() => {
   function sprint() {
     if (!S || S.phase !== 'race') return; if (!learnt('sprint')) return; const p = S.p;
     if (p.sleepT > 0 || p.pause > 0 || p.fin || p.ride || p.gust) return;
+    if (S.rule.noSprint) return toast('No sprinting this week!', 1.6);
     if (leading(p)) { toast('You are in the lead! Sprint is for catching up.', 1.8); return; }
     if (p.spr < 1) return;
     S.acts = (S.acts || 0) + 1; const e = EP[S.el]; p.spr = 0; p.sprT = e.t; AUDIO.fx('sprint'); puff(p.x - 10, p.y - 20, 12, e.fx[0], -60);
     if (S.el === 'Wood') { p.vy = -700 * S.A.jump; p.ground = false; p.leap = true; p.jumps = 2; }
   }
   const WILDAPI = { toast, puff, fx: k => AUDIO.fx(k) };
-  const leading = p => S.trial == null && placeOf(p) === 1; // against the clock there is nobody to lead, so sprint always works
+  const leading = p => S.trial == null && !S.nian && placeOf(p) === 1; // against the clock there is nobody to lead, so sprint always works
   const SPRINT_RECHARGE = 14;
   // Element powers: the second move. t = how long it lasts, x = speed on land, xw = speed in water.
   const EP = { Fire: { t: 2, x: 1.55, fx: ['#ff7a2a', '#ffcc3a'] }, Water: { t: 3.2, x: 1.2, xw: 1.9, fx: ['#7fc8f0', '#d8f2ff'] },
@@ -368,7 +375,7 @@ const GAME = (() => {
       if (lag && !inWater(L, lead - 180) && !L.gaps.some(g => lead - 180 > g.x0 - 20 && lead - 180 < g.x1 + 20)) { lag.x = lead - 180; lag.y = GY; lag.vy = 0; lag.ground = true; lag.surf = 'land'; puff(lag.x, GY - 30, 10, '#ffffff'); toast((lag === p ? 'Player 1' : 'Player 2') + ' is carried along by the wind!', 1.6); }
     }
     if (L.rise.length) S.camY = (S.camY || 0) + (Math.min(riseAt(L, P2 ? (p.x + P2.x) / 2 : p.x), riseAt(L, p.x + 340) + 14) - (S.camY || 0)) * Math.min(1, dt * 5); // the view climbs with you, and on the way down it looks ahead
-    WEATHER.step(dt, S, L, p, WILDAPI); WILD.step(dt, S, L, P2 ? [p, P2] : [p], WILDAPI); waterAt(WILD.tide(S, L, p.x)); if (L.turned) { if (!p.fin) toast(L.turned === 'in' ? 'The tide is coming in: the bright currents carry you along!' : 'The tide is going out: look for sandbanks to hop on!', 2.6); L.turned = ''; }
+    NIAN.step(dt, S, L, p, WILDAPI); WEATHER.step(dt, S, L, p, WILDAPI); WILD.step(dt, S, L, P2 ? [p, P2] : [p], WILDAPI); waterAt(WILD.tide(S, L, p.x)); if (L.turned) { if (!p.fin) toast(L.turned === 'in' ? 'The tide is coming in: the bright currents carry you along!' : 'The tide is going out: look for sandbanks to hop on!', 2.6); L.turned = ''; }
     for (const r of S.rivals) updateRival(r, dt * ff, L);
     if (S.mode === 'legend') updateFate();
     if (p.fin && (!P2 || P2.fin) && !S.done && (S.waitT = (S.waitT || 0) + dt) > 20) // a safety net: after 20 seconds (160 of race time) nobody waits any longer, and the rest are placed where they are
@@ -408,7 +415,7 @@ const GAME = (() => {
   const warmStage = ri => { for (const r of S.L.regs.slice(ri, ri + 2)) ASSETS.bg(r.bg, cv); }; // this stage's backdrop and the next one
   function stageBreak(ri) {
     if (ri) warmStage(ri);
-    if (!OPTS.cards) {
+    if (!OPTS.cards || S.nian) {
       const s = stageInfo(ri); S.banner = { t: 2.6, a: 'Stage ' + s.n + ' of ' + s.total, b: s.name };
       if (ri === 0) { S.phase = 'count'; S.count = 3.4; } // still count down at the start
       return;
@@ -461,7 +468,7 @@ const GAME = (() => {
     for (const k of ['stunT', 'slowT', 'boostT', 'cd', 'abT', 'flyT', 'raftT', 'sayT', 'sprT']) if (p[k] > 0) p[k] -= dt;
     if (S.rainT > 0) { S.rainT -= dt; for (let i = 0; i < 3; i++) S.parts.push({ x: p.x + R(-200, 300), y: 60, vx: -20, vy: 500, life: .5, col: '#7fb6e8', r: 1.6 }); }
     const place = placeOf(p);
-    if (p.sprT <= 0 && p.spr < 1 && (place > 1 || S.trial != null)) p.spr = Math.min(1, p.spr + dt / (S.mode === 'legend' ? 26 : SPRINT_RECHARGE) * (S.mode === 'legend' ? 1 : 1 + .15 * Math.min(10, place - 2)));
+    if (p.sprT <= 0 && p.spr < 1 && (place > 1 || S.trial != null || S.nian)) p.spr = Math.min(1, p.spr + dt / (S.mode === 'legend' ? 26 : SPRINT_RECHARGE) * (S.mode === 'legend' ? 1 : 1 + .15 * Math.min(10, place - 2)));
     // When you fall two or more places behind, the crowd cheers 加油 and a token appears ahead that fills your sprint.
     if (S.cheerT > 0) S.cheerT -= dt;
     if (S.mode !== 'legend' && place >= 3 && S.cheerT <= 0 && !S.L.items.some(it => it.kind === 'cheer' && !it.got)) {
@@ -564,11 +571,11 @@ const GAME = (() => {
       // a chaser is not there until it rolls
       if (p.abT > 0 && p.kind === 'shell') { if (!o.hit && o.h > 0) puff(o.x + o.w / 2, GY - 6, 5, '#d9b48a'); o.hit = true; continue; } // the Snail rolls over it in its shell
       if (ep === 'Metal' && o.h > 0 && p.y > base - o.h + 3) { o.hit = true; o.smashed = true; AUDIO.fx('bump'); puff(o.x + o.w / 2, GY - o.h / 2, 12, '#c9c0d4', -160); continue; }
-      if (o.kind === 'bolt') { if (p.ground && o.t > .95) { o.hit = true; p.stunT = .8; AUDIO.fx('bump'); puff(p.x, GY - 20, 10, '#ffe67a', -160); say(p, 'Bzzzt!', 1.1); } continue; }
+      if (o.kind === 'bolt') { if (p.ground && o.t > .95) { o.hit = true; S.bumps++; p.stunT = .8; AUDIO.fx('bump'); puff(p.x, GY - 20, 10, '#ffe67a', -160); say(p, 'Bzzzt!', 1.1); } continue; }
       if ((ep === 'Water' || ep === 'Earth') && o.h === 0) { o.hit = true; continue; }
-      if (o.h > 0 && p.y > base - o.h + 3 && p.surf === 'land') { o.hit = true; p.stunT = .6; if (o.kind === 'jelly') { p.vy = 40; say(p, 'Boing!', 1); } p.x -= 8; AUDIO.fx('bump'); puff(p.x + 10, GY - 10, 6, '#bfae98'); }
-      if (o.kind === 'whirl' && p.ground && p.surf === 'water' && S.o.id !== 'ox' && S.o.id !== 'buffalo') { o.hit = true; p.slowT = 1.1; toast('A whirlpool spins you around!', 1.5); }
-      if ((o.kind === 'puddle' || o.kind === 'drift' || o.kind === 'sand' || o.kind === 'thin' || o.kind === 'loose' || o.kind === 'mud') && p.ground) { o.hit = true; p.slowT = .8; if (o.kind === 'thin' || o.kind === 'loose') AUDIO.fx('bump'); puff(p.x, GY, 6, { drift: '#ffffff', thin: '#d8f4ff', sand: '#e8c488' }[o.kind] || '#8a6a4a'); }
+      if (o.h > 0 && p.y > base - o.h + 3 && p.surf === 'land') { o.hit = true; S.bumps++; p.stunT = .6; if (o.kind === 'jelly') { p.vy = 40; say(p, 'Boing!', 1); } p.x -= 8; AUDIO.fx('bump'); puff(p.x + 10, GY - 10, 6, '#bfae98'); }
+      if (o.kind === 'whirl' && p.ground && p.surf === 'water' && S.o.id !== 'ox' && S.o.id !== 'buffalo') { o.hit = true; S.bumps++; p.slowT = 1.1; toast('A whirlpool spins you around!', 1.5); }
+      if ((o.kind === 'puddle' || o.kind === 'drift' || o.kind === 'sand' || o.kind === 'thin' || o.kind === 'loose' || o.kind === 'mud') && p.ground) { o.hit = true; S.bumps++; p.slowT = .8; if (o.kind === 'thin' || o.kind === 'loose') AUDIO.fx('bump'); puff(p.x, GY, 6, { drift: '#ffffff', thin: '#d8f4ff', sand: '#e8c488' }[o.kind] || '#8a6a4a'); }
     }
     for (const s of L.springs) if (!s.hit && !s.steam && p.ground && p.x > s.x && p.x < s.x + s.w) { s.hit = true; p.vy = s.ramp ? -(560 + .3 * p.vx) : -720; p.bounce = true; p.ground = false; p.boostT = 1; p.jumps = 1; AUDIO.fx('jump'); if (s.ramp) { say(p, 'Wheee!', 1.2); puff(p.x, GY, 10, '#e4f8ff', -160); } }
     checkItems(p);
@@ -615,7 +622,7 @@ const GAME = (() => {
     const mine = S.two && p === S.two.p ? S.two : S, tall = p.ride || p.flyT > 0 ? 95 : 34; // riding or flying, you cannot choose your height, so you pick up everything you pass
     for (const it of S.L.items) {
       if (it.got || Math.abs(it.x - p.x) > 26 || Math.abs(it.y - (p.y - 22)) > tall) continue;
-      it.got = true; if (it.kind === 'glow') { S.glowT = 7; AUDIO.fx('card'); puff(it.x, it.y, 10, '#8cffdc'); if (!S.glowTip) { S.glowTip = 1; toast('A lantern! Now you can see much further.', 2.4); } continue; } if (it.twin) { it.twin.got = true; if (Math.abs(it.twin.y - it.y) > 50) puff(it.twin.x, it.twin.y, 4, '#ffcc3a'); }
+      it.got = true; if (it.kind === 'cracker') { NIAN.pick(S, WILDAPI); puff(it.x, it.y, 8, '#ff5a3a'); continue; } if (it.kind === 'glow') { S.glowT = 7; AUDIO.fx('card'); puff(it.x, it.y, 10, '#8cffdc'); if (!S.glowTip) { S.glowTip = 1; toast('A lantern! Now you can see much further.', 2.4); } continue; } if (it.twin) { it.twin.got = true; if (Math.abs(it.twin.y - it.y) > 50) puff(it.twin.x, it.twin.y, 4, '#ffcc3a'); }
       if (it.kind === 'cheer') { p.spr = 1; AUDIO.fx('cheer'); puff(it.x, it.y, 10, '#ffcc3a'); { const CH = cheerOf(); toast(CH[0] + ' ' + CH[1] + ' The crowd cheers you on. Sprint is ready!', 2.4); } continue; }
       mine.got++; // each player's gifts and cards are their own
       if (it.kind === 'env') { mine.env++; p.boostT = Math.max(p.boostT, 1.2); p.cd = Math.max(0, p.cd - 1); p.spr = Math.min(1, p.spr + .2); AUDIO.fx('coin'); puff(it.x, it.y, 6, '#ffcc3a'); }
@@ -735,7 +742,7 @@ const GAME = (() => {
     const all = [{ id: S.o.id, t: S.p.fin, you: true }, ...(S.two ? [{ id: S.two.o.id, t: S.two.p.fin, p2: true }] : []), ...S.rivals.filter(r => !r.asleep && !r.out).map(r => ({ id: r.id, t: r.fin }))].sort((a, b) => a.t - b.t);
     S.rivals.filter(r => r.asleep || r.out).forEach(r => all.push({ id: r.id, t: 0, asleep: true }));
     const place = all.findIndex(e => e.you) + 1, place2 = all.findIndex(e => e.p2) + 1;
-    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: S.fate, acts: S.acts || 0, allItems: S.got >= S.nItems, caught: !!S.caught, p2: S.two ? { id: S.two.o.id, place: place2, time: S.two.p.fin, got: S.two.got, cards: S.two.cards } : null, helped: S.helped || 0, trail: S.trail || [], got: S.got, nItems: S.nItems, tied: !!(TELL.T.ties && TELL.T.ties(S.o.id)), team: S.team, trial: S.trial, stageId: S.trial != null ? S.L.regs[0].id : null };
+    const R0 = S, res = { id: S.o.id, place, all, flags: S.flags, cards: S.cards, env: S.env, time: S.p.fin, mode: S.mode, fate: S.fate, acts: S.acts || 0, bumps: S.bumps, hops: S.hops, scared: !!S.scared, allItems: S.got >= S.nItems, caught: !!S.caught, p2: S.two ? { id: S.two.o.id, place: place2, time: S.two.p.fin, got: S.two.got, cards: S.two.cards } : null, helped: S.helped || 0, trail: S.trail || [], got: S.got, nItems: S.nItems, tied: !!(TELL.T.ties && TELL.T.ties(S.o.id)), team: S.team, trial: S.trial, stageId: S.trial != null ? S.L.regs[0].id : null };
     setTimeout(() => { if (S === R0) ui.end(res); }, 1400); // skip if the race was left in the meantime
   }
 
@@ -755,7 +762,7 @@ const GAME = (() => {
   function drawRace() {
     const L = S.L, p = S.p, t = S.t;
     c.setTransform((S.flip ? -scale : scale) * dpr, 0, 0, scale * dpr, S.flip ? cv.width : 0, 0);
-    const P2c = S.two && S.two.p, camX = Math.max(0, P2c ? (Math.max(p.x, P2c.x) + Math.min(p.x, P2c.x)) / 2 - W * .45 : p.x - W * .3), camY = S.camY || 0;
+    const P2c = S.two && S.two.p, camX = Math.max(0, P2c ? (Math.max(p.x, P2c.x) + Math.min(p.x, P2c.x)) / 2 - W * .45 : p.x - W * (S.nian && W < 640 ? .44 : .3)), camY = S.camY || 0;
     const ri = regAt(L, camX + W * .5), reg = L.regs[ri], nx = L.regs[ri + 1], rb = reg.bg, nb = nx ? nx.bg : rb;
     const k = nx ? Math.max(0, Math.min(1, (camX + W * .5 - (reg.x1 - 500)) / 500)) : 0;
     SCENE.sky(c, W, rb, nb, k);
@@ -844,6 +851,7 @@ const GAME = (() => {
       const inw = inWater(L, r.x) && r.y > WS - 3 && !FLY(r.id);
       drawRunner(r.id, r.x, r.y, r.pause <= 0 && !r.fin && !r.asleep, inw && r.y !== WS - 2, r.id, r, .92, (r.nap || r.asleep) && !r.stand ? { sleep: 1 } : undefined);
     }
+    if (S.nian) NIAN.draw(c, S, x => hillAt(L, x), camX, t);
     const G = OPTS.ghostOn && OPTS.ghost; // your best run, as a faint ghost
     if (G && G.p.length > 4) {
       const k = (S.raceT || 0) * 10, i = Math.min(G.p.length / 2 - 2, Math.floor(k)), f = Math.min(1, k - i);
@@ -963,6 +971,7 @@ const GAME = (() => {
     if (o.kind === 'jelly') { WILD.jelly(c, o, t); c.restore(); return; }
     if (o.kind === 'bolt') { WILD.bolt(c, o, t); c.restore(); return; }
     if (o.kind === 'mud') { c.fillStyle = '#7a5a4a'; c.beginPath(); c.ellipse(x + w / 2, GY + 1, w / 2 + 3, 7, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#c89a80'; c.beginPath(); c.ellipse(x + w / 2, GY, w / 2 - 4, 4.5, 0, 0, 7); c.fill(); c.lineWidth = 1.5; for (const k of [.3, .52, .74]) { const q = RM() ? .5 : (t * .8 + k * 3) % 1; c.beginPath(); c.arc(x + w * k, GY - 1, 1.5 + q * 4, Math.PI, 0); c.stroke(); } }
+    if (o.look === 'roar') { NIAN.roar(c, o, t); c.restore(); return; }
     if ((o.kind === 'roller' || o.kind === 'chaser') && !(o.look && o.kind === 'roller')) { // a round red rock with bands, or a snowball, turning as it rolls
       if (o.kind === 'chaser' && !o.go) { c.restore(); return; }
       const r = h / 2 + 2, cx = x + w / 2; c.save(); c.translate(cx, GY - r); c.rotate(o.turn || 0); c.fillStyle = o.snow ? '#ffffff' : '#b8452f'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.save(); c.clip(); c.fillStyle = o.snow ? '#cfe6f6' : '#f2c47c'; c.fillRect(-r, -4, r * 2, 5); c.fillStyle = o.snow ? '#a4c8e4' : '#8a2f22'; c.fillRect(-r, 5, r * 2, 4); c.restore(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); c.restore();
@@ -1007,7 +1016,7 @@ const GAME = (() => {
   function cardGlyph() { return TELL.T.id === 'cn' || TELL.T.id === 'jp' ? '宝' : '★'; }
   function drawItem(it, t) {
     const y = it.y + Math.sin(t * 3 + it.x) * 4;
-    if (it.kind === 'glow') return WILD.glow(c, it, y, t);
+    if (it.kind === 'glow') return WILD.glow(c, it, y, t); if (it.kind === 'cracker') return NIAN.cracker(c, it.x, y, t, 1.15);
     if (it.kind === 'cheer') { const g = c.createRadialGradient(it.x, y, 4, it.x, y, 40); g.addColorStop(0, 'rgba(255,220,100,.85)'); g.addColorStop(1, 'rgba(255,220,100,0)'); c.fillStyle = g; c.beginPath(); c.arc(it.x, y, 40, 0, 7); c.fill();
       c.fillStyle = '#d2141e'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.arc(it.x, y, 17, 0, 7); c.fill(); c.stroke(); c.strokeStyle = '#ffcc3a'; c.lineWidth = 2; c.beginPath(); c.arc(it.x, y, 13, 0, 7); c.stroke();
       c.fillStyle = '#ffe08a'; const CH = cheerOf(); c.font = CH[0].length > 3 ? '700 10px Fredoka, sans-serif' : '700 13px "Ma Shan Zheng", Fredoka, serif'; c.textAlign = 'center'; c.fillText(CH[0], it.x, y + 5); c.textAlign = 'start'; return; }
@@ -1118,11 +1127,12 @@ const GAME = (() => {
     for (const r of S.rivals) { const dx = x0 + w * Math.min(1, r.x / total); c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(dx, y + 9, 4, 0, 7); c.fill(); }
     const px = x0 + w * Math.min(1, p.x / total); c.fillStyle = '#d2141e'; c.strokeStyle = '#ffd24a'; c.lineWidth = 2; c.beginPath(); c.arc(px, y + 9, 7, 0, 7); c.fill(); c.stroke(); c.restore();
     // place and time
+    if (S.nian) NIAN.hud(c, S, W); else {
     const ahead = S.rivals.filter(r => !r.asleep && !r.out && (r.fin ? (!p.fin || r.fin < p.fin) : r.x > p.x)).length + 1;
     c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 4;
     const pl = ord(ahead) + ' of ' + (S.rivals.filter(r => !r.out).length + 1); c.strokeText(pl, 16, 62); c.fillText(pl, 16, 62);
-    c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   ' + (TELL.T.envName || '红包') + ' ' + (S.env + (S.two ? S.two.env : 0)) + '   ' + cardGlyph() + ' ' + (S.cards.length + (S.two ? S.two.cards.length : 0)) + '/' + L.regs.length;
-    c.strokeText(tm, 16, 84); c.fillText(tm, 16, 84);
+    c.font = '600 15px Fredoka, sans-serif'; const tm = fmt(p.fin || S.raceT || 0) + '   ' + (TELL.T.envName || '红包') + ' ' + (S.env + (S.two ? S.two.env : 0)) + '   ' + cardGlyph() + ' ' + (S.cards.length + (S.two ? S.two.cards.length : 0)) + '/' + L.regs.filter(r => r.mech !== 'built').length;
+    c.strokeText(tm, 16, 84); c.fillText(tm, 16, 84); }
     if (S.mode === 'legend') { // fate and how far you've gone in defying it
       const f = S.fate; c.font = '600 14px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; const tx = 'Legend: ' + ord(f) + (TELL.T.ties && TELL.T.ties(S.o.id) ? ' (tied)' : '') + '   Defy fate';
       c.strokeText(tx, 16, 106); c.fillText(tx, 16, 106); const bx = 16 + c.measureText(tx).width + 8;
@@ -1131,7 +1141,7 @@ const GAME = (() => {
     if (S.toastT > 0) { c.globalAlpha = Math.min(1, S.toastT * 2); c.font = '600 16px Fredoka, sans-serif'; const tw = Math.min(W - 40, c.measureText(S.toast).width + 30); c.fillStyle = 'rgba(255,250,240,.95)'; c.beginPath(); c.roundRect(W / 2 - tw / 2, 336, tw, 36, 18); c.fill(); c.fillStyle = '#3a2a22'; c.textAlign = 'center'; c.fillText(S.toast, W / 2, 359, W - 60); c.textAlign = 'start'; c.globalAlpha = 1; }
     if (S.phase === 'count') { const n = Math.ceil(S.count); c.textAlign = 'center'; c.font = '700 96px Fredoka, sans-serif'; c.fillStyle = '#ffd24a'; c.strokeStyle = '#8a0f22'; c.lineWidth = 8; const txt = n > 3 ? '' : String(n); c.strokeText(txt, W / 2, 230); c.fillText(txt, W / 2, 230); c.textAlign = 'start'; }
     if (S.phase === 'race' && S.goT > 0) { c.textAlign = 'center'; c.font = '700 80px Fredoka, sans-serif'; c.fillStyle = '#ffd24a'; c.strokeStyle = '#8a0f22'; c.lineWidth = 8; c.strokeText('Go!', W / 2, 230); c.fillText('Go!', W / 2, 230); c.textAlign = 'start'; }
-    ui.power(p.cd > 0 ? 1 - p.cd / 8 : 1, !!p.ride);
+    if (S.nian) ui.power(NIAN.ready(S) ? 1 : S.nian.bag ? .5 : 0, false); else ui.power(S.rule.noPower ? 0 : p.cd > 0 ? 1 - p.cd / 8 : 1, !!p.ride);
     if (ui.sprint) ui.sprint(p.spr, p.sprT > 0, leading(p));
   }
   // A meter that reads on any backdrop: solid colours (gold on dark is over 10:1), a light outline and a dark edge.

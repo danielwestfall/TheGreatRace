@@ -38,8 +38,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=art73">
-<link rel="stylesheet" href="css/style.css?v=art73">
+<link rel="stylesheet" href="css/fonts.css?v=art74">
+<link rel="stylesheet" href="css/style.css?v=art74">
 </head>
 <body>
 <header class="top">
@@ -123,7 +123,7 @@
         <div class="daily" id="daily-play"></div>
         <h1>Choose your animal</h1>
         <p class="star-total" id="star-total"></p>
-        <div class="quick" id="quick-play" role="group" aria-labelledby="qp-h"><h2 id="qp-h">Quick play</h2><p class="q-who"></p><p class="row q-modes"></p><h3 class="wx-h">Weather <span class="small">for every race</span></h3><div class="seg wx" role="group" aria-label="Weather"></div><p class="small wx-d"></p><h3>New levels</h3><div class="q-new"></div></div>
+        <div class="quick" id="quick-play" role="group" aria-labelledby="qp-h"><h2 id="qp-h">Quick play</h2><p class="q-who"></p><p class="row q-modes"></p><h3 class="wx-h">Weather <span class="small">for every race</span></h3><div class="seg wx" role="group" aria-label="Weather"></div><p class="small wx-d"></p><h3>Special races</h3><div class="q-new q-ev"></div><h3>New levels</h3><div class="q-new q-lv"></div></div>
         <p>Each animal has its own story, its own special move and its own ending. Or sit back and <button class="btn ghost sm-btn" id="watch-btn" type="button">Watch the whole story</button>, or build a <a class="btn ghost sm-btn" href="#custom">Custom race</a> with animals from every version.</p>
         <p class="row ways">More ways to play: <a class="btn ghost sm-btn" href="#relay">Relay race</a> <a class="btn ghost sm-btn" href="#trials">Time trials</a> <a class="btn ghost sm-btn" href="#games">Games</a></p>
         <div class="seg" id="mode" role="group" aria-label="Difficulty"><button data-m="easy" aria-pressed="false">Easy</button><button data-m="normal" aria-pressed="true">Normal</button><button data-m="hard" aria-pressed="false">Tough</button><button data-m="legend" aria-pressed="false">Legendary</button></div>
@@ -209,7 +209,8 @@
       <div class="wrap">
         <h1>Custom race</h1>
         <p>Race any animal from any version, including the calendars we have no story for (marked *), on any course. Each animal shows the versions it appears in and its place there.</p>
-        <div class="quick" id="quick-custom" role="group" aria-labelledby="qc-h"><h2 id="qc-h">Quick play</h2><p class="q-who"></p><p class="row q-modes"></p><h3 class="wx-h">Weather <span class="small">for every race</span></h3><div class="seg wx" role="group" aria-label="Weather"></div><p class="small wx-d"></p><h3>New levels</h3><div class="q-new"></div></div>
+        <div class="quick" id="quick-custom" role="group" aria-labelledby="qc-h"><h2 id="qc-h">Quick play</h2><p class="q-who"></p><p class="row q-modes"></p><h3 class="wx-h">Weather <span class="small">for every race</span></h3><div class="seg wx" role="group" aria-label="Weather"></div><p class="small wx-d"></p><h3>New levels</h3><div class="q-new q-lv"></div></div>
+        <p class="row"><a class="btn ghost sm-btn" href="#build">Build your own level</a></p>
         <h2 class="q-own">Or build your own race</h2>
         <div class="czsteps">
           <div class="czstep"><h2>1. Your animal</h2><div class="czgrid" id="cz-you"></div><div class="czinfo" id="cz-info"></div></div>
@@ -243,7 +244,8 @@
       <ul>
         <li>your chosen telling, your stars and best places, and your daily race results;</li>
         <li>your stickers (treasure cards and New Year customs) and your unlocked charms;</li>
-        <li>your best results in the New Year games, time trials and relay races, and which game guides you have already seen;</li>
+        <li>your best results in the New Year games, time trials and relay races, the cups and weekly challenges you have won, and which game guides you have already seen;</li>
+        <li>the level you are building, with its name;</li>
         <li>the postcard you are making, including any names you type on it. It stays on this device and is never put in a save link;</li>
         <li>ghosts: recordings of your fastest run for each animal and course;</li>
         <li>settings: sound, narrator, joining in the story, colours, everything in the Accessibility and Language panels, stage cards, ghosts, element choices and goat, sheep or ram.</li>
@@ -333,6 +335,21 @@
     </div>
   </section>
 
+  <section id="v-build" hidden>
+    <div class="wrap bl">
+      <h1>Build your own level</h1>
+      <p class="note" id="bl-from" role="status" hidden></p>
+      <p>Choose a thing, then tap the squares where you want it. The race runs from square 1 to square 24. Put hills, rivers or rooftops side by side to make them bigger.</p>
+      <div class="bl-tools" id="bl-tools" role="group" aria-label="Things to put in your level"></div>
+      <div class="bl-grid" id="bl-grid" role="group" aria-label="The squares of your level"></div>
+      <p class="row"><button class="btn big" id="bl-go" type="button">Race it!</button> <button class="btn ghost sm-btn" id="bl-rand" type="button">Surprise me</button> <button class="btn ghost sm-btn" id="bl-new" type="button">Clear all</button></p>
+      <p class="row bl-opts"><label>Place <select id="bl-back"></select></label> <label>Weather <select id="bl-sky"></select></label> <label>Level name <input id="bl-name" type="text" maxlength="30" autocomplete="off" placeholder="My level"></label></p>
+      <h2>Send it to a friend</h2>
+      <p>Your whole level is in the link, so nothing is uploaded. Your friend opens the link and races it.</p>
+      <p class="row"><button class="btn" id="bl-share" type="button">Share</button> <button class="btn ghost" id="bl-copy" type="button">Copy the link</button></p>
+      <p class="small" id="bl-note" role="status"></p>
+    </div>
+  </section>
   <section id="v-challenge" hidden>
     <div class="band hero">
       <div class="wrap">
@@ -540,33 +557,36 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
   var b = document.createElement('div'); b.id = 'load-err'; b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;padding:14px 18px;background:#5a0f1a;color:#fff;font:600 18px/1.5 sans-serif;text-align:center';
   b.innerHTML = '<span>Part of the game did not load. Check your internet connection, then press Reload.</span> <button type="button" style="min-height:44px;min-width:44px;margin:4px 8px;padding:8px 20px;border:2px solid #fff;border-radius:12px;background:#fff;color:#5a0f1a;font:inherit">Reload</button>';
   b.querySelector('button').onclick = function () { location.reload(); }; document.body.appendChild(b); }, true);</script>
-<script src="js/i18n.js?v=art73"></script>
-<script src="js/lny.js?v=art73"></script>
-<script src="js/yang.js?v=art73"></script>
-<script src="js/data.js?v=art73"></script>
-<script src="js/tellings.js?v=art73"></script>
-<script src="js/invite.js?v=art73"></script>
-<script src="js/custom.js?v=art73"></script>
-<script src="js/keep.js?v=art73"></script>
-<script src="js/assets.js?v=art73"></script>
-<script src="js/plush.js?v=art73"></script>
-<script src="js/scenes.js?v=art73"></script>
-<script src="js/a11y.js?v=art73"></script>
-<script src="js/audio.js?v=art73"></script>
-<script src="js/wild.js?v=art73"></script>
-<script src="js/weather.js?v=art73"></script>
-<script src="js/game.js?v=art73"></script>
-<script src="js/story.js?v=art73"></script>
-<script src="js/narrate.js?v=art73"></script>
-<script src="js/minigames.js?v=art73"></script>
-<script src="js/storygames.js?v=art73"></script>
-<script src="js/moregames.js?v=art73"></script>
-<script src="js/quiz.js?v=art73"></script>
-<script src="js/savelink.js?v=art73"></script>
-<script src="js/saved.js?v=art73"></script>
-<script src="js/invites.js?v=art73"></script>
-<script src="js/challenge.js?v=art73"></script>
-<script src="js/festival.js?v=art73"></script>
-<script src="js/site.js?v=art73"></script>
+<script src="js/i18n.js?v=art74"></script>
+<script src="js/lny.js?v=art74"></script>
+<script src="js/yang.js?v=art74"></script>
+<script src="js/data.js?v=art74"></script>
+<script src="js/tellings.js?v=art74"></script>
+<script src="js/invite.js?v=art74"></script>
+<script src="js/custom.js?v=art74"></script>
+<script src="js/events.js?v=art74"></script>
+<script src="js/keep.js?v=art74"></script>
+<script src="js/assets.js?v=art74"></script>
+<script src="js/plush.js?v=art74"></script>
+<script src="js/scenes.js?v=art74"></script>
+<script src="js/a11y.js?v=art74"></script>
+<script src="js/audio.js?v=art74"></script>
+<script src="js/wild.js?v=art74"></script>
+<script src="js/weather.js?v=art74"></script>
+<script src="js/nian.js?v=art74"></script>
+<script src="js/game.js?v=art74"></script>
+<script src="js/story.js?v=art74"></script>
+<script src="js/narrate.js?v=art74"></script>
+<script src="js/minigames.js?v=art74"></script>
+<script src="js/storygames.js?v=art74"></script>
+<script src="js/moregames.js?v=art74"></script>
+<script src="js/quiz.js?v=art74"></script>
+<script src="js/savelink.js?v=art74"></script>
+<script src="js/saved.js?v=art74"></script>
+<script src="js/invites.js?v=art74"></script>
+<script src="js/builder.js?v=art74"></script>
+<script src="js/challenge.js?v=art74"></script>
+<script src="js/festival.js?v=art74"></script>
+<script src="js/site.js?v=art74"></script>
 </body>
 </html>

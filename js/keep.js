@@ -12,7 +12,7 @@ const KEEP = (() => {
   const any = s => '(?:' + [...s].join('|') + ')', A = any(AID), T = any(TID), R = any(RID);
   const COURSE = '(?:(?:' + T + '|c:(?:jp-chase|' + T + '(?::' + R + '(?:-' + R + '){0,11})?(?:~(?:' + Object.keys(CUSTOM.TWISTS).join('|') + '))?))(?:\\^(?:' + Object.keys(CUSTOM.SKIES).join('|') + '))?)'; // the course a race was run on, custom courses too, and its weather
   const is = re => { const x = new RegExp('^(?:' + re + ')$'); return k => k.length < 240 && x.test(k); };
-  const K = { animal: k => AID.has(k), tell: k => TID.has(k), run: is('(?:(?:custom|' + T + '):)?' + A), course: is(COURSE), trial: is('t:' + COURSE + ':' + R + ':' + A), ghost: is('(?:' + COURSE + '|t:' + COURSE + ':' + R + '):' + A), day };
+  const K = { animal: k => AID.has(k), tell: k => TID.has(k), run: is('(?:(?:custom|' + T + '):)?' + A), course: is(COURSE), trial: is('t:' + COURSE + ':' + R + ':' + A), award: k => EVENTS.AWARDS.some(a => a.id === k), ghost: is('(?:' + COURSE + '|t:' + COURSE + ':' + R + '):' + A), day };
   function day(k) { if (!/^20\d{6}$/.test(k)) return false; const y = +k.slice(0, 4), m = +k.slice(4, 6), d = +k.slice(6), t = new Date(y, m - 1, d); return y > 2024 && t.getMonth() === m - 1 && t.getDate() === d && t - Date.now() < 2 * 864e5; }
   // One list of results. strict (for save links): a wrong value or too many of them refuses the whole link. Unknown names are left out.
   function list(o, key, val, strict, max = 3000) {
@@ -27,7 +27,7 @@ const KEEP = (() => {
     const looks = {}; for (const [k, v] of Object.entries(list(o.looks, K.animal, v => !strict || Array.isArray(v), strict))) looks[k] = names(v, x => LOOKS.includes(x), strict);
     const ny = list(o.ny, K.tell, int(0, 99), strict); for (const k in ny) ny[k] = Math.min(ny[k], nyMax(k));
     const p = { done: list(o.done, K.run, place, strict), cards: names(o.cards, x => RID.has(x), strict), stars: list(o.stars, K.run, int(0, 7), strict), looks, look: list(o.look, K.animal, v => v === '' || LOOKS.includes(v), strict), ny,
-      daily: list(o.daily, K.day, place, strict), trials: list(o.trials, K.trial, secs, strict), relay: list(o.relay, K.course, place, strict, 1000) };
+      daily: list(o.daily, K.day, place, strict), trials: list(o.trials, K.trial, secs, strict), relay: list(o.relay, K.course, place, strict, 1000), awards: list(o.awards, K.award, int(1, 3), strict, 200) };
     if (TID.has(o.picked)) p.picked = o.picked; return p;
   }
   // ---- the New Year games: what each one keeps. LOW: the lowest number is the best. COUNT: a running total.
@@ -61,7 +61,7 @@ const KEEP = (() => {
     const stars = Object.assign({}, a.stars), looks = Object.assign({}, a.looks), ny = Object.assign({}, a.ny);
     for (const k in b.stars) stars[k] = (stars[k] || 0) | b.stars[k]; for (const k in b.looks) looks[k] = [...new Set([...(looks[k] || []), ...b.looks[k]])];
     for (const k in b.ny) ny[k] = Math.min(nyMax(k), tab ? (ny[k] || 0) + b.ny[k] : Math.max(ny[k] || 0, b.ny[k]));
-    const o = { done: low(a.done, b.done), cards: [...new Set([...a.cards, ...b.cards])], stars, looks, look: tab ? Object.assign({}, a.look, b.look) : Object.assign({}, b.look, a.look), ny, daily: low(a.daily, b.daily), trials: low(a.trials, b.trials, 3000), relay: low(a.relay, b.relay, 1000) };
+    const o = { done: low(a.done, b.done), cards: [...new Set([...a.cards, ...b.cards])], stars, looks, look: tab ? Object.assign({}, a.look, b.look) : Object.assign({}, b.look, a.look), ny, daily: low(a.daily, b.daily), trials: low(a.trials, b.trials, 3000), relay: low(a.relay, b.relay, 1000), awards: low(a.awards, b.awards) };
     const p = tab ? b.picked || a.picked : a.picked; if (p) o.picked = p; return o;
   }
   function joinMini(a, b, tab) {
@@ -75,7 +75,7 @@ const KEEP = (() => {
   const fresh = (now, was) => Object.fromEntries(Object.entries(now || {}).filter(([k, v]) => str(v) !== str((was || {})[k])));
   const more = (now, was, f) => { const o = fresh(now, was); for (const k in o) o[k] = f(o[k], (was || {})[k] || 0); return o; };
   const newProgress = (n, w) => ({ done: fresh(n.done, w.done), cards: n.cards.filter(c => !w.cards.includes(c)), stars: more(n.stars, w.stars, (a, b) => a & ~b), looks: Object.fromEntries(Object.entries(fresh(n.looks, w.looks)).map(([k, v]) => [k, v.filter(x => !(w.looks[k] || []).includes(x))])), look: fresh(n.look, w.look),
-    ny: more(n.ny, w.ny, (a, b) => Math.max(0, a - b)), daily: fresh(n.daily, w.daily), trials: fresh(n.trials, w.trials), relay: fresh(n.relay, w.relay), picked: n.picked !== w.picked ? n.picked : undefined });
+    ny: more(n.ny, w.ny, (a, b) => Math.max(0, a - b)), daily: fresh(n.daily, w.daily), trials: fresh(n.trials, w.trials), relay: fresh(n.relay, w.relay), awards: fresh(n.awards, w.awards), picked: n.picked !== w.picked ? n.picked : undefined });
   const newMini = (n, w) => { const o = {}; for (const g in n) { if (str(n[g]) === str(w[g])) continue; if (g === 'card') { o.card = n.card; continue; } o[g] = fresh(n[g], w[g]); for (const k in o[g]) if (COUNT(g, k)) o[g][k] = Math.max(0, o[g][k] - ((w[g] || {})[k] || 0)); } return o; };
   const joinGhosts = (a, b) => { const o = Object.assign({}, a); for (const k in b) if (!o[k] || b[k].t < o[k].t) o[k] = b[k]; return o; };
 
@@ -102,13 +102,13 @@ const KEEP = (() => {
   // ---- save links: check the whole code first, then add it. Throws, with nothing changed, if any part is wrong.
   function addLink(o) {
     if (!isObj(o) || o.v !== 1) throw new Error('unknown save');
-    const p = progress({ done: o.d, stars: o.s, cards: o.c, ny: o.n, looks: o.l, look: o.k, daily: o.y, trials: o.t, relay: o.r }, true), m = mini(o.m, true);
+    const p = progress({ done: o.d, stars: o.s, cards: o.c, ny: o.n, looks: o.l, look: o.k, daily: o.y, trials: o.t, relay: o.r, awards: o.a }, true), m = mini(o.m, true);
     B.progress.sync(); B.mini.sync(); B.progress.fill(joinProgress(B.progress.v, p)); B.mini.fill(joinMini(B.mini.v, m)); const ok = B.progress.save(); return B.mini.save() && ok;
   }
 
   // ---- progress files
   const oneOf = (...a) => v => a.includes(v) ? v : null, flag = oneOf('0', '1'), onOff = oneOf('on', 'off');
-  const SET = { 'gr-tell': v => TELLINGS.some(t => t.id === v && t.ready) ? v : null, 'gr-cards': onOff, 'gr-ghost-on': onOff, 'gr-rtl': onOff, 'gr-yang': oneOf('goat', 'sheep', 'ram'), 'gr-theme': oneOf('light', 'dark', 'contrast', 'contrast-dark'), 'gr-muted': flag, 'gr-narrate': flag, 'gr-join': flag,
+  const SET = { 'gr-tell': v => TELLINGS.some(t => t.id === v && t.ready) ? v : null, 'gr-cards': onOff, 'gr-ghost-on': onOff, 'gr-rtl': onOff, 'gr-yang': oneOf('goat', 'sheep', 'ram'), 'gr-theme': oneOf('light', 'dark', 'contrast', 'contrast-dark'), 'gr-muted': flag, 'gr-narrate': flag, 'gr-join': flag, 'gr-level': v => BUILDER.stored(v),
     'gr-a11y': v => { const o = parse(v); return isObj(o) ? str(list(o, k => /^[a-zA-Z]{1,12}$/.test(k), x => typeof x === 'boolean' || Number.isFinite(x), false, 40)) : null; },
     'gr-lang': v => { const o = parse(v); return isObj(o) ? str(list(o, k => ['text', 'second', 'voice', 'draft'].includes(k), x => typeof x === 'boolean' || (typeof x === 'string' && /^[A-Za-z-]{0,12}$/.test(x)), false, 9)) : null; } };
   const CLEAN = { 'gr-progress': progress, 'gr-mini': mini, 'gr-ghosts': ghosts, 'gr-el': elements };
