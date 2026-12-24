@@ -3,6 +3,7 @@
 const MINI = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const RM = () => A11Y.calm();
+  const TOUCH = () => matchMedia('(hover:none) and (pointer:coarse)').matches; // no keyboard: leave the keys out of what we say
   const data = KEEP.box.mini.v; // cleaned, and shared with other open tabs (js/keep.js)
   let hook = null, cur = null;
   const keep = () => { KEEP.box.mini.save(); hook && hook(); };
@@ -115,7 +116,7 @@ const MINI = (() => {
   }
   function open(id, root) {
     stop(); const g = byId(id); if (!g || !FN[id]) { if (g && g.href) { location.hash = g.href; return; } return hub(root); }
-    root.innerHTML = '<div class="band mg-wrap"><div class="wrap"><p><a href="#games">\u2190 All games</a></p><h2>' + esc(g.name) + ' <span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span></h2><p class="small">' + esc(g.from) + '</p><div class="mg-body"></div><div class="mg-foot"></div></div></div>';
+    root.innerHTML = '<div class="band mg-wrap"><div class="wrap"><p class="mg-back"><a href="#games">\u2190 All games</a></p><div class="mg-head"><h2>' + esc(g.name) + ' <span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span></h2><p class="small">' + esc(g.from) + '</p></div><div class="mg-body"></div><div class="mg-foot"></div></div></div>';
     const body = root.querySelector('.mg-body'), foot = root.querySelector('.mg-foot');
     foot.innerHTML = aboutHTML(g);
     cur = FN[id](body, g, foot) || null;
@@ -137,27 +138,40 @@ const MINI = (() => {
     if (!CO) return; clearInterval(CO.iv); document.removeEventListener('keydown', CO.esc);
     document.querySelectorAll('.coach-hl').forEach(e => e.classList.remove('coach-hl')); CO.el.remove();
     const c = CO; CO = null; if (c.ctl && c.ctl.endPractice) c.ctl.endPractice(done);
-    if (!leaving) A11Y.land(...(done ? ['#mg [data-start]', '#lgo', '#sgo', '#ygo', '.sp-c[data-i]', '.mg-body button'] : []), '#mg-how');
+    document.documentElement.classList.remove('guided');
+    if (done && !leaving && c.ctl.begin) return c.ctl.begin(); // "Play a real game" does just that
+    if (!leaving) A11Y.land(...(done ? ['.ar-go', '#mg [data-start]', '#lgo', '#sgo', '#ygo', '.sp-c[data-i]', '.mg-body button'] : []), '#mg-how');
   }
   function coach(ctl, steps, id) {
     endCoach(false, true); data.seen = data.seen || {}; data.seen[id] = 1; keep();
     const el = document.createElement('div'); el.className = 'coach'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'How to play');
-    (ctl.slot || ctl.root).prepend(el);
-    CO = { el, ctl, i: 0, ok: false, iv: 0, esc: e => { if (e.key === 'Escape') endCoach(); } };
+    ctl.root.prepend(el); document.documentElement.classList.add('guided');
+    CO = { el, ctl, i: 0, ok: false, iv: 0, hl: null, esc: e => { if (e.key === 'Escape') endCoach(); } };
     document.addEventListener('keydown', CO.esc);
-    const inView = e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }; // the focus only goes to what can be seen
-    const go = i => {
-      CO.i = i; CO.ok = false; const st = steps[i];
-      document.querySelectorAll('.coach-hl').forEach(e => e.classList.remove('coach-hl'));
+    // The part of the window that shows the game: under the top bar, and above the guide where the guide sits at the bottom (phones).
+    const view = () => { const bar = Math.max(0, ...[...document.querySelectorAll('.top, .bar')].filter(e => getComputedStyle(e).position === 'sticky').map(e => e.getBoundingClientRect()).filter(r => r.top <= 1 && r.bottom > 0).map(r => r.bottom)); return [bar + 6, (getComputedStyle(el).position === 'fixed' ? el.getBoundingClientRect().top : innerHeight) - 6]; };
+    const inView = e => { const b = e.getBoundingClientRect(), [t, u] = el.contains(e) ? [0, innerHeight] : view(); return b.top >= t && b.bottom <= u; }; // the focus only goes to what can be seen
+    const seen = e => e && e.getClientRects().length;
+    const find = x => { const v = typeof x === 'function' ? x(ctl) : x; return v ? ctl.root.querySelector(v) : null; };
+    // Scrolls so that what the step talks about can be seen, with as much of the game around it as fits.
+    const bring = h => {
+      const st = steps[CO.i], [top, end] = view(), want = [h, st.focus && find(st.focus), getComputedStyle(el).position === 'fixed' ? null : el, ...ctl.root.querySelectorAll('.ar-stage, .ar-pads, .lion-cv, .lion-pads, .yut-board, .sh-bones, .sh-track, #stoss')].filter(seen); if (!want.length) return;
+      let a = 1e9, b = -1e9; for (const e of want) { const r = e.getBoundingClientRect(), x = Math.min(a, r.top - 6), y = Math.max(b, r.bottom + 6); if (b > a && y - x > end - top) continue; a = x; b = y; }
+      const by = a < top || b - a > end - top ? a - top : b > end ? b - end : 0; if (Math.abs(by) > 2) scrollBy({ top: by, behavior: RM() ? 'auto' : 'smooth' });
+    };
+    // Some steps have two parts (throw, then move): the ring goes to the part that is next.
+    const ring = () => { const st = steps[CO.i], h = CO.ok ? null : find(st.hl); if (h === CO.hl) return h; document.querySelectorAll('.coach-hl').forEach(e => e.classList.remove('coach-hl')); CO.hl = h; if (h) h.classList.add('coach-hl'); return h; };
+    const go = (i, again) => {
+      CO.i = i; CO.ok = false; CO.again = !!again; const st = steps[i];
+      document.querySelectorAll('.coach-hl').forEach(e => e.classList.remove('coach-hl')); CO.hl = null;
       if (st.enter) st.enter(ctl);
-      draw(); const h = st.hl && ctl.root.querySelector(st.hl); if (h) { h.classList.add('coach-hl'); }
-      el.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' });
-      if (!st.until) el.querySelector('.co-next').focus(); else { const f = st.focus && ctl.root.querySelector(st.focus); const t = f && inView(f) ? f : f && el.querySelector('h3'); if (t) { if (t !== f) t.tabIndex = -1; t.focus({ preventScroll: true }); } A11Y.land(el.querySelector('h3')); }
+      draw(); el.scrollTop = 0; bring(ring());
+      if (!st.until) el.querySelector('.co-next').focus({ preventScroll: true }); else { const f = find(st.focus); const t = f && inView(f) ? f : f && el.querySelector('h3'); if (t) { if (t !== f) t.tabIndex = -1; t.focus({ preventScroll: true }); } A11Y.land(el.querySelector('h3')); }
     };
     const draw = () => {
       const st = steps[CO.i], last = CO.i === steps.length - 1, wait = st.until && !CO.ok;
-      el.innerHTML = '<div class="co-top"><span class="kicker">How to play · ' + (CO.i + 1) + ' of ' + steps.length + '</span><button class="co-x" aria-label="Close the guide">✕</button></div><h3>' + st.t + '</h3><div class="co-b">' + (typeof st.b === 'function' ? st.b(ctl) : st.b) + '</div>' +
-        (st.until ? '<p class="co-do" aria-live="polite">' + (CO.ok ? '✔ ' + (st.done || 'Well done!') : '▶ ' + (st.todo || 'Your turn: try it.')) + '</p>' : '') +
+      el.innerHTML = '<div class="co-top"><span class="kicker">How to play · ' + (CO.i + 1) + ' of ' + steps.length + '</span><button class="co-x" aria-label="Close the guide">✕</button></div><h3>' + st.t + '</h3><div class="co-b">' + (TOUCH() && st.tb ? st.tb : typeof st.b === 'function' ? st.b(ctl) : st.b) + '</div>' +
+        (st.until ? '<p class="co-do" aria-live="polite">' + (CO.ok ? '✔ ' + (st.done || 'Well done!') : (CO.again ? 'Not that one. Try again! ' : '') + '▶ ' + (st.todo || 'Your turn: try it.')) + '</p>' : '') +
         '<p class="row">' + (CO.i ? '<button class="btn ghost small-btn co-back">Back</button>' : '') + '<button class="btn small-btn co-next"' + (wait ? ' disabled' : '') + '>' + (last ? (st.endLabel || 'Play a real game') : 'Next') + '</button>' + (wait && st.enter ? '<button class="btn ghost small-btn co-again">Set this step up again</button>' : '') + (last ? '' : '<button class="btn ghost small-btn co-skip">Skip the guide</button>') + '</p>';
       el.querySelector('.co-x').onclick = () => endCoach();
       const sk = el.querySelector('.co-skip'); if (sk) sk.onclick = () => endCoach();
@@ -166,12 +180,16 @@ const MINI = (() => {
       el.querySelector('.co-next').onclick = () => last ? endCoach(true) : go(CO.i + 1);
     };
     CO.iv = setInterval(() => { if (!CO) return; const st = steps[CO.i];
+      { const was = CO.hl, h = ring(); if (h && h !== was) bring(h); }
       if (st.redo && !CO.ok && st.redo(ctl)) return go(0); // what this step works on has been put away: start again from the first step
       // The practice ran out without the player doing what the step asks (a wrong move in Yunnori, say): set it up again.
-      if (st.until && st.enter && !CO.ok && ctl.S && ctl.S.over && !st.until(ctl)) { if ((CO.dead = (CO.dead || 0) + 1) > 8) { CO.dead = 0; go(CO.i); } return; } CO.dead = 0; if (st.until && !CO.ok && st.until(ctl)) { CO.ok = true; hit('chime'); setTimeout(() => { if (!CO) return; draw(); const nx = el.querySelector('.co-next'); if (inView(nx)) nx.focus({ preventScroll: true }); }, st.delay || 700); } }, 150);
+      if (st.until && st.enter && !CO.ok && ctl.S && ctl.S.over && !st.until(ctl)) { if ((CO.dead = (CO.dead || 0) + 1) > 8) { CO.dead = 0; go(CO.i); } return; } CO.dead = 0; if (st.miss && !CO.ok && !st.until(ctl) && st.miss(ctl)) { if ((CO.lost = (CO.lost || 0) + 1) > 8) { CO.lost = 0; go(CO.i, true); } return; } CO.lost = 0;
+      if (st.until && !CO.ok && st.until(ctl)) { CO.ok = true; hit('chime'); setTimeout(() => { if (!CO) return; draw(); const nx = el.querySelector('.co-next'); if (inView(nx)) nx.focus({ preventScroll: true }); }, st.delay || 700); } }, 150);
     go(0);
   }
   const say = (el, t) => { if (el) el.textContent = t; };
+  // Scrolls a game's picture and its buttons into view together when a game starts.
+  function show(...els) { els = els.filter(e => e && e.getClientRects().length); if (!els.length) return; const bar = Math.max(0, ...[...document.querySelectorAll('.top, .bar')].filter(e => getComputedStyle(e).position === 'sticky').map(e => e.getBoundingClientRect().bottom)), r = els.map(e => e.getBoundingClientRect()), a = Math.min(...r.map(x => x.top)), b = Math.max(...r.map(x => x.bottom)); if (a >= bar && b <= innerHeight) return; scrollBy({ top: a - bar - 8, behavior: RM() ? 'auto' : 'smooth' }); }
 
   // =====================================================================
   // Yunnori
@@ -198,6 +216,15 @@ const MINI = (() => {
     const TH = { 1: ['do', '도', 'pig', 'pig'], 2: ['gae', '개', 'dog', 'dog'], 3: ['geol', '걸', 'goat', 'sheep'], 4: ['yut', '윷', 'ox', 'cow'], 5: ['mo', '모', 'horse', 'horse'], '-1': ['back-do', '빽도', 'pig', 'pig'] };
     const PF = .6; // a stick lands flat side up a little more often
     const PROB = (() => { const b = k => [1, 4, 6, 4, 1][k] * PF ** k * (1 - PF) ** (4 - k); return { 5: b(0), 1: b(1) * .75, '-1': b(1) * .25, 2: b(2), 3: b(3), 4: b(4) }; })();
+    // What the sticks say, in plain words: the flat sides facing up are the steps for one piece.
+    const KEY = [[1, '1 flat', '1 step'], [2, '2 flat', '2 steps'], [3, '3 flat', '3 steps'], [4, '4 flat', '4 + again'], [5, 'no flat', '5 + again'], [-1, 'only \u2715', '1 back']];
+    const WHY = { 1: '1 flat side is up, so one piece moves 1 step.', 2: '2 flat sides are up, so one piece moves 2 steps.', 3: '3 flat sides are up, so one piece moves 3 steps.', 4: 'All 4 flat sides are up, so one piece moves 4 steps.', 5: 'No flat side is up. That is the best throw: one piece moves 5 steps.', '-1': 'Only the \u2715 stick is flat, so one piece moves 1 step back.' };
+    function why() {
+      if (S.over) return ''; const n = S.q.length, bit = x => '<span>' + x + '</span>';
+      if (!n) return !human() ? '' : bit(/Throw again!$/.test(S.log) ? 'You caught a piece, so you throw again.' : 'Throw the sticks first. The flat sides that land facing up are the steps for one piece.');
+      if (S.phase === 'throw') return bit(WHY[S.q[n - 1]]) + (human() ? ' ' + bit('Throw again before you move.') : '');
+      return n > 1 && human() ? bit('You have ' + n + ' throws to use. Each one moves one piece.') : bit(WHY[S.q[S.sel]]) + (human() ? ' ' + bit('Choose the piece.') : '');
+    }
     const ids = Object.keys(NAMES);
     const S = { mode: 'ai', pick: ['rat', 'ox'], sides: null, turn: 0, phase: 'throw', q: [], sel: 0, over: false, sticks: [1, 0, 1, 0], log: '' };
     let timer = 0;
@@ -205,7 +232,7 @@ const MINI = (() => {
       '<div class="row"><label>Your pieces <select id="yp0">' + ids.map(i => '<option value="' + i + '"' + (i === 'rat' ? ' selected' : '') + '>' + NAMES[i] + '</option>').join('') + '</select></label>' +
       '<label><span id="yp1l">Computer\u2019s pieces</span> <select id="yp1">' + ids.map(i => '<option value="' + i + '"' + (i === 'ox' ? ' selected' : '') + '>' + NAMES[i] + '</option>').join('') + '</select></label>' +
       '<button class="btn" id="ygo">Start</button></div></div><div class="yut" hidden><div class="yut-board"><svg viewBox="0 0 440 440" role="img" aria-label="The yunnori board"></svg></div><div class="yut-side">' +
-      '<div class="yut-turn" aria-live="polite"></div><div class="yut-sticks" aria-hidden="true"></div><p class="row"><button class="btn" id="ythrow">Throw the sticks</button> <span class="small keyhint">(Space)</span></p><div class="yut-q"></div><div class="yut-opts"></div><div class="yut-yards"></div><p class="small yut-log" aria-live="polite"></p><p class="row"><button class="btn ghost" id="yagain">New game</button></p></div></div>';
+      '<div class="yut-turn" aria-live="polite"></div><p class="yut-why" aria-live="polite"></p><div class="yut-mid"><div class="yut-sticks" aria-hidden="true"></div><div class="yut-q"></div></div><div class="yut-act"><p class="row yut-throw"><button class="btn" id="ythrow">Throw the sticks</button> <span class="small keyhint">(Space)</span></p><div class="yut-opts"></div></div><div class="yut-key" role="group" aria-label="How far each throw moves a piece">' + KEY.map(([v, a, b]) => '<div data-v="' + v + '"><div>' + a + '</div><div>' + b + '</div></div>').join('') + '</div><div class="yut-yards"></div><p class="small yut-log" aria-live="polite"></p><p class="row"><button class="btn ghost" id="yagain">New game</button></p></div></div>';
     const $ = s => root.querySelector(s), svg = $('svg');
     root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.mode = b.dataset.m; root.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#yp1l').textContent = S.mode === 'ai' ? 'Computer\u2019s pieces' : 'Player 2\u2019s pieces'; });
     $('#ygo').onclick = start; $('#yagain').onclick = () => { clearTimeout(timer); $('.yut').hidden = true; $('.mg-setup').hidden = false; };
@@ -217,8 +244,9 @@ const MINI = (() => {
     function start() {
       S.pick = [$('#yp0').value, $('#yp1').value]; if (S.pick[0] === S.pick[1]) S.pick[1] = S.pick[0] === 'ox' ? 'rat' : 'ox';
       S.sides = [0, 1].map(() => ({ p: [0, 1, 2, 3].map(() => ({ pos: null, hist: [] })) }));
-      Object.assign(S, { practice: false, script: [], turn: 0, phase: 'throw', q: [], sel: 0, over: false, log: 'Throw the sticks to start. Each new piece enters at the bottom-right corner and travels up the right side.' });
-      $('.mg-setup').hidden = true; $('.yut').hidden = false; render(); $('#ythrow').focus();
+      Object.assign(S, { practice: false, script: [], turn: 0, phase: 'throw', q: [], sel: 0, over: false, trail: null, log: 'Throw the sticks to start. Each new piece enters at the bottom-right corner and travels up the right side.' });
+      $('.mg-setup').hidden = true; $('.yut').hidden = false; render(); $('#ythrow').focus({ preventScroll: true });
+      $('.yut').scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); // the board and every button of a turn fit in the window from here (style.css, .yut)
     }
     const FIX = { 5: [0, 0, 0, 0], 1: [0, 1, 0, 0], '-1': [1, 0, 0, 0], 2: [0, 1, 1, 0], 3: [0, 1, 1, 1], 4: [1, 1, 1, 1] };
     function roll() { if (S.script && S.script.length) { const v = S.script.shift(); S.sticks = FIX[v].slice(); return v; }
@@ -252,6 +280,7 @@ const MINI = (() => {
     const where = p => p === null ? 'waiting' : p === 'OUT' ? 'home' : p === 'C' ? 'the centre' : p === 'H' ? 'the start corner' : typeof p === 'number' ? 'station ' + p : 'the shortcut';
     function choose(o) {
       const v = S.q[S.sel], res = apply(S.turn, o, v), nm = sideName(S.turn);
+      S.trail = o.r.pos === 'OUT' ? null : { side: S.turn, at: v < 0 ? [o.from, o.to] : (o.from === null ? [0] : []).concat(o.r.hist.slice(o.from === null ? -v : -v - 1)) }; // the way it went, step by step
       S.q.splice(S.sel, 1); S.sel = 0;
       const what = o.from === null ? 'a new piece' : o.n > 1 ? o.n + ' stacked pieces' : 'a piece';
       S.log = nm + ' moved ' + what + ' to ' + where(o.to) + (o.r.sc ? ', taking the shortcut' : '') + '.';
@@ -297,9 +326,11 @@ const MINI = (() => {
       g += '<circle cx="400" cy="400" r="17" class="yut-st big home"/><text x="400" y="434" text-anchor="middle" class="yut-lbl">Start · home</text>';
       const opts = !S.over && S.phase === 'move' && S.q.length ? options(S.turn, S.q[S.sel]) : [];
       if (human()) opts.forEach((o, k) => { if (o.to === 'OUT') return; const [x, y] = P[o.to]; g += '<circle cx="' + x + '" cy="' + y + '" r="22" class="yut-dest" data-o="' + k + '"><title>Move here</title></circle>'; });
+      if (S.trail) { const pts = S.trail.at.map(q => P[q]); g += '<g class="yut-trail" stroke="' + col[S.trail.side] + '" fill="' + col[S.trail.side] + '"><polyline fill="none" points="' + pts.join(' ') + '"/>' + pts.slice(1, -1).map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="6"/>').join('') + '</g>'; }
       if (S.sides) S.sides.forEach((sd, si) => { const seen = {}; sd.p.forEach(p => { if (p.pos === null || p.pos === 'OUT') return; const k = String(p.pos); seen[k] = (seen[k] || 0) + 1; });
         Object.entries(seen).forEach(([k, n]) => { const pos = isNaN(k) ? k : +k, [x, y] = P[pos], dx = si ? 6 : -6;
           g += '<g class="yut-pc"><circle cx="' + (x + dx) + '" cy="' + (y - 4) + '" r="19" fill="#fff" stroke="' + col[si] + '" stroke-width="4"/><image href="' + pic(S.pick[si]) + '" x="' + (x + dx - 17) + '" y="' + (y - 21) + '" width="34" height="34"/>' + (n > 1 ? '<circle cx="' + (x + dx + 15) + '" cy="' + (y - 18) + '" r="10" fill="' + col[si] + '"/><text x="' + (x + dx + 15) + '" y="' + (y - 14) + '" text-anchor="middle" class="yut-n">' + n + '</text>' : '') + '</g>'; }); });
+      if (human() && opts.length > 1) opts.forEach((o, k) => { if (o.to === 'OUT') return; const [x, y] = P[o.to]; g += '<g class="yut-num"><circle cx="' + (x + 19) + '" cy="' + (y + 17) + '" r="11"/><text x="' + (x + 19) + '" y="' + (y + 22) + '" text-anchor="middle">' + (k + 1) + '</text></g>'; }); // the same number as its button
       svg.innerHTML = g;
       svg.querySelectorAll('.yut-dest').forEach(c => c.onclick = () => choose(opts[+c.dataset.o]));
       $('.yut-sticks').innerHTML = S.sticks.map((f, i) => '<i class="' + (f ? 'flat' : 'round') + '">' + (f && i === 0 ? '\u2715' : '') + '</i>').join('');
@@ -307,20 +338,23 @@ const MINI = (() => {
       { const t = $('#ythrow'); if (document.activeElement === t) S.kept = true; t.disabled = !human() || S.phase !== 'throw'; if (S.kept && !t.disabled) { S.kept = false; A11Y.land(t); } } // your turn again: the focus comes back
       $('.yut-q').innerHTML = S.q.length ? '<p class="small">Throws to use' + (S.q.length > 1 ? ' (pick one)' : '') + ':</p><div class="row">' + S.q.map((v, k) => { const [nm, ko, a, en] = TH[v]; return '<button class="yut-chip" data-k="' + k + '" aria-pressed="' + (k === S.sel) + '"' + (human() ? '' : ' disabled') + '><img alt="" src="' + pic(a) + '"><b>' + nm + '</b> <span lang="ko">' + ko + '</span> <span class="small">' + en + ' \u00b7 ' + (v > 0 ? v : '\u22121') + '</span></button>'; }).join('') + '</div>' : '';
       root.querySelectorAll('.yut-chip').forEach(b => b.onclick = () => { S.sel = +b.dataset.k; render(); });
-      $('.yut-opts').innerHTML = human() && opts.length ? '<div class="row">' + opts.map((o, k) => '<button class="btn ghost small-btn" data-o="' + k + '">' + (o.from === null ? 'New piece' : (o.n > 1 ? o.n + ' pieces' : 'Piece') + ' on ' + where(o.from)) + ' \u2192 ' + where(o.to) + (o.r.sc ? ' (shortcut)' : '') + '</button>').join('') + '</div>' : '';
+      $('.yut-opts').innerHTML = human() && opts.length ? '<div class="row">' + opts.map((o, k) => '<button class="btn ghost small-btn" data-o="' + k + '"' + (opts.length > 1 ? ' data-n="' + (k + 1) + '"' : '') + '>' + (o.from === null ? 'New piece' : (o.n > 1 ? o.n + ' pieces' : 'Piece') + ' on ' + where(o.from)) + ' \u2192 ' + where(o.to) + (o.r.sc ? ' (shortcut)' : '') + '</button>').join('') + '</div>' : '';
+      $('.yut').classList.toggle('pick', human() && opts.length > 0); // the moves take the throw button's place
       root.querySelectorAll('.yut-opts [data-o]').forEach(b => b.onclick = () => choose(opts[+b.dataset.o]));
       if (S.sides) $('.yut-yards').innerHTML = S.sides.map((sd, si) => '<p><b class="pc' + si + '">' + esc(sideName(si)) + '</b> (' + NAMES[S.pick[si]] + '): ' + sd.p.filter(p => p.pos === null).length + ' waiting, ' + sd.p.filter(p => p.pos === 'OUT').length + ' home</p>').join('');
+      const w = why(); if ($('.yut-why').innerHTML !== w) $('.yut-why').innerHTML = w;
+      root.querySelectorAll('.yut-key [data-v]').forEach(e => e.classList.toggle('on', S.q.length > 0 && +e.dataset.v === (S.phase === 'throw' ? S.q[S.q.length - 1] : S.q[S.sel])));
       say($('.yut-log'), S.log);
       if (!human() && !S.over) ai();
     }
     const histTo = p => typeof p === 'number' ? [...Array(p).keys()].map(i => i + 1) : null;
-    return { root, slot: $('.yut-side'), S, stop() { clearTimeout(timer); document.removeEventListener('keydown', key); },
+    return { root, S, begin: () => start(), stop() { clearTimeout(timer); document.removeEventListener('keydown', key); },
       setup(me = [], them = [], script = [], log = '') {
         clearTimeout(timer); $('.mg-setup').hidden = true; $('.yut').hidden = false;
         S.sides = [me, them].map(list => ({ p: [0, 1, 2, 3].map(i => list[i] === undefined ? { pos: null, hist: [] } : { pos: list[i], hist: histTo(list[i]) }) }));
-        Object.assign(S, { practice: true, script: script.slice(), turn: 0, phase: 'throw', q: [], sel: 0, over: false, log, sticks: [1, 0, 1, 0] }); render();
+        Object.assign(S, { practice: true, script: script.slice(), trail: null, turn: 0, phase: 'throw', q: [], sel: 0, over: false, log, sticks: [1, 0, 1, 0] }); render();
       },
-      endPractice(done) { if (!S.practice) return; S.practice = false; clearTimeout(timer); $('.yut').hidden = true; $('.mg-setup').hidden = false; if (done) $('#ygo').focus(); } };
+      endPractice(done) { if (!S.practice) return; S.practice = false; clearTimeout(timer); $('.yut').hidden = true; $('.mg-setup').hidden = false; } };
   }
 
   // =====================================================================
@@ -338,7 +372,7 @@ const MINI = (() => {
       '<p class="row"><button class="btn" id="stoss" aria-disabled="true">Toss the shagai</button> <span class="small keyhint">(Space)</span></p><p class="small sh-log" aria-live="polite"></p><p class="small sh-tally"></p>';
     const $ = s => root.querySelector(s), cv = $('.sh-track'), c = cv.getContext('2d');
     root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.mode = b.dataset.g; root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); cv.hidden = S.mode !== 'race'; render(); });
-    $('#sgo').onclick = () => { clearTimeout(timer); S.practice = false; S.script = []; S.n = +$('#sn').value; S.real = $('#sreal').checked; S.pl = [...Array(S.n)].map((_, i) => ({ name: NM[i], col: COL[i], pos: 0, score: 0 })); S.turn = 0; S.over = false; S.log = 'Your turn: toss the shagai.'; render(); $('#stoss').focus(); };
+    $('#sgo').onclick = () => { clearTimeout(timer); S.practice = false; S.script = []; S.n = +$('#sn').value; S.real = $('#sreal').checked; S.pl = [...Array(S.n)].map((_, i) => ({ name: NM[i], col: COL[i], pos: 0, score: 0 })); S.turn = 0; S.over = false; S.log = 'Your turn: toss the shagai.'; render(); $('#stoss').focus({ preventScroll: true }); show($('.sh-bones'), S.mode === 'race' ? cv : null, $('#stoss')); };
     $('#stoss').onclick = () => { if (!S.over && S.turn === 0) toss(); };
     const key = e => { if (e.code === 'Space' && !S.over && S.turn === 0 && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); toss(); } };
     document.addEventListener('keydown', key);
@@ -399,24 +433,24 @@ const MINI = (() => {
     }
     function drawTrack() {
       if (S.mode !== 'race') return; const W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
-      const n = Math.max(2, S.pl.length || 2), lh = H / n, x0 = 70, dx = (W - 140) / LEN;
+      const z = Math.max(1, Math.min(2, 760 / (cv.clientWidth || W))), n = Math.max(2, S.pl.length || 2), lh = H / n, x0 = 70, dx = (W - 140) / LEN;
       for (let i = 0; i < n; i++) {
         const y = i * lh; c.fillStyle = i % 2 ? '#eadcc0' : '#f3e8d2'; c.fillRect(0, y, W, lh);
         for (let k = 0; k <= LEN; k++) { c.fillStyle = '#c9b48d'; c.beginPath(); c.ellipse(x0 + k * dx, y + lh - 14, 10, 6, 0, 0, 7); c.fill(); }
-        c.fillStyle = '#6b5233'; c.font = '600 13px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText(k0(i), 8, y + 18);
+        c.fillStyle = '#6b5233'; c.font = '600 ' + 13 * z + 'px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText(k0(i), 8, y + 5 + 13 * z);
         const p = S.pl[i]; if (!p) continue;
         const k = p.pos <= LEN ? p.pos : 2 * LEN - p.pos, x = x0 + k * dx;
         c.save(); c.translate(x, y + lh - 12); const s = Math.min(.8, lh / 120); c.scale(s, s); PLUSH.draw(c, 'horse', 0, 0, 0, { flip: p.pos > LEN }); c.restore();
         c.fillStyle = p.col; c.beginPath(); c.arc(x, y + 12, 7, 0, 7); c.fill();
       }
-      c.fillStyle = '#6b5233'; c.textAlign = 'center'; c.font = '600 12px Fredoka, sans-serif'; c.fillText('Start', x0, H - 2); c.fillText('Turn', x0 + LEN * dx, H - 2);
+      c.fillStyle = '#6b5233'; c.textAlign = 'center'; c.font = '600 ' + 12 * z + 'px Fredoka, sans-serif'; c.fillText('Start', x0, H - 2); c.fillText('Turn', x0 + LEN * dx, H - 2);
     }
     const k0 = i => (S.pl[i] ? S.pl[i].name : '');
     cv.hidden = false; render();
     const setMode = m => { S.mode = m; root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x.dataset.g === m)); cv.hidden = m !== 'race'; };
     return { root, S, stop() { clearTimeout(timer); document.removeEventListener('keydown', key); },
       setup(mode, pos = 0, script = [], log = '', faces) { clearTimeout(timer); setMode(mode); S.n = 2; S.real = false; S.pl = [0, 1].map(i => ({ name: NM[i], col: COL[i], pos: i ? 0 : pos, score: 0 })); Object.assign(S, { practice: true, script: script.slice(), turn: 0, over: false, tosses: 0, log }); if (faces) S.faces = faces; render(); },
-      endPractice() { if (!S.practice) return; S.practice = false; S.over = true; S.pl = []; S.log = 'Choose a game and press Start.'; setMode('race'); render(); } };
+      endPractice() { if (!S.practice) return; S.practice = false; S.over = true; S.pl = []; S.log = 'Choose a game and press Start.'; setMode('race'); render(); show($('#sgo'), $('.sh-bones')); } };
   }
 
   // =====================================================================
@@ -462,11 +496,11 @@ const MINI = (() => {
       if (open < 0) { $('.lan-q').innerHTML = '<p class="small">Choose a lantern.</p>'; return; }
       const { r, order } = set[open];
       if (lit.has(open)) { $('.lan-q').innerHTML = '<div class="lan-card ok"><p class="lan-text">' + esc(r[0]) + '</p><p><b>' + esc(r[1][r[2]]) + '.</b> ' + esc(r[3]) + ' <a href="' + r[4] + '">Find out more</a></p>' + (lit.size === 12 ? '<p class="lan-all">All twelve lanterns are lit! 元宵节快乐 (Yuánxiāo jié kuàilè): Happy Lantern Festival!</p>' : '') + '</div>'; return; }
-      $('.lan-q').innerHTML = '<div class="lan-card"><p class="kicker">Lantern ' + (open + 1) + '</p><p class="lan-text">' + esc(r[0]) + '</p><div class="row">' + order.map(k => '<button class="btn ghost" data-k="' + k + '">' + esc(r[1][k]) + '</button>').join('') + '</div>' + (tries[open] ? '<p class="small">Not that one. Try again!</p>' : '') + '</div>';
+      $('.lan-q').innerHTML = '<div class="lan-card"><p class="kicker">Lantern ' + (open + 1) + '</p><p class="lan-text">' + esc(r[0]) + '</p><div class="row">' + order.map(k => '<button class="btn ghost" data-k="' + k + '"' + (tries[open] && tries[open].has(k) ? ' disabled' : '') + '>' + esc(r[1][k]) + '</button>').join('') + '</div>' + (tries[open] ? '<p class="small">Not that one. Try again!</p>' : '') + '</div>';
       root.querySelectorAll('.lan-q [data-k]').forEach(b => b.onclick = () => {
         if (+b.dataset.k === r[2]) { lit.add(open); hit('chime'); data.riddles = data.riddles || { best: 0 }; if (lit.size > data.riddles.best) { data.riddles.best = lit.size; keep(); } }
-        else { tries[open] = (tries[open] || 0) + 1; hit('low'); const el = root.querySelector('.lan[data-i="' + open + '"]'); el && el.classList.add('sway'); }
-        draw(); const f = root.querySelector('.lan-q a, .lan-q button'); f && f.focus();
+        else { (tries[open] = tries[open] || new Set()).add(+b.dataset.k); hit('low'); const el = root.querySelector('.lan[data-i="' + open + '"]'); el && el.classList.add('sway'); }
+        draw(); const f = root.querySelector('.lan-q a, .lan-q button:not([disabled])'); f && f.focus();
       });
     }
     deal();
@@ -974,14 +1008,14 @@ const MINI = (() => {
   function lion(root) {
     const LANES = [['cym', 'Cymbals', '钹', 'F'], ['drum', 'Drum', '鼓', 'J'], ['gong', 'Gong', '锣', 'G']];
     const KEYS = { KeyF: 0, KeyJ: 1, Space: 1, KeyG: 2, KeyD: 0, KeyK: 1, KeyH: 2 };
-    root.innerHTML = '<div class="row"><span class="seg" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Hard</button></span><button class="btn" id="lgo">Start the dance</button></div>' +
-      '<p class="small">Hit each beat as it reaches the circle. Keys: <kbd>F</kbd> cymbals, <kbd>J</kbd> or <kbd>Space</kbd> drum, <kbd>G</kbd> gong, or tap the buttons.</p>' +
+    root.innerHTML = '<div class="row ar-top"><span class="seg" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Hard</button></span><button class="btn" id="lgo">Start the dance</button></div>' +
+      '<p class="small ar-help">Hit each beat as it reaches the circle. Keys: <kbd>F</kbd> cymbals, <kbd>J</kbd> or <kbd>Space</kbd> drum, <kbd>G</kbd> gong, or tap the buttons.</p>' +
       '<canvas class="lion-cv" width="960" height="460" role="img" aria-label="A lion dance. The lion wakes, explores and plucks the greens as you play."></canvas>' +
       '<div class="lion-pads">' + LANES.map((l, i) => '<button class="lion-pad p' + i + '" data-l="' + i + '"><b lang="zh">' + l[2] + '</b>' + l[1] + ' <kbd>' + l[3] + '</kbd></button>').join('') + '</div><p class="lion-msg" aria-live="polite"></p>';
     const $ = s => root.querySelector(s), cv = $('canvas'), c = cv.getContext('2d');
     let diff = 0, S = null, raf = 0;
     root.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diff = +b.dataset.d; root.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-    $('#lgo').onclick = start;
+    $('#lgo').onclick = start; root.querySelectorAll('.lion-cv').forEach(x => x.addEventListener('pointerdown', () => { if (!CO && (!S || (S.done && !S.practice && now() - S.t0 > S.len + 2.5))) start(); })); // tap the picture to start
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(+b.dataset.l); }));
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); press(+b.dataset.l); } }));
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) press(+b.dataset.l); })); // screen readers, switches and voice control
@@ -1009,7 +1043,7 @@ const MINI = (() => {
     function start() {
       snd(); cancelAnimationFrame(raf); const ch = chart(); const lead = 2.4;
       S = { notes: ch.notes.map(n => Object.assign({}, n, { t: n.t + lead })), marks: ch.marks.map(([t, n]) => [t + lead, n]), len: ch.len + lead, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 0, part: '' };
-      say($('.lion-msg'), 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; root.querySelector('.lion-pad.p1').focus();
+      say($('.lion-msg'), 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; root.querySelector('.lion-pad.p1').focus({ preventScroll: true }); show(cv, $('.lion-pads'));
       raf = requestAnimationFrame(loop);
     }
     function practice(lanes, need, bpm = 66) {
@@ -1024,7 +1058,7 @@ const MINI = (() => {
       if (bestN && bd < .15) { bestN.hit = true; const p = bd < .065; S.hits++; if (p) S.perfect++; S.combo++; S.maxc = Math.max(S.maxc, S.combo); S.score += (p ? 100 : 60) * (1 + Math.min(S.combo, 40) / 20); S.energy = Math.min(1, S.energy + (p ? .03 : .018)); S.fx.push({ l, t, txt: p ? 'Perfect' : 'Good' });
         if (l === 1) S.mouth = 1; if (l === 0) S.shake = 1; if (l === 2) S.shake = 1.6;
         if (S.practice && S.hits >= S.need) { S.done = true; say($('.lion-msg'), 'Nice drumming!'); } }
-      else { S.combo = 0; S.fx.push({ l, t, txt: '' }); }
+      else { S.combo = 0; S.stray = (S.stray || 0) + 1; if (S.stray > 6 && !S.practice) S.energy = Math.max(0, S.energy - .02); S.fx.push({ l, t, txt: '' }); } // a few slips are free; drumming on everything tires the lion
     }
     function loop() {
       if (!S) return; const t = now() - S.t0;
@@ -1045,7 +1079,7 @@ const MINI = (() => {
       hit(ok ? 'gong' : 'low');
     }
     function drawScene(t) {
-      const W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
+      const W = cv.width, H = cv.height, k = Math.max(1, Math.min(1.8, 640 / (cv.clientWidth || W))); c.clearRect(0, 0, W, H); // k: bigger words where the picture is small
       const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a1020'); g.addColorStop(1, '#7a1c24'); c.fillStyle = g; c.fillRect(0, 0, W, H);
       // lanterns along the top
       for (let i = 0; i < 9; i++) { const x = 60 + i * 105, y = 26 + Math.sin(t * 1.5 + i) * (RM() ? 0 : 3);
@@ -1069,16 +1103,16 @@ const MINI = (() => {
       drawLion(c, lx, ly, .72, { mouth: Math.max(S.mouth, S.done && S.win && fin > .4 && fin < .7 ? 1 : 0), blink: (t > 0 && (t % 3.7) < .12) || (t >= 0 && e < .15), tilt: (RM() || t < 0 ? 0 : Math.sin(t * 3) * .05 * (.3 + e)) + S.shake * .08 * Math.sin(Math.max(0, t) * 40), sleepy: t >= 0 && t < 2.4, step: RM() || t < 0 ? 0 : t * 7 });
       // lanes
       const top = 300, lh = 50, hx = 110, SPD = 330;
-      LANES.forEach((l, i) => { const y = top + i * lh; c.fillStyle = i % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.18)'; c.fillRect(0, y, W, lh); c.fillStyle = '#ffe9b0'; c.font = '600 14px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText(l[2] + ' ' + l[1], 8, y + 30); });
+      LANES.forEach((l, i) => { const y = top + i * lh; c.fillStyle = i % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.18)'; c.fillRect(0, y, W, lh); c.fillStyle = '#ffe9b0'; c.font = '600 ' + 14 * k + 'px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText(k > 1.2 ? l[2] : l[2] + ' ' + l[1], 8, y + 25 + 5 * k); });
       LANES.forEach((l, i) => { const y = top + i * lh + lh / 2; c.strokeStyle = '#ffd34a'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, 19, 0, 7); c.stroke(); });
       for (const n of S.notes) { if (n.hit) continue; const x = hx + (n.t - t) * SPD; if (x < hx - 40 || x > W + 30) continue; const y = top + n.lane * lh + lh / 2;
         c.globalAlpha = n.missed ? .3 : 1; c.fillStyle = ['#f2c230', '#e8202f', '#c07a2a'][n.lane]; c.beginPath(); c.arc(x, y, n.lane === 2 ? 17 : 14, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; }
-      S.fx = S.fx.filter(f => t - f.t < .5); S.fx.forEach(f => { const y = top + f.l * lh + lh / 2, k = (t - f.t) / .5; c.strokeStyle = 'rgba(255,233,176,' + (1 - k) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, 19 + k * 16, 0, 7); c.stroke(); if (f.txt) { c.fillStyle = 'rgba(255,255,255,' + (1 - k) + ')'; c.font = '600 15px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(f.txt, hx + 60, y - 10 - k * 10); } });
+      S.fx = S.fx.filter(f => t - f.t < .5); S.fx.forEach(f => { const y = top + f.l * lh + lh / 2, k1 = (t - f.t) / .5; c.strokeStyle = 'rgba(255,233,176,' + (1 - k1) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, 19 + k1 * 16, 0, 7); c.stroke(); if (f.txt) { c.fillStyle = 'rgba(255,255,255,' + (1 - k1) + ')'; c.font = '600 ' + 15 * k + 'px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(f.txt, hx + 60, y - 10 - k1 * 10); } });
       // hud
-      c.fillStyle = '#fff'; c.font = '600 18px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText('Score ' + Math.round(S.score), 16, 76); c.fillText('Streak ' + S.combo, 16, 100);
-      c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(16, 112, 200, 12); c.fillStyle = '#ffd34a'; c.fillRect(16, 112, 200 * e, 12); c.fillStyle = '#fff'; c.font = '600 13px Fredoka, sans-serif'; c.fillText('Lion\u2019s energy', 16, 142);
+      c.fillStyle = '#fff'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText('Score ' + Math.round(S.score), 16, 54 + 22 * k); c.fillText('Streak ' + S.combo, 16, 54 + 46 * k); const ey = 54 + 58 * k;
+      c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(16, ey, 200, 12); c.fillStyle = '#ffd34a'; c.fillRect(16, ey, 200 * e, 12); c.fillStyle = '#fff'; c.font = '600 ' + 13 * k + 'px Fredoka, sans-serif'; c.fillText('Lion\u2019s energy', 16, ey + 15 + 15 * k);
       if (t >= 0 && t < 2.4) { c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 48px Fredoka, sans-serif'; c.fillText(String(4 - Math.max(1, Math.ceil(t / .6))), W / 2, 150); }
-      if (S.part && !S.done) { c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.font = '600 18px Fredoka, sans-serif'; c.fillText(S.part, W / 2, 285); }
+      if (S.part && !S.done) { c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.fillText(S.part, W / 2, 285); }
     }
     function drawLion(c, x, y, s, st) {
       renderPlushLion(c, x, y, s, st, false);
@@ -1086,7 +1120,7 @@ const MINI = (() => {
     // draw a still lion before the start
     S = { notes: [], marks: [], len: 0, t0: now(), score: 0, combo: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: true, win: false, part: '' };
     drawScene(-1); S = null;
-    return { root, state: () => S, practice, stop() { cancelAnimationFrame(raf); S = null; document.removeEventListener('keydown', key); },
+    return { root, state: () => S, practice, begin: () => start(), stop() { cancelAnimationFrame(raf); S = null; document.removeEventListener('keydown', key); },
       endPractice() { if (S && S.practice) { cancelAnimationFrame(raf); S = { notes: [], marks: [], len: 0, t0: now(), score: 0, combo: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: true, win: false, part: '' }; drawScene(-1); S = null; say($('.lion-msg'), ''); } } };
   }
 
@@ -1094,23 +1128,25 @@ const MINI = (() => {
   // ---- the guided practice for each game
   function TUTORIALS() {
     const mine = c => c.S.sides ? c.S.sides[0].p : [], theirs = c => c.S.sides ? c.S.sides[1].p : [];
+    // In a step with a throw and a move, the ring is on whichever comes next. miss: the throws are used up and the piece went somewhere else.
+    const NEXT = c => c.S.phase === 'throw' ? '#ythrow' : '.yut-opts', miss = n => c => c.S.phase === 'throw' && !c.S.q.length && c.S.script.length < n;
     TUT.yut = [
       { t: 'The aim', hl: '.yut-board', enter: c => c.setup([], [], [], 'This is the board. Your pieces enter at the pink corner, bottom right, and travel up the right side, round the square and back.'),
         b: '<p>Each side has <b>four pieces</b>. Race all four round the board and back to the start corner before the other side does.</p><p>The big circles are <b>corners</b> and the <b>centre</b>: they open shortcuts across the middle.</p>' },
       { t: 'The four sticks', hl: '.yut-sticks',
-        b: '<p>Instead of dice you throw four sticks. Each has a <b>flat side</b> (light, striped) and a <b>round side</b> (dark). Count the flat sides facing up:</p><table class="co-tab"><tr><th>Flat sides up</th><th>Name</th><th>Move</th></tr><tr><td>1</td><td>do (pig)</td><td>1</td></tr><tr><td>2</td><td>gae (dog)</td><td>2</td></tr><tr><td>3</td><td>geol (sheep)</td><td>3</td></tr><tr><td>4</td><td>yut (cow)</td><td>4, and throw again</td></tr><tr><td>none</td><td>mo (horse)</td><td>5, and throw again</td></tr></table>' },
-      { t: 'Throw', hl: '#ythrow', focus: '#ythrow', enter: c => c.setup([], [], [2], ''), b: '<p>Press <b>Throw the sticks</b> (or the Space bar).</p>', todo: 'Throw the sticks.', done: 'Two flat sides: gae, two steps.', until: c => c.S.q.length > 0 },
-      { t: 'Move a piece', hl: '.yut-opts', focus: '.yut-opts button', b: '<p>Now choose which piece to move: use a button under the throws, or tap the <b>dashed gold circle</b> on the board. You have no pieces out yet, so bring in a new one.</p>', todo: 'Move a new piece onto the board.', until: c => mine(c).some(p => p.pos !== null) },
-      { t: 'Corners and shortcuts', hl: '.yut-board', focus: '#ythrow', enter: c => c.setup([3], [], [2, 3], 'Your piece is on station 3, two steps from the top-right corner.'),
+        b: '<p>You throw four sticks instead of dice. Each has a <b>flat side</b> (light, striped) and a <b>round side</b> (dark). Count the flat sides facing up: that is how many steps <b>one piece</b> of yours may move.</p><table class="co-tab"><tr><th>Flat sides up</th><th>Name</th><th>Move</th></tr><tr><td>1</td><td>do (pig)</td><td>1</td></tr><tr><td>2</td><td>gae (dog)</td><td>2</td></tr><tr><td>3</td><td>geol (sheep)</td><td>3</td></tr><tr><td>4</td><td>yut (cow)</td><td>4, and throw again</td></tr><tr><td>none</td><td>mo (horse)</td><td>5, and throw again</td></tr></table>' },
+      { t: 'Throw', hl: '#ythrow', focus: '#ythrow', enter: c => c.setup([], [], [2], ''), tb: '<p>Tap <b>Throw the sticks</b>.</p>', b: '<p>Press <b>Throw the sticks</b> (or the Space bar).</p>', todo: 'Throw the sticks.', done: 'Two flat sides are up, so one piece may move two steps. Nothing moves until you choose the piece.', until: c => c.S.q.length > 0 },
+      { t: 'Move a piece', hl: '.yut-opts', focus: '.yut-opts button', b: '<p>Now choose which piece to move: use a button under the throws, or tap the <b>dashed gold circle</b> on the board. You have no pieces out yet, so bring in a new one.</p>', todo: 'Move a new piece onto the board.', done: 'Two flat sides, two steps: the line shows the way it went.', until: c => mine(c).some(p => p.pos !== null) },
+      { t: 'Corners and shortcuts', hl: NEXT, miss: miss(2), focus: '#ythrow', enter: c => c.setup([3], [], [2, 3], 'Your piece is on station 3, two steps from the top-right corner.'),
         b: '<p>If a piece <b>stops exactly on a corner</b>, its next move cuts across the diagonal, a shortcut toward home. Throw, then move your piece onto the corner.</p>', todo: 'Throw, then move to the corner.', done: 'You are on the corner.', until: c => mine(c).some(p => p.pos === 5) },
-      { t: 'Take the shortcut', hl: '.yut-board', focus: '#ythrow', b: '<p>Throw again. From the corner your piece now heads down the diagonal toward the centre. Stopping on the centre is even better: from there it is only three steps home.</p>', todo: 'Throw and move along the diagonal.', until: c => mine(c).some(p => typeof p.pos === 'string' && p.pos !== 'H') },
-      { t: 'Catch the other side', hl: '.yut-board', focus: '#ythrow', enter: c => c.setup([4], [7], [3, 2], 'The computer\u2019s blue piece is on station 7, three steps ahead of your piece on 4.'),
+      { t: 'Take the shortcut', hl: NEXT, focus: '#ythrow', b: '<p>Throw again. From the corner your piece now heads down the diagonal toward the centre. Stopping on the centre is even better: from there it is only three steps home.</p>', todo: 'Throw and move along the diagonal.', until: c => mine(c).some(p => typeof p.pos === 'string' && p.pos !== 'H') },
+      { t: 'Catch the other side', hl: NEXT, miss: miss(2), focus: '#ythrow', enter: c => c.setup([4], [7], [3, 2], 'The computer\u2019s blue piece is on station 7, three steps ahead of your piece on 4.'),
         b: '<p>Land on the other side\u2019s piece and it goes <b>back to the start</b>, and you get <b>another throw</b>. Throw, then move your piece onto the blue one.</p>', todo: 'Catch the blue piece.', done: 'Caught! Now you throw again.', until: c => theirs(c).every(p => p.pos === null) },
-      { t: 'Stack your pieces', hl: '.yut-board', focus: '#ythrow', enter: c => c.setup([2, 4], [], [2], 'You have pieces on stations 2 and 4.'),
+      { t: 'Stack your pieces', hl: NEXT, miss: miss(1), focus: '#ythrow', enter: c => c.setup([2, 4], [], [2], 'You have pieces on stations 2 and 4.'),
         b: '<p>If your piece lands on <b>your own</b> piece, they stack and move together from then on. That is fast, but a catch sends both back.</p>', todo: 'Throw, then move the piece on 2 onto the one on 4.', until: c => { const m = mine(c).filter(p => p.pos !== null); return m.length === 2 && m[0].pos === m[1].pos; } },
-      { t: 'Back-do: one step back', hl: '.yut-sticks', focus: '#ythrow', enter: c => c.setup([8], [], [-1], 'Your piece is on station 8.'),
+      { t: 'Back-do: one step back', hl: NEXT, focus: '#ythrow', enter: c => c.setup([8], [], [-1], 'Your piece is on station 8.'),
         b: '<p>One stick has an <b>\u2715</b> on its flat side. If only that stick lands flat, it is <b>back-do</b>: a piece moves one step <b>back</b>.</p>', todo: 'Throw, then move back.', until: c => mine(c).some(p => p.pos === 7) },
-      { t: 'Saving up throws', hl: '.yut-q', focus: '#ythrow', enter: c => c.setup([], [], [4, 2], ''),
+      { t: 'Saving up throws', hl: NEXT, focus: '#ythrow', enter: c => c.setup([], [], [4, 2], ''),
         b: '<p>A <b>yut</b> or <b>mo</b> means throw again before you move. Then you choose which throw to use first: tap a throw to pick it, and move.</p>', todo: 'Throw twice, then use both throws.', until: c => c.S.q.length === 0 && mine(c).some(p => p.pos !== null) && c.S.phase === 'throw' },
       { t: 'You are ready!', b: '<p>That is all of it. The computer plays by the same rules. In a real game the sticks fall at random, so plan: shortcuts, catches and stacks win games.</p>' }
     ];
@@ -1119,13 +1155,13 @@ const MINI = (() => {
       { t: 'Four sides, four animals', hl: '.sh-bones', enter: c => c.setup('race', 0, [], '', ['horse', 'camel', 'sheep', 'goat']),
         b: '<p>A shagai is a small ankle bone. It can land on <b>four sides</b>, and each side is named after an animal: <b>horse</b>, <b>camel</b>, <b>sheep</b> and <b>goat</b>.</p><p>You toss <b>four</b> at a time.</p>' },
       { t: 'Horse Race: toss', hl: '#stoss', focus: '#stoss', enter: c => c.setup('race', 0, [['horse', 'horse', 'sheep', 'goat']], 'Your red horse is at the start.'),
-        b: '<p>In the Horse Race, every <b>horse</b> you toss moves your horse <b>one space</b>. Press <b>Toss the shagai</b> (or Space).</p>', todo: 'Toss the shagai.', done: 'Two horses: two spaces.', until: c => pl(c).pos >= 2 },
+        tb: '<p>Every <b>horse</b> you toss moves your horse <b>one space</b>. Tap <b>Toss the shagai</b>.</p>', b: '<p>In the Horse Race, every <b>horse</b> you toss moves your horse <b>one space</b>. Press <b>Toss the shagai</b> (or Space).</p>', todo: 'Toss the shagai.', done: 'Two horses: two spaces.', until: c => pl(c).pos >= 2 },
       { t: 'No horses?', hl: '#stoss', focus: '#stoss', enter: c => c.setup('race', 2, [['camel', 'sheep', 'goat', 'goat']], ''), b: '<p>Toss again. If no horse lands up, your horse waits.</p>', todo: 'Toss the shagai.', done: 'No horse, no move.', until: c => c.S.tosses >= 1 },
       { t: 'Turn and race home', hl: '.sh-track', focus: '#stoss', enter: c => c.setup('race', 6, [['horse', 'horse', 'horse', 'goat'], ['horse', 'horse', 'horse', 'horse'], ['horse', 'horse', 'horse', 'horse']], 'Your horse is one space from the turn.'),
         b: '<p>At the end of the track your horse <b>turns round</b> and races back. The first horse home wins. Toss until you get home.</p>', todo: 'Toss until your horse is home.', done: 'Home! You win the practice race.', until: c => pl(c).pos >= 14 },
       { t: 'Four Shagai: score sets', hl: '#stoss', focus: '#stoss', enter: c => c.setup('four', 0, [['horse', 'camel', 'sheep', 'goat']], ''),
         b: '<p>The other game, <b>Four Shagai</b>, scores what you toss. The first to <b>20 points</b> wins.</p><table class="co-tab"><tr><td>One of each animal</td><td>8</td></tr><tr><td>All four the same</td><td>4</td></tr><tr><td>Three the same</td><td>3</td></tr><tr><td>Two pairs</td><td>2</td></tr><tr><td>One pair</td><td>1</td></tr></table>', todo: 'Toss the shagai.', done: 'One of each: 8 points!', until: c => pl(c).score > 0 },
-      { t: 'You are ready!', b: '<p>Pick a game, choose how many players, and press <b>Start</b>. Try <b>Real bones</b> to see how rarely a real bone lands on its horse side.</p>' }
+      { t: 'You are ready!', b: '<p>Pick a game, choose how many players, and press <b>Start</b>. Try <b>Real bones</b> to see how rarely a real bone lands on its horse side.</p>', endLabel: 'Choose a game' }
     ];
     TUT.riddles = [
       { t: 'Open a lantern', hl: '.lan-row', focus: '.lan', b: '<p>Each lantern holds a riddle. Tap or click any lantern to read it.</p>', todo: 'Open a lantern.', until: c => c.open >= 0 },
@@ -1141,9 +1177,9 @@ const MINI = (() => {
     const ls = c => c.state() || {};
     TUT.lion = [
       { t: 'Beats slide toward the circles', hl: '.lion-cv', b: '<p>Three rows, one for each instrument: <b>cymbals</b> (top), <b>drum</b> (middle) and <b>gong</b> (bottom). Coloured beats slide in from the right. Play the instrument when its beat is <b>inside the gold circle</b>.</p>' },
-      { t: 'Play the drum', hl: '.lion-pads', enter: c => c.practice([1], 4), b: '<p>Red beats are the drum. Press <kbd>J</kbd> or <kbd>Space</kbd>, or tap <b>Drum</b>, as each one reaches the circle.</p>', todo: 'Hit 4 drum beats.', until: c => ls(c).hits >= 4 },
-      { t: 'Crash the cymbals', hl: '.lion-pads', enter: c => c.practice([0], 4), b: '<p>Yellow beats are the cymbals: press <kbd>F</kbd> or tap <b>Cymbals</b>.</p>', todo: 'Hit 4 cymbal beats.', until: c => ls(c).hits >= 4 },
-      { t: 'Strike the gong', hl: '.lion-pads', enter: c => c.practice([2], 3), b: '<p>The big brown beats are the gong: press <kbd>G</kbd> or tap <b>Gong</b>.</p>', todo: 'Hit 3 gong beats.', until: c => ls(c).hits >= 3 },
+      { t: 'Play the drum', hl: '.lion-pads', enter: c => c.practice([1], 4), tb: '<p>Red beats are the drum. Tap <b>Drum</b> as each one reaches the circle.</p>', b: '<p>Red beats are the drum. Press <kbd>J</kbd> or <kbd>Space</kbd>, or tap <b>Drum</b>, as each one reaches the circle.</p>', todo: 'Hit 4 drum beats.', until: c => ls(c).hits >= 4 },
+      { t: 'Crash the cymbals', hl: '.lion-pads', enter: c => c.practice([0], 4), tb: '<p>Yellow beats are the cymbals. Tap <b>Cymbals</b> as each one reaches the circle.</p>', b: '<p>Yellow beats are the cymbals: press <kbd>F</kbd> or tap <b>Cymbals</b>.</p>', todo: 'Hit 4 cymbal beats.', until: c => ls(c).hits >= 4 },
+      { t: 'Strike the gong', hl: '.lion-pads', enter: c => c.practice([2], 3), tb: '<p>Brown beats are the gong. Tap <b>Gong</b> as each one reaches the circle.</p>', b: '<p>The big brown beats are the gong: press <kbd>G</kbd> or tap <b>Gong</b>.</p>', todo: 'Hit 3 gong beats.', until: c => ls(c).hits >= 3 },
       { t: 'All together', hl: '.lion-pads', enter: c => c.practice([1, 0, 1, 2], 6, 60), b: '<p>Now mixed: drum, cymbals, drum, gong. Watch which row each beat is in.</p>', todo: 'Hit 6 beats in a row of mixed instruments.', until: c => ls(c).hits >= 6 },
       { t: 'Help the lion reach the greens', hl: '.lion-cv', enter: c => c.endPractice(),
         b: '<p>In the real dance, good hits fill the <b>lion\u2019s energy</b> and move it toward the hanging greens; misses tire it. Keep the energy high to the end and the lion plucks the greens.</p><p>Start on <b>Easy</b> (drum and gong only) and work up.</p>' }
@@ -1151,7 +1187,7 @@ const MINI = (() => {
   }
   Object.assign(FN, { yut: yunnori, shagai, riddles, kitchen, lion });
   TUTORIALS();
-  return { minis, raceCard, hub, best, open, stop, add, coach, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
+  return { minis, raceCard, hub, best, open, stop, add, coach, show, TOUCH, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
     // What goes into a save link: results only. The postcard draft can hold people's names, so it stays on this device.
     forLink: () => Object.fromEntries(Object.entries(data).filter(([k]) => k !== 'card')),
     set onSave(f) { hook = f; } };

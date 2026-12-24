@@ -586,12 +586,21 @@
     $('#s-play').onclick = () => leaveWatch();
     $('#s-again').onclick = () => { $('#ov').hidden = true; STORYMODE.replay(); playLabel(); $('#w-pause').focus({ preventScroll: true }); };
   }
+  // The first race explains its three buttons, one at a time, when each is first useful (js/game.js, lesson).
+  const taught = () => { try { return !!localStorage.getItem('gr-taught'); } catch (e) { return true; } };
+  function teach(k) {
+    let el = $('#teach'); const done = () => { try { localStorage.setItem('gr-taught', '1'); } catch (e) {} };
+    if (!el) { el = document.createElement('div'); el.id = 'teach'; el.className = 'teach'; el.innerHTML = '<p role="status"></p><button type="button">Skip the tips</button>'; $('#stage .frame').append(el); el.querySelector('button').onclick = () => { done(); GAME.skipTeach(); $('#cv').focus({ preventScroll: true }); }; }
+    const t = MINI.TOUCH();
+    $$('.teach-hl').forEach(e => e.classList.remove('teach-hl')); el.hidden = !k; if (!k) { if (!GAME.state || !GAME.state.teach || !GAME.state.teach.todo.length) done(); return; }
+    $({ jump: '#jump', sprint: '#sp', power: '#pw' }[k]).classList.add('teach-hl'); el.querySelector('p').textContent = { jump: t ? 'Something is in the way! Tap Jump.' : 'Something is in the way! Press Space to jump.', sprint: t ? 'You are behind. Tap the blue button to sprint!' : 'You are behind. Press F to sprint!', power: t ? 'Now your special move. Tap the yellow button!' : 'Now your special move. Press E!' }[k];
+  }
   function begin(id, flags) {
     paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
     GAME.opts.ghost = ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
-    GAME.start({ id, mode: players === 2 && mode === 'legend' ? 'normal' : mode, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null }, { choice, end, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
-    $('#pw-name').textContent = byId(id).abN; lastS = -1;
+    GAME.start({ id, mode: players === 2 && mode === 'legend' ? 'normal' : mode, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null, teach: players !== 2 && !taught() && !TELL.T.chase }, { choice, end, teach, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
+    $('#pw-name').textContent = byId(id).abN; lastS = -1; if ($('#teach')) $('#teach').hidden = true;
   }
   // ---- other ways to play: a relay team of three, and time trials of one stage
   const fmtT = t => { const s = Math.round(t * 10) / 10, m = Math.floor(s / 60), r = s - m * 60; return m ? m + ':' + r.toFixed(1).padStart(4, '0') : r.toFixed(1) + ' s'; };
@@ -713,7 +722,7 @@
     const ends = Object.keys(r.flags).filter(f => ENDINGS[f]).map(endOf), lines = ends.map(f => '<p>' + esc(ENDINGS[f]) + '</p>').join('');
     const legendPlace = TELL.T.fatePlace ? TELL.T.fatePlace[r.id] : ANIMALS.indexOf(a) + 1;
     const fateLine = r.mode !== 'legend' ? '' : r.place < r.fate ? 'You defied fate! The legend says ' + GAME.ord(r.fate) + ', but you came ' + GAME.ord(r.place) + '.' : r.place === r.fate ? 'Fate held. You came ' + GAME.ord(r.place) + ', just as the legend says' + (r.tied ? ' (a tied place).' : '.') : 'Fate slipped away from you. The legend says ' + GAME.ord(r.fate) + (r.tied ? ' (tied).' : '.');
-    const idleLine = r.acts < 4 && r.mode !== 'easy' ? 'You hardly pressed a key! Jump (Space), use your power (E) and sprint (F) to race faster.' : '';
+    const idleLine = r.acts < 4 && r.mode !== 'easy' ? (MINI.TOUCH() ? 'You hardly tapped a button! Jump, sprint (blue) and use your power (yellow) to race faster.' : 'You hardly pressed a key! Jump (Space), use your power (E) and sprint (F) to race faster.') : '';
     const fins = r.all.filter(e => !e.asleep && !e.you).map(e => e.t), together = fins.length && Math.max(...fins) - r.time < 20;
     const gatherLine = (TELL.T.course || TELL.T.id) === 'buddha' ? '<p class="unlock">You cheered on ' + r.helped + (r.helped === 1 ? ' friend' : ' friends') + ' along the way.' + (together ? ' Everyone arrived at the gathering together!' : ' Help more friends, and everyone will arrive together.') + '</p>' : '';
     const chaseLine = TELL.T.chase ? (r.caught ? 'You caught the Rat! Japanese tellings say that is why cats chase rats to this day.' : 'The Rat reached the palace first. Try again: sprint, and jump the obstacles!') : '';

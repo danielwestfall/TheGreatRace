@@ -15,7 +15,7 @@ const wait = async (fn, ms = 8000) => { for (const end = Date.now() + ms; Date.n
 async function open(hash = '', { store = {}, width = 0, keep = false, still = false } = {}) { // still: leaves the story waiting for its Play button
   f.style.width = width ? width + 'px' : '100%'; f.style.height = width ? '780px' : '100vh';
   if (!keep) { for (const k of Object.keys(localStorage)) if (k.startsWith('gr-')) localStorage.removeItem(k); }
-  for (const [k, v] of Object.entries(Object.assign({ 'gr-narrate': '0', 'gr-muted': '1' }, store))) localStorage.setItem(k, v);
+  for (const [k, v] of Object.entries(Object.assign({ 'gr-narrate': '0', 'gr-muted': '1', 'gr-taught': '1' }, store))) localStorage.setItem(k, v);
   f.src = 'about:blank'; await sleep(60); f.src = '../index.html' + (hash ? '#' + hash : '');
   await wait(() => d().URL.includes('index.html') && d().body && w().eval('typeof MINI') !== 'undefined' && q('#wheel a'), 20000);
   w().addEventListener('error', e => errs.push(e.message || 'could not load ' + (e.target.src || e.target.href)), true); w().addEventListener('unhandledrejection', e => errs.push('promise: ' + e.reason));
