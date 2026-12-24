@@ -427,7 +427,8 @@ const GAME = (() => {
     if (L.hills.length) hillsMove(dt, L, p);
     const up0 = hillAt(L, p.x), left = !p.ground && p.wasG; p.wasG = p.ground;
     p.vx = base * m; p.x += base * m * dt; if (!p.ground && p.flyT <= 0 && L.hills.length) { if (left) { p.vy -= slopeAt(L, p.x) * p.vx; p.fromTop = L.hills.some((q, i) => { p.topN = i; const t = q.x0 + (q.x1 - q.x0) * q.c; return p.x > t - 80 && p.x < t + 35; });
-      if (p.swoopT > 0 && p.runT < .35) p.swoopT = 0; } /* hopping straight off again wastes the speed */ p.y += hillAt(L, p.x) - up0; p.airT = (p.airT || 0) + dt; } // in the air the ground rises or falls away below p.avg = (p.avg || base) + (base * m - (p.avg || base)) * Math.min(1, dt / 4); // smoothed real speed, for fate
+      if (p.swoopT > 0 && p.runT < .35) p.swoopT = 0; } /* hopping straight off again wastes the speed */ p.y += hillAt(L, p.x) - up0; p.airT = (p.airT || 0) + dt; } // in the air the ground rises or falls away below
+    p.avg = (p.avg || base) + (base * m - (p.avg || base)) * Math.min(1, dt / 4); // smoothed real speed, for fate
     // vertical
     if (p.flyT > 0) { p.y += (GY - 90 - p.y) * Math.min(1, dt * 4); p.vy = 0; p.ground = false; }
     else {
