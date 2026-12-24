@@ -56,11 +56,13 @@ const GAME = (() => {
       } else if (r.mech === 'hills' || r.mech === 'dunes') { // up and over: gifts float past each top, and the way down is always clear
         const sand = r.mech === 'dunes'; let p = a - 60;
         for (;;) {
-          const w = sand ? R(500, 700) : R(420, 620), h = sand ? R(70, 100) : R(48, 84), top = sand ? .62 : .5; if (p + w > b) break;
+          const w = sand ? R(460, 640) : R(380, 540), h = sand ? R(70, 100) : R(46, 80), top = sand ? .62 : .5; if (p + w > b) break;
           L.hills.push({ x0: p, x1: p + w, h, c: top });
-          if (rnd() < .4) L.obs.push(sand ? { x: p + w * .2, w: 66, h: 0, kind: 'sand' } : { x: p + w * .2, w: 28, h: 22, kind: 'rock' });
+          const nth = L.hills.length; if (sand) { if (rnd() < .4) L.obs.push({ x: p + w * .2, w: 56, h: 0, kind: 'sand' }); }
+          else if (nth > 1 && rnd() < .6) L.obs.push({ x: p + w * .4, w: 26, h: 24, kind: 'roller', stop: p - 10 }); // waits near the top, then rolls down towards you; never on the first hill
           if (rnd() < .7) gift(p + w * top + R(30, 70), GY - R(56, 80));
-          p += w; const flat = R(150, 270); if (flat > 190 && p + flat < b) L.obs.push(sand && rnd() < .5 ? { x: p + flat / 2 + 10, w: 66, h: 0, kind: 'sand' } : { x: p + flat / 2 + 30, w: 28, h: 22, kind: 'rock' });
+          p += w; const flat = nth > 1 && rnd() < .4 ? 24 : R(170, 280); // sometimes two hills in a row, like a roller coaster
+          if (flat > 190 && p + flat < b) L.obs.push(sand && rnd() < .5 ? { x: p + flat / 2 + 10, w: 56, h: 0, kind: 'sand' } : { x: p + flat / 2 + 30, w: 28, h: 22, kind: 'rock' });
           p += flat;
         }
       } else {
@@ -73,7 +75,7 @@ const GAME = (() => {
           if (r.mech === 'bamboo') { if (k < .6) L.obs.push({ x: p, w: 22, h: 26, kind: 'stump', tree: !BAMBOO.test(r.bg) }); else L.springs.push({ x: p, w: 40 }); }
           if (r.mech === 'wall') L.obs.push(k < .55 ? { x: p, w: 80, h: 0, kind: 'drift' } : { x: p, w: 30, h: 24, kind: 'brick' });
           if (r.mech === 'palace' && p < x - 700) L.obs.push({ x: p, w: 30, h: 26, kind: 'drum' });
-          if (r.mech === 'ice') { p += 40; if (p > b) break; L.obs.push(k < .5 ? { x: p, w: 30, h: 24, kind: 'iceblock' } : { x: p, w: 74, h: 0, kind: 'thin' }); }
+          if (r.mech === 'ice') { p += 90; if (p > b) break; /* the ice is fast, so there is more room to see what is coming */ L.obs.push(k < .5 ? { x: p, w: 30, h: 24, kind: 'iceblock' } : { x: p, w: 74, h: 0, kind: 'thin' }); }
           if (r.mech === 'town') L.obs.push(k < .6 ? { x: p, w: 30, h: 22, kind: 'basket' } : { x: p, w: 70, h: 0, kind: 'puddle' });
           if (rnd() < .55) gift(p + R(100, 160), GY - R(40, 80));
         }
@@ -226,7 +228,7 @@ const GAME = (() => {
     if (A11Y.get('cue') && p.ground) { const h = hazard(p, L, .34); if (h && !h.cued) { h.cued = true; AUDIO.fx('cue'); } }
     if (A11Y.get('autoJump') && p.ground) {
       const v = p.vx || 170, high = L.items.some(i => !i.got && i.y < p.y - 58 && i.x > p.x && i.x - p.x < v * .32);
-      if (high || hazard(p, L, .2)) jump();
+      if (high || hazard(p, L, .2) || (L.hills.length && !(S.blow > 0) && L.hills.some(q => { const t = q.x0 + (q.x1 - q.x0) * q.c; return p.x > t - 45 && p.x < t; }))) jump();
     }
     if (A11Y.get('autoPower')) {
       const wet = inWater(L, p.x), near = S.rivals.find(r => r.id === S.A.abT);
@@ -351,8 +353,8 @@ const GAME = (() => {
       return 'Tip: jump over the whirlpools. They spin you around and slow you down.';
     }
     if (rid === 'ice') return 'Tip: ice is fast but slippery. A bump takes longer to shake off, so jump the ice blocks and the thin, cracked ice.';
-    if (rid === 'hills') return 'Tip: hills slow you down going up and speed you up going down. Jump near the top and land on the way down for a burst of speed.';
-    if (rid === 'dunes') return 'Tip: climb the long side, then jump at the top and land on the steep side for a burst of speed. Soft sand slows you down.';
+    if (rid === 'hills') return 'Tip: jump at the gold arrow on top of a hill and land on the way down for a burst of speed. Watch for rocks rolling towards you!';
+    if (rid === 'dunes') return 'Tip: jump at the gold arrow on top of a dune and land on the steep side for a burst of speed. When the sand blows, stay on the ground.';
     if (rid === 'peaks') return 'Tip: jump at the very edge of each cliff.';
     if (rid === 'wall') return TELL.T.id === 'jp' || TELL.T.id === 'kz' || TELL.T.herd ? 'Tip: snow drifts and piles of firewood slow you down. Jump them.' : 'Tip: snow drifts and fallen bricks slow you down. Jump them.';
     if (rid === 'town') return TELL.T.id === 'kz' || TELL.T.herd ? 'Tip: jump the hay bales and puddles between the ' + (TELL.T.id === 'mn' ? 'gers.' : 'yurts.') : TELL.T.id === 'ko' ? 'Tip: jump the onggi jars and puddles in the village lanes.' : 'Tip: jump the baskets and puddles in the lantern-lit streets.';
@@ -401,12 +403,19 @@ const GAME = (() => {
     if (p.leap) m *= 1.8;
     if (TELL.T.twist === 'swift') m *= 1.25;
     if (L.hills.length || L.ice.length) {
-      if (p.ground && p.surf === 'land') m *= footing(L, p.x);
+      if (p.ground && p.surf === 'land') p.foot = footing(L, p.x);
+      if (p.flyT <= 0 && p.surf === 'land') m *= p.foot || 1; // in the air you keep the speed you left the ground with, so hopping up a hill is no faster than running
+      if (S.blow > 0 && !p.ground && p.flyT <= 0) m *= .4;
       if (onIce(L, p.x)) { const want = base * m; p.glide = p.glide === undefined ? want : p.glide + (want - p.glide) * Math.min(1, dt * 1.5); m = p.glide / base; if (p.ground && !RM() && Math.random() < .25) puff(p.x - 14, p.y, 1, '#ffffff', -40); } // on ice the speed changes slowly: a sprint glides on, and so does a stumble
       else p.glide = undefined;
+      if (p.ground) p.runT = (p.runT || 0) + dt;
+      else if (p.wasG && p.runT < .22 && onIce(L, p.x) && p.glide) { p.glide *= .8; if (!S.slipTip) { S.slipTip = 1; toast('Slippery! Take a few steps before you jump again.', 2.6); } } // no grip yet
+      if (p.swoopT > 0) { p.swoopT -= dt; if (p.ground) m *= 1.45; }
     }
+    if (L.hills.length) hillsMove(dt, L, p);
     const up0 = hillAt(L, p.x), left = !p.ground && p.wasG; p.wasG = p.ground;
-    p.vx = base * m; p.x += base * m * dt; if (!p.ground && p.flyT <= 0 && L.hills.length) { if (left) p.vy -= slopeAt(L, p.x) * p.vx; p.y += hillAt(L, p.x) - up0; p.airT = (p.airT || 0) + dt; } // in the air the ground rises or falls away below p.avg = (p.avg || base) + (base * m - (p.avg || base)) * Math.min(1, dt / 4); // smoothed real speed, for fate
+    p.vx = base * m; p.x += base * m * dt; if (!p.ground && p.flyT <= 0 && L.hills.length) { if (left) { p.vy -= slopeAt(L, p.x) * p.vx; p.fromTop = L.hills.some((q, i) => { p.topN = i; const t = q.x0 + (q.x1 - q.x0) * q.c; return p.x > t - 80 && p.x < t + 35; });
+      if (p.swoopT > 0 && p.runT < .35) p.swoopT = 0; } /* hopping straight off again wastes the speed */ p.y += hillAt(L, p.x) - up0; p.airT = (p.airT || 0) + dt; } // in the air the ground rises or falls away below p.avg = (p.avg || base) + (base * m - (p.avg || base)) * Math.min(1, dt / 4); // smoothed real speed, for fate
     // vertical
     if (p.flyT > 0) { p.y += (GY - 90 - p.y) * Math.min(1, dt * 4); p.vy = 0; p.ground = false; }
     else {
@@ -417,9 +426,10 @@ const GAME = (() => {
       if (p.y >= f) {
         if (!p.ground && p.vy > 200) puff(p.x, f, 4, f >= SWIM ? '#cfe8f5' : '#e8d8c0');
         if (!p.ground && f === SWIM && p.vy > 200) AUDIO.fx('splash');
+        if (L.ice.length || L.hills.length) { if (!p.ground) p.runT = 0; p.wasG = true; }
         if (!p.ground && L.hills.length) { // landing on the way down turns the fall into speed
-          if (p.airT > .3 && f === GY && slopeAt(L, p.x) < -.12) { p.boostT = Math.max(p.boostT, 1.1); S.swoops = (S.swoops || 0) + 1; AUDIO.fx('coin'); puff(p.x - 10, GY, 8, '#ffe9a0', -110); if (S.swoops === 1) toast('Whee! Landing on the way down gives you a burst of speed.', 2.4); }
-          p.airT = 0;
+          if (p.fromTop && p.airT > .3 && f === GY && slopeAt(L, p.x) < -.1) { S.swoops = (S.swoops || 0) + 1; p.row = p.topN === p.lastTop + 1 ? p.row + 1 : 1; p.lastTop = p.topN; p.swoopT = 1 + .3 * Math.min(3, p.row); if (p.row > 1) say(p, p.row + ' in a row!', 1.2); AUDIO.fx('coin'); puff(p.x - 10, GY, 8, '#ffe9a0', -110); if (S.swoops === 1) toast('Whee! You jumped from the top and landed on the way down: a burst of speed!', 2.4); }
+          p.airT = 0; p.fromTop = false; p.runT = 0;
         }
         p.y = f; p.vy = 0; p.ground = true; p.jumps = 0; p.leap = false;
         p.surf = (f === SWIM || f === WS - 2) ? (f === WS - 2 ? 'raft' : 'water') : 'land';
@@ -456,6 +466,17 @@ const GAME = (() => {
     if (TELL.T.chase && !S.team && !p.fin && S.rivals[0]) { const rr = S.rivals[0]; if (rr.x - p.x < 110 && S.t > (rr.dodgeAt || 0)) { rr.dodgeAt = S.t + 6; rr.boostT = 1.3; say(rr, 'Can\u2019t catch me!', 1.3); } } // the Rat scampers off when the Cat gets close
     if (TELL.T.chase && !S.team && !p.fin) { const rr = S.rivals[0]; if (rr && !rr.fin && p.x >= rr.x - 22) { S.caught = true; p.fin = S.raceT; rr.fin = S.raceT + .1; say(rr, 'Eek! You caught me!', 3); toast('You caught the Rat!', 2.4); AUDIO.fx('finish'); } }
     if (p.x >= L.fin && !p.fin) { p.fin = S.raceT; AUDIO.fx('finish'); if (!S.two) ui.say && ui.say('You crossed the finish line!'); for (let i = 0; i < 40; i++) S.parts.push({ x: p.x + R(-80, 80), y: GY - 150, vx: R(-120, 120), vy: R(-200, 50), life: R(1, 2), col: ['#e0262e', '#ffcc3a', '#ff7a3a'][i % 3], r: R(2, 4) }); }
+  }
+  // Hills that do something: rocks that roll down towards you, and sand that blows across the dunes.
+  function hillsMove(dt, L, p) {
+    if (!S.hillTip && L.hills.some(q => p.x > q.x0 && p.x < q.x0 + 60)) { S.hillTip = 1; toast('Jump at the gold arrow and land on the way down to go faster.', 3); }
+    if (S.two && p === S.two.p) return; // once a frame is enough
+    for (const o of L.obs) if (o.kind === 'roller' && !o.hit && o.x > o.stop && (o.go || o.x - p.x < 430)) { o.go = true; o.x -= (30 + 190 * Math.max(0, slopeAt(L, o.x))) * dt; o.turn = (o.turn || 0) - dt * 7; }
+    const rg = L.regs[regAt(L, p.x)], open = rg.mech === 'dunes' && p.x > rg.x0 + 500 && p.x < rg.x1 - 260;
+    if (!open) { S.blow = 0; S.blowIn = 1.5; return; }
+    if (S.blow > 0) { S.blow -= dt; if (S.blow <= 0) S.blowIn = 1.6; return; }
+    S.blowIn = (S.blowIn ?? 1.5) - dt; const far = p.x + (p.vx || 170) * 1.5, busy = x => x > p.x - 60 && x < far; // it never blows when there is something to jump, or at the top of a dune
+    if (S.blowIn <= 0 && !L.obs.some(o => !o.hit && busy(o.x)) && !L.hills.some(q => busy(q.x0 + (q.x1 - q.x0) * q.c))) { S.blow = 1.4; AUDIO.fx('wind'); if (!S.blowTip) { S.blowTip = 1; toast('The sand is blowing! Stay on the ground: jumping into the wind slows you down.', 3); } }
   }
   function checkItems(p) {
     const mine = S.two && p === S.two.p ? S.two : S, tall = p.ride || p.flyT > 0 ? 95 : 34; // riding or flying, you cannot choose your height, so you pick up everything you pass
@@ -616,8 +637,12 @@ const GAME = (() => {
         c.fillStyle = '#e8c084'; c.beginPath(); c.ellipse(q.x + q.w - 4, q.top + 8 + bob, 5, 7, 0, 0, 7); c.fill(); c.stroke();
       } }
     for (const o of L.obs) { if (o.x + o.w < x0 || o.x > x1 || o.smashed) continue; onHill(L, o.x + o.w / 2, () => drawObs(o, t)); }
+    for (const q of L.hills) { const top = q.x0 + (q.x1 - q.x0) * q.c - 20; if (top < x0 - 20 || top > x1 + 20) continue; // where to jump
+      const y = GY - hillAt(L, top) - 8 + (RM() ? 0 : Math.sin(t * 6 + top) * 3); c.lineJoin = 'round'; c.lineCap = 'round';
+      for (const [col, lw] of [[SCENE.INK, 8], ['#ffd23a', 4.5]]) { c.strokeStyle = col; c.lineWidth = lw; for (const k of [0, 11]) { c.beginPath(); c.moveTo(top - 10, y - k); c.lineTo(top, y - 9 - k); c.lineTo(top + 10, y - k); c.stroke(); } } }
     if (S.el === 'Earth' && p.sprT > 0) for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) { c.fillStyle = '#a8835a'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; for (let x = g.x0 - 4; x < g.x1; x += 22) { c.beginPath(); c.roundRect(x, GY - 2, 24, 14, 5); c.fill(); c.stroke(); } }
-    for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && d > -12 && d < 760 && o.x < x1) warn(o.x + o.w / 2, (o.kind === 'whirl' ? WS : GY - o.h) - 26 - hillAt(L, o.x + o.w / 2), t); }
+    const hilly = L.hills.length || L.ice.length, marks = () => { for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && d > -12 && d < 760 && o.x < x1) warn(o.x + o.w / 2, (o.kind === 'whirl' ? WS : GY - o.h) - 26 - hillAt(L, o.x + o.w / 2), t); } };
+    if (!hilly) marks();
     for (const s of L.springs) { if (s.x < x0 || s.x > x1) continue; const up = s.hit ? 1 : 0;
       c.lineCap = 'round'; c.beginPath(); c.moveTo(s.x - 10, GY); c.quadraticCurveTo(s.x + 30, GY - (up ? 60 : 20), s.x + 60, GY - (up ? 70 : 34));
       c.strokeStyle = SCENE.INK; c.lineWidth = 10; c.stroke(); c.strokeStyle = up ? '#8fc06a' : '#5fae3a'; c.lineWidth = 6; c.stroke();
@@ -642,12 +667,17 @@ const GAME = (() => {
     ps.el = S.el; ps.look = OPTS.look; drawRunner(S.o.id, p.x, p.y, ps.run, inWater(L, p.x) && p.surf === 'water', S.o.id, p, 1, ps);
     if (S.two) { const q = S.two.p, qs = { run: q.ground && q.pause <= 0 && !q.fin || q.ride, air: !q.ground && !q.ride, vy: q.vy, el: S.two.el }; drawRunner(S.two.o.id, q.x, q.y, qs.run, inWater(L, q.x) && q.surf === 'water', S.two.o.id, q, 1, qs); }
     for (const r of runners) if (r.mode === 'ride' || r.mode === 'hoof') drawRunner(r.id, r.x, r.y, false, false, r.id, r, .95, { run: r.mode === 'hoof' });
+    if (hilly) { for (const o of L.obs) if (o.kind === 'roller' && o.go && !o.hit && o.x > x0 && o.x < x1) onHill(L, o.x + o.w / 2, () => drawObs(o, t)); marks(); } // in front of the pack, so nothing coming at you is hidden
     // water front, covering what is under the surface
     for (const w of L.water) { if (w.x1 < x0 || w.x0 > x1) continue; c.fillStyle = 'rgba(40,110,150,.72)'; c.fillRect(w.x0, WS + 4, w.x1 - w.x0, 100);
       c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; for (let x = Math.max(w.x0, x0 - (x0 % 60)); x < Math.min(w.x1, x1); x += 60) { const y = WS + 2 + Math.sin(t * 2 + x) * 1.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 12, y - 3, x + 24, y); c.stroke(); } }
     for (const q of S.parts) { c.fillStyle = q.col; c.globalAlpha = Math.min(1, q.life * 2); c.beginPath(); c.arc(q.x, q.y - hillAt(L, q.x), q.r, 0, 7); c.fill(); }
     c.globalAlpha = 1;
     if (reg.mech === 'wall' || reg.mech === 'ice') { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { const sx = camX + ((SCENE.hash(i) * W + t * 20 * (1 + i % 3)) % W), sy = (SCENE.hash(i + 50) * 400 + t * 40 * (1 + i % 2)) % 400; c.beginPath(); c.arc(sx, sy, 1.5 + i % 2, 0, 7); c.fill(); } }
+    if (S.blow > 0) { // sand on the wind, blowing against the runners
+      const a = Math.min(1, S.blow / .4, (1.4 - S.blow) / .3); c.save(); c.globalAlpha = Math.max(0, a); c.fillStyle = 'rgba(236,190,120,.28)'; c.fillRect(camX, 0, W, 400); c.lineCap = 'round';
+      for (let i = 0, n = RM() ? 10 : 34; i < n; i++) { const len = 40 + SCENE.hash(i) * 70, sx = camX + W - ((SCENE.hash(i + 9) * W * 1.4 + (RM() ? 0 : t * (420 + 260 * SCENE.hash(i + 4)))) % (W + 140)), sy = 90 + SCENE.hash(i + 30) * 210; c.strokeStyle = i % 3 ? 'rgba(255,244,214,.85)' : 'rgba(150,96,40,.6)'; c.lineWidth = 1.6 + i % 2; c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(sx + len / 2, sy - 7, sx + len, sy); c.stroke(); }
+      c.restore(); }
     // name labels, skipping ones that would overlap; yours always shows
     const shown = S.labels.filter(l => l.you); // players' labels always show (both, in a two-player race)
     for (const l of S.labels.sort((a, b) => a.x - b.x)) if (!l.you && shown.every(o => Math.abs(o.x - l.x) > 56 || Math.abs(o.y - l.y) > 16)) shown.push(l);
@@ -735,6 +765,10 @@ const GAME = (() => {
       c.fillStyle = '#6b4a2e'; c.beginPath(); c.ellipse(x + w / 2, GY + 1, w / 2 + 3, 7, 0, 0, 7); c.fill(); c.stroke();
       c.fillStyle = '#3f9fd8'; c.beginPath(); c.ellipse(x + w / 2, GY, w / 2 - 4, 4.5, 0, 0, 7); c.fill();
       c.strokeStyle = '#d6f0ff'; c.lineWidth = 1.6; const b = Math.sin(t * 4 + x) * 2; c.beginPath(); c.moveTo(x + w * .25 + b, GY - 1); c.lineTo(x + w * .45 + b, GY - 1); c.moveTo(x + w * .58 - b, GY + 1); c.lineTo(x + w * .72 - b, GY + 1); c.stroke();
+    }
+    if (o.kind === 'roller') { // a round red rock with bands, turning as it rolls
+      const r = h / 2 + 2, cx = x + w / 2; c.save(); c.translate(cx, GY - r); c.rotate(o.turn || 0); c.fillStyle = '#b8452f'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.save(); c.clip(); c.fillStyle = '#f2c47c'; c.fillRect(-r, -4, r * 2, 5); c.fillStyle = '#8a2f22'; c.fillRect(-r, 5, r * 2, 4); c.restore(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); c.restore();
+      if (o.go && o.x > o.stop) { c.strokeStyle = 'rgba(255,240,215,.9)'; c.lineWidth = 2; for (const k of [0, 8]) { c.beginPath(); c.moveTo(x + w + 6, GY - 8 - k); c.lineTo(x + w + 18, GY - 8 - k); c.stroke(); } }
     }
     if (o.kind === 'sand') { // a hollow of soft sand
       c.fillStyle = '#b07a3a'; c.beginPath(); c.ellipse(x + w / 2, GY + 1, w / 2 + 3, 7, 0, 0, 7); c.fill(); c.stroke();
