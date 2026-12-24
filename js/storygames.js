@@ -230,43 +230,70 @@
   // =====================================================================
   // 9. Make the rain: the Dragon
   function rain(root) {
-    const FX = [150, 280, 410, 550, 680, 810];
+    const FX = [150, 280, 410, 550, 680, 810], G = 372, UMB = 318; // the ground, and the top of an umbrella
+    // Three mornings, each with one new thing to think about. wind: the strongest it blows; folk: villagers with umbrellas.
+    const DAYS = [{ time: 45, wind: 0, folk: 0, say: 'The rice fields are dry. Bring rain to all six before the sun is high!' }, { time: 45, wind: 290, folk: 0, say: 'Morning 2: the wind is up! It blows the rain sideways. Watch the blue ring: that is where the rain lands.' }, { time: 50, wind: 250, folk: 3, say: 'Morning 3: villagers are out with umbrellas! Rain on an umbrella does not reach the field. Keep raining and the villager runs on.' }];
+    let from = 0; // a lost morning is the one that Play again starts with
+    const at = (S, y) => S.x + S.wind * Math.max(0, y - S.y - 24) / 420; // where the rain is when it has fallen to y
+    const folk = n => [...Array(n)].map((_, i) => ({ x: [90, 860, 480][i], to: FX[[1, 4, 3][i]], stay: 0, wet: 0, run: 0, coat: ['#2f6f8f', '#7a4b8f', '#4f7a3a'][i], umb: ['#c8102e', '#e08a1e', '#2f75b8'][i] }));
+    const morning = (S, day) => { const D = DAYS[day]; Object.assign(S, { day, time: D.time, fields: FX.map(x => ({ x, wet: S.practice ? 0 : rnd(0, .15), saved: false })), folk: folk(D.folk && A11Y.get('gentle') ? 1 : D.folk), gust: 0, turn: day ? .5 : 1e9, told: false }); };
     return arcade(root, {
-      name: 'Make the rain', goal: 'Rain on all six fields before the time runs out.',
+      name: 'Make the rain', goal: 'In Chinese legend, dragons live in rivers and clouds and bring the rain. Water six dry fields on each of three mornings!',
       aria: 'The Dragon flies over dry fields and brings rain.',
       help: 'Fly with the arrow keys or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Hold <kbd>Space</kbd> or <kbd>J</kbd> to rain on the field below. Fly into a cloud to fill up with water again.',
-      startMsg: 'The rice fields are dry. Bring rain to all six before the sun is high!',
+      startMsg: '',
       actions: [{ id: 'l', say: 'Left', label: '\u25c0', keys: ['ArrowLeft', 'KeyA'] }, { id: 'u', say: 'Up', label: '\u25b2', keys: ['ArrowUp', 'KeyW'] }, { id: 'd', say: 'Down', label: '\u25bc', keys: ['ArrowDown', 'KeyS'] }, { id: 'r', say: 'Right', label: '\u25b6', keys: ['ArrowRight', 'KeyD'] }, { id: 'rain', label: 'Rain', kl: 'Space', keys: ['Space', 'KeyJ'] }],
-      init(S) { Object.assign(S, { x: 480, y: 190, water: 1, fields: FX.map(x => ({ x, wet: S.practice ? 0 : rnd(0, .15), saved: false })), time: 60, clouds: [{ x: 140, y: 70 }, { x: 520, y: 60 }, { x: 860, y: 80 }], refills: 0, drops: [], moved: 0 }); },
+      init(S) { Object.assign(S, { x: 480, y: 190, water: 1, wind: 0, first: from, left: 0, hold: 0, clouds: [{ x: 140, y: 70 }, { x: 520, y: 60 }, { x: 860, y: 80 }], refills: 0, shooed: 0, drops: [], moved: 0 }); morning(S, S.practice ? S.day || 0 : from); S.land = S.x; if (S.practice && S.day === 2) S.folk[0].x = FX[1]; },
       step(S, dt, api) {
-        const v = 320; const mx = (S.in.r ? 1 : 0) - (S.in.l ? 1 : 0), my = (S.in.d ? 1 : 0) - (S.in.u ? 1 : 0);
+        const v = 320, D = DAYS[S.day]; const mx = (S.in.r ? 1 : 0) - (S.in.l ? 1 : 0), my = (S.in.d ? 1 : 0) - (S.in.u ? 1 : 0);
+        if (!S.practice && !S.greet) { S.greet = true; api.say(D.say); }
         if (mx || my) S.moved += dt;
         S.x = Math.max(50, Math.min(W - 50, S.x + mx * v * dt)); S.y = Math.max(70, Math.min(240, S.y + my * v * dt)); S.face = mx ? mx < 0 : S.face;
-        S.clouds.forEach((cl, i) => { cl.x += (i % 2 ? -18 : 22) * dt; if (cl.x > W + 80) cl.x = -80; if (cl.x < -80) cl.x = W + 80;
+        // The wind turns every few seconds, slowly enough to follow.
+        S.turn -= dt; if (S.turn <= 0) { S.turn = rnd(4.5, 7); S.gust = (S.gust > 0 ? -1 : 1) * rnd(.5, 1) * D.wind * (A11Y.get('gentle') ? .5 : 1); }
+        S.wind += Math.max(-220 * dt, Math.min(220 * dt, (S.blow || S.gust) - S.wind)); S.land = at(S, G);
+        S.clouds.forEach((cl, i) => { cl.x += ((i % 2 ? -18 : 22) + S.wind * .08) * dt; if (cl.x > W + 80) cl.x = -80; if (cl.x < -80) cl.x = W + 80;
           if (Math.hypot(cl.x - S.x, cl.y - S.y) < 75 && S.water < 1) { S.water = Math.min(1, S.water + .7 * dt); if (S.water >= 1) { S.refills++; pop(S, S.x, S.y - 40, 'Full of rain!', '#1d2a33'); } } });
-        if (S.in.rain && S.water > 0) { S.water = Math.max(0, S.water - .2 * dt); for (let i = 0; i < 3; i++) S.drops.push({ x: S.x + rnd(-40, 40), y: S.y + 24, v: rnd(380, 460) });
-          const f = S.fields.filter(f => !f.saved && Math.abs(f.x - S.x) < 72).sort((a, b) => Math.abs(a.x - S.x) - Math.abs(b.x - S.x))[0]; if (f) { f.wet = Math.min(1, f.wet + .42 * dt * (1.2 - (S.y - 70) / 400)); if (f.wet >= 1) { f.saved = true; pop(S, f.x, 340, 'Saved!', '#1a7f2e'); hit('chime'); } } }
+        // Villagers stop at the fields that still need rain. A wet umbrella sends its owner running to another one.
+        S.folk.forEach(p => { p.run = Math.max(0, p.run - dt); if (p.stay > 0) { p.stay -= dt; p.go = false; return; }
+          const d = p.to - p.x; p.go = Math.abs(d) > 3; if (p.go) { p.dir = Math.sign(d); p.x += p.dir * Math.min(Math.abs(d), (p.run > 0 ? 190 : 46) * dt); } else { const dry = S.fields.filter(f => !f.saved && Math.abs(f.x - p.x) > 20 && !S.folk.some(q => q !== p && q.to === f.x)); p.stay = p.run > 0 ? 0 : rnd(3, 5); p.to = (dry.length ? dry[Math.floor(Math.random() * dry.length)] : { x: p.x < W / 2 ? 860 : 90 }).x; } });
+        if (S.hold > 0) S.hold -= dt; // between two mornings
+        else if (S.in.rain && S.water > 0) { S.water = Math.max(0, S.water - .2 * dt); for (let i = 0; i < 3; i++) S.drops.push({ x: S.x + rnd(-40, 40), y: S.y + 24, v: rnd(380, 460) });
+          const p = S.folk.find(p => Math.abs(p.x - at(S, UMB)) < 50);
+          if (p) { p.wet += dt; if (!S.told) { S.told = true; api.say('The umbrella keeps the rain off the field. Keep raining and the villager runs on.'); } if (p.wet > .9 && !(p.run > 0)) { p.wet = 0; p.run = 1.6; p.stay = 0; S.shooed++; if (Math.abs(p.to - p.x) < 60) p.to = p.x < W / 2 ? p.x + 330 : p.x - 330; pop(S, p.x, 296, 'Off I go!', '#1d2a33'); hit('click'); } }
+          else { const f = S.fields.filter(f => !f.saved && Math.abs(f.x - S.land) < 72).sort((a, b) => Math.abs(a.x - S.land) - Math.abs(b.x - S.land))[0]; if (f) { f.wet = Math.min(1, f.wet + .42 * dt * (1.2 - (S.y - 70) / 400)); if (f.wet >= 1) { f.saved = true; pop(S, f.x, 340, 'Saved!', '#1a7f2e'); hit('chime'); } } } }
         else if (S.in.rain && S.tap.rain) api.say('Out of rain! Fly up into a cloud to fill up.');
-        S.drops.forEach(d => d.y += d.v * dt); S.drops = S.drops.filter(d => d.y < 370);
+        S.drops.forEach(d => { d.y += d.v * dt; d.x += S.wind * d.v / 420 * dt; }); S.drops = S.drops.filter(d => d.y < 370 && !S.folk.some(p => d.y > UMB && Math.abs(d.x - p.x) < 46));
+        if (S.hold > 0) return;
         S.fields.forEach(f => { if (!f.saved) f.wet = Math.max(0, f.wet - .025 * dt); });
         const n = S.fields.filter(f => f.saved).length;
         if (!S.practice) { S.time -= dt;
-          if (n === S.fields.length) { const left = Math.round(S.time); const nb = save('rain', left); api.end('Every field is green! The farmers cheer, and the Dragon flies on to the race with ' + left + ' seconds to spare' + (nb ? ' (a new best!)' : '') + '.'); }
-          else if (S.time <= 0) { api.lose('The sun is high. You saved ' + n + ' of 6 fields. Try again to save them all!'); } }
+          if (n === S.fields.length) { S.left += S.time;
+            if (S.day < DAYS.length - 1) { morning(S, S.day + 1); S.water = 1; S.hold = 2.4; from = S.day; api.say(DAYS[S.day].say); hit('gong'); return; }
+            const left = Math.round(S.left), whole = S.first === 0; from = 0; const nb = whole && save('rain', left); api.end('Three mornings of rain, and every field is green! The farmers cheer, and the Dragon flies on to the race with ' + left + ' seconds to spare' + (nb ? ' (a new best!)' : '') + '.'); }
+          else if (S.time <= 0) { from = S.day; api.lose('The sun is high on morning ' + (S.day + 1) + '. You saved ' + n + ' of 6 fields. You can try this morning again.'); } }
       },
       draw(c, S, t) {
         const g = c.createLinearGradient(0, 0, 0, 380); g.addColorStop(0, '#9fd3ee'); g.addColorStop(1, '#f6eed8'); c.fillStyle = g; c.fillRect(0, 0, W, H);
         c.fillStyle = '#ffd34a'; c.beginPath(); c.arc(80 + (60 - S.time) * 10, 70 - (60 - S.time) * .4, 30, 0, 7); c.fill();
+        if (S.wind && !RM()) { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3; for (let i = 0; i < 9; i++) { const x = ((t * S.wind * .9 + i * 173) % (W + 120) + W + 120) % (W + 120) - 60, y = 110 + (i * 53) % 190; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - S.wind * .08, y - 7, x - S.wind * .18, y); c.stroke(); } }
         S.clouds.forEach(cl => { c.fillStyle = '#fff'; [[-30, 6, 26], [0, 0, 34], [32, 6, 26]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(cl.x + dx, cl.y + dy, r, 0, 7); c.fill(); }); });
         c.fillStyle = '#b7c98f'; c.fillRect(0, 370, W, H - 370);
         S.fields.forEach(f => { const k = f.wet; c.fillStyle = 'rgb(' + Math.round(176 - 96 * k) + ',' + Math.round(134 + 46 * k) + ',' + Math.round(84 - 10 * k) + ')'; c.fillRect(f.x - 58, 372, 116, 54); c.strokeStyle = '#7a5b34'; c.lineWidth = 2; c.strokeRect(f.x - 58, 372, 116, 54);
           if (k > .25) { c.strokeStyle = '#3f8a3a'; c.lineWidth = 2; for (let i = 0; i < 7; i++) { const sx = f.x - 48 + i * 16; c.beginPath(); c.moveTo(sx, 420); c.lineTo(sx + 3, 420 - 26 * k); c.stroke(); } }
           if (f.saved) txt(c, '\u2714', f.x + 46, 392, 18, '#1a7f2e'); else bar(c, f.x - 40, 436, 80, f.wet, '#2f75b8'); });
         [[90, 'house'], [480, 'house'], [900, 'house']].forEach(([x]) => { c.fillStyle = '#f3e3c3'; c.fillRect(x - 22, 340, 44, 30); c.fillStyle = '#b3001b'; c.beginPath(); c.moveTo(x - 30, 342); c.lineTo(x, 322); c.lineTo(x + 30, 342); c.fill(); });
-        c.strokeStyle = 'rgba(47,117,184,.75)'; c.lineWidth = 2; S.drops.forEach(d => { c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x - 2, d.y + 9); c.stroke(); });
+        c.strokeStyle = 'rgba(47,117,184,.75)'; c.lineWidth = 2; S.drops.forEach(d => { c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x + S.wind * .021, d.y + 9); c.stroke(); });
+        // Villagers: a straw hat, a coat and a paper umbrella.
+        (S.folk || []).forEach(p => { const st = p.go && !RM() ? Math.sin(t * (p.run > 0 ? 22 : 9)) * 5 : 0; c.save(); c.translate(p.x, 0); c.strokeStyle = '#3b2a22'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-5, 392); c.lineTo(-5 - st, 406); c.moveTo(5, 392); c.lineTo(5 + st, 406); c.stroke();
+          c.fillStyle = p.coat; c.beginPath(); c.roundRect(-13, 362, 26, 34, 9); c.fill(); c.fillStyle = '#f0c9a0'; c.beginPath(); c.arc(0, 353, 11, 0, 7); c.fill(); c.fillStyle = '#2a1712'; const e = (p.dir || 1) * 3; c.beginPath(); c.arc(e - 3, 353, 1.6, 0, 7); c.arc(e + 4, 353, 1.6, 0, 7); c.fill();
+          c.strokeStyle = '#7a5b34'; c.lineWidth = 3; c.beginPath(); c.moveTo(14, 376); c.lineTo(14, 330); c.lineTo(0, UMB); c.stroke(); c.fillStyle = p.umb; c.beginPath(); c.moveTo(-48, 344); c.quadraticCurveTo(-34, UMB - 4, 0, UMB - 6); c.quadraticCurveTo(34, UMB - 4, 48, 344); c.quadraticCurveTo(24, 334, 0, 342); c.quadraticCurveTo(-24, 334, -48, 344); c.fill(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, UMB - 6); c.lineTo(0, 341); c.moveTo(0, UMB - 6); c.quadraticCurveTo(-18, 322, -24, 337); c.moveTo(0, UMB - 6); c.quadraticCurveTo(18, 322, 24, 337); c.stroke(); c.restore(); });
+        if (S.run && !S.idle && S.water > 0) { c.strokeStyle = '#1f5fb3'; c.lineWidth = 4; c.setLineDash([9, 6]); c.beginPath(); c.ellipse(S.land, 399, 46, 14, 0, 0, 7); c.stroke(); c.setLineDash([]); } // where the rain lands
         if (S.in && S.in.rain && S.water > 0) { c.fillStyle = 'rgba(120,130,150,.8)'; [[-30, 0, 22], [0, -6, 28], [30, 0, 22]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(S.x + dx, S.y + 30 + dy, r, 0, 7); c.fill(); }); }
         sp(c, 'dragon', S.x, S.y, t, 1.3, { air: true, flip: S.face });
-        if (!S.idle) { bar(c, 20, 30, 180, S.water, '#2f75b8', 'Rain'); if (!S.practice) txt(c, Math.max(0, Math.ceil(S.time)) + ' s', W - 30, 34 * TS, 22, '#1d2a33', 'right'); txt(c, S.fields.filter(f => f.saved).length + ' of 6 fields', W / 2, 34 * TS, 20); }
+        if (!S.idle) { bar(c, 20, 30, 180, S.water, '#2f75b8', 'Rain'); if (!S.practice) txt(c, Math.max(0, Math.ceil(S.time)) + ' s', W - 30, 34 * TS, 22, '#1d2a33', 'right'); txt(c, S.fields.filter(f => f.saved).length + ' of 6 fields', W / 2, 34 * TS, 20);
+          if (Math.abs(S.wind) > 20) { const x = 60, y = 52 + 22 * TS, k = S.wind / 6, d = Math.sign(k) * 12; txt(c, 'Wind', 20, y + 5, 14, '#1d2a33', 'left'); c.strokeStyle = '#1d2a33'; c.lineWidth = 4; c.lineCap = 'round'; const m = x + 24 * TS + 48; c.beginPath(); c.moveTo(m - k, y); c.lineTo(m + k, y); c.moveTo(m + k - d, y - 9); c.lineTo(m + k, y); c.lineTo(m + k - d, y + 9); c.stroke(); }
+          if (S.hold > 0) { c.fillStyle = 'rgba(255,248,236,.92)'; c.beginPath(); c.roundRect(W / 2 - 210, 150, 420, 86, 20); c.fill(); txt(c, 'Morning ' + (S.day + 1), W / 2, 190, 32 / Math.sqrt(TS), '#b3001b'); txt(c, S.day === 1 ? 'The wind slants the rain' : 'Umbrellas stop the rain', W / 2, 222, 20 / Math.sqrt(TS)); } }
         drawFx(c)(S);
       }
     });
@@ -328,9 +355,9 @@
       about: ['The Rabbit could not swim, so it hopped across the river on stepping stones. In many tellings it slipped, grabbed a floating log, and the Dragon, flying by, blew a puff of wind that pushed the log to the shore. The Rabbit came fourth.'],
       ours: 'The memory game, the five rivers and the carrots are ours.', src: CN_SRC },
     { id: 'rain', group: 'story', name: 'Make the rain', han: '行雨', from: 'From the Chinese telling: the Dragon', pic: 'dragon', unit: ' s to spare',
-      blurb: 'Fly the Dragon over dry rice fields, rain on each one, and refill from the clouds before the sun is high.',
-      about: ['Everyone expected the Dragon to win, because it could fly. But it came fifth. It explained that it had stopped to bring rain to people whose fields were dry, and on the way it helped the Rabbit to shore.', 'In the Thai telling the great serpent Naga does the same.'],
-      ours: 'The six fields, the clouds that refill the Dragon and the time limit are ours.', src: CN_SRC },
+      blurb: 'Fly the Dragon over dry rice fields, mind the wind and the umbrellas, and refill from the clouds before the sun is high.',
+      about: ['Everyone expected the Dragon to win, because it could fly. But it came fifth. It explained that it had stopped to bring rain to people whose fields were dry, and on the way it helped the Rabbit to shore.', 'Why a dragon? In Chinese legend dragons live in rivers, seas and clouds, and the Dragon Kings rule the rain. When fields were dry, people held processions and dragon dances and hung up pictures of dragons to ask for rain.', 'In the Thai telling the great serpent Naga does the same.'],
+      ours: 'The three mornings, the clouds that refill the Dragon, the wind, the umbrellas and the time limit are ours.', src: CN_SRC.concat([['World History Encyclopedia: The Dragon in Ancient China', 'https://www.worldhistory.org/article/1125/the-dragon-in-ancient-china'], ['Wikipedia: Dragon King', 'https://en.wikipedia.org/wiki/Dragon_King']]) },
     { id: 'swim', group: 'story', lang: 'vi', name: 'The Cat\u2019s swim', han: 'mèo bơi', from: 'From the Vietnamese telling: the Cat', pic: 'vcat', unit: ' m',
       blurb: 'Swim the brave Cat as far as you can through rocks, driftwood and currents.',
       about: ['The Vietnamese cycle has the Cat in place of the Rabbit. In our Vietnamese telling the brave Cat swims the river and comes fourth.', 'Why Vietnam has a Cat is not known for certain. One common explanation is that the old word for rabbit (mão) sounds like the word for cat (mèo).'],
@@ -358,10 +385,13 @@
       { t: 'You are ready!', enter: c => c.endPractice(), b: '<p>The real game has five rivers, each wider than the last, and three carrots: you lose one for each stone that sinks. Watch for the story ending on the last river!</p>' }
     ],
     rain: [
+      { t: 'Why a dragon brings rain', hl: '.ar-cv', enter: c => c.practice({}), b: '<p>In Chinese legend, dragons live in rivers, seas and <b>clouds</b>, and they bring the rain that rice needs to grow. In a dry year, farmers asked the dragons for rain.</p><p>So this Dragon drinks from a cloud, then lets the water fall on the fields.</p>' },
       { t: 'Fly the Dragon', hl: '.ar-pads', enter: c => c.practice({}), tb: '<p>Hold the arrow buttons to fly the Dragon.</p>', b: '<p>Fly with the <b>arrow keys</b> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, or hold the arrow pads.</p>', todo: 'Fly around for a moment.', until: c => ST(c).moved > 1 },
       { t: 'Make it rain', hl: '.ar-cv', tb: '<p>Fly over a brown field and <b>hold</b> the <b>Rain</b> button until the field turns green and shows a \u2714.</p>', b: '<p>Fly over a brown field and <b>hold</b> <kbd>Space</kbd> or <kbd>J</kbd> (or hold <b>Rain</b>). Keep raining until the field turns green and shows a \u2714. Flying lower rains a little faster.</p>', todo: 'Save one field.', until: c => ST(c).fields.some(f => f.saved) },
       { t: 'Fill up from a cloud', hl: '.ar-cv', enter: c => { const s = ST(c); s.water = .1; }, b: '<p>Your rain runs out (see the <b>Rain</b> bar). Fly up <b>into a white cloud</b> and stay there until the bar is full.</p>', todo: 'Fill up from a cloud.', until: c => ST(c).refills >= 1 },
-      { t: 'You are ready!', enter: c => c.endPractice(), b: '<p>In the real game you have 60 seconds to save all six fields. Dry fields slowly dry out again, so do not leave one half-wet!</p>' }
+      { t: 'Wind slants the rain', hl: '.ar-cv', enter: c => c.practice({ day: 1, blow: 260 }), b: '<p>The <b>blue ring</b> on the ground shows where your rain lands. Wind pushes it sideways. Move until the ring is on a brown field, then rain. Flying <b>low</b> slants it less.</p>', todo: 'Save one field in the wind.', until: c => ST(c).day === 1 && ST(c).fields.some(f => f.saved) },
+      { t: 'Umbrellas', hl: '.ar-cv', enter: c => c.practice({ day: 2, blow: .001 }), b: '<p>Rain on an <b>umbrella</b> does not reach the field. Keep raining on it for a moment and the villager <b>runs on</b>, or water another field first.</p>', todo: 'Make one villager run on.', until: c => ST(c).shooed >= 1 },
+      { t: 'You are ready!', enter: c => c.endPractice(), b: '<p>The real game has <b>three mornings</b>: dry fields, then wind, then wind and umbrellas. Fields slowly dry out again, so do not leave one half-wet!</p>' }
     ],
     swim: [
       { t: 'Change lanes', hl: '.ar-pads', enter: c => c.practice({ only: ['lotus'] }), tb: '<p>The Cat swims on its own. Tap <b>Up</b> or <b>Down</b> to change lanes, and swim into the pink <b>lotus flowers</b>.</p>', b: '<p>The Cat swims on its own. Move up and down between three lanes with <kbd>\u2191</kbd>/<kbd>W</kbd> and <kbd>\u2193</kbd>/<kbd>S</kbd>, or tap the top or bottom of the river.</p><p>Pink <b>lotus flowers</b> are good: swim into them.</p>', todo: 'Collect 3 lotus flowers.', until: c => ST(c).lotus >= 3 },

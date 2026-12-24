@@ -801,6 +801,6 @@ html:is([data-fest=cn],[data-fest=vn]) #garland{height:52px;background-size:104p
 :root{--gut:calc(max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)) + 8px)}
 /* The guide points at the place where something will appear; while that place is empty there is nothing to point at (a canvas is always "empty") */
 .coach-hl:empty:not(canvas){outline:0;animation:none}
-@media(hover:none) and (pointer:coarse){.keyhint,:is(.ar-pad,.lion-pad) kbd{display:none}}
+@media(hover:none) and (pointer:coarse){.keyhint,:is(.ar-pad,.lion-pad) kbd,.ar-help{display:none}}
 @media screen{#cl-sheet{padding:0 var(--gut)}}
 .yut-opts.coach-hl:not(:empty){margin:16px 0}
