@@ -30,7 +30,7 @@
       cfg.draw(c, S, live); if (S.run && S.wait > 0) { c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(W / 2, 170, 62, 0, 7); c.fill(); txt(c, String(Math.ceil(S.wait / .7)), W / 2, 198, 78 / TS, '#b3001b'); }
       raf = requestAnimationFrame(loop);
     }
-    const down = (a, rep) => { if (!S.run || S.wait > 0 || A11Y.open) return; S.in[a] = true; if (!rep) S.tap[a] = true; };
+    const down = (a, rep) => { if (!S.run || A11Y.open) return; S.in[a] = true; if (!rep && !(S.wait > 0)) S.tap[a] = true; }; // held through the countdown counts from its end
     const key = e => { const a = KEY[e.code]; if (!a || A11Y.quiet(e) || !S.run || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('ar-pad')) return; e.preventDefault(); down(a, e.repeat); };
     const up = e => { const a = KEY[e.code]; if (a) S.in[a] = false; };
     const drop = () => { if (S.in) S.in = {}; }; // another window took the key-up: let everything go
@@ -245,7 +245,7 @@
         S.clouds.forEach((cl, i) => { cl.x += (i % 2 ? -18 : 22) * dt; if (cl.x > W + 80) cl.x = -80; if (cl.x < -80) cl.x = W + 80;
           if (Math.hypot(cl.x - S.x, cl.y - S.y) < 75 && S.water < 1) { S.water = Math.min(1, S.water + .7 * dt); if (S.water >= 1) { S.refills++; pop(S, S.x, S.y - 40, 'Full of rain!', '#1d2a33'); } } });
         if (S.in.rain && S.water > 0) { S.water = Math.max(0, S.water - .2 * dt); for (let i = 0; i < 3; i++) S.drops.push({ x: S.x + rnd(-40, 40), y: S.y + 24, v: rnd(380, 460) });
-          const f = S.fields.find(f => Math.abs(f.x - S.x) < 62); if (f && !f.saved) { f.wet = Math.min(1, f.wet + .42 * dt * (1.2 - (S.y - 70) / 400)); if (f.wet >= 1) { f.saved = true; pop(S, f.x, 340, 'Saved!', '#1a7f2e'); hit('chime'); } } }
+          const f = S.fields.filter(f => !f.saved && Math.abs(f.x - S.x) < 72).sort((a, b) => Math.abs(a.x - S.x) - Math.abs(b.x - S.x))[0]; if (f) { f.wet = Math.min(1, f.wet + .42 * dt * (1.2 - (S.y - 70) / 400)); if (f.wet >= 1) { f.saved = true; pop(S, f.x, 340, 'Saved!', '#1a7f2e'); hit('chime'); } } }
         else if (S.in.rain && S.tap.rain) api.say('Out of rain! Fly up into a cloud to fill up.');
         S.drops.forEach(d => d.y += d.v * dt); S.drops = S.drops.filter(d => d.y < 370);
         S.fields.forEach(f => { if (!f.saved) f.wet = Math.max(0, f.wet - .025 * dt); });
