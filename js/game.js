@@ -6,7 +6,7 @@ const GAME = (() => {
   const legend = () => ANIMALS.map(a => a.id); // the legend's finishing order for the current telling
   const BAMBOO = /bamboo|vnVillage/i; // places where the stumps really are bamboo; elsewhere they are tree stumps
   const mech = r => r.mech || r.id, bgOf = r => r.bg || r.id;
-  const PACE = { easy: 1.1, normal: 1.0, legend: 1.0 };
+  const PACE = { easy: 1.1, normal: 1.0, hard: .88, legend: 1.0 };
   let cv, c, W = 800, scale = 1, dpr = 1, raf = 0, last = 0, ui = {};
   let S = null; // the race state
 
@@ -618,9 +618,31 @@ const GAME = (() => {
     const v = r.mode === 'dash' ? 380 : S.mode === 'legend' ? fateSpeed(r, L) : (inWater(L, r.x) && !FLY(r.id) ? 110 * r.a.water * (inCur(L, r.x) ? 1.3 : 1) : 170 * r.a.land) * r.k * (1 + .05 * Math.sin(S.t * .9 + r.seed));
     if (TELL.T.twist === 'sleepy' && r.mode !== 'dash') { if (!r.napAt) r.napAt = S.t + R(5, 12); if (S.t > r.napAt) { r.napAt = S.t + R(8, 14); r.pause = 1.6; say(r, 'Zzz...', 1.6); } }
     if (r.boostT > 0) r.boostT -= dt;
+    const own = S.mode === 'hard' && r.mode === 'free' ? styled(r, dt, L) : 1;
     const foot = (L.tall || L.ice.length) && S.mode !== 'legend' && !FLY(r.id) ? footing(L, r.x) : 1;
-    r.x += v * foot * (TELL.T.twist === 'swift' ? 1.25 : 1) * (r.boostT > 0 ? 1.35 : 1) * dt; r.y = rivalY(r, L);
+    r.x += v * own * foot * (TELL.T.twist === 'swift' ? 1.25 : 1) * (r.boostT > 0 ? 1.35 : 1) * dt; r.y = rivalY(r, L);
     if (r.x >= L.fin) r.fin = S.raceT;
+  }
+  // In a Tough race every rival runs in its own style, and answers what you do:
+  //   steady: never slows;  burst: sprints, then has to rest;  trick: leaps ahead through a short cut;  hunt: speeds up when it is close behind you;
+  //   guard: fights back when you pass it;  herd: quicker in company;  snack: stops for a bite, then has more energy.
+  const STYLES = { steady: ['ox', 'buffalo', 'elephant', 'camel', 'snail'], burst: ['rabbit', 'horse', 'leopard', 'deer', 'cat', 'vcat', 'tcat'], trick: ['monkey', 'rat', 'snake'], hunt: ['tiger', 'dog', 'boar'],
+    guard: ['dragon', 'naga', 'garuda', 'rooster', 'hen', 'bird'], herd: ['goat', 'sheep'], snack: ['pig'] }, STYLE = Object.fromEntries(Object.entries(STYLES).flatMap(([k, v]) => v.map(id => [id, k])));
+  const chat = (r, txt) => { if (S.t - (S.talkAt || -9) > 3 && !(r.sayT > 0) && Math.abs(r.x - S.p.x) < 420) { S.talkAt = S.t; say(r, txt, 1.4); } };
+  function styled(r, dt, L) {
+    const p = S.p, gap = p.fin ? -9 : r.x - p.x, st = STYLE[r.id] || 'steady', now = S.t; r.turnAt = r.turnAt || now + R(2.5, 6);
+    let m = p.fin ? 1 : gap < -380 ? 1.08 : gap > 520 ? .92 : 1; // nobody runs right away, and nobody is left right behind
+    if (now < (r.fastEnd || 0)) m *= r.fast; else if (now < (r.restEnd || 0)) m *= .84;
+    const go = (fast, secs, rest, next) => { r.fast = fast; r.fastEnd = now + secs; r.restEnd = r.fastEnd + rest; r.turnAt = r.restEnd + next; if (Math.abs(gap) < W) puff(r.x - 14, r.y - 10, 6, '#fff6e0', -60); };
+    const due = now > r.turnAt, clear = !inWater(L, r.x + 40) && !L.gaps.some(g => g.x1 > r.x - 40 && g.x0 < r.x + 340);
+    if (st === 'steady') return m * 1.03;
+    if (st === 'burst') { if (due) { go(1.38, 2.2, 1.7, R(1.5, 3.5)); chat(r, 'Zoom!'); } else if (now > (r.fastEnd || 1e9) && now < r.restEnd && !r.puffed) { r.puffed = r.restEnd; chat(r, 'Huff, puff...'); } if (r.puffed && now > r.puffed) r.puffed = 0; }
+    if (st === 'trick' && due && clear) { go(1.75, .8, 0, R(4.5, 7)); r.hopAt = now; chat(r, 'Short cut!'); }
+    if (st === 'hunt' && due && gap < -10 && gap > -280) { go(1.24, 2.6, 1.2, R(1, 2.5)); chat(r, 'I am right behind you!'); }
+    if (st === 'guard') { if (r.wasFront && gap < -8 && now > (r.guardAt || 0)) { r.guardAt = now + 7; go(1.3, 2.2, .6, 0); chat(r, 'Not so fast!'); } r.wasFront = gap > 8; }
+    if (st === 'herd') m *= 1 + Math.min(.12, .04 * S.rivals.filter(q => q !== r && !q.fin && Math.abs(q.x - r.x) < 110).length);
+    if (st === 'snack' && due) { r.pause = .5; go(1.32, 2.6, 0, R(3, 5)); chat(r, 'Snack time! Now I can fly!'); }
+    return m;
   }
   // In Legendary, each rival keeps its slot in the legend order relative to you. A rival just ahead
   // defends its place; you get past with well-timed powers and sprints, and the more items you collect
@@ -657,12 +679,14 @@ const GAME = (() => {
       if (side < 0 && iR < iP) { S.order.splice(iP, 1); S.order.splice(S.order.indexOf(r.id), 0, 'you'); }
     }
   }
+  const deckOf = (r, L) => L.decks.length && r.seed > 3 ? deckLift(L, r.x) : 0; // about half of them take the high path
   function rivalY(r, L) {
+    if (S.t - (r.hopAt ?? -9) < .8 && !inWater(L, r.x)) return GY - Math.max(deckOf(r, L), ledgeHop(L, r.x)) - 62 * Math.sin((S.t - r.hopAt) / .8 * Math.PI);
     if (FLY(r.id)) return GY - 34 + Math.sin(S.t * 2 + r.seed) * 6;
     if (inWater(L, r.x)) return ['goat', 'monkey', 'rooster'].includes(r.id) ? WS - 2 : SWIM;
     const g = L.gaps.find(g => r.x > g.x0 - 30 && r.x < g.x1 + 30);
     if (g) return GY - 46 * Math.sin(Math.PI * (r.x - g.x0 + 30) / (g.x1 - g.x0 + 60));
-    if (L.decks.length && r.seed > 3) { const h = deckLift(L, r.x); if (h) return GY - h; } // about half of them take the high path
+    const h = deckOf(r, L); if (h) return GY - h;
     return L.ledges.length ? GY - ledgeHop(L, r.x) : GY;
   }
   // Kazakh and Mongolian tellings: the race is won by whoever sees the sun first. On the last stage the sun

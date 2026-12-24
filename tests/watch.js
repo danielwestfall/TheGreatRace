@@ -196,7 +196,7 @@ const PARTS = {
     for (const t of TELLS) { await open('home', { store: { 'gr-tell': t } }); now(NAME[t] + ': home page art'); await lookDown('#home-places canvas'); await wait(() => qa('#home-places canvas').every(c => c.dataset.art), 15000); ok(qa('#home-places canvas').every(c => c.dataset.art), NAME[t] + ' stage cards use the painted art'); w().scrollTo(0, 500); await rest(1200); clean(NAME[t] + ' home'); }
   },
   async 'Races to watch'() {
-    let k = 0; for (const t of TELLS) { await open('play', { store: { 'gr-tell': t } }); const ids = ev('ANIMALS.map(a => a.id)'); for (const mode of ['easy', 'normal', 'legend']) await pickRace(t, mode, ids[(k++ * 5) % 12]); clean(NAME[t] + ' races'); }
+    let k = 0; for (const t of TELLS) { await open('play', { store: { 'gr-tell': t } }); const ids = ev('ANIMALS.map(a => a.id)'); for (const mode of ['easy', TELLS.indexOf(t) % 2 ? 'normal' : 'hard', 'legend']) await pickRace(t, mode, ids[(k++ * 5) % 12]); clean(NAME[t] + ' races'); }
   },
   async 'Other ways to race'() {
     await open('play', { store: { 'gr-tell': 'cn' } }); let r; now('Two players');

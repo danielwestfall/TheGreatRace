@@ -263,7 +263,7 @@
   function renderQuick(custom) {
     const box = $(custom ? '#quick-custom' : '#quick-play'), id = quickAnimal(custom), a = custom ? CUSTOM.pool()[id].a : byId(id);
     const b = (k, t) => '<button type="button" class="btn sm-btn" data-q="' + k + '">' + esc(t) + '</button>';
-    const modes = custom ? [['surprise', 'Surprise race'], ['rtl', 'Right to left'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['rtl', 'Right to left'], ['surprise', 'Surprise race']];
+    const modes = custom ? [['surprise', 'Surprise race'], ['rtl', 'Right to left'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['hard', 'Tough race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['rtl', 'Right to left'], ['surprise', 'Surprise race']];
     const tile = (k, r, name) => '<button type="button" class="qtile" data-q="' + k + '"><canvas data-scene="' + r.id + '" data-bg="' + r.bg + '" data-mech="' + r.mech + '" data-a="" aria-hidden="true"></canvas><b>' + esc(name) + '</b></button>';
     box.querySelector('.q-who').innerHTML = pc(id) + '<span>One tap and you race as the <b>' + esc(a.name) + '</b>.</span> <button type="button" class="btn ghost sm-btn" data-q="who">Another animal</button>'; paintPortraits(box.querySelector('.q-who'));
     if (box.querySelector('.q-new').firstChild) return; // the rest never changes
@@ -574,6 +574,7 @@
   const MODE_NOTE = {
     easy: 'A gentle race. The others are slower, and everyone lines up together again at the start of each stage.',
     normal: 'A fair race. Everyone keeps their place between stages.',
+    hard: 'The rivals are quick, and each one races in its own way. The Ox never slows down, the Rabbit sprints and then rests, the Monkey takes short cuts, and the Dragon fights back when you pass.',
     legend: 'Fate holds every animal to its place in the legend. To finish higher, defy fate: collect every gift and treasure card along the way, and use your power at just the right moment. Stumble, and the animals behind you will slip past.'
   };
   const renderPick = () => A11Y.hold($('#pick'), drawPick, '#ch-' + pick);
@@ -946,7 +947,7 @@
   addEventListener('assets:ready', () => repaint(true));
 
   askedTell(SAVELINK.first);
-  const boot = d => { if (d && ['easy', 'normal', 'legend'].includes(d.mode)) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };
+  const boot = d => { if (d && ['easy', 'normal', 'hard', 'legend'].includes(d.mode)) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };
   window.claude?.hot?.snapshot(() => ({ mode, pick }));
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
   L10N.start(); // last: from here on, new words are translated as they appear
