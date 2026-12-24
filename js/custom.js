@@ -51,7 +51,11 @@ const CUSTOM = (() => {
     { id: 'cn-mingsha', mech: 'dunes', bg: 'cnMingsha', name: 'The singing sands of Dunhuang', place: 'Dunhuang, Gansu', len: 3000,
       fact: 'The name of these dunes, Mingsha, means "singing sand". They hum and drum when the wind blows, and scientists still discuss exactly why.', about: 'Dunhuang was a resting place for travellers on the Silk Road. Tall dunes rise beside the town, and between them lies Crescent Lake, a small spring-fed lake shaped like a new moon. The Mogao Caves, full of Buddhist paintings, are not far away.',
       see: ['Crescent Lake and its pavilion among the dunes', 'Lines of camels crossing the sand', 'The painted Mogao Caves nearby'], stage: 'Climb the long side of each dune, then fly down the steep side. When the sand blows, stay on the ground.',
-      story: 'The dunes are humming! Climb the long side, leap from the top, and let the sand carry you down.' }
+      story: 'The dunes are humming! Climb the long side, leap from the top, and let the sand carry you down.' },
+    { id: 'cn-huashan', mech: 'mountain', bg: 'cnHuashan', name: 'The cliffs of Mount Hua', place: 'Huayin, Shaanxi', len: 6500,
+      fact: 'The plank walk on Mount Hua is only about 30 centimetres (1 foot) wide in places, with a sheer drop below. Real climbers wear a safety harness.', about: 'Mount Hua, or Huashan, stands about 120 kilometres east of Xi\u2019an. It has five peaks, and the highest, South Peak, is about 2,155 metres tall. For centuries people have climbed it on steps cut into the rock, holding on to chains. There are temples on its slopes and peaks.',
+      see: ['Steep stone steps with chains to hold', 'Planks fixed to the side of a cliff', 'Pine trees growing out of bare rock'], stage: 'Jump up the ledges at the gold arrows. Take the quick planks or the path below with more gifts. Then race down the far side ahead of an avalanche.',
+      story: 'Up and up, on steps cut into the rock, until the clouds are below your feet. And then there is only one way down...' }
   ];
   const MOST = 8; // places in one race, before the finish
   // Every place a custom race can go through, in groups. A course's last stage is its finish, so it is not in the list.

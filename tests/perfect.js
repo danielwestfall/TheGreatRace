@@ -16,7 +16,7 @@ function solvePerfect(G, { max = 60000 } = {}) {
   while (S.phase !== 'race') tick();
   // Go forward from the ground to the next moment a jump could be pressed: 5 frames of running, or a whole jump.
   const go = jump => { if (jump) { G.jump(); } let n = 0; do { tick(); n++; steps++; if (S.p.gust || missed()) return false; } while (!S.done && !S.p.fin && n < 600 && (n < 5 || !S.p.ground || S.p.pause > 0 || S.p.sleepT > 0)); return true; };
-  const seen = new Set(), key = () => [Math.round(S.p.x / 3), S.p.surf, S.p.stunT > 0 | 0, S.p.slowT > 0 | 0, S.p.boostT > 0 | 0].join();
+  const seen = new Set(), key = () => [Math.round(S.p.x / 3), S.p.surf, S.p.stunT > 0 | 0, S.p.slowT > 0 | 0, S.p.boostT > 0 | 0, S.p.deck ? 1 : 0].join();
   const stack = [{ b: save(), t: 0 }];
   while (stack.length && steps < max * 10) {
     const top = stack[stack.length - 1]; if (top.t > 1) { stack.pop(); continue; }

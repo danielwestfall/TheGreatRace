@@ -21,7 +21,7 @@ const SCENE = (() => {
     mnSteppe: ['#f4a98a', '#ffeccc'], mnGobi: ['#a8d0ec', '#fff0d8'], mnOrkhon: ['#a8d4ec', '#f6f4dc'], mnAltai: ['#bcd0ec', '#f6ecec'], mnCamp: ['#a8d4ec', '#f6f4dc'], mnHill: ['#e98a7a', '#ffd89a'],
     tmTerraces: ['#9ccaee', '#fdf2dc'], tmRiver: ['#a8d0e8', '#f8f0e0'], tmPeaks: ['#9cc0ec', '#f6f0ec'], tmVillage: ['#a8cce8', '#fbf0e0'], tmHall: ['#2a2a5a', '#e88a5a'],
     bdLumbini: ['#a8d4ec', '#fbf4dc'], bdSal: ['#c8e0b4', '#f8f4e0'], bdGanga: ['#f4b48a', '#fff0d0'], bdVulture: ['#c8d4e8', '#fbf0e0'], bdBodhgaya: ['#f4c08a', '#fff2d8'], bdKushi: ['#f6c080', '#fff4d8'],
-    cnHarbin: ['#34437f', '#f2c4d2'], cnDanxia: ['#8fc4e8', '#fff0dc'], cnMingsha: ['#f4a878', '#fff0cc'],
+    cnHuashan: ['#9cc4ea', '#fbeee4'], cnHarbin: ['#34437f', '#f2c4d2'], cnDanxia: ['#8fc4e8', '#fff0dc'], cnMingsha: ['#f4a878', '#fff0cc'],
     daiFields: ['#a8d8e8', '#fbf6dc'], daiForest: ['#b8dcb0', '#f4f6e0'], daiTea: ['#c4dcd8', '#f6f4e8'], daiVillage: ['#f4b48a', '#fff0d4']
   };
   // ground: lip on top of the path, soil, soil stripe
@@ -38,7 +38,7 @@ const SCENE = (() => {
     mnSteppe: ['#9cc84a', '#8a6a48', '#765a3c'], mnGobi: ['#e0a86a', '#b8683a', '#9a5430'], mnOrkhon: ['#8cbf4a', '#8a6a48', '#765a3c'], mnAltai: ['#fbfcff', '#8a8078', '#766c64'], mnCamp: ['#8cbf4a', '#8a6a48', '#765a3c'], mnHill: ['#a8c858', '#8a6a3a', '#74582e'],
     tmTerraces: ['#8cbf4a', '#9a6a40', '#845a36'], tmRiver: ['#9cb85a', '#8a7058', '#76604b'], tmPeaks: ['#b8b4ac', '#8e8a84', '#7a766f'], tmVillage: ['#b8b0a4', '#7a7068', '#665c56'], tmHall: ['#c8b898', '#6a4a30', '#583c26'],
     bdLumbini: ['#9cc84a', '#9a6a40', '#845a36'], bdSal: ['#7aac4a', '#7a5a3c', '#664a30'], bdGanga: ['#d8c898', '#a8805a', '#906c4a'], bdVulture: ['#c8b08a', '#9a7a5a', '#846648'], bdBodhgaya: ['#e0d0a8', '#a87850', '#906444'], bdKushi: ['#f4e8c8', '#c89a4a', '#a8803a'],
-    cnHarbin: ['#f4faff', '#7fa8cc', '#6892b8'], cnDanxia: ['#e8a05a', '#c8573a', '#a84430'], cnMingsha: ['#f2cd8c', '#d09a56', '#b98446'],
+    cnHuashan: ['#b4bc8c', '#a39c98', '#8a8380'], cnHarbin: ['#f4faff', '#7fa8cc', '#6892b8'], cnDanxia: ['#e8a05a', '#c8573a', '#a84430'], cnMingsha: ['#f2cd8c', '#d09a56', '#b98446'],
     daiFields: ['#9cc84a', '#9a6a40', '#845a36'], daiForest: ['#6aa84a', '#7a5a3c', '#664a30'], daiTea: ['#7aac4a', '#8a6a48', '#765a3c'], daiVillage: ['#d8c8a0', '#9a6a40', '#845a36']
   };
 
@@ -1395,6 +1395,17 @@ const SCENE = (() => {
       c.lineWidth = 2.2 * s; for (const [dx, p] of [[-10, 0], [-6, 2], [7, 1], [11, 3]]) { c.beginPath(); c.moveTo(q + dx * s, base - 16 * s); c.lineTo(q + dx * s + Math.sin(t * 3 + p * 1.6 + i) * 2.5 * s, base); c.stroke(); } }
   }
   Object.assign(FAR, {
+    cnHuashan(c, camX, W, t) { // sheer pale peaks with pines on every edge, and a temple on one of them
+      const H = (col, d) => haze('cnHuashan', col, d);
+      sun(c, W * .76, 92, 26, '#fffaf0', 'rgba(255,246,220,.65)');
+      each(camX, W, .03, 150, (x, i) => peak(c, x, 262, 110 + hash(i) * 50, 104 + hash(i + 4) * 62, H('#a8b0c4', .5), H('#949cb4', .5)));
+      mistBand(c, W, 236, 22, 'rgba(255,255,255,.75)');
+      each(camX, W, .08, 230, (x, i) => { const w = 120 + hash(i + 2) * 60, h = 110 + hash(i) * 70, top = 278 - h; peak(c, x, 278, w, h, H('#b8b0b0', .22), H('#978f94', .22), H('#f4ece4', .2));
+        c.strokeStyle = H('#8a8288', .25); c.lineWidth = 1.6; for (let k = 0; k < 3; k++) { const q = x + (k - .6) * w * .16; c.beginPath(); c.moveTo(q, top + 26 + k * 6); c.quadraticCurveTo(q + 5, top + h * .5, q - 3, top + h * .82); c.stroke(); }
+        for (let k = 0; k < 4; k++) pine(c, x + (k - 1.5) * w * .2, top + 5 + Math.abs(k - 1.5) * 13, .42, H('#4a7050', .18));
+        if (i % 4 === 1) { pagoda(c, x + 3, top + 3, .5, H('#5a4a4a', .1), H('#c8584a', .12), 2); } });
+      mistBand(c, W, 280, 18, 'rgba(255,255,255,.8)');
+    },
     cnHarbin(c, camX, W, t) {
       const H = (col, d) => haze('cnHarbin', col, d);
       c.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 40; i++) { c.globalAlpha = .35 + .5 * hash(i * 3); c.fillRect(hash(i) * W, hash(i + 90) * 130, 1.8, 1.8); } c.globalAlpha = 1;
@@ -1442,6 +1453,53 @@ const SCENE = (() => {
       c.strokeStyle = INK; c.lineWidth = 2.5; c.lineJoin = 'round'; line(-2); c.stroke(); keep(() => { c.strokeStyle = 'rgba(30,60,90,.5)'; c.lineWidth = 1.3; line(21); c.stroke(); }); return; }
     band(9, 15, 'rgba(20,10,8,.2)'); band(-2, 11, lip); band(-1.5, 2, mix(lip, '#ffffff', .42));
     c.strokeStyle = INK; c.lineWidth = 2.5; c.lineJoin = 'round'; line(-2); c.stroke(); c.strokeStyle = 'rgba(42,23,18,.38)'; c.lineWidth = 1.3; line(11); c.stroke();
+  }
+  // The mountain: a rocky slope with carved ledges and stairs. walls = the cliff behind the plank walk, bottom = how far down to paint.
+  function mountain(c, rid, x0, x1, up, ledges, rise, walls, bottom, t) {
+    if (x1 <= x0) return; const [lip, soil, stripe] = GROUND[rid] || GROUND.peaks, xs = [];
+    for (let x = x0; x < x1; x += 10) xs.push(x); xs.push(x1); for (const q of ledges) if (q.x > x0 && q.x < x1) xs.push(q.x - .01, q.x + .01); for (const q of rise) if (q.x0 > x0 && q.x0 < x1) xs.push(q.x0 + .02); xs.sort((a, b) => a - b);
+    const ys = xs.map(x => GY - up(x)), line = dy => { c.beginPath(); xs.forEach((x, i) => c[i ? 'lineTo' : 'moveTo'](x, ys[i] + dy)); };
+    for (const w of walls) if (w.x1 > x0 && w.x0 < x1) { const b = GY - up((w.x0 + w.x1) / 2), top = b - 178; // the cliff face, with cracks and tufts of pine
+      const g = c.createLinearGradient(0, top, 0, b); g.addColorStop(0, '#d8d0ca'); g.addColorStop(1, '#b8aeaa'); c.fillStyle = g; c.strokeStyle = 'rgba(42,23,18,.55)'; c.lineWidth = 2; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(w.x0, b); c.lineTo(w.x0 + 26, top + 70); for (let x = w.x0 + 60, k = 0; x < w.x1 - 50; x += 64, k++) c.lineTo(x, top + hash(k) * 26); c.lineTo(w.x1 - 26, top + 64); c.lineTo(w.x1, b); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(120,108,108,.45)'; c.lineWidth = 2; for (let x = w.x0 + 70, k = 0; x < w.x1 - 60; x += 46, k++) { const y = top + 40 + hash(k + 3) * 60; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 7, y + 22, x - 2, y + 44 + hash(k) * 20); c.stroke(); }
+      for (let x = w.x0 + 90, k = 0; x < w.x1 - 60; x += 190, k++) pine(c, x, top + 8 + hash(k) * 14, .7, '#5a8058'); }
+    const hi = Math.min(...ys), g = c.createLinearGradient(0, hi, 0, hi + 330); g.addColorStop(0, mix(soil, '#ffffff', .2)); g.addColorStop(.5, soil); g.addColorStop(1, mix(soil, '#1a0e0a', .3));
+    line(0); c.lineTo(x1, bottom); c.lineTo(x0, bottom); c.closePath(); c.fillStyle = g; c.fill();
+    c.save(); c.clip(); c.strokeStyle = stripe; c.lineWidth = 3; c.lineCap = 'round'; c.globalAlpha = .7; // cracks in the rock
+    for (let i = Math.floor(x0 / 84); i <= Math.ceil(x1 / 84); i++) { const x = i * 84 + hash(i) * 50, y = GY - up(x) + 34 + hash(i + 7) * 40; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 9, y + 26); c.lineTo(x + 3, y + 52); c.moveTo(x + 9, y + 26); c.lineTo(x + 26, y + 40); c.stroke(); }
+    c.restore();
+    const strip = (a, b, col, keep) => { c.fillStyle = col; let on = false; const seg = []; const flush = () => { if (seg.length > 1) { c.beginPath(); seg.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y + a)); for (let i = seg.length - 1; i >= 0; i--) c.lineTo(seg[i][0], seg[i][1] + b); c.closePath(); c.fill(); } seg.length = 0; }; xs.forEach((x, i) => { if (!keep || keep(ys[i])) seg.push([x, ys[i]]); else flush(); }); flush(); };
+    strip(-2, 10, lip); strip(-3, 13, '#ffffff', y => GY - y > 250); strip(9, 14, 'rgba(120,150,190,.45)', y => GY - y > 250); // snow higher up
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.lineJoin = 'round'; line(-2); c.stroke();
+    for (const q of rise) if (q.x1 > x0 && q.x0 < x1 && q.b - q.a > 40 && q.x1 - q.x0 < 260) { // stone stairs with a chain to hold
+      const n = Math.round((q.x1 - q.x0) / 15), w = (q.x1 - q.x0) / n, r = (q.b - q.a) / n; c.fillStyle = '#d8d2ca'; c.strokeStyle = INK; c.lineWidth = 1.6;
+      for (let i = 0; i < n; i++) { const x = q.x0 + i * w, y = GY - q.a - r * i; c.beginPath(); c.moveTo(x, y + 9); c.lineTo(x, y - r - 1); c.lineTo(x + w + 1, y - r - 1); c.lineTo(x + w + 1, y + 9 - r); c.closePath(); c.fill(); c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - r - 1); c.lineTo(x + w, y - r - 1); c.stroke(); }
+      const P = [0, .33, .66, 1].map(k => [q.x0 + (q.x1 - q.x0) * k, GY - q.a - (q.b - q.a) * k]); c.strokeStyle = '#6a5a52'; c.lineWidth = 3; for (const [x, y] of P) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 30); c.stroke(); }
+      c.lineWidth = 1.8; c.setLineDash([4, 2.5]); c.beginPath(); P.forEach(([x, y], i) => i ? c.quadraticCurveTo((x + P[i - 1][0]) / 2, (y + P[i - 1][1]) / 2 - 19, x, y - 29) : c.moveTo(x, y - 29)); c.stroke(); c.setLineDash([]); }
+    for (const q of ledges) if (q.x > x0 && q.x < x1) { const y = GY - up(q.x + .5); c.fillStyle = '#c4bcb4'; c.strokeStyle = INK; c.lineWidth = 2.4; c.beginPath(); c.roundRect(q.x - 2, y - 2, 18, q.d + 2, 3); c.fill(); c.stroke(); c.lineWidth = 1.2; c.strokeStyle = 'rgba(42,23,18,.45)'; for (let k = 1; k < 3; k++) { c.beginPath(); c.moveTo(q.x, y + q.d * k / 3); c.lineTo(q.x + 14, y + q.d * k / 3); c.stroke(); } }
+  }
+  // One platform of a high path. y = its top, g = the ground below it.
+  function deck(c, q, y, g, t) {
+    const w = q.x1 - q.x0; c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK;
+    if (q.kind === 'plank') { // boards on beams set in the rock, with a chain along the cliff
+      c.strokeStyle = '#6a4a34'; c.lineWidth = 6; for (let x = q.x0 + 14; x < q.x1 - 6; x += 52) { c.beginPath(); c.moveTo(x, y + 6); c.lineTo(x - 9, y + 24); c.stroke(); }
+      if (q.h > 60) { c.strokeStyle = 'rgba(80,66,60,.8)'; c.lineWidth = 2; c.setLineDash([5, 3]); c.beginPath(); c.moveTo(q.x0 + 4, y - 40); for (let x = q.x0 + 4; x < q.x1 - 30; x += 56) c.quadraticCurveTo(x + 28, y - 30, Math.min(q.x1 - 4, x + 56), y - 40); c.stroke(); c.setLineDash([]); }
+      c.strokeStyle = INK; c.lineWidth = 2.4; c.fillStyle = '#a8774a'; c.beginPath(); c.roundRect(q.x0, y - 1, w, 10, 3); c.fill(); c.stroke(); c.fillStyle = '#cf9c66'; c.fillRect(q.x0 + 3, y + 1, w - 6, 2.6);
+      c.lineWidth = 1.3; c.strokeStyle = 'rgba(42,23,18,.55)'; for (let x = q.x0 + 24; x < q.x1 - 8; x += 24) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 8); c.stroke(); }
+    }
+  }
+  // The snow rushing down behind you: ground(x) gives the slope.
+  function avalanche(c, x, x0, ground, t) {
+    for (const [dx, col, k] of [[-26, '#a9c4e0', 1.12], [-8, '#dcebf8', 1], [-16, '#ffffff', .82]]) { c.fillStyle = col;
+      for (let i = 0; i < 9; i++) { const q = x + dx - i * 34, r = (30 + 13 * hash(i) + i * 4 + Math.sin(t * 9 + i * 2) * 4) * k; if (q + r < x0) break; const y = ground(q); c.beginPath(); c.arc(q, y - r * .55, r, 0, 7); c.fill(); if (i) { c.beginPath(); c.arc(q + 10, y - r * 1.5 - Math.sin(t * 7 + i) * 5, r * .7, 0, 7); c.fill(); } } }
+    c.fillStyle = '#ffffff'; c.strokeStyle = 'rgba(80,120,160,.6)'; c.lineWidth = 1.5; for (let i = 0; i < 6; i++) { const a = (t * 2.2 + i / 6) % 1, q = x - 6 + a * 34 + i * 3; c.beginPath(); c.arc(q, ground(q) - 12 - Math.sin(a * Math.PI) * (26 + i * 5), 3.5 + i % 3, 0, 7); c.fill(); c.stroke(); }
+  }
+  // Clouds you climb up through, and then look down on.
+  function cloudSea(c, camX, W, alt, t) {
+    const y = Math.min(276, 60 + alt * .5), a = Math.min(1, alt / 160); c.save(); c.globalAlpha = a;
+    for (const [pf, dy, s, col] of [[.05, -16, 1.5, 'rgba(255,255,255,.7)'], [.11, 8, 2, 'rgba(255,255,255,.92)']]) for (let i = -1; i < W / 110 + 2; i++) { const o = ((camX * pf + t * 3) % 110 + 110) % 110; cloud(c, i * 110 - o + (dy > 0 ? 40 : 0), y + dy + 5 * Math.sin(i * 2.1), s, col); }
+    if (alt > 420) { c.fillStyle = 'rgba(255,255,255,.92)'; c.fillRect(0, y + 24, W, 400); } c.restore();
   }
   // Painted parallax layers from assets/manifest.json, each covering the full 400-unit height and tiling sideways.
   function layers(c, camX, W, b) {
@@ -1643,5 +1701,5 @@ const SCENE = (() => {
     if (style !== 'th') for (const dx of [-2, 212]) lantern(c, f + dx + 8, GY - 158, 1.2, t, true);
     fgCloudRow(c, f);
   }
-  return { sky, far, near, ground, hills, edge, lantern, roof, cloud, GY, hash, INK, FG_INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, lotusGate, prayerFlags, pagoda, panda };
+  return { sky, far, near, ground, hills, mountain, deck, avalanche, cloudSea, edge, lantern, roof, cloud, GY, hash, INK, FG_INK, emperor, heavenGate, shrineGate, sunrise, yurt, tibGate, lhosarGate, lotusGate, prayerFlags, pagoda, panda };
 })();
