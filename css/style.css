@@ -38,6 +38,8 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.16);color:#fff !important}
 .hero a:not(.btn){color:#fff0b8}
 .hero .small{color:#fff}
 .hero h1{color:#fff}
+/* A finger held on a button is a press, not a wish to copy its word. iPhones and iPads only follow the -webkit- names. */
+button,canvas,#stage,.ar-stage,.ar-pads,.lion-pads{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--gold);color:#3a1a00 !important;font-size:calc(17px*var(--ts));font-weight:600;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .btn.big{font-size:calc(20px*var(--ts));min-height:56px;padding:12px 30px}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px currentColor;color:inherit !important}
@@ -73,10 +75,10 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.16);color:#fff !important}
 
 .play{background:var(--alt);min-height:70vh}
 .frame{border-radius:22px;padding:8px;background:linear-gradient(#f2b822,#c8901a);box-shadow:0 0 0 3px var(--red2),0 10px 30px rgba(0,0,0,.25)}
-#cv{display:block;width:100%;height:clamp(240px,52vw,min(540px,max(240px,100dvh - var(--bar) - 170px)));border-radius:15px;background:#fbe2b4;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{display:block;width:100%;height:clamp(240px,52vw,min(540px,max(240px,100dvh - var(--bar) - 170px)));border-radius:15px;background:#fbe2b4;touch-action:none}
 .pad{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 .spacer{flex:1}
-.ctl{min-height:60px;min-width:120px;padding:10px 22px;border-radius:999px;border:0;font-size:calc(20px*var(--ts));font-weight:600;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--red2);touch-action:manipulation;user-select:none}
+.ctl{min-height:60px;min-width:120px;padding:10px 22px;border-radius:999px;border:0;font-size:calc(20px*var(--ts));font-weight:600;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--red2);touch-action:manipulation}
 .ctl:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red2)}
 .ctl.sm{min-height:44px;min-width:0;font-size:calc(15px*var(--ts));background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
 .pw{--p:1;--fill:#ffcc3a;--dark:#2a1712;display:inline-flex;flex-direction:column;align-items:stretch;justify-content:center;gap:7px;padding:7px 22px 9px;text-align:center;line-height:1.15;background:#f2b822;color:#3a1a00;box-shadow:0 4px 0 #a87a10}
@@ -506,7 +508,7 @@ kbd{font:600 calc(13px*var(--ts)) ui-monospace,monospace;background:var(--alt);b
 /* lion dance */
 .lion-cv{width:100%;height:auto;border-radius:16px;margin-top:10px;display:block;touch-action:manipulation}
 .lion-pads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-.lion-pad{min-height:72px;border-radius:16px;border:0;font:600 calc(17px*var(--ts)) var(--fd);cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation;user-select:none}
+.lion-pad{min-height:72px;border-radius:16px;border:0;font:600 calc(17px*var(--ts)) var(--fd);cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation}
 .lion-pad b{font-size:calc(24px*var(--ts))}
 .lion-pad.p0{background:#8a6a00}.lion-pad.p1{background:#b3001b}.lion-pad.p2{background:#7a4410}
 .lion-pad kbd{background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.4)}
@@ -530,7 +532,7 @@ kbd{font:600 calc(13px*var(--ts)) ui-monospace,monospace;background:var(--alt);b
 .coach h3{color:var(--ink)}
 .ar-cv{width:100%;height:auto;border-radius:16px;margin-top:8px;display:block;touch-action:manipulation}
 .ar-pads{display:grid;gap:10px;margin-top:10px}
-.ar-pad{min-height:64px;border-radius:16px;border:0;background:#b3001b;color:#fff;font:600 calc(17px*var(--ts)) var(--fd);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ar-pad{min-height:64px;border-radius:16px;border:0;background:#b3001b;color:#fff;font:600 calc(17px*var(--ts)) var(--fd);cursor:pointer;touch-action:manipulation}
 .ar-pad kbd{background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.4)}
 .ar-pad:active{filter:brightness(1.25)}
 .ar-msg{font-weight:600;min-height:1.4em}

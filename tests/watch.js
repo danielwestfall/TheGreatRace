@@ -439,6 +439,9 @@ const PARTS = {
     localStorage.clear();
   },
   async 'Phones, race buttons and ways out'() {
+    now('Holding a button'); { const css = await (await fetch('/css/style.css')).text(), hit = [...css.matchAll(/([^{}]*)\{([^{}]*user-select:none[^{}]*)\}/g)]; ok(hit.length && hit.every(m => /-webkit-user-select:none/.test(m[2])), 'every rule against selecting also has the name that iPhones need');
+      const free = sel => qa(sel).filter(b => w().getComputedStyle(b).userSelect !== 'none').length; await open('play', { store: { 'gr-tell': 'cn' } }); ok(q('#jump') && !free('button, #stage, #stage *'), 'no word on a race button can be selected');
+      for (const g of ['lion', 'rain', 'raft', 'swim']) { await open('g-' + g, { store: { 'gr-tell': 'cn' } }); await rest(300); ok(qa('.ar-pad, .lion-pad').length && !free('button, canvas'), g + ': nor on its buttons'); } }
     const J = JSON.stringify, base = { 'gr-tell': 'cn', 'gr-cards': 'off' }, names = ['automatic', 'both sides', 'left', 'right', 'above', 'below'];
     for (const [W, H] of [[740, 340], [568, 280], [390, 720], [320, 568], [1024, 700]]) { const bad = [], W2 = W;
       for (let pad = 0; pad < 6; pad++) for (const size of W === 1024 ? [100] : [100, 200]) { now(W + ' × ' + H + ', buttons ' + names[pad] + ', text ' + size + '%'); await open('play', { store: { ...base, 'gr-a11y': J({ pad, size }) } }); f.style.width = W + 'px'; f.style.height = H + 'px'; await rest(250); q('#ch-ox').click(); await sleep(60); q('#go').click(); await rest(350); const say = names[pad] + ' ' + size + '%: ';
