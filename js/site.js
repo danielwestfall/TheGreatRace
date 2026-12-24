@@ -268,7 +268,7 @@
     box.querySelector('.q-who').innerHTML = pc(id) + '<span>One tap and you race as the <b>' + esc(a.name) + '</b>.</span> <button type="button" class="btn ghost sm-btn" data-q="who">Another animal</button>'; paintPortraits(box.querySelector('.q-who'));
     if (box.querySelector('.q-new').firstChild) return; // the rest never changes
     box.querySelector('.q-modes').innerHTML = modes.map(([k, t]) => b(k, t)).join('');
-    box.querySelector('.q-new').innerHTML = CUSTOM.PLACES.map(r => tile('lv:' + r.id, r, r.name)).join('') + tile('time', CUSTOM.ERAS[0], 'Cities through time') + (custom ? CUSTOM.ERAS.map(r => tile('lv:' + r.id, r, r.name)).join('') : '');
+    box.querySelector('.q-new').innerHTML = [...CUSTOM.WILDS, ...CUSTOM.PLACES].map(r => tile('lv:' + r.id, r, r.name)).join('') + tile('time', CUSTOM.ERAS[0], 'Cities through time') + (custom ? CUSTOM.ERAS.map(r => tile('lv:' + r.id, r, r.name)).join('') : '');
   }
   const paintQuick = custom => requestAnimationFrame(() => paintScenes($(custom ? '#quick-custom' : '#quick-play'), true));
   function quick(k, custom) {
@@ -336,7 +336,7 @@
     }).join('');
     const newSet = list => list.map(r => { all++; const on = prog.cards.includes(r.id); if (on) got++;
       return '<div class="stk' + (on ? ' on' : '') + '">' + (on ? '<canvas data-scene="' + r.id + '" data-bg="' + r.bg + '" data-mech="' + r.mech + '" data-a=""></canvas><b>' + esc(r.name) + '</b><span>' + esc(r.place) + '</span>' : '<div class="q">?</div><b>A place</b><span>Pick a new place in a Custom race and find its treasure card</span>') + '</div>'; }).join('');
-    $('#stk-list').innerHTML = html + stickerSet('new', 'New places', newSet(CUSTOM.PLACES)) + stickerSet('time', 'Cities through time', newSet(CUSTOM.ERAS)); $('#stk-count').textContent = got + ' of ' + all + ' stickers';
+    $('#stk-list').innerHTML = html + stickerSet('new', 'New places', newSet(CUSTOM.PLACES)) + stickerSet('wild', 'Wild places', newSet(CUSTOM.WILDS)) + stickerSet('time', 'Cities through time', newSet(CUSTOM.ERAS)); $('#stk-count').textContent = got + ' of ' + all + ' stickers';
     requestAnimationFrame(() => paintScenes($('#stk-list')));
   }
   // each finished race on a course reveals that telling's next New Year custom
@@ -463,8 +463,8 @@
     const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = cv.dataset.bg ? null : regById(id), bg = cv.dataset.bg || (rg ? (rg.bg || rg.id) : id), mech = cv.dataset.mech || (rg ? (rg.mech || rg.id) : id);
     SCENE.sky(c, W, bg, bg, 0); if (SCENE.far(c, 900, W, bg, 1)) cv.dataset.art = 1; else delete cv.dataset.art;
     const who = cv.dataset.a || (rg ? ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id : 'rat'); if (cv.dataset.a !== '' && !ASSETS.sprite(who)) delete cv.dataset.art;
-    if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else if (mech === 'city') { SCENE.ground(c, bg, 0, W, false); for (const x of [-.12, .42, .96]) SCENE.deck(c, { x0: W * x, x1: W * (x + .42), h: 96, kind: ({ eraModernCity: 'train', eraOldCity: 'tram', eraShang: 'earth' })[bg] || 'tile', era: ({ eraSong: 'song', eraTangCity: 'tang' })[bg], n: 1 }, 300 - 96, 300, 1); } else if (mech === 'mountain') { const st = [0, .2, .38, .56, .74].map(k => k * W), up = x => 34 * (st.filter(q => q < x).length - 1); SCENE.mountain(c, bg, 0, W, up, st.slice(1).map(x => ({ x, d: 34 })), [], [], 410, 1); } else if (/^(hills|dunes|ice)$/.test(mech)) SCENE.hills(c, bg, 0, W, x => 38 * (1 - Math.cos(x / 62)), mech === 'ice' && { x0: 0, x1: W }); else SCENE.ground(c, bg, 0, W, false);
-    if (!/river|peaks|hills|dunes|ice|mountain|city/.test(mech)) SCENE.near(c, bg, 0, W, 1, 3);
+    if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else if (mech === 'city') { SCENE.ground(c, bg, 0, W, false); for (const x of [-.12, .42, .96]) SCENE.deck(c, { x0: W * x, x1: W * (x + .42), h: 96, kind: ({ eraModernCity: 'train', eraOldCity: 'tram', eraShang: 'earth' })[bg] || 'tile', era: ({ eraSong: 'song', eraTangCity: 'tang' })[bg], n: 1 }, 300 - 96, 300, 1); } else if (mech === 'mountain') { const st = [0, .2, .38, .56, .74].map(k => k * W), up = x => 34 * (st.filter(q => q < x).length - 1); SCENE.mountain(c, bg, 0, W, up, st.slice(1).map(x => ({ x, d: 34 })), [], [], 410, 1); } else if (WILD.LAYOUTS[mech] || mech === 'cave') WILD.preview(c, mech, bg, W); else if (/^(hills|dunes|ice)$/.test(mech)) SCENE.hills(c, bg, 0, W, x => 38 * (1 - Math.cos(x / 62)), mech === 'ice' && { x0: 0, x1: W }); else SCENE.ground(c, bg, 0, W, false);
+    if (!/river|peaks|hills|dunes|ice|mountain|city|cave|pillars|onsen|bay|storm|sea/.test(mech)) SCENE.near(c, bg, 0, W, 1, 3);
     if (cv.dataset.a !== '') PLUSH.draw(c, who, W * .45, mech === 'river' ? 310 : mech === 'mountain' ? 232 : mech === 'city' ? 204 : 300, 1, {});
   }
 

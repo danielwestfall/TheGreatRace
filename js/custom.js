@@ -84,9 +84,37 @@ const CUSTOM = (() => {
       see: ['Walls of pounded earth, layer on layer', 'Smoke from the bronze workshops', 'Halls with thick thatched roofs'], stage: 'Run along the earth walls, or down among the workshops. Jump the bronze vessels and the runaway chariots.',
       story: 'What if there had been a race this long ago? No trains, no trams, no lanterns of silk. Only earth walls, bronze, and the sound of paws.' }
   ];
+  // Wilder places, each with a way of moving that is found nowhere else (see wild.js).
+  const WILDS = [
+    { id: 'cn-ludi', mech: 'cave', era: 'cave', bg: 'cnLudi', name: 'The Reed Flute Cave', place: 'Guilin, Guangxi', len: 3700,
+      fact: 'More than 70 poems and travel notes are written in ink on the walls of this cave. The oldest is from the year 792.', about: 'This cave is about 240 metres long, under a green hill in Guilin. It is named after the reeds that grow outside, which people make into flutes. Drips of water have slowly built stone curtains, pillars and towers inside. Today coloured lamps light them up.',
+      see: ['Stone curtains lit in every colour', 'A hall called the Crystal Palace', 'Ink writing more than 1,200 years old'], stage: 'It is dark in here! Take the lanterns to see further. Climb to the high ledges and mind the bats, or run beside the stream below. Both paths have the same gifts.',
+      story: 'The way goes under a hill, and the daylight fades behind you. Drip, drip, goes the water. Somewhere above, small wings are flapping...' },
+    { id: 'cn-zhangjiajie', mech: 'pillars', bg: 'cnPillars', name: 'The stone pillars of Zhangjiajie', place: 'Zhangjiajie, Hunan', len: 3900,
+      fact: 'There are more than 3,000 of these stone pillars and peaks, and many are over 200 metres tall.', about: 'The pillars are made of a hard sandstone. Over a very long time, water, ice and plant roots split the rock and wore it away, and left these towers standing. Trees grow on top and along the sides, and clouds often fill the valleys between them.',
+      see: ['Towers of rock standing in the clouds', 'Pine trees growing on bare stone', 'A natural stone bridge 357 metres above the valley'], stage: 'Leap from pillar to pillar, high in the clouds. Pillars with cracks fall soon after you land on them, so keep moving!',
+      story: 'The mountains here stand like a forest made of stone, with their feet hidden in the clouds. Some of them look a little wobbly. Do not stop to admire the view!' },
+    { id: 'jp-beppu', mech: 'onsen', era: 'onsen', bg: 'jpBeppu', name: 'The hot springs of Beppu', place: 'Beppu, Kyushu, Japan', len: 3800,
+      fact: 'Beppu has about 2,500 hot springs. Together they give close to 90,000 litres of hot water every minute.', about: 'Steam rises between the houses all over Beppu. Some pools are far too hot for bathing, so people visit just to look at them. They are called the "hells", and one is as blue as the sea while another is red. Cooks use the steam too: food in a basket is ready in 10 to 30 minutes.',
+      see: ['Pools of bright blue and red water', 'Steam rising from the streets', 'Vegetables and eggs cooking in the steam'], stage: 'Press jump while you are on a bubbling vent, and the steam throws you high up to the gifts. Miss it, and there are gifts below too.',
+      story: 'Hisss! White steam puffs out of the ground on every side, and it smells a little of eggs. If you jump just right, the steam will give you a lift!' },
+    { id: 'vn-halong', mech: 'bay', bg: 'vnHaLong', name: 'The islands of Ha Long Bay', place: 'Ha Long Bay, Quang Ninh, Vietnam', len: 3700,
+      fact: 'Between high and low tide, the water in Ha Long Bay rises and falls by 3.5 to 4 metres.', about: 'Ha Long means "descending dragon". In the legend a mother dragon and her children flew down to help the people when enemies came by sea. The dragons spat out jewels, and each one became an island. Almost 2,000 islands of steep green rock stand in the bay.',
+      see: ['Steep green islands rising from the sea', 'Boats with eyes painted on the bow', 'Houses that float on the water'], stage: 'Hop from boat to boat. When the tide goes out, sandbanks appear. When it comes in, bright currents carry you along.',
+      story: 'Long ago, a mother dragon scattered jewels across this bay, and every jewel became an island. The boats rock up and down. Is the tide coming in, or going out?' },
+    { id: 'mn-storm', mech: 'storm', bg: 'mnStorm', name: 'Storm on the steppe', place: 'The Mongolian steppe', len: 3500,
+      fact: 'People once listened to the first thunder of spring from inside the round felt tent. Heard best on the women\u2019s side, it promised plenty of milk. On the men\u2019s side, it promised good hunting.', about: 'The steppe is a sea of grass that reaches from one edge of the sky to the other, with hardly a tree. You can see a storm coming from very far away. If you ever hear real thunder, stop playing and go indoors, or into a car.',
+      see: ['Dark clouds over endless grass', 'Round felt tents called gers', 'Tumbleweeds rolling in the wind'], stage: 'The ground glows just before lightning strikes there. Jump over the glow, and over the tumbleweeds.',
+      story: 'The sky turns purple, and the grass lies flat in the wind. Rumble... Look at the ground! Where it glows, the lightning is coming down.' },
+    { id: 'sea-palace', mech: 'sea', bg: 'cnDragonSea', name: 'The Dragon King\u2019s palace', place: 'Under the East Sea, in the old stories', len: 3400,
+      fact: 'In the story Journey to the West, the Monkey King visits this palace and takes a magic iron rod that had been keeping the sea calm.', about: 'In old Chinese stories the Dragon King of the East Sea is called Ao Guang. He lives in a palace under the waves, and he rules the sea and the rain. Fishermen and farmers asked the dragon kings for calm water and good rain.',
+      see: ['A palace shining at the bottom of the sea', 'Jellyfish drifting like lanterns', 'Warm currents that carry you along'], stage: 'Here you float! Tap jump again and again to swim up, and stop to sink. Ride the bright currents and dodge the jellyfish.',
+      story: 'Splash! The path leads down under the waves, and nobody needs to hold their breath. Far below, a palace shines. The Dragon King is at home today.' }
+  ];
+  const NEW = [...PLACES, ...WILDS, ...ERAS]; // every place that is in no telling's own race
   const MOST = 8; // places in one race, before the finish
   // Every place a custom race can go through, in groups. A course's last stage is its finish, so it is not in the list.
-  const places = () => [{ id: 'new', name: 'New places', list: PLACES }, { id: 'time', name: 'Cities through time', list: ERAS }, ...TELLINGS.map(t => ({ id: t.id, name: short(t), list: t.data.regions.slice(0, -1) }))];
+  const places = () => [{ id: 'new', name: 'New places', list: PLACES }, { id: 'wild', name: 'Wild places', list: WILDS }, { id: 'time', name: 'Cities through time', list: ERAS }, ...TELLINGS.map(t => ({ id: t.id, name: short(t), list: t.data.regions.slice(0, -1) }))];
   const placeById = id => { for (const g of places()) { const r = g.list.find(r => r.id === id); if (r) return r; } return null; };
   // Course remixes: keep the course, shuffle its stages, mix in stages from every telling, or pick the places yourself. The last stage (the finish) always stays.
   function regionsFor(C, remix, rnd, stages) {
@@ -101,7 +129,7 @@ const CUSTOM = (() => {
     }
     return [...regs, fin];
   }
-  const storyOf = id => { const N = [...PLACES, ...ERAS].find(r => r.id === id); if (N) return { all: N.story }; for (const t of TELLINGS) { const v = t.data.story && t.data.story[id]; if (v) return v; } return null; };
+  const storyOf = id => { const N = NEW.find(r => r.id === id); if (N) return { all: N.story }; for (const t of TELLINGS) { const v = t.data.story && t.data.story[id]; if (v) return v; } return null; };
   // Build a telling for one race. cfg: { player, rivals: [ids], course: telling id, remix, twist, rng }
   function build(cfg) {
     const P = pool(), C = TELLINGS.find(t => t.id === cfg.course) || TELLINGS[0], rnd = cfg.rng || Math.random;
@@ -141,5 +169,5 @@ const CUSTOM = (() => {
     const tw = Object.keys(TWISTS), twist = tw[rnd() * tw.length | 0], remix = ['none', 'shuffle', 'mix'][rnd() * 3 | 0];
     return { key, player, course, remix, twist, title: 'Daily race', rivals: ids.slice(0, 11) };
   }
-  return { PLACES, ERAS, MOST, places, placeById, list, versions, build, pool, TWISTS, daily, seeded };
+  return { PLACES, WILDS, ERAS, NEW, MOST, places, placeById, list, versions, build, pool, TWISTS, daily, seeded };
 })();

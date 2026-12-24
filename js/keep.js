@@ -7,7 +7,7 @@ const KEEP = (() => {
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), str = v => JSON.stringify(v);
   const num = (lo, hi) => v => typeof v === 'number' && v >= lo && v <= hi, int = (lo, hi) => v => Number.isInteger(v) && v >= lo && v <= hi;
   // ---- the names we know
-  const LOOKS = ['coin', 'lantern', 'blossom', 'bell'], TID = new Set(TELLINGS.map(t => t.id)), RID = new Set([...TELLINGS.flatMap(t => t.data.regions.map(r => r.id)), ...CUSTOM.PLACES.map(r => r.id), ...CUSTOM.ERAS.map(r => r.id)]);
+  const LOOKS = ['coin', 'lantern', 'blossom', 'bell'], TID = new Set(TELLINGS.map(t => t.id)), RID = new Set([...TELLINGS.flatMap(t => t.data.regions.map(r => r.id)), ...CUSTOM.NEW.map(r => r.id)]);
   const AID = new Set(['cat', ...TELLINGS.flatMap(t => [...t.data.animals, t.extra, t.data.cat].filter(Boolean).map(a => a.id))]);
   const any = s => '(?:' + [...s].join('|') + ')', A = any(AID), T = any(TID), R = any(RID);
   const COURSE = '(?:' + T + '|c:(?:jp-chase|' + T + '(?::' + R + '(?:-' + R + '){0,11})?(?:~(?:' + Object.keys(CUSTOM.TWISTS).join('|') + '))?))'; // the course a race was run on, custom courses too
