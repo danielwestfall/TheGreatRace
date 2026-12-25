@@ -38,8 +38,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=art75">
-<link rel="stylesheet" href="css/style.css?v=art75">
+<link rel="stylesheet" href="css/fonts.css?v=art76">
+<link rel="stylesheet" href="css/style.css?v=art76">
 </head>
 <body>
 <header class="top">
@@ -167,9 +167,11 @@
   <section id="v-animals" hidden>
     <div class="band">
       <div class="wrap">
-        <h1>The twelve animals</h1>
+        <h1>The animals</h1>
         <p id="animals-p">In the order they reached the Jade Emperor, plus the Cat who missed the race.</p>
-        <div class="cards" id="all-animals"></div>
+        <p class="row pfilter"><label for="animals-f">Show</label> <select id="animals-f"></select> <span class="small" id="animals-n" role="status"></span></p>
+        <p class="small" id="animals-go" hidden></p>
+        <div class="cards acards" id="all-animals"></div>
       </div>
     </div>
   </section>
@@ -177,9 +179,10 @@
   <section id="v-places" hidden>
     <div class="band">
       <div class="wrap">
-        <h1>The six stages</h1>
+        <h1>The places</h1>
         <p id="places-p">The story does not say where the race took place. In our game, the stages are real places in China, the region where this telling is told. Find the treasure card in each one to unlock its fact.</p>
-        <div class="places" id="all-places"></div>
+        <p class="row pfilter"><label for="places-f">Show</label> <select id="places-f"></select> <span class="small" id="places-n" role="status"></span></p>
+        <div id="all-places"></div>
       </div>
     </div>
   </section>
@@ -557,36 +560,36 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
   var b = document.createElement('div'); b.id = 'load-err'; b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;padding:14px 18px;background:#5a0f1a;color:#fff;font:600 18px/1.5 sans-serif;text-align:center';
   b.innerHTML = '<span>Part of the game did not load. Check your internet connection, then press Reload.</span> <button type="button" style="min-height:44px;min-width:44px;margin:4px 8px;padding:8px 20px;border:2px solid #fff;border-radius:12px;background:#fff;color:#5a0f1a;font:inherit">Reload</button>';
   b.querySelector('button').onclick = function () { location.reload(); }; document.body.appendChild(b); }, true);</script>
-<script src="js/i18n.js?v=art75"></script>
-<script src="js/lny.js?v=art75"></script>
-<script src="js/yang.js?v=art75"></script>
-<script src="js/data.js?v=art75"></script>
-<script src="js/tellings.js?v=art75"></script>
-<script src="js/invite.js?v=art75"></script>
-<script src="js/custom.js?v=art75"></script>
-<script src="js/events.js?v=art75"></script>
-<script src="js/keep.js?v=art75"></script>
-<script src="js/assets.js?v=art75"></script>
-<script src="js/plush.js?v=art75"></script>
-<script src="js/scenes.js?v=art75"></script>
-<script src="js/a11y.js?v=art75"></script>
-<script src="js/audio.js?v=art75"></script>
-<script src="js/wild.js?v=art75"></script>
-<script src="js/weather.js?v=art75"></script>
-<script src="js/nian.js?v=art75"></script>
-<script src="js/game.js?v=art75"></script>
-<script src="js/story.js?v=art75"></script>
-<script src="js/narrate.js?v=art75"></script>
-<script src="js/minigames.js?v=art75"></script>
-<script src="js/storygames.js?v=art75"></script>
-<script src="js/moregames.js?v=art75"></script>
-<script src="js/quiz.js?v=art75"></script>
-<script src="js/savelink.js?v=art75"></script>
-<script src="js/saved.js?v=art75"></script>
-<script src="js/invites.js?v=art75"></script>
-<script src="js/builder.js?v=art75"></script>
-<script src="js/challenge.js?v=art75"></script>
-<script src="js/festival.js?v=art75"></script>
-<script src="js/site.js?v=art75"></script>
+<script src="js/i18n.js?v=art76"></script>
+<script src="js/lny.js?v=art76"></script>
+<script src="js/yang.js?v=art76"></script>
+<script src="js/data.js?v=art76"></script>
+<script src="js/tellings.js?v=art76"></script>
+<script src="js/invite.js?v=art76"></script>
+<script src="js/custom.js?v=art76"></script>
+<script src="js/events.js?v=art76"></script>
+<script src="js/keep.js?v=art76"></script>
+<script src="js/assets.js?v=art76"></script>
+<script src="js/plush.js?v=art76"></script>
+<script src="js/scenes.js?v=art76"></script>
+<script src="js/a11y.js?v=art76"></script>
+<script src="js/audio.js?v=art76"></script>
+<script src="js/wild.js?v=art76"></script>
+<script src="js/weather.js?v=art76"></script>
+<script src="js/nian.js?v=art76"></script>
+<script src="js/game.js?v=art76"></script>
+<script src="js/story.js?v=art76"></script>
+<script src="js/narrate.js?v=art76"></script>
+<script src="js/minigames.js?v=art76"></script>
+<script src="js/storygames.js?v=art76"></script>
+<script src="js/moregames.js?v=art76"></script>
+<script src="js/quiz.js?v=art76"></script>
+<script src="js/savelink.js?v=art76"></script>
+<script src="js/saved.js?v=art76"></script>
+<script src="js/invites.js?v=art76"></script>
+<script src="js/builder.js?v=art76"></script>
+<script src="js/challenge.js?v=art76"></script>
+<script src="js/festival.js?v=art76"></script>
+<script src="js/site.js?v=art76"></script>
 </body>
 </html>

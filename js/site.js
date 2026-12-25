@@ -138,14 +138,15 @@
     if ((h === 'watch' || h === 'play') && !TELL.chosen && homeT().ready) TELL.set(homeT().id); // the telling shown on the home page counts as chosen
     if ((h === 'watch' || h === 'play') && !TELL.chosen) { needTell = h; renderTellings(true); return show('tellings'); }
     if (h === 'watch') { show('play'); own('Watch the story'); return watch(); }
-    if (['play', 'animals', 'places', 'finder'].includes(h)) { if (h === 'play') renderPick(); return show(h); }
+    { const m = h.match(/^(places|animals)(?:-(\w+))?$/); if (m) { if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); } seen[m[1]] = m[2] || 'all'; m[1] === 'places' ? renderPlaces() : renderAnimals(); show(m[1]); if (m[1] === 'places') requestAnimationFrame(() => paintScenes($('#v-places'))); return; } }
+    if (['play', 'finder'].includes(h)) { if (h === 'play') renderPick(); return show(h); }
     if (byId(h)) { renderAnimal(byId(h)); return show('animal'); }
     { const e = CUSTOM.pool()[h]; if (e) { // an animal from another telling: say where it lives instead of quietly going home
       const ready = e.from.filter(f => TELLINGS.find(t => t.id === f.t).ready), other = e.from.filter(f => !TELLINGS.find(t => t.id === f.t).ready);
       $('#v-animal').innerHTML = '<div class="band hero-a"><div class="wrap two"><div>' + pc(h, 'big') + '</div><div><h1>The ' + esc(e.a.name) + '</h1><p class="lead">The ' + esc(e.a.name) + ' is not in ' + esc(theName(TELL.T)) + '. It appears in: ' + CUSTOM.versions(h).map(esc).join('; ') + '.</p>' +
         '<p class="row">' + ready.map(f => '<button class="btn" data-tell-animal="' + f.t + '|' + h + '">Switch to ' + esc(theName(TELLINGS.find(t => t.id === f.t))) + '</button>').join(' ') + ' <a class="btn ghost" href="#custom">Race it in a Custom race</a>' + (other.length ? ' <a class="btn ghost" href="#nostory">About the calendars with no story</a>' : '') + '</p></div></div></div>';
       paintPortraits($('#v-animal')); return show('animal'); } }
-    if (regById(h)) { renderRegion(regById(h)); return show('region'); }
+    { const e = allPlaces().find(e => e.r.id === h); if (e) { renderRegion(e); return show('region'); } }
     show('home');
   }
 
@@ -329,7 +330,7 @@
   // Another open tab saved, replaced or deleted progress: this tab has taken it in, so its address and its open page follow.
   KEEP.onChange = () => {
     SAVELINK.update(); const h = routeOf(); if (GAME.state && !GAME.state.done && !$('#stage').hidden) return;
-    if (!h || h === 'home') { renderHome(); paintPortraits(); } if (h === 'stickers') renderStickers(); if (h === 'save') SAVED.render(); if (h === 'challenge') CHALLENGE.render(); if (h === 'games') MINI.hub($('#mg')); if (h === 'play' && !$('#pick').hidden && $('#ov').hidden) renderPick();
+    if (!h || h === 'home') { renderHome(); paintPortraits(); } if (h.startsWith('animals')) { renderAnimals(); paintPortraits($('#v-animals')); } if (h === 'stickers') renderStickers(); if (h === 'save') SAVED.render(); if (h === 'challenge') CHALLENGE.render(); if (h === 'games') MINI.hub($('#mg')); if (h === 'play' && !$('#pick').hidden && $('#ov').hidden) renderPick();
   };
   const stickerSet = (id, title, cards) => '<div class="stkset" data-tl="' + id + '"><h2>' + title + '</h2><div class="stkgrid">' + cards + '</div></div>';
   function renderStickers() {
@@ -454,17 +455,43 @@
     document.documentElement.dataset.homeTell = T.id;
     $('#stages-h').textContent = (preview ? 'Six planned stages through ' : 'Six stages through ') + (T.country || 'China');
     $('#stages-p').textContent = preview ? (T.places || '') : (T.stagesP || '') + ' ' + placesNote(T);
-    { const pp = $('#places-p'); if (pp) pp.textContent = placesNote(T) + ' Find the treasure card in each one to unlock its fact.'; }
     // fixed lines that used to assume the Chinese telling
-    { const ap = $('#animals-p'); if (ap) { const host = { cn: 'the Jade Emperor', vn: 'the Jade Emperor (Ng\u1ecdc Ho\u00e0ng)', ko: 'the Jade Emperor (Okhwang Sangje)', jp: 'the gathering on New Year\u2019s morning', buddha: 'the Buddha\u2019s gathering' }[T.id];
-      ap.textContent = (host ? 'In the order they reached ' + host : 'In the order of ' + theName(T).replace(/^The /, '')) + (T.catBonus ? ', plus the Cat who missed the race.' : T.extra ? ', plus the ' + T.extra.name + ', who has no year.' : '.'); } }
     { const fl = $('#finder-lead'); if (fl) fl.textContent = 'Your animal comes from the year you were born' + (T.elements === 'none' ? '' : ', and your element comes from the last digit of that year') + '. ' + (T.id === 'jp' ? 'In Japan the zodiac year starts on January 1.' : 'The zodiac year starts at ' + (T.festival || 'Lunar New Year') + ', not January 1.'); }
     { const lg = $('.logo .han'); if (lg) { lg.textContent = T.hub && T.hub !== '12' ? T.hub : '\u5341\u4e8c\u751f\u8096'; lg.lang = ({ cn: 'zh', vn: 'vi', ko: 'ko', jp: 'ja', bo: 'bo', mn: 'mn', kz: 'kk' })[T.id] || ''; } }
     $('#minute').innerHTML = (T.minute || [T.frame]).map(p => '<p>' + esc(p) + '</p>').join('') + fnHTML(T) + '<p class="small"><a href="#src-' + T.id + '">Sources and open questions for ' + esc(theName(T)) + '</a></p>';
     if (preview) { $('#home-places').innerHTML = ''; return; }
     $('#home-places').innerHTML = REGIONS.map((r, i) => '<a class="place" href="#' + r.id + '"><canvas class="scene" data-scene="' + r.id + '" aria-hidden="true"></canvas><b>Stage ' + (i + 1) + ': ' + esc(r.name) + '</b><span>' + esc(r.place) + '</span></a>').join('');
-    $('#all-places').innerHTML = $('#home-places').innerHTML;
-    $('#all-animals').innerHTML = ALL.map((a, i) => '<a class="card" href="#' + a.id + '">' + pc(a.id) + '<b>' + (a.id === 'cat' ? 'Bonus' : (i + 1) + '.') + ' ' + a.name + ' <span class="han">' + a.han + '</span></b><span>' + a.traits.join(', ') + '</span></a>').join('');
+  }
+  // ---- the places and the animals: every one, or those of a single telling. #places-vn and #animals-vn open a page already filtered.
+  const seen = { places: 'all', animals: 'all' }, EXTRA = [['new', 'New places', CUSTOM.PLACES], ['wild', 'Wild places', CUSTOM.WILDS], ['time', 'Cities through time', CUSTOM.ERAS]];
+  const inTelling = T => T.catBonus ? [...T.data.animals, T.data.cat || CAT] : T.extra ? [...T.data.animals, T.extra] : T.data.animals;
+  let placeList = null; // { r: the place, T: its telling (none for the places of custom races), g: its group, i: its stage }
+  const allPlaces = () => placeList || (placeList = [...TELLINGS.flatMap(T => T.data.regions.map((r, i) => ({ r, T, g: T.id, i }))), ...EXTRA.flatMap(([g, , list]) => list.map((r, i) => ({ r, g, i })))]);
+  const groupName = g => { const x = EXTRA.find(x => x[0] === g); return x ? x[1] : TELLINGS.find(t => t.id === g).name; };
+  const sceneOf = (e, cls = '') => '<canvas class="scene' + cls + '" data-scene="' + e.r.id + '" data-bg="' + (e.r.bg || e.r.id) + '" data-mech="' + (e.r.mech || e.r.id) + '" data-a="' + (e.T ? e.T.data.animals[e.i * 2].id : '') + '" aria-hidden="true"></canvas>';
+  function filterMenu(page) { // the menu that picks a telling, filled in once
+    const sel = $('#' + page + '-f'); if (!sel.firstChild) {
+      const opt = (v, t) => '<option value="' + v + '">' + esc(t) + '</option>', group = (n, list) => '<optgroup label="' + n + '">' + list.join('') + '</optgroup>';
+      sel.innerHTML = opt('all', 'All tellings') + group('Tellings with a story', TELLINGS.filter(t => !t.nostory).map(t => opt(t.id, t.name))) + group('Calendars with no story', TELLINGS.filter(t => t.nostory).map(t => opt(t.id, t.name))) + (page === 'places' ? group('Only in custom races', EXTRA.map(x => opt(x[0], x[1]))) : '');
+      sel.onchange = () => { seen[page] = sel.value; history.replaceState(null, '', '#' + page + (sel.value === 'all' ? '' : '-' + sel.value) + (SAVELINK.code ? '!s=' + SAVELINK.code : '')); if (page === 'places') { renderPlaces(); requestAnimationFrame(() => paintScenes($('#v-places'))); } else { renderAnimals(); paintPortraits($('#v-animals')); } };
+    }
+    if (![...sel.options].some(o => o.value === seen[page])) seen[page] = 'all'; sel.value = seen[page]; return seen[page];
+  }
+  function renderPlaces() {
+    const f = filterMenu('places'), T = TELLINGS.find(t => t.id === f), list = allPlaces().filter(e => f === 'all' || e.g === f);
+    $('#places-p').textContent = T ? placesNote(T) : 'The places the animals race through, in every telling. The stories do not say where the race took place, so in our game the stages are real places in the lands where each telling is told.';
+    $('#places-n').textContent = list.length + ' places';
+    $('#all-places').innerHTML = [...new Set(list.map(e => e.g))].map(g => '<h2>' + esc(groupName(g)) + '</h2><div class="places">' + list.filter(e => e.g === g).map(e => '<a class="place" href="#' + e.r.id + '">' + sceneOf(e) + '<b>' + esc(e.r.name) + '</b><span class="pl-at">' + esc(e.r.place) + '</span><span class="pl-about">' + esc(e.r.about) + '</span></a>').join('') + '</div>').join('');
+  }
+  function renderAnimals() {
+    const f = filterMenu('animals'), T = TELLINGS.find(t => t.id === f), POOL = CUSTOM.pool(), list = T ? inTelling(T) : CUSTOM.list().map(e => byId(e.id) || e.a);
+    const host = T && { cn: 'the Jade Emperor', vn: 'the Jade Emperor (Ng\u1ecdc Ho\u00e0ng)', ko: 'the Jade Emperor (Okhwang Sangje)', jp: 'the gathering on New Year\u2019s morning', buddha: 'the Buddha\u2019s gathering' }[T.id];
+    $('#animals-p').textContent = !T ? 'Every animal from every telling. Most of them appear in many tellings, and some in only one.' : (host ? 'In the order they reached ' + host : 'In the order of ' + theName(T).replace(/^The /, '')) + (T.catBonus ? ', plus the Cat who missed the race.' : T.extra ? ', plus the ' + T.extra.name + ', who has no year.' : '.');
+    $('#animals-n').textContent = list.length + ' animals';
+    const other = T && T !== TELL.T; $('#animals-go').hidden = !(other && T.ready); $('#animals-go').textContent = other && T.ready ? 'Opening an animal here also switches the game to ' + theName(T) + '.' : '';
+    $('#all-animals').innerHTML = list.map((a, i) => { const story = !T || !T.nostory, tag = other && !T.ready ? 'div' : other ? 'button' : 'a', n = !T ? '' : T.data.animals.includes(a) ? (i + 1) + '. ' : 'Bonus ';
+      return '<' + tag + ' class="card acard"' + (tag === 'a' ? ' href="#' + a.id + '"' : tag === 'button' ? ' type="button" data-tell-animal="' + T.id + '|' + a.id + '"' : '') + '>' + pc(a.id) + '<span class="ac-t"><b>' + n + esc(a.name) + (a.han && a.han.trim() ? ' <span class="han">' + esc(a.han) + '</span>' : '') + '</b><span>' + esc(a.traits.join(', ')) + '</span><span class="ac-l">' + esc(story && !/^The legend says only/.test(a.legend) ? a.legend : a.fact) + '</span>' +
+        (T ? '' : '<span class="ac-in"><span>Appears in</span> ' + POOL[a.id].from.map(x => '<span>' + esc(x.tn) + '</span>').join(', ') + '</span>') + '</span></' + tag + '>'; }).join('');
   }
   // small painted scene thumbnails
   // onlyMissing: repaint just the ones still waiting for their painted art, so the sticker book settles instead of reloading for ever.
@@ -495,7 +522,7 @@
     const fr = a.friends.map(f => '<a href="#' + f + '">' + byId(f).name + ' ' + vi(byId(f).han) + '</a>').join(' and ');
     $('#v-animal').innerHTML =
       '<div class="band hero-a"><div class="wrap two"><div>' + pc(a.id, 'big') + (a.id === 'goat' && TELL.T.yang !== false ? '<div class="yang-row">' + yangSeg() + '</div>' : '') + '</div><div>' +
-      '<p class="crumb"><a href="#animals">All animals</a></p>' +
+      '<p class="crumb"><a href="#animals-' + T.id + '">All animals</a></p>' +
       '<h1>' + (a.id === 'cat' ? 'The Cat' : 'The ' + a.name) + ' <span class="han">' + a.han + '</span></h1>' +
       '<p class="py">' + vi(a.py) + (extra ? ' · the animal left without a year' : cat ? ' · the animal that missed the race' : ' · number ' + (i + 1) + ' of 12') + '</p>' +
       '<p class="lead">' + esc(a.legend) + '</p>' +
@@ -526,21 +553,21 @@
   }
   // ---- region page
   // What you do on a stage, for places that have no line of their own. Each one matches what the game really does.
-  const stageLine = r => { if (r.stage) return r.stage; const T = TELL.T, snowy = T.id === 'jp' || T.id === 'kz' || T.herd;
+  const stageLine = (r, T) => { if (r.stage || !T) return r.stage || ''; const snowy = T.id === 'jp' || T.id === 'kz' || T.herd;
     return ({ terraces: 'Jump the rocks and the puddles. Puddles slow you down.', bamboo: 'Bounce off the green leaf springs, and jump the stumps.',
       river: 'Swim, or hop across on the stones and logs. Jump over the whirlpools: they spin you around.', peaks: 'Jump at the very edge of each cliff. If you fall, a gust of wind lifts you back.',
       wall: 'Jump the snow drifts and the ' + (snowy ? 'piles of firewood' : 'fallen bricks') + '.', town: 'Jump the puddles and the ' + (T.id === 'kz' || T.herd ? 'hay bales' : T.id === 'ko' ? 'onggi jars' : 'baskets') + ' in the lanes.',
       palace: T.gate === 'sun' ? 'The race ends at first light. Get as far up the ridge as you can, and jump just as the first ray lands.' : 'The last stretch. Run for the finish!' })[r.mech || r.id] || ''; };
-  function renderRegion(r) {
-    const i = REGIONS.indexOf(r), got = prog.cards.includes(r.id);
+  function renderRegion(e) {
+    const { r, T, g, i } = e, got = prog.cards.includes(r.id), here = T === TELL.T, sibs = allPlaces().filter(x => x.g === g).map(x => x.r);
     $('#v-region').innerHTML =
-      '<div class="band hero-r"><canvas class="scene wide" data-scene="' + r.id + '" aria-hidden="true"></canvas><div class="wrap">' +
-      '<p class="crumb"><a href="#places">All ' + ({ 4: 'four', 5: 'five', 6: 'six' }[REGIONS.length] || '') + ' stages</a></p><h1>Stage ' + (i + 1) + ': ' + esc(r.name) + '</h1><p class="py">' + esc(r.place) + (r.unesco ? ' · ' + esc(r.unesco) : '') + '</p></div></div>' +
+      '<div class="band hero-r">' + sceneOf(e, ' wide') + '<div class="wrap">' +
+      '<p class="crumb"><a href="#places-' + g + '">' + esc(groupName(g)) + '</a> \u00b7 <a href="#places-all">All places</a></p><h1>' + (T ? 'Stage ' + (i + 1) + ': ' : '') + esc(r.name) + '</h1><p class="py">' + esc(r.place) + (r.unesco ? ' · ' + esc(r.unesco) : '') + '</p></div></div>' +
       '<div class="band"><div class="wrap two-t"><div><h2>About this place</h2><p class="lead">' + esc(r.about) + '</p></div>' +
       (r.see ? '<div><h2>Things to see</h2><ul class="see">' + r.see.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></div>' : '') + '</div></div>' +
-      '<div class="band alt"><div class="wrap two-t"><div><h2>In the game</h2><p>' + esc(stageLine(r)) + '</p></div>' +
+      '<div class="band alt"><div class="wrap two-t"><div><h2>In the game</h2><p>' + esc(stageLine(r, T)) + '</p>' + (here ? '' : T && T.ready ? '<p><button class="btn" type="button" data-tell-animal="' + T.id + '|play">Play ' + esc(theName(T)) + '</button></p>' : '<p><a class="btn" href="#custom">Race here in a custom race</a></p>') + '</div>' +
       '<div class="tcard' + (got ? ' got' : '') + '"><span class="han">宝</span><div><h3>Treasure card</h3><p>' + (got ? esc(r.fact) : 'Find the glowing treasure card in this stage to unlock a fact about ' + esc(r.place) + '.') + '</p></div></div></div></div>' +
-      '<div class="band"><div class="wrap pager">' + pager(REGIONS, i, x => x.name) + '</div></div>';
+      '<div class="band"><div class="wrap pager">' + pager(sibs, i, x => x.name) + '</div></div>';
     requestAnimationFrame(() => paintScenes($('#v-region')));
   }
 

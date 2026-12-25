@@ -13,12 +13,12 @@
     const cv = root.querySelector('canvas'), c = cv.getContext('2d'), msgEl = root.querySelector('.ar-msg'), card = root.querySelector('.ar-card'), top = root.querySelector('.ar-top');
     // The card on the picture: what to do and Start, and after a game what happened and Play again.
     const cardUp = (h, p, b) => { card.querySelector('h3').textContent = h; card.querySelector('p').textContent = p; card.querySelector('button').textContent = b; card.hidden = false; top.hidden = true; };
-    const cardDown = () => { card.hidden = true; top.hidden = false; };
+    const cardDown = () => { root.querySelectorAll('.win-bits').forEach(e => e.remove()); card.classList.remove('won'); card.hidden = true; top.hidden = false; };
     const KEY = {}; cfg.actions.forEach(a => a.keys.forEach(k => KEY[k] = a.id));
     const S = {}; let raf = 0, last = 0, live = 0;
     const say = t => { msgEl.textContent = t; };
-    const over = (h, t) => { S.run = false; S.over = true; say(t); cardUp(h, t, 'Play again'); const b = card.querySelector('button'); b.disabled = true; setTimeout(() => { b.disabled = false; if (S.over && (!document.activeElement || document.activeElement === document.body || root.contains(document.activeElement))) b.focus({ preventScroll: true }); }, 700); }; // the pause keeps a last tap in the game from starting a new one
-    const api = { say, end(t) { over('Well done!', t); hit('chime'); }, lose(t) { over('So close!', t); } };
+    const over = (h, t, won) => { S.run = false; S.over = true; say(t); cardUp(h, t, 'Play again'); card.classList.toggle('won', !!won); if (won) card.insertAdjacentHTML('beforebegin', M.bits(40)); const b = card.querySelector('button'); b.disabled = true; setTimeout(() => { b.disabled = false; if (S.over && (!document.activeElement || document.activeElement === document.body || root.contains(document.activeElement))) b.focus({ preventScroll: true }); }, 700); }; // the pause keeps a last tap in the game from starting a new one
+    const api = { say, end(t) { over(cfg.endless ? 'Well done!' : 'You won!', t, true); hit('gong'); }, lose(t) { over('So close!', t); } };
     function reset(opts) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, { in: {}, tap: {}, t: 0, run: true, over: false, fx: [] }, opts || {}); cfg.init(S); }
     function loop(now) {
       const real = Math.min(.05, (now - (last || now)) / 1000), dt = real * A11Y.speed(); last = now;
@@ -304,7 +304,7 @@
   function swim(root) {
     const LY = [292, 352, 412];
     return arcade(root, {
-      name: 'The Cat\u2019s swim', goal: 'Dodge the rocks and logs, and collect the lotus flowers.',
+      name: 'The Cat\u2019s swim', endless: true, goal: 'Dodge the rocks and logs, and collect the lotus flowers.',
       aria: 'The Cat swims across the river, dodging rocks and driftwood.',
       help: '<kbd>W</kbd>/<kbd>\u2191</kbd> and <kbd>S</kbd>/<kbd>\u2193</kbd> move between the lanes. Dodge rocks and driftwood, collect lotus flowers. Blue arrows are currents: they push the Cat sideways.',
       startMsg: 'Swim, brave Cat! How far can you go?',

@@ -127,7 +127,21 @@ const MINI = (() => {
       data.seen = data.seen || {}; const c0 = cur; if (!data.seen[id]) setTimeout(() => cur === c0 && coach(c0, tut, id), 50); // not if another game has been opened since
     }
   }
-  function stop() { endCoach(false, true); if (cur && cur.stop) cur.stop(); cur = null; }
+  // ---- the big announcement when somebody has won: who, their animal, a shower of paper, and Play again.
+  let party = null, partyT = 0;
+  function calmDown() { clearTimeout(partyT); if (party) { const d = party; party = null; d.close(); d.remove(); } }
+  const bits = n => RM() ? '' : '<span class="win-bits" aria-hidden="true">' + Array.from({ length: n }, (_, i) => '<i style="left:' + (i * 61.8 % 100).toFixed(1) + '%;background:' + ['#ffd24a', '#e8414a', '#2e9e6a', '#3a7ad0', '#ff9fb0'][i % 5] + ';animation-delay:' + (i * 37 % 100 / 90).toFixed(2) + 's;animation-duration:' + (2 + i * 53 % 100 / 70).toFixed(2) + 's"></i>').join('') + '</span>';
+  function winner({ title, text, animal, happy = true, again, back, look = 'See the board', after = 650 }) {
+    calmDown(); partyT = setTimeout(() => {
+      const d = party = document.createElement('dialog'); d.className = 'win' + (happy ? '' : ' plain'); d.setAttribute('aria-labelledby', 'win-t'); d.setAttribute('aria-describedby', 'win-p');
+      d.innerHTML = (happy ? bits(46) : '') + '<div class="win-in"><canvas width="320" height="240" aria-hidden="true"' + (animal ? '' : ' hidden') + '></canvas><h2 id="win-t">' + esc(title) + '</h2><p id="win-p">' + esc(text) + '</p><p class="row"><button class="btn" data-w="again" disabled>Play again</button> <button class="btn ghost" data-w="back" disabled>' + esc(look) + '</button></p></div>';
+      document.body.append(d); d.showModal(); const c = d.querySelector('canvas').getContext('2d'), t0 = performance.now(), btn = d.querySelectorAll('button');
+      const paint = now => { if (party !== d) return; const t = (now - t0) / 1000; c.clearRect(0, 0, 320, 240); c.save(); c.translate(160, 218 - (happy && !RM() ? Math.abs(Math.sin(t * 5)) * 26 : 0)); c.scale(2.4, 2.4); if (animal) PLUSH.draw(c, animal, 0, 0, RM() ? 0 : t, {}); c.restore(); if (!RM()) requestAnimationFrame(paint); }; paint(t0);
+      const leave = go => { calmDown(); if (go) again(); else if (back) A11Y.land(back()); }; btn[0].onclick = () => leave(true); btn[1].onclick = () => leave(false); d.oncancel = e => { e.preventDefault(); leave(false); };
+      setTimeout(() => { btn.forEach(b => b.disabled = false); if (party === d) btn[0].focus(); }, 700); // so a last tap in the game cannot press a button here
+    }, after);
+  }
+  function stop() { calmDown(); endCoach(false, true); if (cur && cur.stop) cur.stop(); cur = null; }
   const FN = {}, TUT = {};
   function add(meta, fn, tut) { if (!byId(meta.id)) GAMES.push(meta); FN[meta.id] = fn; if (tut) TUT[meta.id] = tut; }
 
@@ -241,7 +255,7 @@ const MINI = (() => {
     document.addEventListener('keydown', key);
     const human = () => !S.over && (S.practice || S.mode === 'two' || S.turn === 0);
     const sideName = i => S.mode === 'ai' ? (i === 0 ? 'You' : 'The computer') : 'Player ' + (i + 1);
-    function start() {
+    function start() { calmDown(); clearTimeout(timer);
       S.pick = [$('#yp0').value, $('#yp1').value]; if (S.pick[0] === S.pick[1]) S.pick[1] = S.pick[0] === 'ox' ? 'rat' : 'ox';
       S.sides = [0, 1].map(() => ({ p: [0, 1, 2, 3].map(() => ({ pos: null, hist: [] })) }));
       Object.assign(S, { practice: false, script: [], turn: 0, phase: 'throw', q: [], sel: 0, over: false, trail: null, log: 'Throw the sticks to start. Each new piece enters at the bottom-right corner and travels up the right side.' });
@@ -295,7 +309,8 @@ const MINI = (() => {
     function finish() {
       const w = S.turn; S.log = (S.mode === 'ai' ? (w === 0 ? 'You win! All four of your pieces are home.' : 'The computer wins this time.') : sideName(w) + ' wins!');
       if (S.mode === 'ai' && !S.practice) { data.yut = data.yut || { w: 0, p: 0 }; data.yut.p++; if (w === 0) data.yut.w++; keep(); }
-      hit('gong');
+      hit('gong'); if (S.practice) return; const lost = S.mode === 'ai' && w === 1;
+      winner({ title: sideName(w) + ' won!', text: lost ? 'All four of its pieces are home. So close!' : 'All four pieces are home: ' + NAMES[S.pick[w]] + '.', animal: S.pick[w], happy: !lost, again: start, back: () => $('#yagain') });
     }
     function score(side, o) {
       const en = S.sides[1 - side];
@@ -372,7 +387,7 @@ const MINI = (() => {
       '<p class="row"><button class="btn" id="stoss" aria-disabled="true">Toss the shagai</button> <span class="small keyhint">(Space)</span></p><p class="small sh-log" aria-live="polite"></p><p class="small sh-tally"></p>';
     const $ = s => root.querySelector(s), cv = $('.sh-track'), c = cv.getContext('2d');
     root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.mode = b.dataset.g; root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); cv.hidden = S.mode !== 'race'; render(); });
-    $('#sgo').onclick = () => { clearTimeout(timer); S.practice = false; S.script = []; S.n = +$('#sn').value; S.real = $('#sreal').checked; S.pl = [...Array(S.n)].map((_, i) => ({ name: NM[i], col: COL[i], pos: 0, score: 0 })); S.turn = 0; S.over = false; S.log = 'Your turn: toss the shagai.'; render(); $('#stoss').focus({ preventScroll: true }); show($('.sh-bones'), S.mode === 'race' ? cv : null, $('#stoss')); };
+    $('#sgo').onclick = () => { calmDown(); clearTimeout(timer); S.practice = false; S.script = []; S.n = +$('#sn').value; S.real = $('#sreal').checked; S.pl = [...Array(S.n)].map((_, i) => ({ name: NM[i], col: COL[i], pos: 0, score: 0 })); S.turn = 0; S.over = false; S.log = 'Your turn: toss the shagai.'; render(); $('#stoss').focus({ preventScroll: true }); show($('.sh-bones'), S.mode === 'race' ? cv : null, $('#stoss')); };
     $('#stoss').onclick = () => { if (!S.over && S.turn === 0) toss(); };
     const key = e => { if (e.code === 'Space' && !S.over && S.turn === 0 && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); toss(); } };
     document.addEventListener('keydown', key);
@@ -406,8 +421,8 @@ const MINI = (() => {
     function win(p) {
       S.over = true; S.log += ' ' + (p === S.pl[0] ? 'You win!' : p.name + ' wins this time.');
       if (S.practice) { render(); return; }
-      if (p === S.pl[0]) { data.shagai = data.shagai || { w: 0 }; data.shagai.w++; keep(); hit('chime'); } else hit('low');
-      render();
+      if (p === S.pl[0]) { data.shagai = data.shagai || { w: 0 }; data.shagai.w++; keep(); hit('gong'); } else hit('low');
+      winner({ title: p.name + ' won!', text: S.mode === 'race' ? (p === S.pl[0] ? 'Your horse was the first one home.' : 'Its horse was the first one home. So close!') : p.score + ' points for four little bones.', animal: 'horse', happy: p === S.pl[0], again: () => $('#sgo').click(), back: () => $('#sgo') }); render();
     }
     function bone(k) {
       const b = document.createElement('canvas'); b.width = 120; b.height = 90; const g = b.getContext('2d');
@@ -1076,7 +1091,7 @@ const MINI = (() => {
       S.win = ok; S.score = Math.round(S.score);
       data.lion = data.lion || { best: 0 }; const nb = S.score > data.lion.best; if (nb) { data.lion.best = S.score; keep(); }
       say($('.lion-msg'), (ok ? 'The lion plucked the greens and scattered the leaves for good luck! ' : 'The lion is tired and goes home to rest. Keep the beat steady to help it reach the greens. ') + 'Score ' + S.score + (nb ? ' (a new best!)' : '') + ', ' + acc + '% of beats, longest streak ' + S.maxc + '.');
-      hit(ok ? 'gong' : 'low');
+      hit(ok ? 'gong' : 'low'); if (ok && !S.practice) winner({ title: 'You won!', text: 'The lion reached the greens and scattered the leaves for good luck!', after: RM() ? 700 : 3000, look: 'See my score', again: () => $('#lgo').click(), back: () => $('#lgo') });
     }
     function drawScene(t) {
       const W = cv.width, H = cv.height, k = Math.max(1, Math.min(1.8, 640 / (cv.clientWidth || W))); c.clearRect(0, 0, W, H); // k: bigger words where the picture is small
@@ -1187,7 +1202,7 @@ const MINI = (() => {
   }
   Object.assign(FN, { yut: yunnori, shagai, riddles, kitchen, lion });
   TUTORIALS();
-  return { minis, raceCard, hub, best, open, stop, add, coach, show, TOUCH, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
+  return { winner, bits, minis, raceCard, hub, best, open, stop, add, coach, show, TOUCH, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
     // What goes into a save link: results only. The postcard draft can hold people's names, so it stays on this device.
     forLink: () => Object.fromEntries(Object.entries(data).filter(([k]) => k !== 'card')),
     set onSave(f) { hook = f; } };
