@@ -8,7 +8,7 @@ const WEATHER = (() => {
 
   // Things on the course that come with the weather, only where the ground is flat, dry and empty.
   const hit = (list, x, m) => list.some(q => x > q.x0 - m && x < q.x1 + m);
-  const flat = (L, x, room = 210) => !hit(L.water, x, 90) && !hit(L.sail, x, 90) && !hit(L.gaps, x, Math.min(170, room)) && !hit(L.rise, x, 40) && !hit(L.sea, x, 60) && !hit(L.hills, x, Math.min(150, room)) && !hit(L.decks, x, Math.min(150, room)) && !hit(L.ice, x, 60) && !hit(L.slides, x, 200) && !hit(L.dark, x, 0) && !L.springs.some(s => Math.abs(s.x + 30 - x) < room + 20) && !L.obs.some(o => Math.abs(o.x + o.w / 2 - x) < room);
+  const flat = (L, x, room = 210) => !hit(L.water, x, 90) && !hit(L.sail, x, 90) && !hit(L.gaps, x, Math.min(170, room)) && !hit(L.rise, x, 40) && !hit(L.sea, x, 60) && !hit(L.hills, x, Math.min(150, room)) && !hit(L.decks, x, Math.min(150, room)) && !hit(L.ice, x, 60) && !hit(L.slides, x, 200) && !hit(L.dark, x, 0) && ![...L.springs, ...(L.jets || []), ...(L.awns || [])].some(s => Math.abs(s.x + 30 - x) < room + 20) && !L.obs.some(o => Math.abs(o.x + o.w / 2 - x) < room);
   function add(L, kind, rnd) {
     if (!KINDS[kind] || kind === 'none') return; L.sky = kind;
     for (const r of L.regs) if (!r.season) for (let x = r.x0 + 520, last = -1e9; x < Math.min(r.x1 - 200, L.fin - 260); x += 40) {

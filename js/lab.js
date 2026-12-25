@@ -16,7 +16,7 @@ const LAB = (() => {
     runs(C, 'z', (a, b) => L.storm.push({ x0: X(a), x1: X(b) })); if (cfg.bolts) L.storm.push({ x0: r.x0 + 330, x1: r.x1 - 200 });
     runs(C, 't', (a, b) => L.decks.push({ x0: X(a) + 6, x1: X(b) - 6, h: 112, kind: ASIA.deck(r.bg, 1), n: n++ })); if (ASIA.STREET[r.bg]) runs(C, 't', (a, b) => { if (b - a < 3) return; const w = X(b) - X(a), stack = (x, up) => L.obs.push({ x, w: 32, h: 20, up, kind: 'stack', look: ASIA.street(r.bg, 'C') }); stack(X(a) + w * .62, 112); stack(X(a) + w * .4, 0); for (const k of [.24, .86]) pair(L, X(a) + w * k, GY - 144); }); // a long high path has something to jump, and so has the street below it, and both have the same gifts
     runs(C, 'D', (a, b) => trams(L, X(a), X(b), ASIA.street(r.bg, 'C')));
-    runs(C, 'P', (a, b) => poles(L, X(a), X(b)));
+    runs(C, 'P', (a, b) => poles(L, X(a), X(b))); ISLES.lay(L, r, X, pair, trams);
     for (let i = 0; i < C.length; i++) {
       const k = C[i], g = B[i], m = X(i) + CELL / 2, boat = g === 'a', river = g === 'w';
       if (k === 'r') river ? L.plats.push({ x: m - 34, w: 68, top: GY + 6, kind: 'stone' }) : L.obs.push(boat ? { x: m - 20, w: 40, h: 24, kind: 'reef' } : { x: m - 14, w: 28, h: 22, kind: 'rock' });
@@ -44,8 +44,8 @@ const LAB = (() => {
   const pair = (L, x, y) => { const low = { x, y: GY - 48, kind: 'env' }, high = { x, y, kind: 'env', high: true, twin: low }; low.twin = high; L.items.push(low, high); }; // the same gift on both paths, counted once
   // Trams: they set off as you step on or run past, so the roof carries you along. They stop at the end of their line.
   const CAR = 250;
-  function trams(L, a, b, look) { const n = Math.max(1, Math.floor((b - a - 100) / (CAR + 62))), cars = []; for (let i = 0; i < n; i++) { const x = a + 4 + i * (CAR + 62), q = { x0: x, x1: x + CAR, h: 112, kind: 'dingding', n: i }; cars.push(q); L.decks.push(q); pair(L, x + CAR / 2 + 70, GY - 144); if (i) L.obs.push({ x: x + 30, w: 34, h: 25, kind: 'stack', look }); } (L.lines ||= []).push({ cars, end: b + 60 }); }
-  function ding(dt, S, L, all, api) { for (const l of L.lines || []) { if (!l.on) { if (all.some(p => p.x > l.cars[0].x0 + 24)) { l.on = true; api.fx('coin'); if (!S.tramTip) { S.tramTip = S.deckTip = 1; api.toast('Ding ding! The trams are off. Ride the roofs and leap from one to the next.', 2.8); } } continue; } const last = l.cars.at(-1), d = Math.min(95 * dt, l.end - last.x1); if (d <= 0) continue; for (const p of all) if (p.ground && l.cars.includes(p.deck)) p.x += d; for (const q of l.cars) { q.x0 += d; q.x1 += d; } } }
+  function trams(L, a, b, look, kind = 'dingding') { const n = Math.max(1, Math.floor((b - a - 100) / (CAR + 62))), cars = []; for (let i = 0; i < n; i++) { const x = a + 4 + i * (CAR + 62), q = { x0: x, x1: x + CAR, h: 112, kind, n: i }; cars.push(q); L.decks.push(q); pair(L, x + CAR / 2 + 70, GY - 144); if (i) L.obs.push({ x: x + 30, w: 34, h: 25, kind: 'stack', look }); } (L.lines ||= []).push({ cars, end: b + 60, parade: kind === 'parade' }); }
+  function ding(dt, S, L, all, api) { for (const l of L.lines || []) { if (!l.on) { if (all.some(p => p.x > l.cars[0].x0 + 24)) { l.on = true; api.fx('coin'); if (!S.tramTip) { S.tramTip = S.deckTip = 1; api.toast(l.parade ? 'The parade is moving! Ride the floats. They stop at a red light and go at a green one.' : 'Ding ding! The trams are off. Ride the roofs and leap from one to the next.', 2.8); } } continue; } const go = !l.parade || Math.sin(S.t * 1.7) > -.3, last = l.cars.at(-1), d = go ? Math.min((l.parade ? 115 : 95) * dt, l.end - last.x1) : 0; for (const q of l.cars) q.go = d > 0; if (d <= 0) continue; for (const p of all) if (p.ground && l.cars.includes(p.deck)) p.x += d; for (const q of l.cars) { q.x0 += d; q.x1 += d; } } }
   // Sky lanterns: jump up and catch one. It floats you over whatever is on the path, a little faster than running, and then lets you down.
   function lamps(dt, S, L, p, api) {
     if (p.lampT > 0) { p.lampT -= dt; if (p.flyT > 0 || p.washT > 0 || p.stunT > 0) { p.lampT = 0; return; } p.hop = null; p.ground = false; p.vy = 0; p.y += (GY - 122 + 9 * Math.sin(S.t * 3) - p.y) * Math.min(1, dt * 4); return; }
@@ -95,7 +95,7 @@ const LAB = (() => {
   // blow: how strong the headwind is just now, from the dial or the season
   function step(dt, S, L, p, api, hill, P2) {
     const all = P2 ? [p, P2] : [p], sea = zone(L, p.x) || (P2 && zone(L, P2.x));
-    SEAS.step(dt, S, L, p, api, hill); SEAS.float(S, L, p); ferry(dt, S, L, p, api); boats(S, L, all); if (loads(dt, S, L, all)) api.toast('Is it down? Jump over it. Is it up? Run under it.', 2.6); ding(dt, S, L, all, api); for (const q of all) { lamps(dt, S, L, q, api); lion(dt, S, L, q, api); } blow = Math.max(sea ? sea.cfg.wind : cfg.wind, SEAS.wind(S));
+    SEAS.step(dt, S, L, p, api, hill); SEAS.float(S, L, p); ferry(dt, S, L, p, api); boats(S, L, all); if (loads(dt, S, L, all)) api.toast('Is it down? Jump over it. Is it up? Run under it.', 2.6); ding(dt, S, L, all, api); ISLES.step(dt, S, L, all, api); for (const q of all) { lamps(dt, S, L, q, api); lion(dt, S, L, q, api); } blow = Math.max(sea ? sea.cfg.wind : cfg.wind, SEAS.wind(S));
     const was = all.map(q => swell(L, q.x)); now = S.t;
     if (L.sail.length) {
       const z = sea;
@@ -144,13 +144,13 @@ const LAB = (() => {
   }
   const paddle = (S, p) => { if (!p.aboard) return false; p.aboard.v = Math.min(215, (p.aboard.v || 0) + 95); p.oarT = S.t; AUDIO.fx('splash'); return true; };
   let held = false; const hold = on => { held = !!on; }, still = (S, p) => p.ground && !p.fin && (!!p.aboard || held);
-  const speed = (S, p) => (still(S, p) ? 0 : 1) * cfg.you / 100 * SEAS.speed(S, p) * (p.lampT > 0 ? 1.3 : 1) * (p.braceT > 0 ? .22 : 1) * (S.gust > 0 ? (p.ground ? 1 - .1 * blow : Math.max(-.5, .7 - .42 * blow)) : 1);
-  const rival = (S, r) => cfg.rivals / 100 * (S.mode === 'hard' && S.L.sail.some(q => r.x > q.x0 && r.x < q.x1) ? .95 : 1) * SEAS.rival(S, r) * (S.gust > 0 ? 1 - .1 * blow : 1) * (r.washT > 0 ? .4 : 1);
+  const speed = (S, p) => (still(S, p) ? 0 : 1) * cfg.you / 100 * SEAS.speed(S, p) * ISLES.speed(S, p) * (p.lampT > 0 ? 1.3 : 1) * (p.braceT > 0 ? .22 : 1) * (S.gust > 0 ? (p.ground ? 1 - .1 * blow : Math.max(-.5, .7 - .42 * blow)) : 1);
+  const rival = (S, r) => cfg.rivals / 100 * (S.mode === 'hard' && S.L.sail.some(q => r.x > q.x0 && r.x < q.x1) ? .95 : 1) * SEAS.rival(S, r) * ISLES.rival(S, r) * (S.gust > 0 ? 1 - .1 * blow : 1) * (r.washT > 0 ? .4 : 1);
 
   // For the helps in the Accessibility panel: the next wave, post or raft edge to jump from, and what to hold on for.
   function soon(S, p, L, ahead) {
     if (p.hop || p.lampT > 0) return null; if (p.aboard) return p.aboard.stuck ? p.aboard : null; const v = p.vx || 170;
-    const q = poleAt(L, p); if (q) return q.next && q.x1 - p.x < 14 + v * Math.max(0, ahead - .1) ? q : null;
+    const q = poleAt(L, p); if (q) return q.next && q.x1 - p.x < 14 + v * Math.max(0, ahead - .1) ? q : null; const e = ISLES.soon(S, p, L, ahead); if (e) return e;
     return (inSail(L, p.x) && L.breakers.find(b => !b.wait && !giant(b) && b.x > p.x && b.x - p.x < (v + 125) * ahead)) || (L.lamps || []).find(q => !q.got && q.x > p.x && q.x - p.x < v * ahead * 1.2) || (S.seas && S.seas.wading && L.decks.find(q => q.kind === 'float' && q.x0 > p.x && q.x0 - p.x < v * ahead)) || null;
   }
   const brace = (S, p, L) => (inSail(L, p.x) && p.cd <= 0 && L.breakers.some(b => !b.wait && giant(b) && b.x > p.x && b.x - p.x < 150)) || (SEAS.dustNear(S, p) && !(S.seas.scarf > 0) && S.seas.walls.some(w => !w.met && w.x - p.x < 130));
@@ -164,7 +164,7 @@ const LAB = (() => {
   function back(c, L, x0, x1, t) {
     for (const z of L.sail) { const a = Math.max(z.x0, x0), b = Math.min(z.x1, x1); if (b <= a) continue; const g = c.createLinearGradient(0, GY - 100, 0, 400), d = DARK(L); g.addColorStop(0, d ? '#5d93a8' : '#8fd4ec'); g.addColorStop(.5, d ? '#2f6680' : '#3e94c0'); g.addColorStop(1, d ? '#143a52' : '#1b5680');
       sheet(c, z, a, b, L, 0); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(240,252,255,.85)'; c.lineWidth = 3.5; c.beginPath(); for (let x = a; x < b; x += 10) c[x === a ? 'moveTo' : 'lineTo'](x, GY - swell(L, x)); c.stroke(); }
-    foam(c, L, x0, x1, t);
+    foam(c, L, x0, x1, t); ISLES.behind(c, L, x0, x1, t); ISLES.flow(c, GAME.state, L, x0, x1, t);
     for (const q of L.tail) if (q.x1 > x0 && q.x0 < x1) for (let k = 0; k < 4; k++) { const x = q.x0 + (k * 38 + t * 90) % 150, y = GY + 12 - swell(L, x); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 8, y - 7); c.lineTo(x, y); c.lineTo(x - 8, y + 7); c.stroke(); }
     for (const q of L.ice) { if (q.x1 < x0 || q.x0 > x1) continue; c.fillStyle = '#c9eefc'; c.fillRect(q.x0, GY - 1, q.x1 - q.x0, 15); c.fillStyle = '#ffffff'; for (let x = q.x0 + 12; x < q.x1 - 20; x += 44) c.fillRect(x, GY + 3, 20, 2.5); c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(q.x0, GY - 1, q.x1 - q.x0, 15); }
   }
@@ -173,7 +173,7 @@ const LAB = (() => {
       c.lineJoin = 'round'; c.fillStyle = '#ffffff'; c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.moveTo(b.x + 46, y(b.x + 46) + 2); c.quadraticCurveTo(b.x + 10, top - 12 * k, b.x - 20 * k, top - 3); c.quadraticCurveTo(b.x - 46 * k, top + 8 * k, b.x - 36 * k, top + 26 * k); c.quadraticCurveTo(b.x - 24 * k, top + 12 * k, b.x - 6, top + 13 * k); c.quadraticCurveTo(b.x + 22, top + 10, b.x + 46, y(b.x + 46) + 2); c.closePath(); c.fill(); c.stroke();
       for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(b.x - 34 * k + (hash(i + Math.floor(t * 6)) - .5) * 44, top + hash(i * 3 + Math.floor(t * 6)) * 24 * k - 8, 2 + i % 3, 0, 7); c.fill(); } }
   }
-  function front(c, L, x0, x1, t) { for (const q of L.lamps || []) if (!q.got && q.x > x0 - 40 && q.x < x1 + 40) SCENE.skyLantern(c, q.x, q.y + Math.sin(t * 2 + q.x) * 4, 1.15, t); for (const z of L.sail) { const a = Math.max(z.x0, x0), b = Math.min(z.x1, x1); if (b <= a) continue; sheet(c, z, a, b, L, 13); c.fillStyle = DARK(L) ? 'rgba(26,74,100,.72)' : 'rgba(40,120,165,.66)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; for (let x = a - a % 70; x < b; x += 70) { if (x < a) continue; const y = GY + 24 - swell(L, x) + Math.sin(t * 2 + x) * 2; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 14, y - 5, x + 30, y); c.stroke(); } } }
+  function front(c, L, x0, x1, t) { ISLES.front(c, L, x0, x1, t); for (const q of L.lamps || []) if (!q.got && q.x > x0 - 40 && q.x < x1 + 40) SCENE.skyLantern(c, q.x, q.y + Math.sin(t * 2 + q.x) * 4, 1.15, t); for (const z of L.sail) { const a = Math.max(z.x0, x0), b = Math.min(z.x1, x1); if (b <= a) continue; sheet(c, z, a, b, L, 13); c.fillStyle = DARK(L) ? 'rgba(26,74,100,.72)' : 'rgba(40,120,165,.66)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; for (let x = a - a % 70; x < b; x += 70) { if (x < a) continue; const y = GY + 24 - swell(L, x) + Math.sin(t * 2 + x) * 2; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 14, y - 5, x + 30, y); c.stroke(); } } }
   const HULLS = ['#3f7f8f', '#b8783a', '#5a7f4a', '#8a5a9a', '#c0674a', '#4a6aa8'];
   function boat(c, S, who, id, x, y) { // drawn over the animal, so it sits inside
     if (who === S.p && who.aboard) { const k = S.t - (who.oarT ?? -9), a = k < .4 ? Math.sin(k / .4 * Math.PI) : 0; c.save(); c.translate(x - 16, y - 20); c.rotate(.35 + a * .9); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 2; c.fillStyle = '#e2b77a'; c.beginPath(); c.roundRect(-2, -16, 4, 44, 2); c.fill(); c.stroke(); c.beginPath(); c.ellipse(0, 32, 5.500, 9, 0, 0, 7); c.fill(); c.stroke(); c.restore(); }
@@ -221,3 +221,4 @@ const ASIA_LOOKS = (() => {
     drone(c, x, w, h, t) { const m = x + w / 2; box(c, '#ff9a3a', m - 13, GY - 16, 26, 16); c.beginPath(); c.moveTo(m, GY - 16); c.lineTo(m, GY); c.stroke(); box(c, '#e8ecf4', m - 11, GY - 25, 22, 9, 4); c.beginPath(); c.moveTo(x, GY - 24); c.lineTo(x + w, GY - 24); c.stroke(); const s = 9 * Math.abs(Math.cos(t * 30)) + 2; for (const X of [x, x + w]) { c.fillStyle = 'rgba(120,200,230,.8)'; c.beginPath(); c.ellipse(X, GY - 28, s, 2.5, 0, 0, 7); c.fill(); c.stroke(); } c.fillStyle = Math.sin(t * 6) > 0 ? '#ff4a4a' : '#5af07a'; c.beginPath(); c.arc(m, GY - 20, 2.5, 0, 7); c.fill(); }
   };
 })();
+Object.assign(ASIA_LOOKS, ISLES.LOOKS);

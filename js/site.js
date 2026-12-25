@@ -279,7 +279,7 @@
     const now = GAME.opts.sky, K = WEATHER.KINDS;
     $$('.wx').forEach(b => { if (!b.firstChild) b.innerHTML = Object.entries(K).map(([k, v]) => '<button type="button" data-sky="' + k + '">' + esc(v.name) + '</button>').join(''); [...b.children].forEach(x => x.setAttribute('aria-pressed', x.dataset.sky === now)); });
     $$('.wx-d').forEach(p => { p.textContent = K[now].d; });
-    const Z = COURSES.SEASONS, S = [['any', 'Surprise', 'Each race picks a season that the city really has.'], ['', 'No season', 'Dry streets and a clear sky.'], ...['spring', 'rainy', 'hot'].map(k => [k, Z[k].name, Z[k].d])];
+    const Z = COURSES.SEASONS, S = [['any', 'Surprise', 'Each race picks a season that the city really has.'], ['', 'No season', 'Dry streets and a clear sky.'], ...['spring', 'rainy', 'hot', 'fest'].map(k => [k, Z[k].name, Z[k].d])];
     $$('.ssn').forEach(b => { if (!b.firstChild) b.innerHTML = S.map(([k, n]) => '<button type="button" data-season="' + k + '">' + esc(n) + '</button>').join(''); [...b.children].forEach(x => x.setAttribute('aria-pressed', x.dataset.season === season)); });
     $$('.ssn-d').forEach(p => { p.textContent = S.find(x => x[0] === season)[2]; });
   }
@@ -484,9 +484,9 @@
     if (![...sel.options].some(o => o.value === seen[page])) seen[page] = 'all'; sel.value = seen[page]; return seen[page];
   }
   // The page of New Year traditions (in /new-year/) for a telling or for a place of a custom race; made by tools/build-pages.js from tools/newyear-data.js.
-  const NYPAGE = { cn: ['china', 'China'], vn: ['vietnam', 'Vietnam'], ko: ['korea', 'Korea'], jp: ['japan', 'Japan'], bo: ['tibet-and-the-himalaya', 'Tibet and the Himalaya'], mn: ['mongolia', 'Mongolia'], kz: ['kazakhstan', 'Kazakhstan'], th: ['thailand', 'Thailand'], tai: ['northern-thailand', 'northern Thailand'], dai: ['xishuangbanna', 'Xishuangbanna'], tamu: ['tamu-gurung-nepal', 'the Gurung hills of Nepal'],
+  const NYPAGE = { id: ['indonesia', 'Indonesia'], ph: ['philippines', 'the Philippines'], kh: ['cambodia', 'Cambodia'], cn: ['china', 'China'], vn: ['vietnam', 'Vietnam'], ko: ['korea', 'Korea'], jp: ['japan', 'Japan'], bo: ['tibet-and-the-himalaya', 'Tibet and the Himalaya'], mn: ['mongolia', 'Mongolia'], kz: ['kazakhstan', 'Kazakhstan'], th: ['thailand', 'Thailand'], tai: ['northern-thailand', 'northern Thailand'], dai: ['xishuangbanna', 'Xishuangbanna'], tamu: ['tamu-gurung-nepal', 'the Gurung hills of Nepal'],
     sg: ['singapore', 'Singapore'], my: ['malaysia', 'Malaysia'], 'hong-kong': ['hong-kong', 'Hong Kong'], taipei: ['taipei', 'Taipei'], time: ['china', 'China'] };
-  const nyOf = e => NYPAGE[e.T ? e.g : e.r.id] || (e.T ? null : NYPAGE[e.r.id.split('-')[0]]), nyLink = n => '<a class="ny-link" href="new-year/' + n[0] + '/">New Year in ' + esc(n[1]) + '</a>';
+  const nyOf = e => NYPAGE[e.T ? e.g : e.r.id] || (e.T ? null : e.r.id === 'ph-banaue' ? null : NYPAGE[e.r.id.split('-')[0]]), nyLink = n => '<a class="ny-link" href="new-year/' + n[0] + '/">New Year in ' + esc(n[1]) + '</a>';
   const nyRow = list => { const seen = new Set(), a = list.map(nyOf).filter(n => n && !seen.has(n[0]) && seen.add(n[0])); return a.length ? '<p class="ny-links">' + a.map(nyLink).join(' ') + '</p>' : ''; };
   function renderPlaces() {
     const f = filterMenu('places'), T = TELLINGS.find(t => t.id === f), list = allPlaces().filter(e => f === 'all' || e.g === f);
