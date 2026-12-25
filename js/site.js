@@ -256,18 +256,20 @@
   }
   let rtl = false, rtlOnce = false; // races from right to left: always (the tick box), or just this one (the quick play button)
   // ---- quick play: one tap starts a race, with the last animal (or any animal) and the rest chosen for you
-  let quickWho = null;
+  let quickWho = null, season = 'any'; // the season of the new cities
   const someOf = a => a[Math.random() * a.length | 0];
   const quickAnimal = custom => { if (custom) return cz.player; const ids = playable().map(a => a.id); if (!ids.includes(quickWho)) quickWho = pick && ids.includes(pick) ? pick : someOf(ids); return quickWho; };
   function renderQuick(custom) {
     const box = $(custom ? '#quick-custom' : '#quick-play'), id = quickAnimal(custom), a = custom ? CUSTOM.pool()[id].a : byId(id);
     const b = (k, t) => '<button type="button" class="btn sm-btn" data-q="' + k + '">' + esc(t) + '</button>';
     const modes = custom ? [['surprise', 'Surprise race'], ['rtl', 'Right to left'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['hard', 'Tough race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['rtl', 'Right to left'], ['surprise', 'Surprise race']];
-    const tile = (k, r, name) => '<button type="button" class="qtile" data-q="' + k + '"><canvas data-scene="' + r.id + '" data-bg="' + r.bg + '" data-mech="' + r.mech + '" data-a="" aria-hidden="true"></canvas><b>' + esc(name) + '</b></button>';
+    const tile = (k, r, name) => '<button type="button" class="qtile" data-q="' + k + '"><canvas data-scene="' + r.id + '" data-bg="' + (r.bg || r.id) + '" data-mech="' + (r.mech || r.id) + '" data-a="" aria-hidden="true"></canvas><b>' + esc(name) + '</b></button>';
     box.querySelector('.q-who').innerHTML = pc(id) + '<span>One tap and you race as the <b>' + esc(a.name) + '</b>.</span> <button type="button" class="btn ghost sm-btn" data-q="who">Another animal</button>'; paintPortraits(box.querySelector('.q-who'));
     renderSky(); if (box.querySelector('.q-lv').firstChild) return; // the rest never changes
     box.querySelector('.q-modes').innerHTML = modes.map(([k, t]) => b(k, t)).join('');
     const ev = box.querySelector('.q-ev'); if (ev) { ev.innerHTML = EVENTS.tiles().map(([k, art, name]) => '<button type="button" class="qtile" data-q="' + k + '">' + art + '<b>' + esc(name) + '</b></button>').join(''); requestAnimationFrame(() => EVENTS.paint(ev)); }
+    for (const [q, list] of [['.q-ct', CUSTOM.CITIES], ['.q-bt', CUSTOM.BOATS]]) box.querySelector(q).innerHTML = list.map(r => tile('lv:' + r.id, r, r.name)).join('');
+    box.querySelector('.q-jr').innerHTML = COURSES.RUNS.map(j => tile('jr:' + j.id, CUSTOM.placeById(j.legs[0][0]), j.name).replace('</button>', '<span class="small">' + esc(j.d) + '</span></button>')).join('');
     box.querySelector('.q-lv').innerHTML = [...CUSTOM.WILDS, ...CUSTOM.PLACES].map(r => tile('lv:' + r.id, r, r.name)).join('') + tile('time', CUSTOM.ERAS[0], 'Cities through time') + (custom ? CUSTOM.ERAS.map(r => tile('lv:' + r.id, r, r.name)).join('') : '');
     const all = document.createElement('button'); all.type = 'button'; all.className = 'btn ghost sm-btn q-all'; all.textContent = 'Show all levels'; box.querySelector('.q-lv').after(all); // seen on phones only
     all.onclick = () => { box.classList.add('all'); all.previousElementSibling.children[6].focus(); paintQuick(custom); };
@@ -276,17 +278,20 @@
     const now = GAME.opts.sky, K = WEATHER.KINDS;
     $$('.wx').forEach(b => { if (!b.firstChild) b.innerHTML = Object.entries(K).map(([k, v]) => '<button type="button" data-sky="' + k + '">' + esc(v.name) + '</button>').join(''); [...b.children].forEach(x => x.setAttribute('aria-pressed', x.dataset.sky === now)); });
     $$('.wx-d').forEach(p => { p.textContent = K[now].d; });
+    const Z = COURSES.SEASONS, S = [['any', 'Surprise', 'Each race picks a season that the city really has.'], ['', 'No season', 'Dry streets and a clear sky.'], ...['spring', 'rainy', 'hot'].map(k => [k, Z[k].name, Z[k].d])];
+    $$('.ssn').forEach(b => { if (!b.firstChild) b.innerHTML = S.map(([k, n]) => '<button type="button" data-season="' + k + '">' + esc(n) + '</button>').join(''); [...b.children].forEach(x => x.setAttribute('aria-pressed', x.dataset.season === season)); });
+    $$('.ssn-d').forEach(p => { p.textContent = S.find(x => x[0] === season)[2]; });
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-sky]'); if (b) { GAME.opts.sky = b.dataset.sky; renderSky(); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-sky]'); if (b) { GAME.opts.sky = b.dataset.sky; renderSky(); } const s = e.target.closest('[data-season]'); if (s) { season = s.dataset.season; renderSky(); } });
   const paintQuick = custom => requestAnimationFrame(() => paintScenes($(custom ? '#quick-custom' : '#quick-play'), true));
   function quick(k, custom) {
     if (k === 'who') { const ids = custom ? CUSTOM.list().map(e => e.id) : playable().map(a => a.id), now = quickAnimal(custom), id = someOf(ids.filter(x => x !== now)); if (custom) { cz.player = id; cz.rivals = cz.rivals.filter(x => x !== id); if (!cz.rivals.length) czRandom(); renderCustom(); } else { quickWho = id; renderQuick(false); } const w = $(custom ? '#quick-custom [data-q=who]' : '#quick-play [data-q=who]'); if (w) w.focus({ preventScroll: true }); return; }
     if (k.startsWith('ev:')) return EVENTS.go(k.slice(3));
     rtlOnce = k === 'rtl'; if (rtlOnce && !custom) k = mode;
-    const who = quickAnimal(custom), own = { surprise: ['mix', someOf(Object.keys(CUSTOM.TWISTS))], mix: ['mix'], rtl: ['mix'], time: ['pick', 'none', CUSTOM.ERAS.map(r => r.id)] }[k] || (k.startsWith('tw:') ? ['none', k.slice(3)] : k.startsWith('lv:') ? ['pick', 'none', [k.slice(3)]] : null);
+    const who = quickAnimal(custom), own = { surprise: ['mix', someOf(Object.keys(CUSTOM.TWISTS))], mix: ['mix'], rtl: ['mix'], time: ['pick', 'none', CUSTOM.ERAS.map(r => r.id)] }[k] || (k.startsWith('tw:') ? ['none', k.slice(3)] : k.startsWith('lv:') ? ['pick', 'none', [k.slice(3)]] : k.startsWith('jr:') ? ['none'] : null);
     if (own) { // a custom race
       const L = CUSTOM.list().map(e => e.id).filter(id => id !== who), rivals = []; while (rivals.length < 11) rivals.push(L.splice(Math.random() * L.length | 0, 1)[0]);
-      players = 1; TELL.setCustom(CUSTOM.build({ player: who, rivals, course: 'cn', remix: own[0], twist: own[1] || 'none', stages: own[2] || [] })); refreshAll(); pick = who; history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); return begin(who, {});
+      players = 1; TELL.setCustom(CUSTOM.build({ player: who, rivals, course: 'cn', remix: own[0], twist: own[1] || 'none', stages: own[2] || [], season, journey: k.startsWith('jr:') ? k.slice(3) : '' })); refreshAll(); pick = who; history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); return begin(who, {});
     }
     if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); }
     const all = playable().map(a => a.id), me = all.includes(who) ? who : someOf(all), rest = all.filter(id => id !== me); pick = me;
@@ -318,7 +323,7 @@
   }
   function czStart() {
     if (!cz.rivals.length || (cz.remix === 'pick' && !cz.stages.length)) return;
-    TELL.setCustom(CUSTOM.build(cz)); refreshAll(); pick = cz.player;
+    TELL.setCustom(CUSTOM.build({ ...cz, season })); refreshAll(); pick = cz.player;
     history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); intro(cz.player);
   }
   // ---- sticker book: every treasure card (a place) and every New Year custom, across all the tellings
@@ -347,7 +352,7 @@
       return '<div class="stk' + (on ? ' on' : '') + '">' + (on ? '<canvas data-scene="' + r.id + '" data-bg="' + r.bg + '" data-mech="' + r.mech + '" data-a=""></canvas><b>' + esc(r.name) + '</b><span>' + esc(r.place) + '</span>' : '<div class="q">?</div><b>A place</b><span>Pick a new place in a Custom race and find its treasure card</span>') + '</div>'; }).join('');
     const awardSet = set => EVENTS.AWARDS.filter(a => a.set === set).map(a => { all++; const v = prog.awards[a.id]; if (v) got++;
       return '<div class="stk aw' + (v ? ' on' : '') + '">' + (v ? '<div class="cuic">' + (a.id.startsWith('cup:') ? EVENTS.trophy(v, 70) : a.id.startsWith('nian') ? '<canvas data-ev="nian-off" width="300" height="180" aria-hidden="true"></canvas>' : '\u2605') + '</div><b>' + esc(a.name) + '</b>' : '<div class="q">?</div><b>' + esc(a.name) + '</b><span>' + esc(a.how) + '</span>') + '</div>'; }).join('');
-    $('#stk-list').innerHTML = html + stickerSet('new', 'New places', newSet(CUSTOM.PLACES)) + stickerSet('wild', 'Wild places', newSet(CUSTOM.WILDS)) + stickerSet('time', 'Cities through time', newSet(CUSTOM.ERAS)) + stickerSet('cups', 'Trophies', awardSet('cups')) + stickerSet('week', 'Weekly challenges', awardSet('week')); $('#stk-count').textContent = got + ' of ' + all + ' stickers';
+    $('#stk-list').innerHTML = html + stickerSet('new', 'New places', newSet(CUSTOM.PLACES)) + stickerSet('wild', 'Wild places', newSet(CUSTOM.WILDS)) + stickerSet('time', 'Cities through time', newSet(CUSTOM.ERAS)) + stickerSet('city', 'New cities', newSet(CUSTOM.CITIES)) + stickerSet('boats', 'Boat races', newSet(CUSTOM.BOATS)) + stickerSet('cups', 'Trophies', awardSet('cups')) + stickerSet('week', 'Weekly challenges', awardSet('week')); $('#stk-count').textContent = got + ' of ' + all + ' stickers';
     requestAnimationFrame(() => { paintScenes($('#stk-list')); EVENTS.paint($('#stk-list')); });
   }
   // each finished race on a course reveals that telling's next New Year custom
@@ -463,7 +468,7 @@
     $('#home-places').innerHTML = REGIONS.map((r, i) => '<a class="place" href="#' + r.id + '"><canvas class="scene" data-scene="' + r.id + '" aria-hidden="true"></canvas><b>Stage ' + (i + 1) + ': ' + esc(r.name) + '</b><span>' + esc(r.place) + '</span></a>').join('');
   }
   // ---- the places and the animals: every one, or those of a single telling. #places-vn and #animals-vn open a page already filtered.
-  const seen = { places: 'all', animals: 'all' }, EXTRA = [['new', 'New places', CUSTOM.PLACES], ['wild', 'Wild places', CUSTOM.WILDS], ['time', 'Cities through time', CUSTOM.ERAS]];
+  const seen = { places: 'all', animals: 'all' }, EXTRA = [['new', 'New places', CUSTOM.PLACES], ['wild', 'Wild places', CUSTOM.WILDS], ['time', 'Cities through time', CUSTOM.ERAS], ['city', 'New cities', CUSTOM.CITIES], ['boats', 'Boat races', CUSTOM.BOATS]];
   const inTelling = T => T.catBonus ? [...T.data.animals, T.data.cat || CAT] : T.extra ? [...T.data.animals, T.extra] : T.data.animals;
   let placeList = null; // { r: the place, T: its telling (none for the places of custom races), g: its group, i: its stage }
   const allPlaces = () => placeList || (placeList = [...TELLINGS.flatMap(T => T.data.regions.map((r, i) => ({ r, T, g: T.id, i }))), ...EXTRA.flatMap(([g, , list]) => list.map((r, i) => ({ r, g, i })))]);
@@ -508,8 +513,8 @@
     const W = r.width / (r.height / 400), id = cv.dataset.scene, rg = cv.dataset.bg ? null : regById(id), bg = cv.dataset.bg || (rg ? (rg.bg || rg.id) : id), mech = cv.dataset.mech || (rg ? (rg.mech || rg.id) : id);
     SCENE.sky(c, W, bg, bg, 0); if (SCENE.far(c, 900, W, bg, 1)) cv.dataset.art = 1; else delete cv.dataset.art;
     const who = cv.dataset.a || (rg ? ANIMALS[Math.max(0, REGIONS.indexOf(rg)) * 2].id : 'rat'); if (cv.dataset.a !== '' && !ASSETS.sprite(who)) delete cv.dataset.art;
-    if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else if (mech === 'city') { SCENE.ground(c, bg, 0, W, false); for (const x of [-.12, .42, .96]) SCENE.deck(c, { x0: W * x, x1: W * (x + .42), h: 96, kind: ({ eraModernCity: 'train', eraOldCity: 'tram', eraShang: 'earth' })[bg] || 'tile', era: ({ eraSong: 'song', eraTangCity: 'tang' })[bg], n: 1 }, 300 - 96, 300, 1); } else if (mech === 'mountain') { const st = [0, .2, .38, .56, .74].map(k => k * W), up = x => 34 * (st.filter(q => q < x).length - 1); SCENE.mountain(c, bg, 0, W, up, st.slice(1).map(x => ({ x, d: 34 })), [], [], 410, 1); } else if (WILD.LAYOUTS[mech] || mech === 'cave') WILD.preview(c, mech, bg, W); else if (/^(hills|dunes|ice)$/.test(mech)) SCENE.hills(c, bg, 0, W, x => 38 * (1 - Math.cos(x / 62)), mech === 'ice' && { x0: 0, x1: W }); else SCENE.ground(c, bg, 0, W, false);
-    if (!/river|peaks|hills|dunes|ice|mountain|city|cave|pillars|onsen|bay|storm|sea/.test(mech)) SCENE.near(c, bg, 0, W, 1, 3);
+    if (mech === 'river') { c.fillStyle = '#4f9bc2'; c.fillRect(0, 318, W, 90); } else if (mech === 'peaks') { c.fillStyle = '#fff'; c.fillRect(0, 330, W, 80); SCENE.ground(c, bg, W * .1, W * .6, true); } else if (mech === 'boats') { c.fillStyle = '#4f9bc2'; c.beginPath(); c.moveTo(0, 410); for (let x = 0; x <= W; x += 8) c.lineTo(x, 300 - 12 * Math.sin(x / 46)); c.lineTo(W, 410); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.beginPath(); for (let x = 0; x <= W; x += 8) c.lineTo(x, 300 - 12 * Math.sin(x / 46)); c.stroke(); } else if (mech === 'street') { SCENE.ground(c, bg, 0, W, false); if (ASIA.STREET[bg]) for (const x of [-.12, .42, .96]) SCENE.deck(c, { x0: W * x, x1: W * (x + .42), h: 96, kind: bg === 'hkCity' ? 'dingding' : ASIA.deck(bg, 1), n: 1 }, 300 - 96, 300, 1); } else if (mech === 'city') { SCENE.ground(c, bg, 0, W, false); for (const x of [-.12, .42, .96]) SCENE.deck(c, { x0: W * x, x1: W * (x + .42), h: 96, kind: ({ eraModernCity: 'train', eraOldCity: 'tram', eraShang: 'earth' })[bg] || 'tile', era: ({ eraSong: 'song', eraTangCity: 'tang' })[bg], n: 1 }, 300 - 96, 300, 1); } else if (mech === 'mountain') { const st = [0, .2, .38, .56, .74].map(k => k * W), up = x => 34 * (st.filter(q => q < x).length - 1); SCENE.mountain(c, bg, 0, W, up, st.slice(1).map(x => ({ x, d: 34 })), [], [], 410, 1); } else if (WILD.LAYOUTS[mech] || mech === 'cave') WILD.preview(c, mech, bg, W); else if (/^(hills|dunes|ice)$/.test(mech)) SCENE.hills(c, bg, 0, W, x => 38 * (1 - Math.cos(x / 62)), mech === 'ice' && { x0: 0, x1: W }); else SCENE.ground(c, bg, 0, W, false);
+    if (!/river|boats|peaks|hills|dunes|ice|mountain|city|cave|pillars|onsen|bay|storm|sea/.test(mech)) SCENE.near(c, bg, 0, W, 1, 3);
     if (cv.dataset.a !== '') PLUSH.draw(c, who, W * .45, mech === 'river' ? 310 : mech === 'mountain' ? 232 : mech === 'city' ? 204 : 300, 1, {});
   }
 
@@ -714,8 +719,10 @@
     $('#stage').scrollIntoView({ block: 'start' });
     GAME.opts.ghost = TELL.T.event ? null : ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
     GAME.start({ id, mode: players === 2 && m === 'legend' ? 'normal' : m, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null, teach: players !== 2 && !taught() && !TELL.T.chase && !TELL.T.event }, { choice, end, teach, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
-    $('#pw-name').textContent = TELL.T.nian ? 'Firecracker' : byId(id).abN; lastS = lastP = -1; if ($('#teach')) $('#teach').hidden = true;
+    $('#pw-name').textContent = TELL.T.nian ? 'Firecracker' : byId(id).abN; lastS = lastP = -1; waits(); if ($('#teach')) $('#teach').hidden = true;
   }
+  // The Wait button is there on the stages where standing still helps. The key works everywhere, except with two players.
+  const waits = () => { const S = GAME.state; $('#wt').hidden = !S || !!S.two || !S.L.regs.some(r => r.mech === 'street' || r.mech === 'boats'); };
   // ---- other ways to play: a relay team of three, and time trials of one stage
   const fmtT = t => { const s = Math.round(t * 10) / 10, m = Math.floor(s / 60), r = s - m * 60; return m ? m + ':' + r.toFixed(1).padStart(4, '0') : r.toFixed(1) + ' s'; };
   const trialKey = (ri, id) => 't:' + tellKey() + ':' + REGIONS[ri].id + ':' + id;
@@ -727,7 +734,7 @@
     pick = o.id;
     GAME.opts.ghost = o.trial != null ? (ghosts[trialKey(o.trial, o.id)] || null) : null; GAME.opts.look = lookOf(o.id) || null;
     GAME.start(Object.assign({ mode: mode === 'legend' ? 'normal' : mode, flags: {}, el: elOf(o.id), canvas: $('#cv'), p2: null }, o), { choice, end, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
-    $('#pw-name').textContent = byId(o.id).abN; lastS = -1;
+    $('#pw-name').textContent = byId(o.id).abN; lastS = -1; waits();
   }
   function closeAlt() { GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); }
   function openRelay() {
@@ -794,11 +801,11 @@
   }
   const runner = () => { const S = GAME.state; return S ? S.o.id : pick; }; // the animal running now (it changes in a relay), whatever has been picked on the page since
   let lastS = -1;
-  function spMeter(f, on, lead) { const v = runner() + (Math.floor(f * 20) / 20 + (on ? 2 : 0) + (lead ? 4 : 0)); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', lead ? 0 : Math.min(1, f)); b.classList.toggle('ready', f >= 1 && !on && !lead); b.classList.toggle('on', on); b.classList.toggle('lead', !!lead && !on); const n = ELEMENTS[elOf(runner())].power.n; $('#sp-name').textContent = on ? n + '!' : lead ? 'Leading' : n; }
+  function spMeter(f, on, lead) { const at = GAME.where(), raft = at === 'raft', v = runner() + at + (Math.floor(f * 20) / 20 + (on ? 2 : 0) + (lead ? 4 : 0)); if (v === lastS) return; lastS = v; const b = $('#sp'); b.style.setProperty('--p', raft ? 1 : lead ? 0 : Math.min(1, f)); b.classList.toggle('ready', raft || f >= 1 && !on && !lead); b.classList.toggle('on', on); b.classList.toggle('lead', !!lead && !on && !raft); const n = at === 'boat' ? 'Paddle hard' : ELEMENTS[elOf(runner())].power.n; $('#sp-name').textContent = raft ? 'Paddle' : on ? n + '!' : lead ? 'Leading' : n; }
   // The storybook screen between stages. The race is frozen behind it.
   function stage(s) {
     const skip = '<p class="small"><button class="btn ghost sm-btn" id="cards-off" type="button">Skip stage cards from now on</button></p>';
-    const pn = s.n === 1 ? '<p class="small placenote">' + esc(placesNote(TELL.T)) + '</p>' : '';
+    const own = TELL.T.custom && TELL.T.courseKey !== TELL.T.course, pn = s.n === 1 && !own ? /* a route of your own can go anywhere */ '<p class="small placenote">' + esc(placesNote(TELL.T)) + '</p>' : '';
     const a = byId(s.runner || pick); if (s.relay) $('#pw-name').textContent = a.abN;
     const where = s.n === 1 ? '' : '<p class="small">You are <b>' + GAME.ord(s.rank) + '</b> of ' + s.of + '.' + (s.mode === 'legend' ? ' The legend says you finish <b>' + GAME.ord(s.fate) + '</b>.' : '') + (s.regroup ? ' Easy race: everyone lines up together again for this stage.' : '') + '</p>';
     $('#ov').innerHTML = '<div class="book wide stagebook"><canvas class="scene" data-scene="' + s.id + '" data-a="' + (s.runner || pick) + '" aria-hidden="true"></canvas>' +
@@ -810,7 +817,7 @@
     $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; wake(); GAME.resume(); }; // the focus goes back to the race below, where the window closes
   }
   let lastP = -1;
-  function meter(f, riding) { const v = runner() + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding); $('#pw-name').textContent = riding ? 'Jump off' : TELL.T.nian ? 'Firecracker' : (byId(runner()) || {}).abN || ''; }
+  function meter(f, riding) { const at = GAME.where(), v = runner() + at + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding || at === 'dust'); $('#pw-name').textContent = riding ? 'Jump off' : at === 'boat' ? 'Hold on' : at === 'dust' ? 'Cover up' : TELL.T.nian ? 'Firecracker' : (byId(runner()) || {}).abN || ''; }
   // The Jade Emperor is only in the Chinese, Vietnamese and Korean tellings, and Vietnam has a Water Buffalo where others have an Ox.
   const endOf = f => TELL.T.id === 'vn' && !TELL.T.custom && ENDINGS[f + 'Vn'] ? f + 'Vn' : (TELL.T.custom || !['cn', 'vn', 'ko'].includes(TELL.T.id)) && ENDINGS[f + 'Own'] ? f + 'Own' : f;
   // Puts a finished race into the progress, and says what was new about it. Nothing is drawn here.
@@ -916,6 +923,13 @@
   // Enter or Space on a focused button, a switch, a screen reader or voice control sends a click with no pointer (detail 0).
   for (const [id, fn] of [['#jump', 'jump'], ['#pw', 'power'], ['#sp', 'sprint']]) $(id).addEventListener('click', e => { if (e.detail === 0) { if (paused) { paused = false; GAME.pause(false); } else GAME[fn](); } });
   $('#cv').addEventListener('pointerdown', e => { e.preventDefault(); GAME.jump(); });
+  { // Wait: stand still for as long as it is held down. A press with no pointer (a switch, a screen reader) turns it on, and the next one off.
+    const b = $('#wt'), set = on => { GAME.hold(on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }, off = () => set(false); off();
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (!wake()) set(true); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, off); b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('click', e => { if (e.detail === 0 && !wake()) set(!b.classList.contains('on')); });
+    addEventListener('keydown', e => { if (['KeyS', 'ArrowDown'].includes(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey && !A11Y.quiet(e) && GAME.state && !GAME.state.two && !$('#stage').hidden && $('#ov').hidden && !paused) { e.preventDefault(); if (!e.repeat) set(true); } });
+    addEventListener('keyup', e => { if (['KeyS', 'ArrowDown'].includes(e.code)) off(); }); addEventListener('blur', off); document.addEventListener('visibilitychange', off);
+  }
   $('#quit').addEventListener('click', () => { if (TELL.T.event) return eventOver(); if (TELL.isCustom) { GAME.stop(); $('#ov').hidden = true; location.hash = 'custom'; return; } GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); A11Y.land('#ch-' + pick, '#v-play h1'); });
   const mute = $('#mute'); const setM = () => { mute.textContent = AUDIO.muted ? 'Sound off' : 'Sound on'; mute.setAttribute('aria-pressed', !AUDIO.muted); };
   mute.addEventListener('click', () => { AUDIO.setMuted(!AUDIO.muted); setM(); }); setM();

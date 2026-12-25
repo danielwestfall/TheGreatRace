@@ -60,7 +60,7 @@ const EVENTS = (() => {
   // ---- the weekly challenge. A new one every Monday, by the date on this device.
   const DAY = 864e5, weekNo = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY + 3) / 7); // 1 January 1970 was a Thursday
   function week(d = new Date()) {
-    const n = weekNo(d), W = RULES[n % RULES.length], rnd = CUSTOM.seeded(n * 97 + 5), pool = (W.pool || CUSTOM.NEW.filter(r => !['sea-palace', 'vn-halong'].includes(r.id)).map(r => r.id)).slice(), stages = []; for (let i = 0; i < 2; i++) stages.push(pool.splice(rnd() * pool.length | 0, 1)[0]);
+    const n = weekNo(d), W = RULES[n % RULES.length], rnd = CUSTOM.seeded(n * 97 + 5), pool = (W.pool || [...CUSTOM.PLACES, ...CUSTOM.WILDS, ...CUSTOM.ERAS].filter(r => !['sea-palace', 'vn-halong'].includes(r.id)).map(r => r.id)).slice(), stages = []; for (let i = 0; i < 2; i++) stages.push(pool.splice(rnd() * pool.length | 0, 1)[0]);
     return { n, W, stages, left: 7 - ((Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY) + 3) % 7) };
   }
   function openWeek() {

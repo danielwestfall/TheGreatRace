@@ -8,12 +8,12 @@ const WEATHER = (() => {
 
   // Things on the course that come with the weather, only where the ground is flat, dry and empty.
   const hit = (list, x, m) => list.some(q => x > q.x0 - m && x < q.x1 + m);
-  const flat = (L, x, room = 210) => !hit(L.water, x, 90) && !hit(L.gaps, x, Math.min(170, room)) && !hit(L.rise, x, 40) && !hit(L.sea, x, 60) && !hit(L.hills, x, Math.min(150, room)) && !hit(L.decks, x, Math.min(150, room)) && !hit(L.ice, x, 60) && !hit(L.slides, x, 200) && !hit(L.dark, x, 0) && !L.springs.some(s => Math.abs(s.x + 30 - x) < room + 20) && !L.obs.some(o => Math.abs(o.x + o.w / 2 - x) < room);
+  const flat = (L, x, room = 210) => !hit(L.water, x, 90) && !hit(L.sail, x, 90) && !hit(L.gaps, x, Math.min(170, room)) && !hit(L.rise, x, 40) && !hit(L.sea, x, 60) && !hit(L.hills, x, Math.min(150, room)) && !hit(L.decks, x, Math.min(150, room)) && !hit(L.ice, x, 60) && !hit(L.slides, x, 200) && !hit(L.dark, x, 0) && !L.springs.some(s => Math.abs(s.x + 30 - x) < room + 20) && !L.obs.some(o => Math.abs(o.x + o.w / 2 - x) < room);
   function add(L, kind, rnd) {
     if (!KINDS[kind] || kind === 'none') return; L.sky = kind;
-    for (const r of L.regs) for (let x = r.x0 + 520, last = -1e9; x < Math.min(r.x1 - 200, L.fin - 260); x += 40) {
+    for (const r of L.regs) if (!r.season) for (let x = r.x0 + 520, last = -1e9; x < Math.min(r.x1 - 200, L.fin - 260); x += 40) {
       if (x - last < (veiled(kind) ? 900 : 420) || !flat(L, x) || rnd() < .4) continue; last = x;
-      if (veiled(kind)) L.items.push({ x, y: GY - 48, kind: 'glow' }); else L.obs.push({ x: x - 32, w: kind === 'rain' ? 62 : 54, h: 0, kind: kind === 'rain' ? 'puddle' : 'drift' });
+      if (veiled(kind)) L.items.push({ x, y: GY - 48, kind: 'glow' }); else L.obs.push({ x: x - (kind === 'rain' ? 26 : 32), w: kind === 'rain' ? 50 : 54, /* no wider: the slowest animals must be able to jump it */ h: 0, kind: kind === 'rain' ? 'puddle' : 'drift' });
     }
   }
   const covered = (S, L, x) => WILD.within(L.sea, x) || WILD.within(L.dark, x); // no rain or snow under the sea or in the cave
@@ -38,7 +38,7 @@ const WEATHER = (() => {
   const TINT = { rain: 'rgba(74,90,122,.58)', snow: 'rgba(206,222,240,.6)', fog: 'rgba(226,233,238,.66)', night: 'rgba(22,28,86,.68)' };
   function backdrop(c, L, camX, W) { const k = L.sky || (L.eve ? 'night' : ''); if (k && !covered(null, L, camX + W * .5)) { c.fillStyle = TINT[k]; c.fillRect(0, 0, W, 400); } } // the sky and the hills far away take the colour of the weather
   function ground(c, S, L, x0, x1, up) { // a layer of snow on the ground
-    if (L.sky !== 'snow') return; const bare = x => WILD.within(L.water, x) || WILD.within(L.gaps, x) || covered(S, L, x); let on = false;
+    if (L.sky !== 'snow') return; const bare = x => WILD.within(L.water, x) || WILD.within(L.gaps, x) || covered(S, L, x) || LAB.inSail(L, x); let on = false;
     c.beginPath(); for (let x = Math.floor(x0 / 24) * 24; x < x1; x += 24) { if (bare(x)) { on = false; continue; } const y = GY - up(x) + 2 + hash(x) * 2; c[on ? 'lineTo' : 'moveTo'](x, y); on = true; }
     c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#a9c4da'; c.lineWidth = 11; c.stroke(); c.strokeStyle = '#ffffff'; c.lineWidth = 7.5; c.stroke();
   }

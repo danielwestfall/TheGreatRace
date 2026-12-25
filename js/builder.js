@@ -28,7 +28,7 @@ const BUILDER = (() => {
       if (k === 's') L.springs.push({ x: m - 22, w: 46 });
       if (k === 'd') L.decks.push({ x0: m - 55, x1: m + 55, h: 54, kind: 'stall', n: n++ });
       if (k === 't') { w = run('t'); L.decks.push({ x0: x + 6, x1: x + w * CELL - 6, h: 112, kind: 'tile', n: n++ }); }
-      if (k === 'e' || k === 'u') L.items.push({ x: m, y: GY - (k === 'e' ? 50 : 158), kind: 'env' });
+      if (k === 'e' || k === 'u') L.items.push({ x: m, y: GY - (k === 'e' ? 50 : 122), kind: 'env' });
       i += w - 1;
     }
   }

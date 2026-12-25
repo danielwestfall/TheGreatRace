@@ -21,9 +21,9 @@ const GAME = (() => {
   // A mountain also has a height of its own, which the view follows: L.rise is a list of { x0, x1, a, b }, straight pieces from height a to b,
   // and L.ledges the steps between them, { x, d }: jump, or bump into the edge and scramble up.
   const riseOf = (L, x) => L.rise.find(q => x >= q.x0 && x < q.x1), riseAt = (L, x) => { const q = L.rise.length ? riseOf(L, x) : null; return q ? q.a + (q.b - q.a) * (x - q.x0) / (q.x1 - q.x0) : 0; };
-  const hillAt = (L, x) => bumpAt(L, x) + riseAt(L, x);
+  const hillAt = (L, x) => bumpAt(L, x) + riseAt(L, x) + LAB.swell(L, x);
   function bumpAt(L, x) { for (const q of L.hills) if (x > q.x0 && x < q.x1) { const u = (x - q.x0) / (q.x1 - q.x0), v = u < q.c ? u / q.c / 2 : .5 + (u - q.c) / (1 - q.c) / 2; return q.h * (1 - Math.cos(v * Math.PI * 2)) / 2; } return 0; }
-  const slopeAt = (L, x) => { const q = L.rise.length ? riseOf(L, x) : null; return (L.hills.length ? (bumpAt(L, x + 5) - bumpAt(L, x - 5)) / 10 : 0) + (q ? (q.b - q.a) / (q.x1 - q.x0) : 0); }; // above 0 = going up
+  const slopeAt = (L, x) => { const q = L.rise.length ? riseOf(L, x) : null; return (L.hills.length ? (bumpAt(L, x + 5) - bumpAt(L, x - 5)) / 10 : 0) + (q ? (q.b - q.a) / (q.x1 - q.x0) : 0) + LAB.slope(L, x); }; // above 0 = going up
   // The high path: platforms { x0, x1, h, kind } above the ground. You can jump up through one, and running off the end drops you to the path below.
   const STEP = 54, HIGH = 112; // the way up, and the high path: as high as the Ox can jump, with room below it for everyone else
   const deckAt = (L, x, y) => { let best = null; for (const q of L.decks) if (x > q.x0 - 6 && x < q.x1 + 6 && y <= GY - q.h + 3 && (!best || q.h > best.h)) best = q; return best; };
@@ -37,11 +37,11 @@ const GAME = (() => {
 
   // A rock (or a snowball) that waits at the top of a hill until you have gone over, then comes down after you.
   const chaser = (x, w, c, snow) => ({ x: x + w * c - 30, w: 32, h: 30, kind: 'chaser', top: x + w * c, end: x + w + 150, snow });
-  function build(only) {
+  function build(only, pair) { // pair: two players share one screen, so the seasons, which look after one runner, stay at home
     waterAt(0);
     const seed = TELL.T.seed || (TELL.T.daily ? TELL.T.daily + 13 : 0), rnd = seed && only == null ? CUSTOM.seeded(seed) : Math.random, R = (a, b) => a + rnd() * (b - a); // the daily and weekly races have the same obstacles and gifts for everyone
-    let x = 0; const regs = (only == null ? REGIONS : [REGIONS[only]]).map(r => { const o = { ...r, mech: mech(r), bg: bgOf(r), x0: x, x1: x + r.len }; x += r.len; return o; });
-    const L = { regs, fin: x - 260, water: [], gaps: [], plats: [], obs: [], items: [], springs: [], cur: [], hills: [], ice: [], rise: [], ledges: [], decks: [], slides: [], walls: [], ...WILD.empty() };
+    let x = 0; const regs = (only == null ? REGIONS : [REGIONS[only]]).map(r => { const o = { ...r, season: pair ? '' : r.season || '', mech: mech(r), bg: bgOf(r), x0: x, x1: x + r.len }; x += r.len; return o; });
+    const L = { regs, fin: x - 260, water: [], gaps: [], plats: [], obs: [], items: [], springs: [], cur: [], hills: [], ice: [], rise: [], ledges: [], decks: [], slides: [], walls: [], ...WILD.empty(), sail: [], breakers: [], tail: [], shade: [], jars: [], fires: [] };
     for (const r of regs) {
       const a = r.x0 + (r.x0 ? 480 : 420), b = r.x1 - 160;
       // Every gift must be within reach: well before the finish line, and in a race that ends at first light,
@@ -49,7 +49,8 @@ const GAME = (() => {
       const lastReg = r === regs[regs.length - 1], reach = !lastReg ? r.x1 : TELL.T.gate === 'sun' && only == null ? r.x0 + 1050 : L.fin - 80;
       const gift = (gx, gy) => { if (TELL.T.twist === 'low' && !inWater(L, gx) && !inGap(L, gx)) gy = Math.max(gy, GY - 54); /* low gravity makes jumps so long that high gifts close together cannot all be caught */ if (gx <= reach) L.items.push({ x: gx, y: gy, kind: 'env' }); };
       const either = (gx, hx) => { if (Math.max(gx, hx) <= reach) twins(L, { x: gx, y: GY - R(44, 58), kind: 'env' }, { x: hx, y: GY - HIGH - R(44, 54), kind: 'env' }); }; // a gift on the low path and the same one on the high path
-      if (r.mech === 'river') {
+      if (r.mech === 'street' || r.mech === 'boats') LAB.lay(L, r);
+      else if (r.mech === 'river') {
         const w0 = r.x0 + 180, w1 = r.x1 - 180; L.water.push({ x0: w0, x1: w1 });
         let p = w0 + 140;
         while (p < w1 - 260) {
@@ -109,6 +110,10 @@ const GAME = (() => {
           if (rnd() < .55) gift(p + R(100, 160), GY - R(40, 80));
         }
       }
+      if (r.mech === 'street' || r.mech === 'boats') { // the gift nearest the middle is the treasure card, on both paths if it is a pair
+        const near = L.items.filter(i => i.kind === 'env' && i.x > r.x0 && i.x < r.x1 && !i.high).sort((q, u) => Math.abs(q.x - r.x0 - r.len * .6) - Math.abs(u.x - r.x0 - r.len * .6))[0]; for (const i of near ? [near, near.twin] : []) if (i) { i.kind = 'card'; i.region = r.id; }
+        continue;
+      }
       if (r.mech === 'built') continue; // a level somebody built has only what they put in it
       // one treasure card per region, up high
       let cx = Math.min(r.x0 + r.len * .6, reach - 40), cy = GY - 105; const own = L.cardX && L.cardX > r.x0 && L.cardX < r.x1; if (own) cx = L.cardX;
@@ -128,7 +133,7 @@ const GAME = (() => {
     if (L.decks.length) L.items = L.items.filter(i => !i.twin || L.items.includes(i.twin)); // never half a pair
     if (TELL.T.twist === 'gifts') for (const it of L.items.slice()) if (it.twin) { if (it.kind === 'env' && !it.high) twins(L, { x: it.x + 70, y: it.y - 26, kind: 'env' }, { x: it.twin.x + 70, y: it.twin.y, kind: 'env' }); } else if (it.kind === 'env' && it.x + 70 < L.fin - 60) L.items.push({ x: it.x + 70, y: inWater(L, it.x + 70) ? it.y : it.y - 26, kind: 'env' }); // gift shower
     WEATHER.add(L, skyNow(), rnd);
-    L.tall = L.hills.length + L.rise.length; L.busy = L.tall || L.ice.length || L.obs.some(o => o.kind === 'roller');
+    L.tall = L.hills.length + L.rise.length; L.busy = L.tall || L.ice.length || L.obs.some(o => o.kind === 'roller'); LAB.built(L);
     if (TELL.T.nian) NIAN.add(L, rnd); // things that roll at you are drawn in front of the pack
     return L;
   }
@@ -187,7 +192,7 @@ const GAME = (() => {
   }
 
   function newRace(o) {
-    const L = build(o.trial);
+    LAB.reset(); const L = build(o.trial, !!o.p2);
     const mode = PACE[o.mode] ? o.mode : 'normal', A0 = byId(o.id), A = TELL.T.id === 'vn' && o.id === 'vcat' ? Object.assign({}, A0, { water: Math.max(A0.water, 1.1) }) : A0, pace = PACE[mode]; // the Vietnamese Cat swims the river
     const landLen = L.fin - L.water.reduce((s, w) => s + w.x1 - w.x0, 0), waterLen = L.fin - landLen;
     const Tref = landLen / 170 + waterLen / (110 * .85);
@@ -242,6 +247,8 @@ const GAME = (() => {
     const d = r.x - p.x, lead = d > 26 ? 1 : d < -26 ? 0 : r.lead; if (r.lead === undefined || lead === r.lead) { r.lead = lead; return; } r.lead = lead;
     if (S.t - (S.talkAt || -9) < 6 || r.sayT > 0 || !TALK[r.id]) return; S.talkAt = S.t; say(r, TALK[r.id][lead ? 0 : 1], 1.8);
   }
+  // A long line on a narrow screen: two lines, broken near the middle. Chinese has no spaces, so there any place will do.
+  const halves = t => { const m = t.length / 2, at = [...t].map((q, i) => q === ' ' ? i : -1).filter(i => i > 0).sort((a, b) => Math.abs(a - m) - Math.abs(b - m))[0] || Math.ceil(m); return [t.slice(0, at), t.slice(at).trim()]; };
   function toast(t, d = 2.8) { S.toast = t; S.toastT = d; ui.say && ui.say(t); }
   // People who ask their device to reduce motion get far fewer particles and no flashes.
   const RM = () => A11Y.calm();
@@ -252,11 +259,11 @@ const GAME = (() => {
     if (!S || S.phase !== 'race' || S.paused) return; if (!learnt('jump')) return; const p = S.p;
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
     if (S.rule.jumps && S.hops >= S.rule.jumps) return toast('You have no jumps left! Run on to the finish.', 1.8); S.hops++;
-    if (p.ride) { if (!S.rideHint) { S.rideHint = 1; toast('Your ride jumps for you. Press E (or the power button) to leap off.', 2.4); } return; } // only E leaps off, so tapping jump never throws a young player off
+    if (LAB.jump(S, p)) return; if (p.ride) { if (!S.rideHint) { S.rideHint = 1; toast('Your ride jumps for you. Press E (or the power button) to leap off.', 2.4); } return; } // only E leaps off, so tapping jump never throws a young player off
     S.acts = (S.acts || 0) + 1; const vent = WILD.ventAt(S.L, p);
     if (vent) { vent.usedAt = S.t; p.vy = -790; p.ground = false; p.jumps = 1; p.bounce = true; p.boostT = 1.2; AUDIO.fx('jump'); AUDIO.fx('splash'); say(p, 'Wheee!', 1.2); puff(p.x, GY, 14, '#ffffff', -240); }
     else if (WILD.within(S.L.sea, p.x)) { p.vy = -245; p.ground = false; p.jumps = 1; AUDIO.fx('jump'); puff(p.x - 12, p.y, 3, '#dffaff', -60); } // a stroke: swim up as often as you like
-    else if (p.ground) { p.vy = -(p.surf === 'water' && !p.raftT ? 460 : 545) * S.A.jump; p.ground = false; p.jumps = 1; AUDIO.fx('jump'); if (p.surf === 'water') AUDIO.fx('splash'); }
+    else if (p.ground) { p.vy = -(p.surf === 'water' && !p.raftT ? 460 : 545) * S.A.jump * LAB.j(); p.ground = false; p.jumps = 1; AUDIO.fx('jump'); if (p.surf === 'water') AUDIO.fx('splash'); }
     else if (['rabbit', 'cat', 'vcat', 'tcat', 'rooster', 'hen', 'bird'].includes(S.o.id) && p.jumps < 2 && p.flyT <= 0) { p.vy = -(['rooster', 'hen', 'bird'].includes(S.o.id) ? 380 : 470); p.jumps = 2; AUDIO.fx('jump'); }
   }
   function power() {
@@ -264,7 +271,7 @@ const GAME = (() => {
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
     if (p.ride) { dismount(); return; }
     if (S.nian) { S.acts = (S.acts || 0) + 1; return NIAN.throwOne(S, WILDAPI); } if (S.rule.noPower) return toast('No special moves this week!', 1.6);
-    if (p.cd > 0) return; S.acts = (S.acts || 0) + 1;
+    if (LAB.power(S, p, WILDAPI)) return; if (p.cd > 0) return; S.acts = (S.acts || 0) + 1;
     p.cd = 8; AUDIO.fx('power');
     const near = S.rivals.find(r => r.id === A.abT);
     if (A.ab === 'ride') {
@@ -281,13 +288,13 @@ const GAME = (() => {
   // Sprint: every animal's second move. A short burst of speed that recharges over time,
   // faster the further behind you are, and a little with each red envelope.
   function sprint() {
-    if (!S || S.phase !== 'race') return; if (!learnt('sprint')) return; const p = S.p;
+    if (!S || S.phase !== 'race') return; if (!learnt('sprint')) return; const p = S.p; if (LAB.paddle(S, p)) return;
     if (p.sleepT > 0 || p.pause > 0 || p.fin || p.ride || p.gust) return;
     if (S.rule.noSprint) return toast('No sprinting this week!', 1.6);
     if (leading(p)) { toast('You are in the lead! Sprint is for catching up.', 1.8); return; }
     if (p.spr < 1) return;
-    S.acts = (S.acts || 0) + 1; const e = EP[S.el]; p.spr = 0; p.sprT = e.t; AUDIO.fx('sprint'); puff(p.x - 10, p.y - 20, 12, e.fx[0], -60);
-    if (S.el === 'Wood') { p.vy = -700 * S.A.jump; p.ground = false; p.leap = true; p.jumps = 2; }
+    S.acts = (S.acts || 0) + 1; const e = EP[S.el]; const oar = LAB.inSail(S.L, p.x); p.spr = 0; p.sprT = oar ? LAB.OAR.t : e.t; AUDIO.fx('sprint'); puff(p.x - 10, p.y - 20, 12, (oar ? LAB.OAR : e).fx[0], -60);
+    if (S.el === 'Wood' && !oar) { p.vy = -700 * S.A.jump; p.ground = false; p.leap = true; p.jumps = 2; }
   }
   const WILDAPI = { toast, puff, fx: k => AUDIO.fx(k) };
   const leading = p => S.trial == null && !S.nian && placeOf(p) === 1; // against the clock there is nobody to lead, so sprint always works
@@ -303,7 +310,7 @@ const GAME = (() => {
   // The next thing to jump over: a rock, puddle, whirlpool or gap starting within `ahead` seconds of running.
   function hazard(p, L, ahead) {
     const v = p.vx || 170, d = Math.max(16, v * ahead);
-    return L.obs.find(o => !o.hit && o.x + o.w > p.x && o.x - p.x < d + 12 && Math.abs(GY - (o.up || 0) - p.y) < 40 && (o.kind === 'whirl' ? p.surf === 'water' : o.kind !== 'chaser')) || L.obs.find(o => o.kind === 'chaser' && o.go && !o.hit && o.x < p.x && p.x - o.x - o.w < 12 + 200 * Math.min(.13, ahead)) || L.gaps.find(g => g.x1 > p.x && g.x0 - p.x < Math.min(d, ahead > .25 ? 60 : 18)) || WILD.ventAt(L, p);
+    return L.obs.find(o => !o.hit && o.x + o.w > p.x && o.x - p.x < d + 12 && Math.abs(GY - (o.up || 0) - p.y) < 40 && (o.kind === 'whirl' ? p.surf === 'water' : o.kind !== 'chaser')) || L.obs.find(o => o.kind === 'chaser' && o.go && !o.hit && o.x < p.x && p.x - o.x - o.w < 12 + 200 * Math.min(.13, ahead)) || L.gaps.find(g => g.x1 > p.x && g.x0 - p.x < Math.min(d, ahead > .25 ? 60 : 18)) || WILD.ventAt(L, p) || LAB.soon(S, p, L, ahead);
   }
   // The next ledge to jump up, or on the high path the next gap between two platforms.
   function edge(p, L, ahead) {
@@ -322,6 +329,7 @@ const GAME = (() => {
       if (high || hazard(p, L, .2) || edge(p, L, .2) || (L.hills.length && !(S.blow > 0) && L.hills.some(q => { const t = q.x0 + (q.x1 - q.x0) * q.c; return p.x > t - 45 && p.x < t; }))) jump();
     }
     if (A11Y.get('autoPower')) {
+      if (LAB.brace(S, p, L)) return power(); if (p.aboard) { if ((p.aboard.v || 0) < 120) sprint(); return; }
       const wet = inWater(L, p.x), near = S.rivals.find(r => r.id === S.A.abT);
       if (p.cd <= 0 && (S.A.ab === 'swim' ? wet : S.A.ab === 'raft' ? wet || !L.water.some(w => w.x0 > p.x) : S.A.ab === 'ride' ? (near && Math.abs(near.x - p.x) < 340) || !L.water.some(w => w.x1 > p.x) : true)) power();
       if (p.spr >= 1 && p.sprT <= 0 && !leading(p) && !(S.el === 'Water' && !wet && L.water.some(w => w.x0 > p.x))) sprint();
@@ -375,7 +383,7 @@ const GAME = (() => {
       if (lag && !inWater(L, lead - 180) && !L.gaps.some(g => lead - 180 > g.x0 - 20 && lead - 180 < g.x1 + 20)) { lag.x = lead - 180; lag.y = GY; lag.vy = 0; lag.ground = true; lag.surf = 'land'; puff(lag.x, GY - 30, 10, '#ffffff'); toast((lag === p ? 'Player 1' : 'Player 2') + ' is carried along by the wind!', 1.6); }
     }
     if (L.rise.length) S.camY = (S.camY || 0) + (Math.min(riseAt(L, P2 ? (p.x + P2.x) / 2 : p.x), riseAt(L, p.x + 340) + 14) - (S.camY || 0)) * Math.min(1, dt * 5); // the view climbs with you, and on the way down it looks ahead
-    NIAN.step(dt, S, L, p, WILDAPI); WEATHER.step(dt, S, L, p, WILDAPI); WILD.step(dt, S, L, P2 ? [p, P2] : [p], WILDAPI); waterAt(WILD.tide(S, L, p.x)); if (L.turned) { if (!p.fin) toast(L.turned === 'in' ? 'The tide is coming in: the bright currents carry you along!' : 'The tide is going out: look for sandbanks to hop on!', 2.6); L.turned = ''; }
+    NIAN.step(dt, S, L, p, WILDAPI); WEATHER.step(dt, S, L, p, WILDAPI); LAB.step(dt, S, L, p, WILDAPI, hillAt(L, p.x), P2); WILD.step(dt, S, L, P2 ? [p, P2] : [p], WILDAPI); waterAt(WILD.tide(S, L, p.x) + SEAS.rise(S, L, p.x)); if (L.turned) { if (!p.fin) toast(L.turned === 'in' ? 'The tide is coming in: the bright currents carry you along!' : 'The tide is going out: look for sandbanks to hop on!', 2.6); L.turned = ''; }
     for (const r of S.rivals) updateRival(r, dt * ff, L);
     if (S.mode === 'legend') updateFate();
     if (p.fin && (!P2 || P2.fin) && !S.done && (S.waitT = (S.waitT || 0) + dt) > 20) // a safety net: after 20 seconds (160 of race time) nobody waits any longer, and the rest are placed where they are
@@ -407,7 +415,7 @@ const GAME = (() => {
   }
   function stageInfo(ri) {
     const r = S.L.regs[ri], st = STORY[r.id] || {}, txt = (st[S.o.id] || st.all || '').replace(/\{N\}/g, YANG.name);
-    return { n: ri + 1, total: S.L.regs.length, id: r.id, name: r.name, place: r.place, text: txt, hint: hint(S.o.id, r.mech, r.bg),
+    return { n: ri + 1, total: S.L.regs.length, id: r.id, name: r.name, place: r.place, text: txt, hint: r.season ? 'Season: ' + COURSES.SEASONS[r.season].name + '. ' + COURSES.SEASONS[r.season].d : hint(S.o.id, r.mech, r.bg),
       runner: S.o.id, relay: !!S.team, trial: S.trial != null, rank: placeOf(S.p), of: S.rivals.filter(r => !r.asleep && !r.out).length + 1, mode: S.mode, fate: S.mode === 'legend' ? S.fate : 0, regroup: S.mode === 'easy' && ri > 0, key: S.o.id + '-' + r.id };
   }
   // Stage cards can be turned off for quick replays: then a banner names the stage and the race runs on.
@@ -416,7 +424,7 @@ const GAME = (() => {
   function stageBreak(ri) {
     if (ri) warmStage(ri);
     if (!OPTS.cards || S.nian) {
-      const s = stageInfo(ri); S.banner = { t: 2.6, a: 'Stage ' + s.n + ' of ' + s.total, b: s.name };
+      const s = stageInfo(ri); S.banner = { t: 2.6, a: 'Stage ' + s.n + ' of ' + s.total, b: s.name + (S.L.regs[ri].season ? ': ' + COURSES.SEASONS[S.L.regs[ri].season].name : '') };
       if (ri === 0) { S.phase = 'count'; S.count = 3.4; } // still count down at the start
       return;
     }
@@ -445,6 +453,8 @@ const GAME = (() => {
       if (id === 'buffalo') return 'Tip: you are a strong swimmer. Whirlpools cannot spin you around.';
       return 'Tip: jump over the whirlpools. They spin you around and slow you down.';
     }
+    if (rid === 'boats') return 'Tip: jump each wave just before it reaches you. Your power button holds the boat steady, and Paddle hard is a sprint.';
+    if (rid === 'street') return { hkCity: 'Tip: climb the crates and ride the tram roofs. Both paths have the same gifts.', taipeiCity: 'Tip: jump up to catch a sky lantern, and it carries you over the street.', sgNewCity: 'Tip: press jump on a ring of light to reach the skyway. Both paths have the same gifts.', sgOldCity: 'Tip: hop across the river on the cargo boats. When a load on a rope is up, run under it.' }[bg] || 'Tip: on the lion dance posts, jump again before you run off each one. Both paths have the same gifts.';
     if (rid === 'cave') return 'Tip: it is dark in here! Take the lanterns to see further, and trust the red ! signs. Both paths have the same gifts.';
     if (rid === 'pillars') return 'Tip: pillars with cracks fall soon after you land on them. Keep moving, and jump at the very edge.';
     if (rid === 'onsen') return 'Tip: press jump while you are on a bubbling vent, and the steam throws you high into the air.';
@@ -501,9 +511,9 @@ const GAME = (() => {
     if (p.boostT > 0) m *= 1.3;
     if (p.abT > 0) m *= ({ charge: 1.5, gallop: 1.75, feast: 1.45, dash: 1.5, raft: 1.35, shell: 1.6 }[p.kind] || 1) * (p.kind === 'swim' ? (p.surf === 'water' ? 2.1 : 1.2) : 1);
     if (p.flyT > 0) { base = 170 * A.land; m = Math.max(m, 1.5); }
-    if (p.sprT > 0) { const e = EP[S.el]; m *= p.surf === 'water' && e.xw ? e.xw : e.x; if (Math.random() < .5) puff(p.x - 16, p.y - R(4, 30), 1, e.fx[Math.random() < .5 ? 0 : 1], -40); }
+    if (p.sprT > 0) { const e = LAB.inSail(L, p.x) ? LAB.OAR : EP[S.el]; m *= p.surf === 'water' && e.xw ? e.xw : e.x; if (Math.random() < .5) puff(p.x - 16, p.y - R(4, 30), 1, e.fx[Math.random() < .5 ? 0 : 1], -40); }
     if (p.leap) m *= 1.8;
-    if (TELL.T.twist === 'swift') m *= 1.25;
+    if (TELL.T.twist === 'swift') m *= 1.25; m *= LAB.speed(S, p);
     if (L.sky) { m *= WEATHER.speed(S, p); if (p.sprT > 0) p.sprT += dt * WEATHER.slide(S, p); }
     const sea = WILD.within(L.sea, p.x), flow = sea && WILD.flowAt(L, p.x, p.y); if (sea) { if (p.leap && p.vy > -60) p.leap = false; m *= flow ? 1.55 : p.ground ? .9 : 1; if (flow && !S.flowTip) { S.flowTip = 1; toast('A warm current! Stay in it to ride along.', 2.4); } }
     if (p.deck) m *= p.deck.kind === 'train' ? 1.4 : 1.3; // the high path is quicker, and a train is quickest of all
@@ -536,7 +546,7 @@ const GAME = (() => {
     if (p.flyT > 0) { p.y += (GY - 90 - p.y) * Math.min(1, dt * 4); p.vy = 0; p.ground = false; }
     else {
       if (p.ground) { p.from = GY - p.y; p.fromX = p.x; } // where this jump began
-      const prevY = p.y; p.vy += G * (flow ? 0 : sea ? .3 : TELL.T.twist === 'low' ? .55 : 1) * dt; if (sea && p.vy > 150) p.vy = 150; if (flow) p.vy += (flow.y + 22 - p.y) * 2.4 * dt - p.vy * Math.min(1, dt * 1.6); p.y += p.vy * dt; if (sea && p.y < 92) { p.y = 92; p.vy = Math.max(0, p.vy); }
+      const prevY = p.y; p.vy += G * LAB.g() * (flow ? 0 : sea ? .3 : TELL.T.twist === 'low' ? .55 : 1) * dt; if (sea && p.vy > 150) p.vy = 150; if (flow) p.vy += (flow.y + 22 - p.y) * 2.4 * dt - p.vy * Math.min(1, dt * 1.6); p.y += p.vy * dt; if (sea && p.y < 92) { p.y = 92; p.vy = Math.max(0, p.vy); }
       if (L.decks.length && !p.ground && p.vy < 0 && !p.leap && !p.bounce && !(p.from > 40)) { const q = L.decks.find(q => q.h > 60 && p.x > q.x0 - 6 && p.x < q.x1 + 6); if (q && p.y < GY - q.h + 26) p.under = true; } // a jump from the low path goes its full height, passing in front of the high path, and comes down on the low one again
       const pl = inWater(L, p.x) ? platAt(L, p.x) : null; let f;
       if (pl && prevY <= pl.top + 3) f = pl.top; else f = floorAt({ x: p.x, y: Math.min(prevY, p.y), raftT: p.raftT, under: p.under });
@@ -575,7 +585,7 @@ const GAME = (() => {
       if ((ep === 'Water' || ep === 'Earth') && o.h === 0) { o.hit = true; continue; }
       if (o.h > 0 && p.y > base - o.h + 3 && p.surf === 'land') { o.hit = true; S.bumps++; p.stunT = .6; if (o.kind === 'jelly') { p.vy = 40; say(p, 'Boing!', 1); } p.x -= 8; AUDIO.fx('bump'); puff(p.x + 10, GY - 10, 6, '#bfae98'); }
       if (o.kind === 'whirl' && p.ground && p.surf === 'water' && S.o.id !== 'ox' && S.o.id !== 'buffalo') { o.hit = true; S.bumps++; p.slowT = 1.1; toast('A whirlpool spins you around!', 1.5); }
-      if ((o.kind === 'puddle' || o.kind === 'drift' || o.kind === 'sand' || o.kind === 'thin' || o.kind === 'loose' || o.kind === 'mud') && p.ground) { o.hit = true; S.bumps++; p.slowT = .8; if (o.kind === 'thin' || o.kind === 'loose') AUDIO.fx('bump'); puff(p.x, GY, 6, { drift: '#ffffff', thin: '#d8f4ff', sand: '#e8c488' }[o.kind] || '#8a6a4a'); }
+      if ((o.kind === 'eddy' || o.kind === 'puddle' || o.kind === 'drift' || o.kind === 'sand' || o.kind === 'thin' || o.kind === 'loose' || o.kind === 'mud') && p.ground) { o.hit = true; S.bumps++; p.slowT = .8; if (o.kind === 'thin' || o.kind === 'loose') AUDIO.fx('bump'); puff(p.x, GY, 6, { drift: '#ffffff', thin: '#d8f4ff', sand: '#e8c488' }[o.kind] || '#8a6a4a'); }
     }
     for (const s of L.springs) if (!s.hit && !s.steam && p.ground && p.x > s.x && p.x < s.x + s.w) { s.hit = true; p.vy = s.ramp ? -(560 + .3 * p.vx) : -720; p.bounce = true; p.ground = false; p.boostT = 1; p.jumps = 1; AUDIO.fx('jump'); if (s.ramp) { say(p, 'Wheee!', 1.2); puff(p.x, GY, 10, '#e4f8ff', -160); } }
     checkItems(p);
@@ -647,7 +657,7 @@ const GAME = (() => {
     if (r.boostT > 0) r.boostT -= dt;
     const own = S.mode === 'hard' && r.mode === 'free' ? styled(r, dt, L) : 1;
     const foot = (L.tall || L.ice.length) && S.mode !== 'legend' && !FLY(r.id) ? footing(L, r.x) : 1;
-    r.x += v * own * foot * (TELL.T.twist === 'swift' ? 1.25 : 1) * (r.boostT > 0 ? 1.35 : 1) * dt; r.y = rivalY(r, L);
+    r.x += v * LAB.rival(S, r) * own * foot * (TELL.T.twist === 'swift' ? 1.25 : 1) * (r.boostT > 0 ? 1.35 : 1) * dt; r.y = rivalY(r, L);
     if (r.x >= L.fin) r.fin = S.raceT;
   }
   // In a Tough race every rival runs in its own style, and answers what you do:
@@ -708,6 +718,7 @@ const GAME = (() => {
   }
   const deckOf = (r, L) => L.decks.length && r.seed > 3 ? deckLift(L, r.x) : 0; // about half of them take the high path
   function rivalY(r, L) {
+    if (LAB.inSail(L, r.x)) return LAB.rivalY(r);
     if (WILD.within(L.sea, r.x)) return GY - 52 - 44 * Math.sin(S.t * .9 + r.seed * 3);
     if (S.t - (r.hopAt ?? -9) < .8 && !inWater(L, r.x)) return GY - Math.max(deckOf(r, L), ledgeHop(L, r.x)) - 62 * Math.sin((S.t - r.hopAt) / .8 * Math.PI);
     if (FLY(r.id)) return GY - 34 + Math.sin(S.t * 2 + r.seed) * 6;
@@ -768,7 +779,7 @@ const GAME = (() => {
     SCENE.sky(c, W, rb, nb, k);
     c.save(); c.globalAlpha = 1; if (camY) c.translate(0, camY * .1); SCENE.far(c, camX, W, rb, t, camY); c.restore(); if (camY > 1 && reg.mech !== 'pillars') SCENE.cloudSea(c, camX, W, camY, t);
     if (k > 0 && nx) { c.save(); c.globalAlpha = k; SCENE.sky(c, W, nb, nb, 0); SCENE.far(c, camX, W, nb, t); c.restore(); }
-    WEATHER.backdrop(c, L, camX, W);
+    WEATHER.backdrop(c, L, camX, W); SEAS.backdrop(c, L, camX, W);
     c.save(); c.translate(-camX, camY);
     const x0 = camX - 40, x1 = camX + W + 40;
     // ground, with holes for water and gaps
@@ -776,14 +787,14 @@ const GAME = (() => {
     for (const r0 of L.regs) {
       const r = r0 === lastReg ? (L.lastDraw || (L.lastDraw = { ...r0, x1: r0.x1 + 2400 })) : r0; // the ground runs on past the finish, so finished animals never walk into empty space
       if (r.x1 < x0 || r.x0 > x1) continue;
-      const cuts = [...L.water, ...L.gaps.map(g => ({ x0: g.x0, x1: g.x1 }))].filter(w => w.x1 > r.x0 && w.x0 < r.x1).sort((a, b) => a.x0 - b.x0);
+      const cuts = [...L.sail, ...L.water, ...L.gaps.map(g => ({ x0: g.x0, x1: g.x1 }))].filter(w => w.x1 > r.x0 && w.x0 < r.x1).sort((a, b) => a.x0 - b.x0);
       let s = Math.max(r.x0, x0);
       if (r.mech === 'hills' || r.mech === 'dunes' || r.mech === 'ice') { SCENE.hills(c, r.bg, s, Math.min(r.x1, x1), x => hillAt(L, x), L.ice.find(q => q.x0 < r.x1 && q.x1 > r.x0)); continue; }
       if (r.mech === 'pillars') { WILD.pillars(c, L, r, x0, x1, x => hillAt(L, x), 412 - camY, t); continue; }
       if (r.mech === 'mountain') { SCENE.mountain(c, r.bg, s, Math.min(r.x1, x1), x => hillAt(L, x), L.ledges, L.rise, L.walls, 412 - camY, t); continue; }
       for (const w of cuts) { if (w.x0 > s) SCENE.ground(c, r.bg, s, Math.min(w.x0, x1), r.mech === 'peaks'); s = Math.max(s, w.x1); }
       if (s < Math.min(r.x1, x1)) SCENE.ground(c, r.bg, s, Math.min(r.x1, x1), r.mech === 'peaks');
-      SCENE.near(c, r.bg, Math.max(r.x0, x0), Math.min(r.x1, x1), t, r.x0 * .001, x => inGap(L, x) || inWater(L, x));
+      SCENE.near(c, r.bg, Math.max(r.x0, x0), Math.min(r.x1, x1), t, r.x0 * .001, x => inGap(L, x) || inWater(L, x) || LAB.inSail(L, x));
       for (const w of cuts) { if (w.x0 > x0 && w.x0 < x1) SCENE.edge(c, w.x0); if (w.x1 > x0 && w.x1 < x1) SCENE.edge(c, w.x1); }
       for (const q of L.hills) if (!q.arch && q.x0 >= r.x0 && q.x0 < r.x1 && q.x1 > x0 && q.x0 < x1) SCENE.hills(c, r.bg, Math.max(q.x0, x0), Math.min(q.x1, x1), x => hillAt(L, x)); // hills on ground that is flat everywhere else
     }
@@ -804,8 +815,8 @@ const GAME = (() => {
       c.fillStyle = '#7d6a52'; c.beginPath(); c.moveTo(w.x0 - 2, GY); c.lineTo(w.x0 + 24, 400); c.lineTo(w.x0 - 2, 400); c.fill(); c.beginPath(); c.moveTo(w.x1 + 2, GY); c.lineTo(w.x1 - 24, 400); c.lineTo(w.x1 + 2, 400); c.fill();
       c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(w.x0, GY - 2); c.lineTo(w.x0 + 24, 400); c.moveTo(w.x1, GY - 2); c.lineTo(w.x1 - 24, 400); c.stroke();
     }
-    WEATHER.ground(c, S, L, x0, x1, x => hillAt(L, x));
-    for (const q of L.plats) { if (q.x + q.w < x0 || q.x > x1) continue; const bob = q.kind === 'log' || q.kind === 'boat' ? Math.sin(t * 2 + q.x) * 1.5 : 0; if (q.kind === 'boat' || q.kind === 'bank') { WILD.plat(c, q, t, bob); continue; }
+    LAB.back(c, L, x0, x1, t); SEAS.back(c, S, L, x0, x1, t, x => hillAt(L, x)); WEATHER.ground(c, S, L, x0, x1, x => hillAt(L, x));
+    for (const q of L.plats) { if (q.x + q.w < x0 || q.x > x1) continue; const bob = q.kind === 'log' || q.kind === 'boat' ? Math.sin(t * 2 + q.x) * 1.5 : 0; if (q.kind === 'bumboat') { SCENE.bumboat(c, q, t, bob); continue; } if (q.kind === 'boat' || q.kind === 'bank') { WILD.plat(c, q, t, bob); continue; }
       c.strokeStyle = SCENE.INK; c.lineWidth = 2.5;
       if (q.kind === 'stone') {
         const sg = c.createLinearGradient(0, q.top, 0, q.top + 40); sg.addColorStop(0, '#beb8ae'); sg.addColorStop(1, '#847e74');
@@ -824,14 +835,14 @@ const GAME = (() => {
     if (L.flows.length) WILD.flows(c, L, x0, x1, t);
     for (const o of L.obs) { if (o.x + o.w < x0 || o.x > x1 || o.smashed) continue; c.save(); if (o.up) c.translate(0, -o.up); onHill(L, o.x + o.w / 2, () => drawObs(o, t)); c.restore(); }
     for (const q of L.ledges) if (q.x > x0 && q.x < x1) goldArrow(q.x - 34, GY - riseAt(L, q.x - 2) - 34, t); // jump here
-    for (const q of L.decks) if (q.h < 60 && q.x0 > x0 && q.x0 < x1) goldArrow(q.x0 - 22, GY - riseAt(L, q.x0) - 40, t); // the way up to the high path
+    for (const q of L.decks) if (q.h < 60 && q.kind !== 'float' && q.x0 > x0 && q.x0 < x1) goldArrow(q.x0 - 22, GY - riseAt(L, q.x0) - 40, t); // the way up to the high path
     for (const q of L.hills) { const top = q.x0 + (q.x1 - q.x0) * q.c - 20; if (top < x0 - 20 || top > x1 + 20) continue; // where to jump
       const y = GY - hillAt(L, top) - 8 + (RM() ? 0 : Math.sin(t * 6 + top) * 3); c.lineJoin = 'round'; c.lineCap = 'round';
       for (const [col, lw] of [[SCENE.INK, 8], ['#ffd23a', 4.5]]) { c.strokeStyle = col; c.lineWidth = lw; for (const k of [0, 11]) { c.beginPath(); c.moveTo(top - 10, y - k); c.lineTo(top, y - 9 - k); c.lineTo(top + 10, y - k); c.stroke(); } } }
     if (S.el === 'Earth' && p.sprT > 0) for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) { c.fillStyle = '#a8835a'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; for (let x = g.x0 - 4; x < g.x1; x += 22) { c.beginPath(); c.roundRect(x, GY - 2, 24, 14, 5); c.fill(); c.stroke(); } }
-    const hilly = L.busy, marks = () => { for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && o.kind !== 'chaser' && d > -12 && d < 760 && o.x < x1) warn(o.x + o.w / 2, (o.kind === 'whirl' ? WS : GY - o.h - (o.up || 0)) - 26 - hillAt(L, o.x + o.w / 2), t); } };
+    const hilly = L.busy, marks = () => { for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && !(o.kind === 'load' && o.up > 40) && o.kind !== 'chaser' && d > -12 && d < 760 && o.x < x1) warn(o.x + o.w / 2, (o.kind === 'whirl' ? WS : GY - o.h - (o.up || 0)) - 26 - hillAt(L, o.x + o.w / 2), t); } };
     const dim = L.dark.length || WEATHER.veiled(L.sky); if (!hilly && !dim) marks();
-    for (const s of L.springs) { if (s.x < x0 - 60 || s.x > x1) continue; onHill(L, s.x + 23, () => { if (s.steam) { const d = s.x + s.w / 2 - p.x, near = d > -40 && d < 420; WILD.vent(c, s, t, near, S.t - (s.usedAt ?? -9) < .9); if (near) goldArrow(s.x + s.w / 2, GY - 40, t); return; } // a ramp on a slope stands on the snow
+    for (const s of L.springs) { if (s.x < x0 - 60 || s.x > x1) continue; onHill(L, s.x + 23, () => { if (s.steam) { const d = s.x + s.w / 2 - p.x, near = d > -40 && d < 420; if (s.light) { SCENE.lightRing(c, s, t, near, S.t - (s.usedAt ?? -9) < .9); if (near) goldArrow(s.x + s.w / 2, GY - 40, t); return; } WILD.vent(c, s, t, near, S.t - (s.usedAt ?? -9) < .9); if (near) goldArrow(s.x + s.w / 2, GY - 40, t); return; } // a ramp on a slope stands on the snow
       if (s.ramp) { // a ramp of packed snow and ice
         c.lineJoin = 'round'; c.fillStyle = '#bfe8fa'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(s.x - 14, GY); c.quadraticCurveTo(s.x + 26, GY - 2, s.x + s.w, GY - 30); c.lineTo(s.x + s.w + 7, GY); c.closePath(); c.fill(); c.stroke();
         c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.beginPath(); c.moveTo(s.x - 4, GY - 3); c.quadraticCurveTo(s.x + 26, GY - 5, s.x + s.w - 4, GY - 27); c.stroke();
@@ -869,6 +880,7 @@ const GAME = (() => {
     // water front, covering what is under the surface
     for (const w of L.water) { if (w.x1 < x0 || w.x0 > x1) continue; c.fillStyle = 'rgba(40,110,150,.72)'; c.fillRect(w.x0, WS + 4, w.x1 - w.x0, 100);
       c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; for (let x = Math.max(w.x0, x0 - (x0 % 60)); x < Math.min(w.x1, x1); x += 60) { const y = WS + 2 + Math.sin(t * 2 + x) * 1.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 12, y - 3, x + 24, y); c.stroke(); } }
+    LAB.front(c, L, x0, x1, t); SEAS.front(c, S, L, x0, x1, t, x => hillAt(L, x));
     for (const q of S.parts) { c.fillStyle = q.col; c.globalAlpha = Math.min(1, q.life * 2); c.beginPath(); c.arc(q.x, q.y - hillAt(L, q.x), q.r, 0, 7); c.fill(); }
     c.globalAlpha = 1;
     if (reg.mech === 'wall' || reg.mech === 'ice' || camY > 300) { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { const sx = camX + ((SCENE.hash(i) * W + t * 20 * (1 + i % 3)) % W), sy = (SCENE.hash(i + 50) * 400 + t * 40 * (1 + i % 2)) % 400; c.beginPath(); c.arc(sx, sy - camY, 1.5 + i % 2, 0, 7); c.fill(); } }
@@ -880,6 +892,7 @@ const GAME = (() => {
     WEATHER.over(c, S, L, camX, camY, W, t, { x: p.x, y: p.y - hillAt(L, p.x) });
     if (S.dark > 0) { c.fillStyle = WILD.dark(c, p.x, p.y - hillAt(L, p.x), W, A11Y.get('gentle') ? Math.max(480, S.reach) : S.reach || 250, S.dark); c.fillRect(camX, -camY, W, 400 + camY); }
     if (dim) { for (const it of L.items) if (it.kind === 'glow' && !it.got && it.x > x0 && it.x < x1) drawItem(it, t); marks(); }
+    SEAS.over(c, S, L, camX, W, t); LAB.over(c, S, L, camX, W, t);
     // name labels, skipping ones that would overlap; yours always shows
     const shown = S.labels.filter(l => l.you); // players' labels always show (both, in a two-player race)
     for (const l of S.labels.sort((a, b) => a.x - b.x)) if (!l.you && shown.every(o => Math.abs(o.x - l.x) > 56 || Math.abs(o.y - l.y) > 16)) shown.push(l);
@@ -901,10 +914,10 @@ const GAME = (() => {
     if (!swim && y >= GY - 1) { c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath(); c.ellipse(x, GY + 2, 22, 4, 0, 0, 7); c.fill(); }
     if (Math.abs(y - (WS - 2)) < .5 && inWater(S.L, x)) { c.fillStyle = '#9a6a3a'; c.beginPath(); c.roundRect(x - 34, WS - 2, 68, 10, 4); c.fill(); c.fillStyle = '#c08a4a'; for (let i = -30; i < 30; i += 12) c.fillRect(x + i, WS - 2, 8, 3); }
     if ((who === S.p && S.p.sleepT > 0) || (st && st.sleep)) { PLUSH.draw(c, id, x, y, 0, { blink: true }); c.fillStyle = '#3a2a4a'; c.font = '600 16px Fredoka, sans-serif'; c.fillText('z', x + 18, y - 50 - (S.t * 20 % 20)); c.fillText('Z', x + 28, y - 64 - (S.t * 14 % 20)); }
-    else PLUSH.draw(c, id, x, y, S.t + (who.seed || 0), { key: who === S.p ? 'p1' : S.two && who === S.two.p ? 'p2' : 'r-' + id, run, swim, air: st && st.air, vy: st && st.vy, el: st && st.el, look: st && st.look, blink: (S.t + (who.seed || 0)) % 3.3 < .12 });
+    else PLUSH.draw(c, id, x, y, S.t + (who.seed || 0), { key: who === S.p ? 'p1' : S.two && who === S.two.p ? 'p2' : 'r-' + id, run: run && !LAB.inSail(S.L, x) && !(who === S.p && LAB.still(S, S.p)), swim, air: st && st.air, vy: st && st.vy, el: st && st.el, look: st && st.look, blink: (S.t + (who.seed || 0)) % 3.3 < .12 });
     if (who === S.p && S.p.gust) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(x, y - 26, 30 + i * 8, 10 + i * 3, 0, S.t * 7 + i * 2, S.t * 7 + i * 2 + 3.6); c.stroke(); } }
     if (who === S.p && (S.p.flyT > 0 || S.p.sprT > 0)) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x - 40 - i * 14, y - 20 + i * 8); c.lineTo(x - 70 - i * 14, y - 20 + i * 8); c.stroke(); } }
-    c.restore();
+    LAB.boat(c, S, who, id, x, y); c.restore();
     S.labels.push({ x: x + 6, y: y - up - (FLY(id) ? 64 : id === 'camel' ? 112 : id === 'ox' || id === 'horse' ? 70 : 54), txt: who === S.p ? (S.two ? 'P1' : 'You') : S.two && who === S.two.p ? 'P2' : (byId(id) || { name: '' }).name, you: who === S.p || (S.two && who === S.two.p) });
   }
   function bubble(x, y, txt) {
@@ -915,6 +928,7 @@ const GAME = (() => {
   }
   // Hazards share one look: saturated colours with a thick dark outline, and a red ! marker as you approach.
   function drawObs(o, t) {
+    if (LAB.obs(c, o, t)) return;
     const x = o.x, w = o.w, h = o.h, I = SCENE.INK;
     c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2.6; c.strokeStyle = I;
     if (o.kind === 'rock') {
@@ -1139,10 +1153,10 @@ const GAME = (() => {
       c.strokeText(tx, 16, 106); c.fillText(tx, 16, 106); const bx = 16 + c.measureText(tx).width + 8;
       bar(bx + 3, 93, 100, 14, S.defy); }
     if (S.phase === 'count' && S.reg >= 0) { const r = L.regs[S.reg]; c.textAlign = 'center'; c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = 4; const tt = 'Stage ' + (S.reg + 1) + ': ' + r.name; c.strokeText(tt, W / 2, 130); c.fillText(tt, W / 2, 130); c.textAlign = 'start'; }
-    if (S.toastT > 0) { c.globalAlpha = Math.min(1, S.toastT * 2); c.font = '600 16px Fredoka, sans-serif'; const tw = Math.min(W - 40, c.measureText(S.toast).width + 30); c.fillStyle = 'rgba(255,250,240,.95)'; c.beginPath(); c.roundRect(W / 2 - tw / 2, 336, tw, 36, 18); c.fill(); c.fillStyle = '#3a2a22'; c.textAlign = 'center'; c.fillText(S.toast, W / 2, 359, W - 60); c.textAlign = 'start'; c.globalAlpha = 1; }
+    if (S.toastT > 0) { c.globalAlpha = Math.min(1, S.toastT * 2); c.font = '600 16px Fredoka, sans-serif'; const all = c.measureText(S.toast).width, lines = all > W - 60 ? halves(S.toast) : [S.toast], tw = Math.min(W - 40, Math.max(...lines.map(l => c.measureText(l).width)) + 30), up = (lines.length - 1) * 20; c.fillStyle = 'rgba(255,250,240,.95)'; c.beginPath(); c.roundRect(W / 2 - tw / 2, 336 - up, tw, 36 + up, 18); c.fill(); c.fillStyle = '#3a2a22'; c.textAlign = 'center'; lines.forEach((l, i) => c.fillText(l, W / 2, 359 - up + i * 20, W - 60)); c.textAlign = 'start'; c.globalAlpha = 1; }
     if (S.phase === 'count') { const n = Math.ceil(S.count); c.textAlign = 'center'; c.font = '700 96px Fredoka, sans-serif'; c.fillStyle = '#ffd24a'; c.strokeStyle = '#8a0f22'; c.lineWidth = 8; const txt = n > 3 ? '' : String(n); c.strokeText(txt, W / 2, 230); c.fillText(txt, W / 2, 230); c.textAlign = 'start'; }
     if (S.phase === 'race' && S.goT > 0) { c.textAlign = 'center'; c.font = '700 80px Fredoka, sans-serif'; c.fillStyle = '#ffd24a'; c.strokeStyle = '#8a0f22'; c.lineWidth = 8; c.strokeText('Go!', W / 2, 230); c.fillText('Go!', W / 2, 230); c.textAlign = 'start'; }
-    if (S.nian) ui.power(NIAN.ready(S) ? 1 : S.nian.bag ? .5 : 0, false); else ui.power(S.rule.noPower ? 0 : p.cd > 0 ? 1 - p.cd / 8 : 1, !!p.ride);
+    if (S.nian) ui.power(NIAN.ready(S) ? 1 : S.nian.bag ? .5 : 0, false); else ui.power(S.rule.noPower ? 0 : p.cd > 0 ? Math.max(0, 1 - p.cd / (LAB.where(S) === 'boat' ? 3 : 8)) : 1, !!p.ride);
     if (ui.sprint) ui.sprint(p.spr, p.sprT > 0, leading(p));
   }
   // A meter that reads on any backdrop: solid colours (gold on dark is over 10:1), a light outline and a dark edge.
@@ -1182,5 +1196,5 @@ const GAME = (() => {
   function stop() { cancelAnimationFrame(raf); S = null; AUDIO.play('menu'); }
   function pause(v) { if (!S) return; const was = S.paused; S.paused = v; if (!S.done && (S.phase === 'race' || S.phase === 'count') && (v || was)) ui.say && ui.say(v ? 'Paused. Tap the race or press any key to go on.' : 'Go!'); }
   const two = fn => (...a) => { if (S && S.two) asTwo(() => fn(...a)); };
-  return { start, stop, skyNow, jump, power, sprint, jump2: two(jump), power2: two(power), sprint2: two(sprint), resume, pause, skipTeach, ord, fmt, opts: OPTS, get state() { return S; }, _update: dt => update(dt) };
+  return { start, stop, skyNow, jump, power, sprint, jump2: two(jump), power2: two(power), sprint2: two(sprint), resume, pause, skipTeach, hold: LAB.hold, where: () => S ? LAB.where(S) : '', ord, fmt, opts: OPTS, get state() { return S; }, _update: dt => update(dt) };
 })();

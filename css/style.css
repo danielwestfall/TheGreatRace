@@ -144,6 +144,7 @@ button,canvas,#stage,.ar-stage,.ar-pads,.lion-pads{-webkit-user-select:none;user
 /* goat / sheep / ram switch */
 .yang-row{display:flex;justify-content:center;margin-top:14px}
 .yang-pick{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:22px}
+.ctl.hold{background:#5b4a86;color:#fff;box-shadow:0 4px 0 #3a2d5c;min-width:84px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ctl.hold.on{background:#2a1712;transform:translateY(3px);box-shadow:none}
 .sp{--fill:#8fd6ff;--dark:#0d2a40;background:#5fb0e0;color:#0d2a40;box-shadow:0 4px 0 #2f7aa8}
 .sp.on{background:#ffffff;color:#1d5f8a}
 .sp.lead{background:#e8dfcf;color:#5c4e41;box-shadow:0 4px 0 #bfb2a0}
@@ -363,7 +364,7 @@ html[data-home-tell=vn] .wlab b,html[data-home-tell=ko] .wlab b,html[data-home-t
 .q-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.q-who .pt{width:40px;height:40px}.q-modes{display:flex;flex-wrap:wrap;gap:8px}.q-modes .sm-btn{margin:0}
 .q-new{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(47%,calc(150px*var(--ts))),1fr));gap:8px}
 .qtile{display:flex;flex-direction:column;padding:0;overflow:hidden;border:2px solid light-dark(#b98a4a,#d9a441);border-radius:12px;background:light-dark(#fff,#2a1414);color:inherit;font:600 calc(14px*var(--ts))/1.25 inherit;font-family:inherit;cursor:pointer;text-align:center}
-.qtile canvas{width:100%;height:52px;display:block}.qtile b{padding:5px 6px 6px;margin:auto 0}.qtile:hover{border-color:#c8102e}
+.qtile canvas{width:100%;height:52px;display:block}.qtile b{padding:5px 6px 6px;margin:auto 0}.qtile:hover{border-color:#c8102e}.qtile .small{padding:0 8px 8px;font-weight:400;font-family:Nunito,sans-serif}.q-jr{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(210px*var(--ts))),1fr))}
 .daily .pt{width:42px;height:42px;vertical-align:middle;margin-right:6px}
 .lookpick button[disabled]{opacity:.55;cursor:not-allowed}
 .invite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;padding:20px max(20px,var(--gut)) 40px}
@@ -771,7 +772,7 @@ nav a.on{outline:2px solid Highlight;outline-offset:-3px;text-decoration:underli
 /* Automatic, on a phone held sideways: both sides */
 :root[data-pad=auto] #v-play #stage .pad{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:0;bottom:max(12px,env(safe-area-inset-bottom));pointer-events:none;align-items:flex-end;overflow:visible;max-height:none;padding:0}
 :root[data-pad=auto] #v-play #stage .pad>:not(.spacer){pointer-events:auto}:root[data-pad=auto] #v-play #stage .pad>.ctl{border:2px solid #fff;outline:2px solid #2a1712;outline-offset:0}:root[data-pad=auto] #v-play #stage .pad>.ctl:focus-visible{outline:4px solid #1b57b5;outline-offset:2px}
-:root[data-pad=auto] #jump{order:3}:root[data-pad=auto] #v-play #stage .spacer{order:2}
+:root[data-pad=auto] #jump{order:4}:root[data-pad=auto] .ctl.hold{order:3}:root[data-pad=auto] #v-play #stage .spacer{order:2}
 :root:is([data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad{overflow:visible;max-height:none;padding:0;inset:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 :root:is([data-pad=auto],[data-pad=split],[data-pad=left],[data-pad=right]) #v-play #stage .pad-x{position:absolute;right:2px;top:44px}
 #v-play .pad-x{flex-wrap:nowrap;gap:6px}#v-play :is(#stage,#watch) .pad>.ctl{flex:none;white-space:nowrap}#v-play #jump{min-width:112px}#v-play :is(#sp,#pw){min-width:130px}

@@ -119,10 +119,60 @@ const CUSTOM = (() => {
       see: ['A palace shining at the bottom of the sea', 'Jellyfish drifting like lanterns', 'Warm currents that carry you along'], stage: 'Here you float! Tap jump again and again to swim up, and stop to sink. Ride the bright currents and dodge the jellyfish.',
       story: 'Splash! The path leads down under the waves, and nobody needs to hold their breath. Far below, a palace shines. The Dragon King is at home today.' }
   ];
-  const NEW = [...PLACES, ...WILDS, ...ERAS]; // every place that is in no telling's own race
+  // Cities of today and yesterday, each with a way up of its own (js/lab.js). The streets themselves are in js/courses.js.
+  const CITIES = [
+    { id: 'sg-old', mech: 'street', bg: 'sgOldCity', name: 'Old Singapore', place: 'The Singapore River, about 1955',
+      fact: 'In the 1860s, three quarters of Singapore\u2019s shipping was handled at Boat Quay.', about: 'For more than a hundred years the Singapore River was the busy heart of the port. Flat wooden boats called bumboats carried goods between the big ships and the warehouses on the banks. In September 1983 the last of them left, and the river was cleaned.',
+      see: ['Bumboats loaded with sacks', 'Rows of shophouses along the quay', 'Trishaws waiting for passengers'], stage: 'Dodge the trishaws and the rice sacks, run under the swinging cargo nets, and hop across the river on the cargo boats.',
+      story: 'Heave, ho! Sacks of rice swing through the air, and the river is packed with little boats. You could almost cross it without getting your paws wet.' },
+    { id: 'sg-new', mech: 'street', bg: 'sgNewCity', name: 'Singapore today', place: 'Marina Bay, Singapore, today',
+      fact: 'The Supertrees are 25 to 50 metres tall, and a walkway 22 metres up joins two of them.', about: 'Much of the land around Marina Bay was sea until 1971, when people began to fill in the bay. Now there are towers, a garden with giant steel trees covered in real plants, and paths beside the water.',
+      see: ['Steel trees that glow at night', 'A walkway high between the trees', 'Orchids in every colour'], stage: 'Press jump on a ring of light and it carries you up to the skyway. Down below, watch for scooters, flower pots and delivery drones.',
+      story: 'Where boats once sailed, trees made of steel now shine in the dark. Step into the ring of light and hold on to your tail!' },
+    { id: 'my-penang', mech: 'street', bg: 'myPenangCity', name: 'George Town', place: 'Penang, Malaysia',
+      fact: 'At Chinese New Year the hill temple Kek Lok Si is lit for 30 days with thousands of lights. Its pagoda is Chinese at the bottom, Thai in the middle and Burmese at the top.', about: 'George Town grew up as a trading port where East and West met. Mosques, churches, and Chinese and Indian temples stand close together, beside long rows of old shophouses. UNESCO made it a World Heritage Site in 2008.',
+      see: ['A temple covered in lights', 'Painted shophouses with shady walkways', 'Lion dancers leaping from post to post'], stage: 'Hop along the lion dance posts: jump again before you run off each one. If you miss, the path below has the same gifts.',
+      story: 'Boom, boom, clash! The drums call the lion to dance, and the posts are ready. Lions leap from one to the next. Can you?' },
+    { id: 'my-kl', mech: 'street', bg: 'myKLCity', name: 'Kuala Lumpur', place: 'Kuala Lumpur, Malaysia',
+      fact: 'The Petronas Towers were the tallest buildings in the world from 1998 to 2004. A bridge joins them about 170 metres up.', about: 'Kuala Lumpur means \u201cmuddy confluence\u201d in Malay, because the town began where two rivers meet. In the 1850s people came to dig for tin nearby, and the little town of traders and miners grew into the largest city in Malaysia.',
+      see: ['Twin towers with a bridge between them', 'Trains that run above the streets', 'Lion dancers on high posts'], stage: 'Climb onto the trains, then leap along the lion dance posts. Both paths have the same gifts.',
+      story: 'Two silver towers touch the clouds, and somewhere below them a drum begins to beat. The lions here dance higher than anyone\u2019s head!' },
+    { id: 'hong-kong', mech: 'street', bg: 'hkCity', name: 'Hong Kong', place: 'The harbour and the tram line',
+      fact: 'Trams have run here since 1904, and the first double-decker came in 1912. People call them \u201cding ding\u201d.', about: 'Tall towers stand between green hills and a busy harbour. Double-decker trams still rattle along the streets, and the bell that gives them their nickname warns everybody to step aside.',
+      see: ['Double-decker trams in every colour', 'Neon signs over the street', 'Boats crossing the harbour'], stage: 'Climb the crates onto the trams. They drive off with you, so leap from roof to roof. Both paths have the same gifts.',
+      story: 'Ding ding! The tram is about to leave, and the best seat is on the roof. Mind the steamed buns!' },
+    { id: 'taipei', mech: 'street', bg: 'taipeiCity', name: 'Taipei', place: 'The city, and the lantern hills of Pingxi nearby',
+      fact: 'Taipei 101 was the tallest building in the world from 2004 to 2010.', about: 'Two weeks after New Year comes the Lantern Festival. In the hills of Pingxi, near the city, people write wishes on paper sky lanterns, light the flame inside, and let them float up into the night.',
+      see: ['Sky lanterns drifting over the hills', 'A green tower like a stalk of bamboo', 'Steam rising from the night market'], stage: 'Jump up and catch a sky lantern. It carries you over the street for a little while, and then sets you down.',
+      story: 'What would you wish for? Write it on the lantern, light the flame, and hold on. Up you go!' }
+  ].map(r => ({ len: 5480, ...r }));
+  // Races in boats. water: how high the waves are, how often one comes (0: only the ones on the course), how far they push you back, and how rough and windy it is.
+  const BOATS = [
+    { id: 'boat-storm', mech: 'boats', bg: 'river', sky: 'rain', name: 'Storm on the river', place: 'The great river, in bad weather', water: { wave: 60, every: 6, wind: 1, swell: 8 },
+      fact: 'In the Chinese telling of the race, the Rabbit crosses the river on a log, and the Dragon\u2019s breath blows it to the shore.', about: 'The river is the hardest part of the Great Race in many tellings. Here everybody gets into a small boat, on the worst day of the year for it. This race is our own idea.',
+      see: ['Waves with white tops rolling at you', 'Rocks and logs in the water', 'Eleven other little boats, all paddling hard'], stage: 'Jump each wave just before it reaches you, or it washes you back. The power button holds the boat steady.',
+      story: 'The Jade Emperor never said the weather would be nice! The wind howls, the boats rock, and a big wave is on its way.' },
+    { id: 'boat-carp', mech: 'boats', bg: 'boRiver', name: 'The carp and the Dragon Gate', place: 'The Yellow River, in the old story', water: { wave: 70, every: 0, push: 325, swell: 10 },
+      fact: 'In the story, a carp that leaps over the falls at the Dragon Gate turns into a dragon.', about: 'Every year, the story says, carp swim up the Yellow River against the strong current, and try to leap the falls at the Dragon Gate. Most are washed back. People in China still say \u201cthe carp has leapt the Dragon Gate\u201d when somebody passes a very hard exam.',
+      see: ['Waves that come closer and closer together', 'The last steep climb to the gate', 'Fish with very big dreams'], stage: 'The waves come faster as you near the gate. Jump them, and hold steady with your power button when a giant one comes.',
+      story: 'Do you see that ripple beside your boat? It is a carp, swimming the same way as you. It wants to be a dragon by tonight.' },
+    { id: 'boat-dragon', mech: 'boats', bg: 'koHan', name: 'The dragon boat race', place: 'A wide, calm river', water: { wave: 45, every: 9, swell: 3 },
+      fact: 'The Dragon Boat Festival is on the fifth day of the fifth month of the lunar calendar, in early summer.', about: 'A well-known story links the festival to the poet Qu Yuan. When he was lost in the Miluo River, people rowed out in their boats to look for him, and threw rice into the water. Dragon boats still race every summer, with a drummer to keep the time.',
+      see: ['Bright currents that carry you along', 'Oars going in all together', 'Small waves with lots of room between them'], stage: 'The water is calm and the boats are fast. Ride the bright currents, and keep Paddle hard for the end.',
+      story: 'Dong, dong, dong! The drum gives the time, and every oar goes in together. Today nobody is afraid of the water.' },
+    { id: 'boat-mazu', mech: 'boats', bg: 'vnHaLong', sky: 'night', name: 'The red light on the shore', place: 'The South China Sea, in the old story', water: { wave: 65, every: 7, swell: 14, wind: 1 },
+      fact: 'In the legend Mazu stands on the shore in red clothes, so that boats at sea can find the way home.', about: 'Long ago, the story says, a girl called Lin Moniang fell into a trance at her loom, and saved her family\u2019s fishing boats from a storm far out at sea. People came to call her Mazu, and sailors still ask her to keep them safe.',
+      see: ['A red light far away in the dark', 'Lanterns floating on the waves', 'Lightning over the sea'], stage: 'It is dark, and the sea is rough. Take the lanterns to see further, jump the waves, and leap over the glow before lightning strikes.',
+      story: 'No moon, no stars, only wind. Then somebody points: there, on the shore, a small red light. Row that way!' },
+    { id: 'boat-immortals', mech: 'boats', bg: 'cnDragonSea', name: 'Eight ways across the sea', place: 'The East Sea, in the old stories', water: { wave: 60, every: 0, swell: 9 },
+      fact: 'A Chinese saying goes: \u201cThe Eight Immortals cross the sea, and each one shows their own power.\u201d', about: 'In the story the Eight Immortals come to the edge of the sea, and each of them crosses it in a different way, with their own magic. Here you cross it in four ways too: in a boat, under the water, in a boat again, and over the ice.',
+      see: ['Jellyfish drifting under the waves', 'A road of ice across the sea', 'Eight sets of footprints on the beach'], stage: 'Jump the waves in your boat. Under water, tap jump again and again to swim up. On the ice, look well ahead.',
+      story: 'The Eight Immortals each found their own way over this sea. Which way is yours? By the look of it, all of them!' }
+  ];
+  const NEW = [...PLACES, ...WILDS, ...ERAS, ...CITIES, ...BOATS]; // every place that is in no telling's own race
   const MOST = 8; // places in one race, before the finish
   // Every place a custom race can go through, in groups. A course's last stage is its finish, so it is not in the list.
-  const places = () => [{ id: 'new', name: 'New places', list: PLACES }, { id: 'wild', name: 'Wild places', list: WILDS }, { id: 'time', name: 'Cities through time', list: ERAS }, ...TELLINGS.map(t => ({ id: t.id, name: short(t), list: t.data.regions.slice(0, -1) }))];
+  const places = () => [{ id: 'new', name: 'New places', list: PLACES }, { id: 'wild', name: 'Wild places', list: WILDS }, { id: 'time', name: 'Cities through time', list: ERAS }, { id: 'city', name: 'New cities', list: CITIES }, { id: 'boats', name: 'Boat races', list: BOATS }, ...TELLINGS.map(t => ({ id: t.id, name: short(t), list: t.data.regions.slice(0, -1) }))];
   const placeById = id => { for (const g of places()) { const r = g.list.find(r => r.id === id); if (r) return r; } return null; };
   // Course remixes: keep the course, shuffle its stages, mix in stages from every telling, or pick the places yourself. The last stage (the finish) always stays.
   function regionsFor(C, remix, rnd, stages) {
@@ -137,11 +187,20 @@ const CUSTOM = (() => {
     }
     return [...regs, fin];
   }
+  // A stage made of squares gets its street here: one of those in js/courses.js, each of which has been run without a mistake by every animal.
+  // season: '' for none, a name, or 'any' for one that this city really has.
+  function dress(r, season, rnd) {
+    if (r.cells || r.mech !== 'street' && r.mech !== 'boats') return r; /* a stop on a journey comes with its own street */ const K = COURSES.of(r.id), has = Object.keys(K), s = r.mech === 'boats' ? '' : season === 'any' ? has[rnd() * has.length | 0] : has.includes(season) ? season : '';
+    return { ...r, season: s, ...COURSES.read(K[s][rnd() * K[s].length | 0]) };
+  }
+  // A journey: the same places as anywhere else, each in a season of its own.
+  const journey = j => j.legs.map(([id, season, map]) => ({ ...placeById(id), mech: 'street', gate: false, season, ...COURSES.read(map) }));
   const storyOf = id => { const N = NEW.find(r => r.id === id); if (N) return { all: N.story }; for (const t of TELLINGS) { const v = t.data.story && t.data.story[id]; if (v) return v; } return null; };
   // Build a telling for one race. cfg: { player, rivals: [ids], course: telling id, remix, twist, rng }
   function build(cfg) {
     const P = pool(), C = TELLINGS.find(t => t.id === cfg.course) || TELLINGS[0], rnd = cfg.rng || Math.random;
-    const regions = regionsFor(C, cfg.remix || 'none', rnd, cfg.stages);
+    const J = cfg.journey && COURSES.RUNS.find(j => j.id === cfg.journey), plain = J ? [...journey(J), C.data.regions[C.data.regions.length - 1]] : regionsFor(C, cfg.remix || 'none', rnd, cfg.stages);
+    const regions = plain.map(r => dress(r, cfg.season || '', rnd)), sky = plain.length === 2 ? plain[0].sky : ''; // a race through one place only has the weather of that place
     const ids = [cfg.player, ...cfg.rivals.filter(id => id !== cfg.player && P[id])];
     const pickV = id => { const fr = P[id].from; return fr[rnd() * fr.length | 0]; }; // one version at random
     const chosen = ids.map(id => { const v = pickV(id); return { id, v, pos: v.pos || 13, r: rnd() }; });
@@ -151,7 +210,7 @@ const CUSTOM = (() => {
     const storyAll = {}; for (const r of regions) { const v = storyOf(r.id); if (v && v.all) storyAll[r.id] = { all: v.all }; }
     const animals = chosen.map(e => P[e.id].a);
     return Object.assign({}, C, {
-      custom: true, course: C.id, courseKey: C.id + (cfg.remix && cfg.remix !== 'none' ? ':' + regions.map(r => r.id).join('-') : '') + (cfg.twist && cfg.twist !== 'none' ? '~' + cfg.twist : ''), name: cfg.title || 'Custom race', twist: cfg.twist && cfg.twist !== 'none' ? cfg.twist : null, daily: cfg.daily || null, catBonus: false, extra: null, snakeHoof: false,
+      custom: true, course: C.id, courseKey: C.id + (J ? ':' + J.id : cfg.remix && cfg.remix !== 'none' ? ':' + regions.map(r => r.id + (r.season ? '.' + r.season : '')).join('-') : '') + (cfg.twist && cfg.twist !== 'none' ? '~' + cfg.twist : ''), name: cfg.title || (J ? J.name : 'Custom race'), ...(sky ? { sky } : {}), twist: cfg.twist && cfg.twist !== 'none' ? cfg.twist : null, daily: cfg.daily || null, catBonus: false, extra: null, snakeHoof: false,
       data: { animals, regions, story: storyAll, moments: {}, choices: {}, cat: null },
       sprites: animals.map(a => a.id), lineup: animals.map(a => a.name), names: null, fatePlace, fateFrom,
       ties: id => Object.values(fatePlace).filter(p => p === fatePlace[id]).length > 1
@@ -177,5 +236,5 @@ const CUSTOM = (() => {
     const tw = Object.keys(TWISTS), twist = tw[rnd() * tw.length | 0], remix = ['none', 'shuffle', 'mix'][rnd() * 3 | 0];
     return { key, player, course, remix, twist, title: 'Daily race', rivals: ids.slice(0, 11) };
   }
-  return { PLACES, WILDS, ERAS, NEW, MOST, places, placeById, list, versions, build, pool, TWISTS, SKIES, daily, seeded };
+  return { PLACES, WILDS, ERAS, CITIES, BOATS, NEW, MOST, places, placeById, list, versions, build, pool, TWISTS, SKIES, daily, seeded };
 })();
