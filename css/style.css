@@ -847,3 +847,11 @@ html:is([data-fest=cn],[data-fest=vn]) #garland{height:52px;background-size:104p
 /* Phones: six levels first, the rest after a tap */
 .q-all{display:none;margin:10px auto 0}
 @media(max-width:560px){.quick:not(.all) .q-lv>:nth-child(n+7){display:none}.quick:not(.all) .q-all{display:block}}
+/* New Year traditions: the pages in /new-year/ and the links to them */
+.ny-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px}.ny-links a,.ny-share a,.ny-also a{display:inline-flex;align-items:center;min-height:44px}
+.hero-r .ny-links{margin:6px 0 0}
+.ny-callout{background:var(--card);color:var(--ink);border-radius:16px;padding:6px 18px 12px;box-shadow:0 2px 0 var(--line)}.ny-callout a{display:flex;align-items:center;min-height:44px;font-weight:700;font-size:calc(19px*var(--ts));color:var(--link)}
+.ny-pic img{width:100%;height:auto;border-radius:24px;display:block}.ny-greet .nat{font-size:1.4em;color:#ffe08a}
+.ny-share{list-style:none;margin:0;padding:0;display:grid;gap:4px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(300px*var(--ts))),1fr))}.ny-share h4{margin:10px 0 0;font-size:calc(17px*var(--ts))}.ny-share p{margin:0}
+.ny-also,.ny-share p{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}.nyitem .ny-also{margin-top:6px}.nyitem a,.ny-places h3 a{color:var(--link)}.ny-places h3 a{display:inline-flex;align-items:center;min-height:44px}
+.ny-dates{columns:2;max-width:26em}

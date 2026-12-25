@@ -189,6 +189,7 @@
         '<p><b>When:</b> ' + esc(n.when) + (date ? ' ' + date : '') + '</p>' +
         '<div class="nyitems">' + n.items.map(([h, x]) => '<div class="nyitem"><h3>' + esc(h) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div>' +
         '<p class="small srcs"><b>Sources:</b> ' + n.src.map(([l, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + '</a>').join(' · ') + '</p>' +
+        (NYPAGE[t.id] ? '<p><a href="new-year/' + NYPAGE[t.id][0] + '/">What is shared and what is special</a></p>' : '') +
         (t.ready ? '<p class="row"><button class="btn sm-btn" data-tell-go="' + t.id + '">Play ' + esc(theName(t)) + '</button></p>' : '') + '</div>';
     }).join('') + '<div class="nyblock">' + fbHTML('New Year customs') + '</div>';
   }
@@ -482,11 +483,16 @@
     }
     if (![...sel.options].some(o => o.value === seen[page])) seen[page] = 'all'; sel.value = seen[page]; return seen[page];
   }
+  // The page of New Year traditions (in /new-year/) for a telling or for a place of a custom race; made by tools/build-pages.js from tools/newyear-data.js.
+  const NYPAGE = { cn: ['china', 'China'], vn: ['vietnam', 'Vietnam'], ko: ['korea', 'Korea'], jp: ['japan', 'Japan'], bo: ['tibet-and-the-himalaya', 'Tibet and the Himalaya'], mn: ['mongolia', 'Mongolia'], kz: ['kazakhstan', 'Kazakhstan'], th: ['thailand', 'Thailand'], tai: ['northern-thailand', 'northern Thailand'], dai: ['xishuangbanna', 'Xishuangbanna'], tamu: ['tamu-gurung-nepal', 'the Gurung hills of Nepal'],
+    sg: ['singapore', 'Singapore'], my: ['malaysia', 'Malaysia'], 'hong-kong': ['hong-kong', 'Hong Kong'], taipei: ['taipei', 'Taipei'], time: ['china', 'China'] };
+  const nyOf = e => NYPAGE[e.T ? e.g : e.r.id] || (e.T ? null : NYPAGE[e.r.id.split('-')[0]]), nyLink = n => '<a class="ny-link" href="new-year/' + n[0] + '/">New Year in ' + esc(n[1]) + '</a>';
+  const nyRow = list => { const seen = new Set(), a = list.map(nyOf).filter(n => n && !seen.has(n[0]) && seen.add(n[0])); return a.length ? '<p class="ny-links">' + a.map(nyLink).join(' ') + '</p>' : ''; };
   function renderPlaces() {
     const f = filterMenu('places'), T = TELLINGS.find(t => t.id === f), list = allPlaces().filter(e => f === 'all' || e.g === f);
     $('#places-p').textContent = T ? placesNote(T) : 'The places the animals race through, in every telling. The stories do not say where the race took place, so in our game the stages are real places in the lands where each telling is told.';
     $('#places-n').textContent = list.length + ' places';
-    $('#all-places').innerHTML = [...new Set(list.map(e => e.g))].map(g => '<h2>' + esc(groupName(g)) + '</h2><div class="places">' + list.filter(e => e.g === g).map(e => '<a class="place" href="#' + e.r.id + '">' + sceneOf(e) + '<b>' + esc(e.r.name) + '</b><span class="pl-at">' + esc(e.r.place) + '</span><span class="pl-about">' + esc(e.r.about) + '</span></a>').join('') + '</div>').join('');
+    $('#all-places').innerHTML = [...new Set(list.map(e => e.g))].map(g => '<h2>' + esc(groupName(g)) + '</h2>' + nyRow(list.filter(e => e.g === g)) + '<div class="places">' + list.filter(e => e.g === g).map(e => '<a class="place" href="#' + e.r.id + '">' + sceneOf(e) + '<b>' + esc(e.r.name) + '</b><span class="pl-at">' + esc(e.r.place) + '</span><span class="pl-about">' + esc(e.r.about) + '</span></a>').join('') + '</div>').join('');
   }
   function renderAnimals() {
     const f = filterMenu('animals'), T = TELLINGS.find(t => t.id === f), POOL = CUSTOM.pool(), list = T ? inTelling(T) : CUSTOM.list().map(e => byId(e.id) || e.a);
@@ -567,7 +573,7 @@
     const { r, T, g, i } = e, got = prog.cards.includes(r.id), here = T === TELL.T, sibs = allPlaces().filter(x => x.g === g).map(x => x.r);
     $('#v-region').innerHTML =
       '<div class="band hero-r">' + sceneOf(e, ' wide') + '<div class="wrap">' +
-      '<p class="crumb"><a href="#places-' + g + '">' + esc(groupName(g)) + '</a> \u00b7 <a href="#places-all">All places</a></p><h1>' + (T ? 'Stage ' + (i + 1) + ': ' : '') + esc(r.name) + '</h1><p class="py">' + esc(r.place) + (r.unesco ? ' · ' + esc(r.unesco) : '') + '</p></div></div>' +
+      '<p class="crumb"><a href="#places-' + g + '">' + esc(groupName(g)) + '</a> \u00b7 <a href="#places-all">All places</a></p><h1>' + (T ? 'Stage ' + (i + 1) + ': ' : '') + esc(r.name) + '</h1><p class="py">' + esc(r.place) + (r.unesco ? ' · ' + esc(r.unesco) : '') + '</p>' + nyRow([e]) + '</div></div>' +
       '<div class="band"><div class="wrap two-t"><div><h2>About this place</h2><p class="lead">' + esc(r.about) + '</p></div>' +
       (r.see ? '<div><h2>Things to see</h2><ul class="see">' + r.see.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></div>' : '') + '</div></div>' +
       '<div class="band alt"><div class="wrap two-t"><div><h2>In the game</h2><p>' + esc(stageLine(r, T)) + '</p>' + (here ? '' : T && T.ready ? '<p><button class="btn" type="button" data-tell-animal="' + T.id + '|play">Play ' + esc(theName(T)) + '</button></p>' : '<p><a class="btn" href="#custom">Race here in a custom race</a></p>') + '</div>' +
