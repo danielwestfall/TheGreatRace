@@ -3322,6 +3322,8 @@
     "Not so fast!": "别得意太早！",
     "Snack time! Now I can fly!": "吃点心啦！现在我跑得飞快！",
     "Right to left": "从右往左跑",
+    "Left to right": "从左往右跑",
+    "Race direction": "比赛方向",
     "Race from right to left": "比赛从右往左跑",
     "Quick play": "快速开始",
     "New levels": "新关卡",

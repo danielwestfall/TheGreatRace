@@ -255,7 +255,7 @@
     else return;
     renderCustom();
   }
-  let rtl = false, rtlOnce = false; // races from right to left: always (the tick box), or just this one (the quick play button)
+  let rtl = false; // races run from left to right, unless the player turns them around (the quick play switch or the tick box)
   // ---- quick play: one tap starts a race, with the last animal (or any animal) and the rest chosen for you
   let quickWho = null, season = 'any'; // the season of the new cities
   const someOf = a => a[Math.random() * a.length | 0];
@@ -263,7 +263,7 @@
   function renderQuick(custom) {
     const box = $(custom ? '#quick-custom' : '#quick-play'), id = quickAnimal(custom), a = custom ? CUSTOM.pool()[id].a : byId(id);
     const b = (k, t) => '<button type="button" class="btn sm-btn" data-q="' + k + '">' + esc(t) + '</button>';
-    const modes = custom ? [['surprise', 'Surprise race'], ['rtl', 'Right to left'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['hard', 'Tough race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['rtl', 'Right to left'], ['surprise', 'Surprise race']];
+    const modes = custom ? [['surprise', 'Surprise race'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['hard', 'Tough race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['surprise', 'Surprise race']];
     const tile = (k, r, name) => '<button type="button" class="qtile" data-q="' + k + '"><canvas data-scene="' + r.id + '" data-bg="' + (r.bg || r.id) + '" data-mech="' + (r.mech || r.id) + '" data-a="" aria-hidden="true"></canvas><b>' + esc(name) + '</b></button>';
     box.querySelector('.q-who').innerHTML = pc(id) + '<span>One tap and you race as the <b>' + esc(a.name) + '</b>.</span> <button type="button" class="btn ghost sm-btn" data-q="who">Another animal</button>'; paintPortraits(box.querySelector('.q-who'));
     renderSky(); if (box.querySelector('.q-lv').firstChild) return; // the rest never changes
@@ -288,8 +288,7 @@
   function quick(k, custom) {
     if (k === 'who') { const ids = custom ? CUSTOM.list().map(e => e.id) : playable().map(a => a.id), now = quickAnimal(custom), id = someOf(ids.filter(x => x !== now)); if (custom) { cz.player = id; cz.rivals = cz.rivals.filter(x => x !== id); if (!cz.rivals.length) czRandom(); renderCustom(); } else { quickWho = id; renderQuick(false); } const w = $(custom ? '#quick-custom [data-q=who]' : '#quick-play [data-q=who]'); if (w) w.focus({ preventScroll: true }); return; }
     if (k.startsWith('ev:')) return EVENTS.go(k.slice(3));
-    rtlOnce = k === 'rtl'; if (rtlOnce && !custom) k = mode;
-    const who = quickAnimal(custom), own = { surprise: ['mix', someOf(Object.keys(CUSTOM.TWISTS))], mix: ['mix'], rtl: ['mix'], time: ['pick', 'none', CUSTOM.ERAS.map(r => r.id)] }[k] || (k.startsWith('tw:') ? ['none', k.slice(3)] : k.startsWith('lv:') ? ['pick', 'none', [k.slice(3)]] : k.startsWith('jr:') ? ['none'] : null);
+    const who = quickAnimal(custom), own = { surprise: ['mix', someOf(Object.keys(CUSTOM.TWISTS))], mix: ['mix'], time: ['pick', 'none', CUSTOM.ERAS.map(r => r.id)] }[k] || (k.startsWith('tw:') ? ['none', k.slice(3)] : k.startsWith('lv:') ? ['pick', 'none', [k.slice(3)]] : k.startsWith('jr:') ? ['none'] : null);
     if (own) { // a custom race
       const L = CUSTOM.list().map(e => e.id).filter(id => id !== who), rivals = []; while (rivals.length < 11) rivals.push(L.splice(Math.random() * L.length | 0, 1)[0]);
       players = 1; TELL.setCustom(CUSTOM.build({ player: who, rivals, course: 'cn', remix: own[0], twist: own[1] || 'none', stages: own[2] || [], season, journey: k.startsWith('jr:') ? k.slice(3) : '' })); refreshAll(); pick = who; history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); return begin(who, {});
@@ -363,7 +362,7 @@
     away() { if (GAME.state && !GAME.state.done) GAME.stop(); },
     who() { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); renderPick(); } return CUSTOM.pool()[quickAnimal(false)].a; },
     other() { const ids = playable().map(a => a.id); quickWho = someOf(ids.filter(x => x !== quickWho)); renderQuick(false); },
-    start(T, who, m) { players = 1; rtlOnce = false; TELL.setCustom(T); refreshAll(); pick = who; if (routeOf() !== 'play') { history.pushState(null, '', '#play'); SAVELINK.stamp(); } show('play'); $('#ov').hidden = true; begin(who, {}, m); } };
+    start(T, who, m) { players = 1; TELL.setCustom(T); refreshAll(); pick = who; if (routeOf() !== 'play') { history.pushState(null, '', '#play'); SAVELINK.stamp(); } show('play'); $('#ov').hidden = true; begin(who, {}, m); } };
   EVENTS.init(EV); BUILDER.init(Object.assign({ show: EVENTS.show }, EV)); BUILDER.read(SAVELINK.first);
   CHALLENGE.init({ esc, pc, paint: paintPortraits, fmt: t => fmtT(t),
     go(tid, aid, st) { TELL.set(tid); if (TELL.isCustom) TELL.clearCustom(); refreshAll(); if (mode === 'legend') mode = 'normal'; players = 1; pick = aid; location.hash = 'play'; setTimeout(() => st >= 0 ? startAlt({ id: aid, trial: st }) : intro(aid), 60); } });
@@ -652,7 +651,6 @@
     paintPortraits($('#grid'));
   }
   function intro(id, again) {
-    if (!again) rtlOnce = false;
     const a = byId(id); if (!a || !ALL.includes(a)) { pick = null; $('#ov').hidden = true; return; } pick = id; cardAt = 0; // this window is opened by choosing an animal, so its buttons work at once
     const el = elOf(id);
     $('#ov').innerHTML = '<div class="book intro"><button class="x" id="x" aria-label="Back to the animals">\u00d7</button>' + pc(id, 'mid', el, lookOf(id)) + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
@@ -720,7 +718,7 @@
     $({ jump: '#jump', sprint: '#sp', power: '#pw' }[k]).classList.add('teach-hl'); el.querySelector('p').textContent = { jump: t ? 'Something is in the way! Tap Jump.' : 'Something is in the way! Press Space to jump.', sprint: t ? 'You are behind. Tap the blue button to sprint!' : 'You are behind. Press F to sprint!', power: t ? 'Now your special move. Tap the yellow button!' : 'Now your special move. Press E!' }[k];
   }
   function begin(id, flags, m = mode) {
-    GAME.opts.flip = TELL.T.flip || rtl || rtlOnce;
+    GAME.opts.flip = TELL.T.flip || rtl;
     paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
     GAME.opts.ghost = TELL.T.event ? null : ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
@@ -974,9 +972,10 @@
   const setGhost = (on, keep = true) => { GAME.opts.ghostOn = on; if (keep) try { localStorage.setItem('gr-ghost-on', on ? 'on' : 'off'); } catch (e) {} $$('.opt-ghost').forEach(c => { c.checked = on; }); };
   try { setGhost(localStorage.getItem('gr-ghost-on') !== 'off', false); } catch (e) { setGhost(true, false); }
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-ghost')) setGhost(e.target.checked); });
-  const setRtl = (on, keep = true) => { rtl = on; if (keep) try { localStorage.setItem('gr-rtl', on ? 'on' : 'off'); } catch (e) {} $$('.opt-rtl').forEach(c => { c.checked = on; }); };
-  try { setRtl(localStorage.getItem('gr-rtl') === 'on', false); } catch (e) { setRtl(false, false); }
+  const setRtl = (on, keep = true) => { rtl = on; if (keep) try { localStorage.setItem('gr-dir', on ? 'rtl' : 'ltr'); } catch (e) {} $$('.opt-rtl').forEach(c => { c.checked = on; }); $$('[data-dir]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.dir === 'rtl') === on)); };
+  try { setRtl(localStorage.getItem('gr-dir') === 'rtl', false); localStorage.removeItem('gr-rtl'); } catch (e) { setRtl(false, false); } // gr-rtl: the old tick box, easy to leave on without knowing, so everyone starts again from left to right
   $$('.opt-rtl').forEach(c => { c.onchange = () => setRtl(c.checked); });
+  $$('[data-dir]').forEach(b => { b.onclick = () => setRtl(b.dataset.dir === 'rtl'); });
   const setCards = (on, keep = true) => { GAME.opts.cards = on; if (keep) try { localStorage.setItem('gr-cards', on ? 'on' : 'off'); } catch (e) {} $$('.opt-cards').forEach(c => { c.checked = on; }); };
   try { setCards(localStorage.getItem('gr-cards') !== 'off', false); } catch (e) { setCards(true, false); }
   document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('opt-cards')) setCards(e.target.checked); });
