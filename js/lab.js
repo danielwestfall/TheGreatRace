@@ -155,8 +155,8 @@ const LAB = (() => {
   }
   const brace = (S, p, L) => (inSail(L, p.x) && p.cd <= 0 && L.breakers.some(b => !b.wait && giant(b) && b.x > p.x && b.x - p.x < 150)) || (SEAS.dustNear(S, p) && !(S.seas.scarf > 0) && S.seas.walls.some(w => !w.met && w.x - p.x < 130));
 
-  // Where the player is, for the names on the buttons: on a raft, in a boat, or with a wall of dust on the way.
-  const where = S => S.p.aboard ? 'raft' : inSail(S.L, S.p.x) ? 'boat' : SEAS.dustNear(S, S.p) ? 'dust' : '';
+  // Where the player is, for the names on the buttons: on a raft, in a boat, or with a wall of dust on the way (and the scarf on already).
+  const where = S => S.p.aboard ? 'raft' : inSail(S.L, S.p.x) ? 'boat' : SEAS.dustNear(S, S.p) ? SEAS.covered(S) ? 'covered' : 'dust' : '';
 
   // ---- drawing
   const DARK = L => L.sky === 'rain' || L.sky === 'night' || L.storm.length;

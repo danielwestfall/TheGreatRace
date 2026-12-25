@@ -4,7 +4,7 @@
 const COURSES = (() => {
   const SEASONS = {
     spring: { name: 'Spring', kind: 'fair', look: 'petal', d: 'A soft wind blows from behind. Jump while the petals fly, and it carries you.' },
-    dusty: { name: 'Dusty spring', kind: 'dust', d: 'Walls of dust roll in. Press Cover up just before one reaches you.' },
+    dusty: { name: 'Dusty spring', kind: 'dust', tip: 'Dust ahead! Get ready to press Cover up.', d: 'Walls of dust roll in. When one is close, the yellow button says Cover up. Press it!' },
     rainy: { name: 'Rainy season', kind: 'flood', d: 'The water rises and falls. Get up on a roof, a stall or a hill before it does.' },
     hot: { name: 'Hot season', kind: 'heat', d: 'The sun dries you out. Stay with the shade, and drink from the jars for a burst of speed.' },
     autumn: { name: 'Autumn', kind: 'fair', look: 'leaf', d: 'Leaves blow past from behind. Jump with them, and the wind carries you.' },

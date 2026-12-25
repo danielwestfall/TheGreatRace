@@ -602,8 +602,8 @@ button.sp-c{cursor:pointer}button.sp-c:hover,button.sp-c:focus-visible{border-co
 .frame:has(>.teach){position:relative}
 .teach{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:min(92%,430px);padding:10px 16px;border-radius:16px;border:3px solid var(--gold);background:var(--card);color:var(--ink);text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:2}
 .teach[hidden]{display:none}.teach p{margin:0 0 6px;font:600 calc(18px*var(--ts))/1.3 var(--fd)}.teach button{background:none;border:0;min-height:44px;padding:4px 12px;color:var(--link);font:600 calc(15px*var(--ts)) var(--fd);text-decoration:underline;cursor:pointer}
-.ctl.teach-hl{outline:5px solid var(--gold)!important;outline-offset:4px!important;animation:coachpulse 1.2s ease-in-out infinite}
-:root[data-motion=less] .ctl.teach-hl{animation:none}
+.ctl:is(.teach-hl,.now){outline:5px solid var(--gold)!important;outline-offset:4px!important;animation:coachpulse 1.2s ease-in-out infinite}
+:root[data-motion=less] .ctl:is(.teach-hl,.now){animation:none}
 /* On a game's own page the game starts near the top: one line for its name, the guide's button and where it is from */
 #v-games:has(.mg-wrap)>.hero{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 .mg-wrap{padding-top:8px}.mg-back{margin:0}.mg-back a{display:inline-flex;align-items:center;min-height:44px}.mg-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-bottom:8px}.mg-head>*{margin:0}
