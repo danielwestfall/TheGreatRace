@@ -153,10 +153,10 @@ const LAB = (() => {
     const q = poleAt(L, p); if (q) return q.next && q.x1 - p.x < 14 + v * Math.max(0, ahead - .1) ? q : null; const e = ISLES.soon(S, p, L, ahead); if (e) return e;
     return (inSail(L, p.x) && L.breakers.find(b => !b.wait && !giant(b) && b.x > p.x && b.x - p.x < (v + 125) * ahead)) || (L.lamps || []).find(q => !q.got && q.x > p.x && q.x - p.x < v * ahead * 1.2) || (S.seas && S.seas.wading && L.decks.find(q => q.kind === 'float' && q.x0 > p.x && q.x0 - p.x < v * ahead)) || null;
   }
-  const brace = (S, p, L) => (inSail(L, p.x) && p.cd <= 0 && L.breakers.some(b => !b.wait && giant(b) && b.x > p.x && b.x - p.x < 150)) || (SEAS.dustNear(S, p) && !(S.seas.scarf > 0) && S.seas.walls.some(w => !w.met && w.x - p.x < 130));
+  const brace = (S, p, L) => (ISLES.holding(p) && !!ISLES.aim(S, p) && ISLES.aim(S, p).x - p.x < 380) || (inSail(L, p.x) && p.cd <= 0 && L.breakers.some(b => !b.wait && giant(b) && b.x > p.x && b.x - p.x < 150)) || (SEAS.dustNear(S, p) && !(S.seas.scarf > 0) && S.seas.walls.some(w => !w.met && w.x - p.x < 130));
 
-  // Where the player is, for the names on the buttons: on a raft, in a boat, or with a wall of dust on the way (and the scarf on already).
-  const where = S => S.p.aboard ? 'raft' : inSail(S.L, S.p.x) ? 'boat' : SEAS.dustNear(S, S.p) ? SEAS.covered(S) ? 'covered' : 'dust' : '';
+  // Where the player is, for the names on the buttons: on a raft, in a boat, or with a wall of dust on the way (and the scarf on already), or with a bucket to throw.
+  const where = S => S.p.aboard ? 'raft' : inSail(S.L, S.p.x) ? 'boat' : SEAS.dustNear(S, S.p) ? SEAS.covered(S) ? 'covered' : 'dust' : ISLES.holding(S.p) ? 'pail' : '';
 
   // ---- drawing
   const DARK = L => L.sky === 'rain' || L.sky === 'night' || L.storm.length;

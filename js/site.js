@@ -710,21 +710,21 @@
   }
   // The first race explains its three buttons, one at a time, when each is first useful (js/game.js, lesson).
   const taught = () => { try { return !!localStorage.getItem('gr-taught'); } catch (e) { return true; } };
-  const dusted = () => { try { return !!localStorage.getItem('gr-dust'); } catch (e) { return true; } }; // has the first wall of dust been explained?
+  const SHOWN = { cover: 'gr-dust', throw: 'gr-pail' }, toShow = () => Object.keys(SHOWN).filter(k => { try { return !localStorage.getItem(SHOWN[k]); } catch (e) { return false; } }); // new uses of the yellow button that have not been explained yet
   function teach(k) {
     let el = $('#teach'); const done = () => { try { localStorage.setItem('gr-taught', '1'); } catch (e) {} };
     if (!el) { el = document.createElement('div'); el.id = 'teach'; el.className = 'teach'; el.innerHTML = '<p role="status"></p><button type="button">Skip the tips</button>'; $('#stage .frame').append(el); el.querySelector('button').onclick = () => { done(); GAME.skipTeach(); $('#cv').focus({ preventScroll: true }); }; }
     const t = MINI.TOUCH();
-    $$('.teach-hl').forEach(e => e.classList.remove('teach-hl')); el.hidden = !k; if (!k) { if (el.dataset.k !== 'cover' && (!GAME.state || !GAME.state.teach || !GAME.state.teach.todo.length)) done(); return; }
-    el.dataset.k = k; if (k === 'cover') { try { localStorage.setItem('gr-dust', '1'); } catch (e) {} }
-    $({ jump: '#jump', sprint: '#sp', power: '#pw', cover: '#pw' }[k]).classList.add('teach-hl'); el.querySelector('p').textContent = { jump: t ? 'Something is in the way! Tap Jump.' : 'Something is in the way! Press Space to jump.', sprint: t ? 'You are behind. Tap the blue button to sprint!' : 'You are behind. Press F to sprint!', power: t ? 'Now your special move. Tap the yellow button!' : 'Now your special move. Press E!', cover: t ? 'Here comes the dust! The yellow button now says Cover up. Tap it to pull your scarf over your face.' : A11Y.get('noKeys') ? 'Here comes the dust! Press Shift to pull your scarf over your face.' : 'Here comes the dust! Press E to pull your scarf over your face.' }[k];
+    $$('.teach-hl').forEach(e => e.classList.remove('teach-hl')); el.hidden = !k; if (!k) { if (!SHOWN[el.dataset.k] && (!GAME.state || !GAME.state.teach || !GAME.state.teach.todo.length)) done(); return; }
+    el.dataset.k = k; if (SHOWN[k]) { try { localStorage.setItem(SHOWN[k], '1'); } catch (e) {} }
+    $({ jump: '#jump', sprint: '#sp', power: '#pw', cover: '#pw', throw: '#pw' }[k]).classList.add('teach-hl'); el.querySelector('p').textContent = { jump: t ? 'Something is in the way! Tap Jump.' : 'Something is in the way! Press Space to jump.', sprint: t ? 'You are behind. Tap the blue button to sprint!' : 'You are behind. Press F to sprint!', power: t ? 'Now your special move. Tap the yellow button!' : 'Now your special move. Press E!', throw: t ? 'You have water! The yellow button now says Throw. Tap it to splash whoever is ahead.' : A11Y.get('noKeys') ? 'You have water! Press Shift to splash whoever is ahead.' : 'You have water! Press E to splash whoever is ahead.', cover: t ? 'Here comes the dust! The yellow button now says Cover up. Tap it to pull your scarf over your face.' : A11Y.get('noKeys') ? 'Here comes the dust! Press Shift to pull your scarf over your face.' : 'Here comes the dust! Press E to pull your scarf over your face.' }[k];
   }
   function begin(id, flags, m = mode) {
     GAME.opts.flip = TELL.T.flip || rtl;
     paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
     GAME.opts.ghost = TELL.T.event ? null : ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
-    GAME.start({ id, mode: players === 2 && m === 'legend' ? 'normal' : m, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null, dust: !dusted(), teach: players !== 2 && !taught() && !TELL.T.chase && !TELL.T.event }, { choice, end, teach, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
+    GAME.start({ id, mode: players === 2 && m === 'legend' ? 'normal' : m, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null, show: toShow(), teach: players !== 2 && !taught() && !TELL.T.chase && !TELL.T.event }, { choice, end, teach, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
     $('#pw-name').textContent = TELL.T.nian ? 'Firecracker' : byId(id).abN; lastS = lastP = -1; waits(); if ($('#teach')) $('#teach').hidden = true;
   }
   // The Wait button is there on the stages where standing still helps. The key works everywhere, except with two players.
@@ -739,7 +739,7 @@
     lastAlt = o; paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false; $('#stage').scrollIntoView({ block: 'start' });
     pick = o.id;
     GAME.opts.ghost = o.trial != null ? (ghosts[trialKey(o.trial, o.id)] || null) : null; GAME.opts.look = lookOf(o.id) || null;
-    GAME.start(Object.assign({ mode: mode === 'legend' ? 'normal' : mode, flags: {}, el: elOf(o.id), canvas: $('#cv'), p2: null, dust: !dusted() }, o), { choice, end, teach, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
+    GAME.start(Object.assign({ mode: mode === 'legend' ? 'normal' : mode, flags: {}, el: elOf(o.id), canvas: $('#cv'), p2: null, show: toShow() }, o), { choice, end, teach, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
     $('#pw-name').textContent = byId(o.id).abN; lastS = lastP = -1; waits(); if ($('#teach')) $('#teach').hidden = true;
   }
   function closeAlt() { GAME.stop(); $('#ov').hidden = true; $('#stage').hidden = true; $('#pick').hidden = false; renderPick(); }
@@ -823,7 +823,7 @@
     $('#cont').onclick = () => { NARRATE.stop(); $('#ov').hidden = true; wake(); GAME.resume(); }; // the focus goes back to the race below, where the window closes
   }
   let lastP = -1;
-  function meter(f, riding) { const at = GAME.where(), v = runner() + at + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding || at === 'dust'); $('#pw').classList.toggle('now', at === 'dust'); $('#pw-name').textContent = at === 'dust' ? 'Cover up' : at === 'covered' ? 'Covered!' : riding ? 'Jump off' : at === 'boat' ? 'Hold on' : TELL.T.nian ? 'Firecracker' : (byId(runner()) || {}).abN || ''; }
+  function meter(f, riding) { const at = GAME.where(), v = runner() + at + (Math.floor(f * 20) / 20 + (riding ? 2 : 0)); if (v === lastP) return; lastP = v; $('#pw').style.setProperty('--p', Math.min(1, f)); $('#pw').classList.toggle('ready', f >= 1 || riding || at === 'dust' || at === 'pail'); $('#pw').classList.toggle('now', at === 'dust' || at === 'pail'); $('#pw-name').textContent = at === 'pail' ? 'Throw' : at === 'dust' ? 'Cover up' : at === 'covered' ? 'Covered!' : riding ? 'Jump off' : at === 'boat' ? 'Hold on' : TELL.T.nian ? 'Firecracker' : (byId(runner()) || {}).abN || ''; }
   // The Jade Emperor is only in the Chinese, Vietnamese and Korean tellings, and Vietnam has a Water Buffalo where others have an Ox.
   const endOf = f => TELL.T.id === 'vn' && !TELL.T.custom && ENDINGS[f + 'Vn'] ? f + 'Vn' : (TELL.T.custom || !['cn', 'vn', 'ko'].includes(TELL.T.id)) && ENDINGS[f + 'Own'] ? f + 'Own' : f;
   // Puts a finished race into the progress, and says what was new about it. Nothing is drawn here.

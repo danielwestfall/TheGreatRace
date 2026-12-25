@@ -147,7 +147,7 @@ const CUSTOM = (() => {
       story: 'What would you wish for? Write it on the lantern, light the flame, and hold on. Up you go!' },
     { id: 'id-selat', mech: 'street', bg: 'idSelatCity', name: 'Selatpanjang', place: 'Selatpanjang, Riau, Indonesia',
       fact: 'The New Year water fight in Selatpanjang goes on for six days, along a route of about four kilometres.', about: 'Selatpanjang is an island town in Riau. At Chinese New Year its people ride around in pedal cabs and on motorbikes and splash each other with water guns and buckets. The water fight is called Cian Cui, and people of every community join in.',
-      see: ['Pedal cabs, called becaks', 'Water guns and full buckets', 'Red lanterns over the street'], stage: 'Jump over water that comes low, and stay on the ground when it comes high. Catch a bucket and you splash the runner ahead of you.',
+      see: ['Pedal cabs, called becaks', 'Water guns and full buckets', 'Red lanterns over the street'], stage: 'Jump over water that comes low, and stay on the ground when it comes high. Catch the buckets, then press the yellow Throw button to splash people back.',
       story: 'Splash! Here New Year comes with a bucket of water. Everybody is soaked, and everybody is laughing. Keep dry, if you can!' },
     { id: 'id-singkawang', mech: 'street', bg: 'idSingkawangCity', name: 'Singkawang', place: 'West Kalimantan, Indonesia',
       fact: 'In 2018 Singkawang hung up more than 15,000 lanterns and sent nine dragons through the streets.', about: 'The biggest day in Singkawang is Cap Go Meh, the fifteenth day of the New Year, when the whole city comes out for the parade. In 2017 its dragon was 178 metres long.',

@@ -267,9 +267,9 @@ const GAME = (() => {
     else if (['rabbit', 'cat', 'vcat', 'tcat', 'rooster', 'hen', 'bird'].includes(S.o.id) && p.jumps < 2 && p.flyT <= 0) { p.vy = -(['rooster', 'hen', 'bird'].includes(S.o.id) ? 380 : 470); p.jumps = 2; AUDIO.fx('jump'); }
   }
   function power() {
-    if (!S || S.phase !== 'race' || S.paused) return; const dust = LAB.where(S) === 'dust', cover = S.teach && (S.teach.on ? S.teach.on === 'cover' : dust); if (!learnt(cover ? 'cover' : 'power')) return; const p = S.p, A = S.A;
+    if (!S || S.phase !== 'race' || S.paused) return; const at = LAB.where(S), own = { dust: 'cover', pail: 'throw' }, on = S.teach && S.teach.on; if (!learnt(on ? (Object.values(own).includes(on) ? on : 'power') : own[at] || 'power')) return; const p = S.p, A = S.A;
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
-    if (dust && SEAS.power(S, p, WILDAPI)) return; // the button says Cover up, so that is what it does, even on somebody's back
+    if (at === 'dust' && SEAS.power(S, p, WILDAPI) || at === 'pail' && ISLES.toss(S, p, WILDAPI)) return; // the button says Cover up or Throw, so that is what it does, even on somebody's back
     if (p.ride) { dismount(); return; }
     if (S.nian) { S.acts = (S.acts || 0) + 1; return NIAN.throwOne(S, WILDAPI); } if (S.rule.noPower) return toast('No special moves this week!', 1.6);
     if (LAB.power(S, p, WILDAPI)) return; if (p.cd > 0) return; S.acts = (S.acts || 0) + 1;
@@ -346,16 +346,16 @@ const GAME = (() => {
     if (k === 'jump') { if (A11Y.get('autoJump') || A11Y.get('gentle')) { T.todo.shift(); return false; } now = ob && p.surf === 'land' && d > 8 && d < Math.max(16, (v * .7 * S.A.jump - ob.w) / 2); }
     else if (A11Y.get('autoPower')) { T.todo.shift(); return false; }
     else if (k === 'sprint') now = p.spr >= 1 && !leading(p) && (d > 230 || S.raceT > T.next + 6);
-    else if (SEAS.dustNear(S, p)) return false; // the button means Cover up just now
+    else if (LAB.where(S)) return false; // the button means something else just now, such as Cover up
     else { const wet = inWater(L, p.x), near = S.rivals.find(r => r.id === S.A.abT); now = p.cd <= 0 && (S.A.ab === 'swim' || S.A.ab === 'raft' ? wet : S.A.ab === 'ride' ? near && !near.fin && Math.abs(near.x - p.x) < 300 : d > 200 || S.raceT > T.next + 6); }
     if (!now) return false;
     T.on = k; if (ui.teach) ui.teach(k); return true;
   }
-  // The first wall of dust a player ever meets waits for them in the same way, until they have pressed Cover up.
-  function dustLesson() {
-    const p = S.p; if (!S.o.dust || S.dustTold || S.two || p.fin || (S.teach && S.teach.on) || A11Y.get('autoPower') || LAB.easy()) return false;
-    if (!p.ground || p.sleepT > 0 || p.pause > 0 || p.gust || LAB.where(S) !== 'dust' || !S.seas.walls.some(w => !w.met && w.x - p.x < 210)) return false;
-    S.dustTold = 1; S.teach = S.teach || { todo: [], on: '', next: 0 }; S.teach.todo.unshift('cover'); S.teach.on = 'cover'; S.toastT = 0; if (ui.teach) ui.teach('cover'); return true;
+  // The first wall of dust a player ever meets waits for them in the same way, until they have pressed Cover up. So does the first bucket, once there is somebody to throw it at.
+  function newButton() {
+    const p = S.p, at = LAB.where(S), k = { dust: 'cover', pail: 'throw' }[at], told = S.told || (S.told = {}); if (!k || !(S.o.show || []).includes(k) || told[k] || S.two || p.fin || (S.teach && S.teach.on) || A11Y.get('autoPower') || LAB.easy()) return false;
+    if (!p.ground || p.sleepT > 0 || p.pause > 0 || p.gust || p.stunT > 0) return false; if (k === 'cover' ? !S.seas.walls.some(w => !w.met && w.x - p.x < 210) : !(ISLES.aim(S, p) && ISLES.aim(S, p).x - p.x < 260)) return false;
+    told[k] = 1; S.teach = S.teach || { todo: [], on: '', next: 0 }; S.teach.todo.unshift(k); S.teach.on = k; S.toastT = 0; if (ui.teach) ui.teach(k); return true;
   }
   // The button asked for was pressed: the race goes on. Any other button does nothing meanwhile.
   function learnt(k) { const T = S && S.teach; if (!T) return true; if (!T.on) { T.todo = T.todo.filter(x => x !== k); return true; } if (T.on !== k) return false; // a button found without help needs no lesson
@@ -371,7 +371,7 @@ const GAME = (() => {
     if (S.phase === 'count') { const before = Math.ceil(S.count); S.count -= dt; if (Math.ceil(S.count) !== before && S.count > 0) AUDIO.fx('beep'); if (S.count <= 0) { S.phase = 'race'; S.goT = 1; AUDIO.fx('go'); } return; }
     if (S.phase === 'choice' || S.phase === 'stage') return;
     if (S.goT > 0) S.goT -= dt;
-    if (dustLesson() || S.teach && lesson()) return;
+    if (newButton() || S.teach && lesson()) return;
     const P2 = S.two && S.two.p, ff = p.fin && (!P2 || P2.fin) ? 8 : 1; S.raceT = (S.raceT || 0) + dt * ff;
     // region change
     const ri = regAt(L, P2 ? Math.max(p.x, P2.x) : p.x);
@@ -462,7 +462,7 @@ const GAME = (() => {
       return 'Tip: jump over the whirlpools. They spin you around and slow you down.';
     }
     if (rid === 'boats') return 'Tip: jump each wave just before it reaches you. Your power button holds the boat steady, and Paddle hard is a sprint.';
-    if (rid === 'street') return { idSelatCity: 'Tip: jump over low water, and stay on the ground when it is high. A bucket splashes the runner ahead of you.', idSingkawangCity: 'Tip: climb the crates and leap along the dragon\u2019s back. Both paths have the same gifts.', idSemarangCity: 'Tip: a green light means the door is open. Upstairs and downstairs have the same gifts.', phBinondoCity: 'Tip: climb the crates and ride the parade floats. They stop at a red light.', phBanaue: 'Tip: run onto a raft, and the water lifts you to the terrace above. Jump over it to stay below.', khTonleSap: 'Tip: when the river runs against you, keep hopping. In the dry season you run under the houses instead.', khPhnomPenhCity: 'Tip: run onto an awning while its lights are on, and it bounces you up to the roofs.', hkCity: 'Tip: climb the crates and ride the tram roofs. Both paths have the same gifts.', taipeiCity: 'Tip: jump up to catch a sky lantern, and it carries you over the street.', sgNewCity: 'Tip: press jump on a ring of light to reach the skyway. Both paths have the same gifts.', sgOldCity: 'Tip: hop across the river on the cargo boats. When a load on a rope is up, run under it.' }[bg] || 'Tip: on the lion dance posts, jump again before you run off each one. Both paths have the same gifts.';
+    if (rid === 'street') return { idSelatCity: 'Tip: jump over low water, and stay on the ground when it is high. Catch the buckets and press Throw to splash them back.', idSingkawangCity: 'Tip: climb the crates and leap along the dragon\u2019s back. Both paths have the same gifts.', idSemarangCity: 'Tip: a green light means the door is open. Upstairs and downstairs have the same gifts.', phBinondoCity: 'Tip: climb the crates and ride the parade floats. They stop at a red light.', phBanaue: 'Tip: run onto a raft, and the water lifts you to the terrace above. Jump over it to stay below.', khTonleSap: 'Tip: when the river runs against you, keep hopping. In the dry season you run under the houses instead.', khPhnomPenhCity: 'Tip: run onto an awning while its lights are on, and it bounces you up to the roofs.', hkCity: 'Tip: climb the crates and ride the tram roofs. Both paths have the same gifts.', taipeiCity: 'Tip: jump up to catch a sky lantern, and it carries you over the street.', sgNewCity: 'Tip: press jump on a ring of light to reach the skyway. Both paths have the same gifts.', sgOldCity: 'Tip: hop across the river on the cargo boats. When a load on a rope is up, run under it.' }[bg] || 'Tip: on the lion dance posts, jump again before you run off each one. Both paths have the same gifts.';
     if (rid === 'cave') return 'Tip: it is dark in here! Take the lanterns to see further, and trust the red ! signs. Both paths have the same gifts.';
     if (rid === 'pillars') return 'Tip: pillars with cracks fall soon after you land on them. Keep moving, and jump at the very edge.';
     if (rid === 'onsen') return 'Tip: press jump while you are on a bubbling vent, and the steam throws you high into the air.';
@@ -1164,7 +1164,7 @@ const GAME = (() => {
     if (S.toastT > 0) { c.globalAlpha = Math.min(1, S.toastT * 2); c.font = '600 16px Fredoka, sans-serif'; const all = c.measureText(S.toast).width, lines = all > W - 60 ? halves(S.toast) : [S.toast], tw = Math.min(W - 40, Math.max(...lines.map(l => c.measureText(l).width)) + 30), up = (lines.length - 1) * 20; c.fillStyle = 'rgba(255,250,240,.95)'; c.beginPath(); c.roundRect(W / 2 - tw / 2, 336 - up, tw, 36 + up, 18); c.fill(); c.fillStyle = '#3a2a22'; c.textAlign = 'center'; lines.forEach((l, i) => c.fillText(l, W / 2, 359 - up + i * 20, W - 60)); c.textAlign = 'start'; c.globalAlpha = 1; }
     if (S.phase === 'count') { const n = Math.ceil(S.count); c.textAlign = 'center'; c.font = '700 96px Fredoka, sans-serif'; c.fillStyle = '#ffd24a'; c.strokeStyle = '#8a0f22'; c.lineWidth = 8; const txt = n > 3 ? '' : String(n); c.strokeText(txt, W / 2, 230); c.fillText(txt, W / 2, 230); c.textAlign = 'start'; }
     if (S.phase === 'race' && S.goT > 0) { c.textAlign = 'center'; c.font = '700 80px Fredoka, sans-serif'; c.fillStyle = '#ffd24a'; c.strokeStyle = '#8a0f22'; c.lineWidth = 8; c.strokeText('Go!', W / 2, 230); c.fillText('Go!', W / 2, 230); c.textAlign = 'start'; }
-    if (S.nian) ui.power(NIAN.ready(S) ? 1 : S.nian.bag ? .5 : 0, false); else ui.power(/^(dust|covered)$/.test(LAB.where(S)) ? 1 : S.rule.noPower ? 0 : p.cd > 0 ? Math.max(0, 1 - p.cd / (LAB.where(S) === 'boat' ? 3 : 8)) : 1, !!p.ride);
+    if (S.nian) ui.power(NIAN.ready(S) ? 1 : S.nian.bag ? .5 : 0, false); else ui.power(/^(dust|covered|pail)$/.test(LAB.where(S)) ? 1 : S.rule.noPower ? 0 : p.cd > 0 ? Math.max(0, 1 - p.cd / (LAB.where(S) === 'boat' ? 3 : 8)) : 1, !!p.ride);
     if (ui.sprint) ui.sprint(p.spr, p.sprT > 0, leading(p));
   }
   // A meter that reads on any backdrop: solid colours (gold on dark is over 10:1), a light outline and a dark edge.

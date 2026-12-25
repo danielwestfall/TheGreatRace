@@ -121,5 +121,5 @@ const SEAS = (() => {
   function puffs(c, x, y, w) { // a cloud, and the soft shade under it
     c.save(); c.fillStyle = 'rgba(28,26,70,.13)'; c.beginPath(); c.moveTo(x - w * .8, y); c.lineTo(x + w * .8, y); c.lineTo(x + w * 1.25, GY); c.lineTo(x - w * 1.25, GY); c.closePath(); c.fill();
     const path = m => { c.beginPath(); for (const [a, b, r] of [[-.72, 2, 17], [-.36, -9, 26], [.08, -15, 31], [.46, -7, 25], [.78, 3, 16]]) { c.moveTo(x + a * w + r + m, y + b); c.arc(x + a * w, y + b, r + m, 0, 7); } c.rect(x - .72 * w, y, 1.5 * w, 18 + m); c.fill(); }; c.fillStyle = INK; path(2.4); c.fillStyle = '#fff'; path(0); c.restore(); }
-  return { lay, rafts, raft, float, rise, step, power, dustNear, covered, wind, speed, rival, backdrop, back, front, over, kindOf, regAt };
+  return { lay, rafts, raft, float, rise, step, power, dustNear, covered, button, wind, speed, rival, backdrop, back, front, over, kindOf, regAt };
 })();
