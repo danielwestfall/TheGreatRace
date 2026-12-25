@@ -785,6 +785,7 @@ const GAME = (() => {
       if (s < Math.min(r.x1, x1)) SCENE.ground(c, r.bg, s, Math.min(r.x1, x1), r.mech === 'peaks');
       SCENE.near(c, r.bg, Math.max(r.x0, x0), Math.min(r.x1, x1), t, r.x0 * .001, x => inGap(L, x) || inWater(L, x));
       for (const w of cuts) { if (w.x0 > x0 && w.x0 < x1) SCENE.edge(c, w.x0); if (w.x1 > x0 && w.x1 < x1) SCENE.edge(c, w.x1); }
+      for (const q of L.hills) if (!q.arch && q.x0 >= r.x0 && q.x0 < r.x1 && q.x1 > x0 && q.x0 < x1) SCENE.hills(c, r.bg, Math.max(q.x0, x0), Math.min(q.x1, x1), x => hillAt(L, x)); // hills on ground that is flat everywhere else
     }
     // clouds in the Huangshan gaps
     for (const g of L.gaps) if (!g.fell && g.x1 > x0 && g.x0 < x1) {
