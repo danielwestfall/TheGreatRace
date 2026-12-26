@@ -169,7 +169,7 @@ const MINI = (() => {
     const find = x => { const v = typeof x === 'function' ? x(ctl) : x; return v ? ctl.root.querySelector(v) : null; };
     // Scrolls so that what the step talks about can be seen, with as much of the game around it as fits.
     const bring = h => {
-      const st = steps[CO.i], [top, end] = view(), want = [h, st.focus && find(st.focus), getComputedStyle(el).position === 'fixed' ? null : el, ...ctl.root.querySelectorAll('.ar-stage, .ar-pads, .lion-cv, .lion-pads, .yut-board, .sh-bones, .sh-track, #stoss')].filter(seen); if (!want.length) return;
+      const st = steps[CO.i], [top, end] = view(), want = [h, st.focus && find(st.focus), getComputedStyle(el).position === 'fixed' ? null : el, ...ctl.root.querySelectorAll('.ar-stage, .ar-pads, .ln-cv, .ln-pads, .lion-cv, .lion-pads, .yut-board, .sh-bones, .sh-track, #stoss')].filter(seen); if (!want.length) return;
       let a = 1e9, b = -1e9; for (const e of want) { const r = e.getBoundingClientRect(), x = Math.min(a, r.top - 6), y = Math.max(b, r.bottom + 6); if (b > a && y - x > end - top) continue; a = x; b = y; }
       const by = a < top || b - a > end - top ? a - top : b > end ? b - end : 0; if (Math.abs(by) > 2) scrollBy({ top: by, behavior: RM() ? 'auto' : 'smooth' });
     };

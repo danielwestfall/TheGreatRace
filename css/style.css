@@ -855,3 +855,21 @@ html:is([data-fest=cn],[data-fest=vn]) #garland{height:52px;background-size:104p
 .ny-share{list-style:none;margin:0;padding:0;display:grid;gap:4px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(300px*var(--ts))),1fr))}.ny-share h4{margin:10px 0 0;font-size:calc(17px*var(--ts))}.ny-share p{margin:0}
 .ny-also,.ny-share p{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}.nyitem .ny-also{margin-top:6px}.nyitem a,.ny-places h3 a{color:var(--link)}.ny-places h3 a{display:inline-flex;align-items:center;min-height:44px}
 .ny-dates{columns:2;max-width:26em}
+
+/* Lantern drop: the box and its buttons always fit on one screen */
+.ln{--lh:calc(100dvh - var(--bar) - 84px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"play hud" "play msg" "play chain";grid-template-rows:auto auto 1fr;gap:12px 24px;align-items:start;justify-content:center}
+.ln-play{grid-area:play;position:relative;width:min(480px,56vw,calc((var(--lh) - 66px)/1.4))}.ln-cv{display:block;width:100%;aspect-ratio:5/7;border-radius:16px;touch-action:pan-y;cursor:pointer}
+.ln-hud{grid-area:hud;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.ln-n{margin:0;display:grid;line-height:1.15}.ln-n span{font-size:calc(14px*var(--ts))}.ln-n b{font:700 calc(28px*var(--ts))/1.1 var(--fd)}.ln-next{width:44px;height:44px}
+.ln-msg{grid-area:msg;margin:0;font-weight:600;min-height:2.8em}
+.ln-pads{display:grid;grid-template-columns:52px minmax(0,1fr) 52px minmax(0,1.5fr);gap:8px;margin-top:10px}.ln-pads .ar-pad{min-height:56px;padding:4px;font-size:calc(16px*var(--ts))}
+.ln-fire.none{background:var(--chip);color:var(--ink)}.ln-fire.glow{background:#ffd24a;color:#3a1210;box-shadow:0 0 0 4px #fff,0 0 0 8px #c8102e,0 0 26px 10px #ffd24a;animation:coachpulse 1s ease-in-out infinite}[data-motion=less] .ln-fire.glow{animation:none}
+.ln-chain{grid-area:chain;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(84px*var(--ts)),1fr));gap:8px}
+.ln-chain li{text-align:center;font-weight:600;font-size:calc(14px*var(--ts));line-height:1.2}.ln-chain img{display:block;width:56px;height:56px;margin:0 auto 2px;border-radius:50%;background:var(--c);border:3px solid transparent;padding:3px;opacity:.55}.ln-chain .on img{opacity:1;border-color:var(--gold)}
+.guided .ln{--lh:calc(100dvh - var(--bar) - 84px)}
+.guided .ln-play{width:min(480px,40vw,calc((var(--lh) - 66px)/1.4))}
+@media (max-width:699px) and (orientation:portrait){.ln{--lh:calc(100dvh - var(--bar) - 78px - 46px*var(--ts) - 24px*var(--ts));grid-template-columns:minmax(0,1fr);grid-template-areas:"hud" "chain" "play" "msg";grid-template-rows:auto;gap:6px}
+.ln-play{width:100%}.ln-cv{width:min(100%,calc((var(--lh) - 66px)/1.4));margin-inline:auto}.ln-hud{flex-wrap:nowrap;justify-content:space-between;gap:8px}.ln-n b{font-size:calc(22px*var(--ts))}.ln-nx{grid-template-columns:auto auto;align-items:center;gap:6px}.ln-next{width:40px;height:40px}
+.ln-chain{grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}.ln-chain li span{display:none}.ln-chain img{width:100%;max-width:34px;height:auto;aspect-ratio:1;border-width:2px;padding:1px;margin:0 auto}
+.guided .ln-play{width:100%}.guided .ln-cv{width:min(100%,calc((56dvh - var(--bar) - 88px)/1.4))}.guided :is(.ln-msg,.ln-hud){display:none}}
+@media (max-height:500px) and (orientation:landscape){.ln{--lh:calc(100dvh - var(--bar) - 8px);gap:6px 16px}.ln-play{display:grid;grid-template-columns:auto 116px;gap:8px;width:auto}.ln-cv{height:calc(var(--lh) - 8px);width:auto}.ln-pads{grid-template-columns:1fr 1fr;margin:0;align-content:center}.ln-pads [data-a=drop],.ln-fire{grid-column:1/-1}.ln-pads [data-a=drop]{order:-1}.ln-chain{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.ln-chain li span{display:none}.ln-chain img{width:38px;height:38px}.guided .ln{grid-template-columns:minmax(0,1fr);grid-template-areas:"chain" "play";grid-template-rows:auto}.guided :is(.ln-msg,.ln-hud){display:none}.guided .ln-chain{grid-template-columns:repeat(12,minmax(0,1fr))}.guided .ln-chain img{width:100%;height:auto;aspect-ratio:1}.guided .ln-play{width:auto;justify-content:center}}
+@media (hover:none) and (pointer:coarse){.ln-pads kbd{display:none}}
