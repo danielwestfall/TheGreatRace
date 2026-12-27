@@ -892,7 +892,7 @@ const SOURCES = {
 };
 
 // Korea computes its lunar calendar for Korean time (UTC+9), so Seollal is sometimes a day after Chinese New Year.
-const KO_SEOLLAL = { 1966: md(1, 22), 1988: md(2, 18), 1997: md(2, 8), 2027: md(2, 7), 2028: md(1, 27), 2061: md(1, 22), 2089: md(2, 11), 2092: md(2, 8) };
+const KO_SEOLLAL = { 1916: md(2, 4), 1944: md(1, 26), 1954: md(2, 4), 1958: md(2, 19), 1966: md(1, 22), 1988: md(2, 18), 1997: md(2, 8), 2027: md(2, 7), 2028: md(1, 27), 2061: md(1, 22), 2089: md(2, 11), 2092: md(2, 8) };
 
 // ---------- the tellings ----------
 const TELLINGS = [

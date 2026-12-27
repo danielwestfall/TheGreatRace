@@ -9,6 +9,7 @@
   const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const an = '(Rat|Ox|Tiger|Rabbit|Dragon|Snake|Horse|\\{N\\}|Monkey|Rooster|Dog|Pig|Cat|Water [Bb]uffalo|Buffalo|Wild [Bb]oar|Boar|Snow [Ll]eopard|Snail|Mouse|Cow|Hare|Bird|Hen|Eagle|Deer|Camel|Naga|Elephant)', el = '(Wood|Fire|Earth|Metal|Iron|Water)', mo = '(' + M.join('|') + ')', nth = '(\\d+)(?:st|nd|rd|th)';
   const day = (m, d) => (M.indexOf(m) + 1) + '月' + d + '日', one = { 老鼠: '鼠', 老虎: '虎', 兔子: '兔', 猴子: '猴', 公鸡: '鸡', 母鸡: '鸡', 母牛: '牛' }, sh = a => one[A[a]] || A[a];
+  const feast = (x, T) => x === 'Tết' ? '越南春节' : x === 'the Water-Splashing Festival' ? '泼水节' : T(x);
   const re = s => new RegExp('^' + s + '$');
   L10N.add('zh-Hans', {
     // ---- top bar, menu, footer
@@ -627,6 +628,11 @@
     [re('← (.+)'), (m, T) => '← ' + T(m[1])], [re('(.+) →'), (m, T) => { const t = T(m[1]); return t === m[1] ? null : t + ' →'; }],
     [re('Find the glowing treasure card in this stage to unlock a fact about (.+)\\.'), (m, T) => '找到这一站发光的宝物卡，解锁关于' + T(m[1]) + '的小知识。'],
     [re('([^.{]+) (20\\d\\d) falls (on|around) (\\{\\d\\}), starting the Year of the ' + el + '? ?' + an + '( \\{\\d\\})?\\.'), (m, T) => { const t = T(m[1].replace(/^The /, '')); return m[2] + '年' + (t === m[1] ? T(m[1]) : t) + (m[3] === 'on' ? '是' : '大约在') + m[4] + '，进入' + (m[5] ? E[m[5]] : '') + sh(m[6]) + '年' + (m[7] || '') + '。'; }],
+    // the birth-year charts on the plain pages (tools/build-pages.js)
+    [re('The year of the (.+) begins (?:at (.+) )?(on|around) ' + mo + ' (\\d+), (\\d+)\\.'), (m, T) => T(m[1]) + '年从' + m[6] + '年' + day(m[4], m[5]) + (m[3] === 'around' ? '前后' : '') + (m[2] ? '的' + feast(m[2], T) : '') + '开始。'],
+    [re('The animal changes at (.+), not on January 1\\. If you were born before .+ in your year of birth, you belong to the animal before\\. The list below gives the first day of every year\\.'), (m, T) => '动物在' + feast(m[1], T) + '更换，不是一月一日。如果你在出生那年的' + feast(m[1], T) + '之前出生，就属于前一个动物。下面的表列出每一年的第一天。'],
+    [re('The animal changes at (.+), (on|around) ' + mo + ' (\\d+)\\. If you were born earlier in the year than that, you belong to the animal before\\.'), (m, T) => '动物在' + feast(m[1], T) + '更换（' + (m[2] === 'around' ? '大约' : '') + day(m[3], m[4]) + '）。如果你的生日比这一天早，就属于前一个动物。'],
+    [re('The first day of every year, (\\d+) to (\\d+)'), m => m[1] + '年到' + m[2] + '年，每一年的第一天'],
     [re('The zodiac year starts at (.+), not January 1\\.'), (m, T) => '生肖年从' + T(m[1]) + '开始，不是一月一日。'],
     [re('You are playing (?:the )?(.+)\\.'), (m, T) => { let t = T(m[1]); if (t === m[1]) t = T('The ' + m[1]); if (t === 'The ' + m[1]) t = m[1]; return t === m[1] ? null : '你正在玩' + t + '。'; }],
     [re('Sources and open questions for (?:the )?(.+)'), (m, T) => { let t = T(m[1]); if (t === m[1]) t = T('The ' + m[1]); if (t === 'The ' + m[1]) t = m[1]; return t === m[1] ? null : t + '的资料来源和待查问题'; }],
@@ -3017,10 +3023,27 @@
     "Elephant*": "大象*",
     "Table of animals": "动物对照表",
     "Find your lho by birth year": "用出生年份查你的 lho",
-    "The year of the {N} begins at Tamu Lhosar on December 30, 2026.": "塔穆洛萨在2026年12月30日，羊年从这一天开始。",
     "Lho": "lho（生肖年）",
     "Years of birth": "出生年份",
     "Each year in the chart begins around December 30 of the year before. If you were born from December 29 to 31, check the date on a Nepali calendar: from the 15th of Poush, the new lho counts.": "表中的每一年，大约从前一年的12月30日开始。如果你的生日在12月29日到31日之间，请查尼泊尔历：从 Poush 月十五日起，就算新的 lho。",
+    "Find your animal by birth year": "用出生年份查你的动物",
+    "This telling uses the calendar of the country where it is told. Pick a chart to see its years.": "这个版本使用讲述它的国家的历法。请选一张表，看看它的年份。",
+    "Birth-year charts": "出生年份表",
+    "Each tradition starts its year on its own day, so each one has its own chart.": "每个传统的新年都在不同的日子开始，所以各有一张表。",
+    "The animal changes on January 1, so your year of birth is all you need.": "动物在一月一日更换，所以只要知道出生年份就可以了。",
+    "Some Thai families with Chinese roots change the animal earlier, at Chinese New Year.": "有些祖先来自中国的泰国家庭更早更换动物，在中国新年那天。",
+    "In 1968 and 1969 the list shows the date used in the north of Vietnam. In the south, Tết was a day later in both years.": "1968年和1969年，表中用的是越南北方的日期。在南方，这两年的春节都晚一天。",
+    "Chinese zodiac chart": "中国生肖表",
+    "Vietnamese zodiac chart": "越南生肖表",
+    "Korean zodiac chart": "韩国生肖表",
+    "Japanese zodiac chart": "日本生肖表",
+    "Tibetan zodiac chart": "西藏生肖表",
+    "Mongolian zodiac chart": "蒙古生肖表",
+    "Kazakh zodiac chart": "哈萨克生肖表",
+    "Thai zodiac chart": "泰国生肖表",
+    "Lanna zodiac chart": "兰纳生肖表",
+    "Dai zodiac chart": "傣族生肖表",
+    "Tamu (Gurung) zodiac chart": "塔穆（古隆）生肖表",
     "Table of years": "年份表",
     "* and ** mark names we could only check against one source. The page of each telling has the footnotes.": "* 和 ** 表示只能用一个来源核对的名称。每个版本的页面上有脚注。",
     "Four calendars with no story": "四种没有故事的历法",
