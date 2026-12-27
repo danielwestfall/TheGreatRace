@@ -24,7 +24,7 @@
     tip: (e, lim) => (e.by === 'wind' ? 'With the wind, the raft leans ' : 'The raft leans ') + (e.s > 0 ? 'right' : 'left') + ' by ' + Math.abs(e.at) + '. That\u2019s more than ' + lim + '. Splash!',
     clash: (a, b) => NAME(a) + ' and ' + NAME(b) + ' are old rivals. ' + NAME(a) + ' gets shoved in!', hop: 'Hop! Rabbit moves one place.', sit: k => 'With ' + NAME(k) + ' on its back, Rabbit sits still.',
     wind: s => 'Whoosh! The wind pushes ' + (s > 0 ? 'right' : 'left') + '.', log: 'Lots of splashing! The raft gets an extra log, so it can lean further now.', peace: 'Everyone is too wet to squabble. The rivals make up!',
-    wait: n => 'Wait your turn! Only the ' + TWO(n) + ' glowing ones can board.', small: (a, b) => NAME(b) + ' can\u2019t carry ' + NAME(a) + '. Riders must be lighter.', full: 'Three high is enough!', under: k => 'Someone is riding on ' + NAME(k) + '. Move the top one first.', held: k => NAME(k) + ' weighs ' + R.W[k] + '. Where to?', back: k => NAME(k) + ' hops back to the end of the line.',
+    wait: n => 'Wait your turn! Only the ' + TWO(n) + ' glowing ones can board.', small: (a, b) => NAME(b) + ' can\u2019t carry ' + NAME(a) + '. Riders must be lighter.', full: 'Three high is enough!', under: k => 'Someone is riding on ' + NAME(k) + '. Move the top one first.', held: k => NAME(k) + ' weighs ' + R.W[k] + '. Where to?', back: k => NAME(k) + ' hops back to the end of the line.', jam: 'No one at the front fits now. Move a glowing animal on the raft to another place, or back to the shore.',
     end: ['', 'Soggy, but across!', 'Nearly dry!', 'Not one splash!'],
     stories: { // six moments from the story, found by how you pack: name, what happened, a hint
       rat: ['Rat rides on Ox', 'In the story of the Great Race, kind Ox carried Rat across the river. Then Rat leapt off Ox\u2019s head and finished first.', 'Who carried Rat over the river?'],
@@ -124,7 +124,7 @@
 
     // play back what the rules say happened, one thing at a time
     async function run(evs) {
-      const me = gen; busy = true; held = null; kb = null;
+      const me = gen; busy = true; held = null; kb = null; jam = [];
       for (const e of evs) {
         if (me !== gen) return; const fresh = () => { vis.cols = e.cols; vis.bank = e.bank; vis.wet = e.wet; vis.limit = e.limit; aim = e.T / e.limit * .17; gauge(); };
         if (e.k === 'board' || e.k === 'back') { fresh(); P[e.id].path = []; go(e.id, home, .2, e.k === 'back' ? u : u * .25, { end: () => { P[e.id].sq = .22; if (e.k === 'board') va += (e.c - 3) * R.W[e.id] * .006; AUDIO.fx('bump'); } }); say(e.k === 'back' ? WORDS.back(e.id) : WORDS.lean(R.side(e.cols, -1), R.side(e.cols, 1))); await wait(.42); }
@@ -143,7 +143,12 @@
         if (e.k === 'story') { const n = e.n, s = WORDS.stories[n]; if (!rec()['f_' + n]) { mark('f_' + n); AUDIO.fx('coin'); const q = $('.pr-toast'); q.innerHTML = `${im(n === 'raft' ? 'goat' : n)}<span><b>${s[0]}</b><span>Just like in the story!</span></span>`; q.style.top = $('.pr-hud').getBoundingClientRect().bottom + 8 + 'px'; q.hidden = false; const g = gen; later(() => { if (g === gen) q.hidden = true; }, 3.4); await wait(.7); } }
         if (e.k === 'win') { await wait(.6); if (me === gen) finish(); return; }
       }
-      if (me !== gen) return; vis.push = 0; aim = R.pull(S.cols) / S.limit * .17; busy = false; signs(); gauge(); const h0 = H; if (h0) fit(); if (guide >= 0) teach();
+      if (me !== gen) return; vis.push = 0; aim = R.pull(S.cols) / S.limit * .17; busy = false; signs(); gauge(); const h0 = H; if (h0) fit(); jam = jammed(); if (guide >= 0) teach(); else if (jam.length) { say(WORDS.jam); AUDIO.fx('cue'); }
+    }
+    // Nobody at the front can board anywhere: the riders whose move would make room (or all of them, if one move is not enough).
+    let jam = []; function jammed() {
+      const fits = Z => R.picks(Z).some(k => Z.cols.some((q, i) => R.can(Z, k, i))); if (!S.bank.length || fits(S)) return []; const tops = S.cols.map(q => q[q.length - 1]).filter(Boolean);
+      const good = tops.filter(k => { const Z = R.copy(S); Z.cols = Z.cols.map(q => q.filter(z => z !== k)); return fits(Z); }); return good.length ? good : tops;
     }
     let hudH = 0; const fit = () => { const h = $('.pr-hud').offsetHeight; if (Math.abs(h - hudH) > 24) { hudH = h; layout(); } };
     function act(k, col) { const evs = col < 0 ? R.back(S, k) : R.place(S, k, col); run(evs); }
@@ -153,7 +158,7 @@
     function show() { if (!D.open) { D.showModal(); const cap = document.getElementById('captions'); if (cap) D.append(cap); last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } }
     function begin(n, seed, L) { // L: the same animals again, for a surprise
       gen++; due = []; mode = 'play'; S = R.start(n, how, seed || Math.floor(Math.random() * 1e9)); if (L) { S.L = L; S.bank = L.who.slice(); S.wind = L.wind ? { in: R.EVERY, side: 1 } : null; }
-      vis = { cols: S.cols, bank: S.bank, limit: S.limit, wet: 0, push: 0, logs: 0 }; busy = false; held = kb = quarrel = skip = null; gust = sail = land = pan = sink = ang = va = aim = 0; bits = []; shut(); show(); ASSETS.warmSprites(R.ALL.map(LOOK)); AUDIO.init();
+      vis = { cols: S.cols, bank: S.bank, limit: S.limit, wet: 0, push: 0, logs: 0 }; busy = false; held = kb = quarrel = skip = null; gust = sail = land = pan = sink = ang = va = aim = 0; bits = []; jam = []; shut(); show(); ASSETS.warmSprites(R.ALL.map(LOOK)); AUDIO.init();
       $('.pr-splash').hidden = $('.pr-toast').hidden = true; $('.pr-hud').hidden = false; $('.pr-when').textContent = WORDS.levels[n]; guide = n === 0 ? 0 : -1; say(S.L.pick ? WORDS.pick(S.L.pick) : WORDS.any); if (!guide) teach(); signs(); gauge(); sound(); hudH = $('.pr-hud').offsetHeight; layout();
       for (const k of S.L.who) { P[k].path = []; P[k].wet = P[k].rot = 0; P[k].ashore = null; Object.assign(P[k], home(k)); } AUDIO.play('river'); cv.focus({ preventScroll: true }); const w = WORDS.news[n];
       if (n === 7) card('<div class="pr-pics">' + S.L.who.slice(0, 3).map(im).join('') + '</div><h2 id="pr-card-t">A surprise crossing</h2><p>' + WORDS.surprise(S.L) + '</p>', [['Start', shut]]);
@@ -172,7 +177,7 @@
           [n < 7 ? ['Next crossing', () => begin(n + 1)] : ['Another surprise', () => begin(7)], ['Play again', () => begin(n, 0, S.L), 1], ['All crossings', leave, 1]]); AUDIO.fx('cheer'); };
       later(ride + (calm() ? 1.3 : 3.4), result); later(.6, () => { if (me === gen && !shown) skip = result; });
     }
-    function leave() { const n = S ? S.n : 0; gen++; due = []; mode = 'menu'; S = held = kb = skip = null; bits = []; shut(); cancelAnimationFrame(raf); AUDIO.stop(); const cap = document.getElementById('captions'); if (cap && D.contains(cap)) document.body.append(cap); if (D.open) D.close(); bg = null; cv.width = cv.height = 1; menu(); const b = Q('.pr-levels [data-n="' + n + '"]'); if (b) b.focus({ preventScroll: true }); }
+    function leave() { const n = S ? S.n : 0; gen++; due = []; mode = 'menu'; S = held = kb = skip = null; bits = []; jam = []; shut(); cancelAnimationFrame(raf); AUDIO.stop(); const cap = document.getElementById('captions'); if (cap && D.contains(cap)) document.body.append(cap); if (D.open) D.close(); bg = null; cv.width = cv.height = 1; menu(); const b = Q('.pr-levels [data-n="' + n + '"]'); if (b) b.focus({ preventScroll: true }); }
     function ask() { if (mode === 'play' && S.turns) card('<h2 id="pr-card-t">Stop this crossing?</h2><p>The raft will be empty when you come back.</p>', [['Carry on', shut], ['Stop', leave, 1]], shut); else leave(); }
 
     // ---- cards. Their buttons wake up after a moment, so that a last tap in the game cannot press one.
@@ -225,8 +230,8 @@
       if (gust) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const l = 60 + i * 9, x = ((t * 620 + i * 211) % (W + 200)) - 100, y = wy - u * (.4 + (i * 1.37) % 3.6); c.beginPath(); const q = gust > 0 ? x : W - x; c.moveTo(q, y); c.quadraticCurveTo(q + gust * l * .5, y - 8, q + gust * l, y); c.stroke(); } }
       const swimmers = R.ALL.filter(k => P[k].wet && P[k].path.length && P[k].path[0].swim); for (const k of swimmers) { ART.animal(c, k, f(k), P[k].x, P[k].y + u * .35 + Math.sin(t * 9) * 3, u); }
       c.save(); const o = onRaft(0, 0); c.translate(o.x, o.y); c.rotate(ang); ART.raft(c, u, vis.logs); c.restore();
-      const one = k => { const p = P[k], ab = aboard(k), z = size(k), h = held && held.k === k, can = play && !ab && (!S.L.pick || R.picks(S).includes(k)), sh = quarrel && quarrel.includes(k) ? Math.sin(t * 60) * 4 : 0, scared = ab && !p.ashore && Math.abs(aim) > .125 && Math.sign(p.x - cx) === Math.sign(aim);
-        if (can && S.L.pick && !busy && !h) { c.beginPath(); c.ellipse(p.x, p.y - 2, z * .72, z * .2, 0, 0, 7); c.fillStyle = '#ffc93a'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); }
+      const one = k => { const p = P[k], ab = aboard(k), z = size(k), h = held && held.k === k, can = play && (jam.length ? jam.includes(k) : !ab && (!S.L.pick || R.picks(S).includes(k))), sh = quarrel && quarrel.includes(k) ? Math.sin(t * 60) * 4 : 0, scared = ab && !p.ashore && Math.abs(aim) > .125 && Math.sign(p.x - cx) === Math.sign(aim);
+        if (can && (S.L.pick || jam.length) && !busy && !h) { c.beginPath(); c.ellipse(p.x, p.y - 2, z * .72, z * .2, 0, 0, 7); c.fillStyle = '#ffc93a'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); }
         ART.animal(c, k, p.jump ? 0 : f(k), p.x + sh, p.y - (h && !held.moved ? 8 : 0), z, { rot: p.rot + (ab && !p.ashore && !p.path.length ? ang : 0), squash: p.sq, jump: p.jump || scared && Math.abs(aim) > .3, glow: h || kb === k ? '#fff' : null, alpha: play && !ab && !can && !p.path.length ? .62 : 1 });
         if (scared) { c.fillStyle = '#d6f3fb'; c.strokeStyle = '#0b6d8c'; c.lineWidth = 1.5; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(p.x + s * z * .45, p.y - z * (1.05 + (t * 1.5 + s * .25) % .4), 3, 5, 0, 0, 7); c.fill(); c.stroke(); } } };
       order.filter(k => !(held && held.k === k && held.drag)).forEach(k => { if (!(P[k].wet && P[k].path.length)) one(k); });

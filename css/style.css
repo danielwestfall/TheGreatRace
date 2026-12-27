@@ -867,7 +867,7 @@ html:is([data-fest=cn],[data-fest=vn]) #garland{height:52px;background-size:104p
 /* Lantern drop: the box and its buttons always fit on one screen */
 .ln{--lh:calc(100dvh - var(--bar) - 84px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"play hud" "play msg" "play chain";grid-template-rows:auto auto 1fr;gap:12px 24px;align-items:start;justify-content:center}
 .ln-play{grid-area:play;position:relative;width:min(480px,56vw,calc((var(--lh) - 66px)/1.4))}.ln-cv{display:block;width:100%;aspect-ratio:5/7;border-radius:16px;touch-action:pan-y;cursor:pointer}
-.ln-hud{grid-area:hud;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.ln-n{margin:0;display:grid;line-height:1.15}.ln-n span{font-size:calc(14px*var(--ts))}.ln-n b{font:700 calc(28px*var(--ts))/1.1 var(--fd)}.ln-next{width:44px;height:44px}
+.ln-hud{grid-area:hud;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.ln-n{margin:0;display:grid;line-height:1.15}.ln-n span{font-size:calc(14px*var(--ts))}.ln-n b{font:700 calc(28px*var(--ts))/1.1 var(--fd);white-space:nowrap}.ln-next{width:44px;height:44px}
 .ln-msg{grid-area:msg;margin:0;font-weight:600;min-height:2.8em}
 .ln-pads{display:grid;grid-template-columns:52px minmax(0,1fr) 52px minmax(0,1.5fr);gap:8px;margin-top:10px}.ln-pads .ar-pad{min-height:56px;padding:4px;font-size:calc(16px*var(--ts))}
 .ln-fire.none{background:var(--chip);color:var(--ink)}.ln-fire.glow{background:#ffd24a;color:#3a1210;box-shadow:0 0 0 4px #fff,0 0 0 8px #c8102e,0 0 26px 10px #ffd24a;animation:coachpulse 1s ease-in-out infinite}[data-motion=less] .ln-fire.glow{animation:none}
@@ -949,6 +949,7 @@ html:is([data-fest=cn],[data-fest=vn]) #garland{height:52px;background-size:104p
 @media (max-height:500px) and (min-width:560px){.pr-hud{max-width:none;grid-template-columns:auto minmax(200px,1fr);align-items:center;column-gap:10px}.pr-when{font-size:16px;white-space:nowrap}.pr-extra,.pr .pr-say{grid-column:1/3}.pr .pr-say{font-size:calc(15px*var(--tz));padding:3px 12px}.pr-splash{place-items:start center;padding:62px 0 0;font-size:46px}.pr-card{width:min(100%,560px);padding:11px}.pr-pics img{width:62px;height:62px}.pr-card .pr-st svg{width:38px;height:38px}.pr-card .row{margin-top:8px}.pr-card p{margin:5px 0}}
 [data-motion=less] .pr-splash{animation:none}
 @media (max-width:380px){.pr-top{gap:5px}.pr-when{font-size:calc(17px*var(--tz))}}
+@media (max-width:360px){.pr-when{font-size:calc(14px*var(--tz));line-height:1.1}.pr-wet{font-size:calc(13px*var(--tz));padding-inline:8px}}
 /* Rabbit's long run: everything stands on one picture, which fits the screen */
 .rr{position:relative;height:min(calc(100dvh - var(--bar) - 16px),720px);min-height:260px;border-radius:18px;overflow:hidden;background:#f6a04c;color:#2a1410;font-size:calc(16px*var(--ts));line-height:1.35;scroll-margin-top:calc(var(--bar) + 8px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.rr [hidden]{display:none!important}.rr :is(p,h3,ol){margin:0}
 .rr-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}

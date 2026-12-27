@@ -203,6 +203,7 @@
     const eye = new ResizeObserver(() => { size(); const t = innerWidth > innerHeight; if (t !== turned) { turned = t; if (mode !== 'menu') M.show(box); } }), redraw = () => draw();
     addEventListener('pointerup', up); addEventListener('pointercancel', up); document.addEventListener('keydown', key); document.addEventListener('keyup', keyup); addEventListener('blur', free); document.addEventListener('visibilitychange', away); addEventListener('assets:ready', redraw);
     ASSETS.warmSprites(['rabbit', YANG.form, 'rooster', 'dragon']); menu(); size(); eye.observe(box); raf = requestAnimationFrame(loop);
+    setTimeout(() => box.isConnected && M.show(box), 120); // straight to the game, so that Run! is on the screen on a phone
     return { root, begin, press, release, pause, get S() { return Object.assign(S, { over: mode === 'over' && !cardEl.hidden }); }, set S(v) { S = v; S.n0 = S.n0 === undefined ? S.n : S.n0; }, get mode() { return mode; }, get help() { return help; }, draw,
       stop() { cancelAnimationFrame(raf); hush(); mode = 'menu'; RC.on(() => {}); eye.disconnect(); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); document.removeEventListener('keydown', key); document.removeEventListener('keyup', keyup); removeEventListener('blur', free); document.removeEventListener('visibilitychange', away); removeEventListener('assets:ready', redraw); } };
   }

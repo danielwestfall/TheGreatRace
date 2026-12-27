@@ -4356,6 +4356,7 @@
     "Hop! Rabbit moves one place.": "跳！兔子挪了一格。", "Whoosh! The wind pushes left.": "呼！风往左边吹。", "Whoosh! The wind pushes right.": "呼！风往右边吹。",
     "Lots of splashing! The raft gets an extra log, so it can lean further now.": "落水好多次了！木筏加了一根木头，现在可以歪得更多一点。",
     "Everyone is too wet to squabble. The rivals make up!": "大家都湿透了，没力气吵架。老对头和好了！",
+    "No one at the front fits now. Move a glowing animal on the raft to another place, or back to the shore.": "队伍前面的动物都放不下了。把木筏上一只发光的动物移到别的位置，或者放回岸上。",
     "Wait your turn! Only the two glowing ones can board.": "排好队！只有发光的两只可以上船。", "Wait your turn! Only the three glowing ones can board.": "排好队！只有发光的三只可以上船。",
     "Riders must be lighter.": "骑在上面的要更轻才行。", "Three high is enough!": "叠三层就够高了！", "Move the top one first.": "先把最上面的挪开。", "Where to?": "放到哪里？",
     "Everyone is aboard. Off we go!": "大家都上船了，出发！", "Everyone made it!": "全都过河啦！",
