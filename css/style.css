@@ -972,3 +972,5 @@ html:is([data-fest=cn],[data-fest=vn]) #garland{height:52px;background-size:104p
 [data-shape=flat] .rr-jump{left:auto;right:14px;transform:none;width:150px;height:70px;bottom:12px;font-size:calc(22px*var(--ts))}[data-shape=flat] .rr-jump:active{transform:translateY(4px)}[data-shape=flat] .rr-tip{left:14px;right:178px;bottom:12px;transform:none;width:auto;max-width:none;font-size:calc(17px*var(--ts));padding:8px 12px}[data-shape=flat] .rr-toast{top:58px}[data-shape=flat] .rr-card{width:min(calc(100% - 24px),620px);max-height:calc(100% - 8px);gap:2px;line-height:1.15;padding:6px 14px}[data-shape=flat] .rr-num{font-size:calc(28px*var(--ts))}[data-shape=flat] .rr-from{grid-template-columns:repeat(6,minmax(0,1fr))}[data-shape=flat] .rr-trail{padding-top:28px}
 [data-shape=flat] .rr-card :is(h3,p,li,span){line-height:1.12!important}
 @media(max-width:560px){.rr{margin-inline:-8px}}
+/* A place that is still loading stays empty, then fades in. */
+canvas[data-scene]{transition:opacity .25s}canvas[data-scene][data-wait]{opacity:0}

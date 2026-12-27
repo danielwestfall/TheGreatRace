@@ -11,20 +11,25 @@ const MINI = (() => {
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const NAMES = { rat: 'Rat', ox: 'Ox', tiger: 'Tiger', rabbit: 'Rabbit', dragon: 'Dragon', snake: 'Snake', horse: 'Horse', goat: 'Goat', monkey: 'Monkey', rooster: 'Rooster', dog: 'Dog', pig: 'Pig' };
   // small pictures of the plush animals, for game pieces
-  const PIC = {}, PIC_EXT = {};
+  const PIC = {}, PIC_IS = {}; // PIC_IS: 'art' (painted), 'drawn', or 'wait' while the painted art loads
   function pic(id) {
     if (id === 'lion') {
       if (PIC.lion) return PIC.lion;
       try { const cv = document.createElement('canvas'); cv.width = cv.height = 96; drawPlushLionPortrait(cv); PIC.lion = cv.toDataURL(); } catch (e) { PIC.lion = ''; }
       return PIC.lion;
     }
-    const hasExt = typeof ASSETS !== 'undefined' && !!ASSETS.sprite(id);
-    if (PIC[id] && (PIC_EXT[id] === hasExt)) return PIC[id];
-    try { const cv = document.createElement('canvas'); cv.width = cv.height = 96; PLUSH.portrait(cv, id); PIC[id] = cv.toDataURL(); PIC_EXT[id] = hasExt; } catch (e) { PIC[id] = ''; }
+    const art = typeof ASSETS !== 'undefined' && !!ASSETS.sprite(id);
+    if (PIC[id] && (PIC_IS[id] === 'art' || (PIC_IS[id] === 'drawn' && !art))) return PIC[id];
+    try {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 96; PLUSH.portrait(cv, id); const wait = cv.hasAttribute('data-wait');
+      PIC[id] = wait ? 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" id="' + id + '" width="96" height="96"/>') : cv.toDataURL(); // still loading: an empty picture, one for each animal
+      PIC_IS[id] = wait ? 'wait' : art ? 'art' : 'drawn';
+    } catch (e) { PIC[id] = ''; }
     return PIC[id];
   }
   // Pictures made before the painted art arrived are swapped for the new ones on the page.
-  addEventListener('assets:ready', () => { for (const id of Object.keys(PIC)) if (!PIC_EXT[id] && ASSETS.sprite(id)) { const old = PIC[id], now = pic(id); document.querySelectorAll('#mg img').forEach(i => { if (i.src === old) i.src = now; }); } });
+  addEventListener('assets:ready', () => { for (const id of Object.keys(PIC_IS)) if (PIC_IS[id] !== 'art') { const old = PIC[id], now = pic(id); if (now === old) continue;
+    document.querySelectorAll('img').forEach(i => { if (i.src === old) i.src = now; }); document.querySelectorAll('svg image').forEach(i => { if (i.getAttribute('href') === old) i.setAttribute('href', now); }); } });
 
   // ---- sound: drums, cymbals, gong and clicks, made live in the browser
   let AC = null, OUT = null, NB = null;

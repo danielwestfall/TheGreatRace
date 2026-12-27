@@ -1,6 +1,7 @@
 // Optional art and audio made outside the code. Everything is listed in assets/manifest.json
-// (see docs/ASSET_SPEC.md). Anything not listed, or not yet loaded, falls back to the drawn
-// plush toys, painted backdrops and synthesised music, so the site always works.
+// (see docs/ASSET_SPEC.md). Anything not listed, or that cannot be loaded, falls back to the drawn
+// plush toys, painted backdrops and synthesised music, so the site always works. While a picture is
+// still on its way its place stays empty (see waiting), so one picture is never swapped for another.
 //
 // Pictures load only when something asks to draw them. A full-size backdrop takes about 66 MB of
 // memory once decoded, so only a few are kept at a time, and small canvases (phones, stage cards,
@@ -13,6 +14,10 @@ const ASSETS = (() => {
   const MAX_LOADING = 6;                // small backdrops loading at once (the sticker book can ask for all of them)
   const SMALL_BELOW = 760;              // canvas height in real pixels
 
+  const PATIENCE = 8000;                // after this long (ms) the drawn picture is shown until the painted one arrives
+  const asked = new Map();              // when each picture was first waited for
+  let listDone = false;                 // the list has arrived, or cannot be had
+
   const notify = () => { if (!timer) timer = setTimeout(() => { timer = 0; dispatchEvent(new Event('assets:ready')); }, 60); };
   const ver = () => M.version ? '?v=' + M.version : '';
   const loaded = i => !!(i && ok.has(i));
@@ -22,7 +27,7 @@ const ASSETS = (() => {
   }
   function wantAnim(s, name) {
     const a = s.anims && s.anims[name]; if (!a || a.img) return;
-    const i = a.img = new Image(); i.decoding = 'async'; i.onload = () => { ok.add(i); notify(); };
+    const i = a.img = new Image(); i.decoding = 'async'; i.onload = () => { ok.add(i); notify(); }; i.onerror = () => { a.bad = true; notify(); };
     i.src = (s.base || 'assets/sprites/') + a.file + ver();
   }
   function trim(small) {
@@ -40,8 +45,13 @@ const ASSETS = (() => {
     if (e.h !== h || ![...live.values()].includes(e)) { L.forEach(l => l.img.close()); return; } // the size changed meanwhile, or it is not needed any more
     unfit(e); e.fit = L; e.fitH = h; fits.push(e); while (fits.length > FIT_KEEP) unfit(fits[0]);
   }
+  function patient(key) { // false once a picture has been waited for too long
+    const now = performance.now(); if (!asked.has(key)) { asked.set(key, now); setTimeout(notify, PATIENCE + 50); }
+    return now - asked.get(key) < PATIENCE;
+  }
   async function load() {
-    let j; try { const r = await fetch('assets/manifest.json', { cache: 'no-cache' }); if (!r.ok) return; j = await r.json(); } catch (e) { return; }
+    let j = null; try { const r = await fetch('assets/manifest.json', { cache: 'no-cache' }); if (r.ok) j = await r.json(); } catch (e) { /* the drawn pictures are used */ }
+    listDone = true; if (!j) { notify(); return; }
     M = Object.assign(M, j); ready = true;
     for (const [k, v] of Object.entries(M.sfx || {})) if (typeof v === 'string') M.sfx[k] = { el: audio('assets/sfx/' + v) };
     notify();
@@ -54,6 +64,15 @@ const ASSETS = (() => {
       const s = M.sprites && M.sprites[id]; if (!s) return null;
       wantAnim(s, 'idle'); wantAnim(s, anim);
       return Object.values(s.anims || {}).some(a => loaded(a.img)) ? s : null;
+    },
+    // True while the painted picture of an animal, or of a place, is still on its way: draw nothing yet.
+    waiting(id) {
+      if (api.sprite(id)) return false; const s = M.sprites && M.sprites[id];
+      return (listDone ? !!s && Object.values(s.anims || {}).some(a => a.img && !a.bad) : true) && patient('sprite ' + id);
+    },
+    waitingBg(id, canvas) {
+      if (api.bg(id, canvas)) return false; const b = M.backgrounds && M.backgrounds[id];
+      return (listDone ? !!b && !!b.layers && !!b.layers.length && ![...live].some(([k, e]) => e.bad && k.split('|')[0] === id) : true) && patient('place ' + id);
     },
     // Fetch every animation of these animals before a race or a story starts.
     warmSprites(ids) { for (const id of ids) { const s = M.sprites && M.sprites[id]; if (s) for (const a of Object.keys(s.anims || {})) wantAnim(s, a); } },

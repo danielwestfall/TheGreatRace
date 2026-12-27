@@ -188,6 +188,9 @@ const PARTS = {
       now(NAME[t] + ': tapping a stage card'); await go('home'); q('#home-places a').click(); await sleep(200); ok(!q('#v-region').hidden, NAME[t] + ': tapping a stage card opens its page'); clean(NAME[t] + ' place and animal pages'); }
   },
   async 'Art'() {
+    now('No picture is swapped for another while a page loads'); for (const h of ['home', 'animals', 'places']) { const seen = new Map(), small = document.createElement('canvas'); small.width = small.height = 24; const x = small.getContext('2d', { willReadFrequently: true });
+      const look = () => { try { for (const c of qa('canvas[data-p],canvas[data-scene]')) { if (!c.width || !c.offsetParent) continue; x.clearRect(0, 0, 24, 24); x.drawImage(c, 0, 0, 24, 24); const p = x.getImageData(0, 0, 24, 24).data; if (!p.some(v => v)) continue; const k = seen.get(c) || new Set(); k.add(p.map(v => v >> 3).join()); seen.set(c, k); } } catch (e) { /* the page is changing */ } };
+      const t = setInterval(look, 16); await open(h, { store: { 'gr-tell': 'cn' } }); await sleep(2500); clearInterval(t); const n = [...seen.values()].filter(k => k.size > 1).length; ok(seen.size && !n, h + ': each of ' + seen.size + ' pictures is painted once' + (n ? ', but ' + n + ' changed' : '')); }
     await open('stickers', { store: { 'gr-tell': 'cn' } }); const cards = ev('TELLINGS.flatMap(t => t.data.regions.map(r => r.id))');
     await open('stickers', { store: { 'gr-tell': 'cn', 'gr-progress': JSON.stringify({ done: {}, stars: {}, cards }) } }); now('Sticker book with every place: all the painted backdrops should appear, then stop loading');
     await wait(() => qa('#stk-list canvas').length); await lookDown('#stk-list canvas'); const all = await wait(() => qa('#stk-list canvas').every(c => c.dataset.art), 20000); ok(all, 'every place sticker shows its painted art (' + qa('#stk-list canvas').filter(c => c.dataset.art).length + ' of ' + qa('#stk-list canvas').length + ')');

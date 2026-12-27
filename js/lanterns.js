@@ -92,7 +92,7 @@
     // ---- the picture
     const FACE = {};
     function face(i, px) { // one lantern, drawn once for each size
-      const k = i + '|' + px + '|' + !!ASSETS.sprite(ids[i]); if (FACE[k]) return FACE[k];
+      const k = i + '|' + px + '|' + (ASSETS.sprite(ids[i]) ? 'art' : ASSETS.waiting(ids[i]) ? 'wait' : 'drawn'); if (FACE[k]) return FACE[k];
       const g = document.createElement('canvas'); g.width = g.height = px; const x = g.getContext('2d'), r = px / 2; x.translate(r, r); x.scale(r / 50, r / 50);
       const o = x.createRadialGradient(-14, -16, 4, 0, 0, 50); o.addColorStop(0, '#fff'); o.addColorStop(.45, COL[i]); o.addColorStop(1, COL[i]); x.fillStyle = o; x.beginPath(); x.arc(0, 0, 47.5, 0, 7); x.fill();
       x.save(); x.clip(); x.strokeStyle = 'rgba(60,10,16,.2)'; x.lineWidth = 2; for (const e of [16, 34]) { x.beginPath(); x.ellipse(0, 0, e, 48, 0, 0, 7); x.stroke(); }

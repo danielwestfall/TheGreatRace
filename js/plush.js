@@ -444,6 +444,7 @@ const PLUSH = (() => {
     const vid = st.form ? st.form : id === 'goat' && typeof YANG !== 'undefined' && (typeof TELL === 'undefined' || TELL.T.yang !== false) ? YANG.form : id;
     const ext = typeof ASSETS !== 'undefined' && ASSETS.sprite(vid, animOf(t, st));
     if (ext) { drawExt(c, ext, vid, x, y, t, st); return; }
+    if (!st.key && typeof ASSETS !== 'undefined' && ASSETS.waiting(vid)) return; // still loading: nothing yet. Runners in a race (key) are always drawn.
     const p = P[vid]; if (!p) return;
     let sx = p.s, sy = p.s;
     if (st.air) { const k = Math.max(-.12, Math.min(.12, -(st.vy || 0) / 2500)); sx *= 1 - k * .6; sy *= 1 + k; }
@@ -496,9 +497,10 @@ const PLUSH = (() => {
     const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     cv.width = (r.width || 96) * d; cv.height = (r.height || 96) * d;
     const c = cv.getContext('2d'); c.scale(d * (r.width || 96) / 96, d * (r.height || 96) / 96);
-    ell(c, 48, 82, 26, 5, 'rgba(0,0,0,.12)');
     // Painted art is made to one scale in a 256 px frame, so every animal keeps its true size beside the others.
     const pv = id === 'goat' && typeof YANG !== 'undefined' && (typeof TELL === 'undefined' || TELL.T.yang !== false) ? YANG.form : id;
+    const wait = typeof ASSETS !== 'undefined' && ASSETS.waiting(pv); cv.toggleAttribute('data-wait', wait); if (wait) return; // painted once it is here
+    ell(c, 48, 82, 26, 5, 'rgba(0,0,0,.12)');
     if (typeof ASSETS !== 'undefined' && ASSETS.sprite(pv)) { const flies = id === 'dragon' || id === 'naga'; c.translate(48, flies ? 76 : 83); c.scale(.96, .96); draw(c, id, 0, 0, 0, { run: false, static: true, el, look }); return; }
     if (id === 'elephant') { c.translate(40, 86); c.scale(.7, .7); draw(c, id, 0, 0, 0, { run: false, static: true, el, look }); return; }
     if (id === 'camel') { c.translate(42, 86); c.scale(.72, .72); draw(c, id, 0, 0, 0, { run: false, static: true, el, look }); return; }

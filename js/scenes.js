@@ -1711,7 +1711,7 @@ const SCENE = (() => {
   }
   function far(c, camX, W, rid, t) {
     const ext = typeof ASSETS !== 'undefined' && ASSETS.bg(rid, c.canvas);
-    if (ext) layers(c, camX, W, ext); else (FAR[rid] || FAR.terraces)(c, camX, W, t);
+    if (ext) layers(c, camX, W, ext); else if (typeof ASSETS === 'undefined' || !ASSETS.waitingBg(rid, c.canvas)) (FAR[rid] || FAR.terraces)(c, camX, W, t);
     // soften everything just above the path so the race reads on top of it
     const g = c.createLinearGradient(0, 230, 0, GY); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, mix((SKY[rid] || SKY.terraces)[1], '#ffffff', .3) + '99');
     c.fillStyle = g; c.fillRect(0, 230, W, GY - 230);
@@ -1792,6 +1792,7 @@ const SCENE = (() => {
       c.drawImage(a.img, f * fw, 0, fw, fh, ex - ax * u, ey - ay * u, fw * u, fh * u);
       return;
     }
+    if (typeof ASSETS !== 'undefined' && ASSETS.waiting('emperor')) return;
     const sw = Math.sin(t * 2) * .8, hy = ey - 65;
     const hg = c.createRadialGradient(ex, ey - 56, 6, ex, ey - 56, 54);
     hg.addColorStop(0, 'rgba(255,244,185,.85)'); hg.addColorStop(1, 'rgba(255,200,90,0)');
