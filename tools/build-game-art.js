@@ -1,5 +1,5 @@
 // Draws the picture for each game card (assets/games/<id>.webp) from shapes below and the animals in assets/sprites.
-// Run: node tools/build-game-art.js [id ...]   Needs Playwright and Chrome (PLAYWRIGHT, CHROME), ImageMagick, and the site running at SITE (for the lion).
+// Run: node tools/build-game-art.js [id ...]   Needs Playwright and Chrome (PLAYWRIGHT, CHROME), ImageMagick, and the site running at SITE (for the lion and the Nian).
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const ROOT = path.join(__dirname, '..'), O = '#2b1712';
@@ -84,6 +84,9 @@ const ART = {
     const roof = (x, f) => `<g transform="translate(${x} 318) scale(${f} 1)" ${st(7)}><rect x="-240" y="20" width="206" height="80" fill="#8c3b3b"/><path d="M-240-34H-46C-34-6-14 6 18-2C12 22-6 28-26 28H-240Z" fill="#3f5f7a"/><path d="M-200 48h34v34h-34zM-130 48h34v34h-34z" fill="#ffd873"/></g>`;
     return bg('#28286e', '#ef8354') + [[60, 60], [150, 130], [470, 40], [590, 130], [410, 150], [250, 44]].map(([x, y], i) => star(x, y, 8 + i % 3 * 4)).join('') + `<circle cx="536" cy="92" r="50" fill="#fff3cf"/>` + hills(286, '#5a3f86') + hills(326, '#3d2f70', 20) + [[92, 214], [214, 252], [566, 232], [452, 268]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="26" fill="#ffb347" opacity=".35"/><path d="M${x - 8} ${y + 12}L${x - 11} ${y - 6}Q${x} ${y - 20} ${x + 11} ${y - 6}L${x + 8} ${y + 12}Z" fill="#ffd36a"/>`).join('') +
       roof(110, 1) + roof(560, -1) + sky(318, 168, 1.36, -5, '福', '#e3262e', '#ff9a5a') + sky(148, 118, .62, 8, '安', '#e07a00', '#ffd070') + sky(494, 178, .56, -8, '康', '#2f8f46', '#b8e070') + A('rabbit', 250, 330, 130) + A('monkey', 396, 330, 130, { flip: 1 }); },
+  niangate: () => bg('#2b2f74', '#e88f7a') + rays(150, 170, '#ffd9a0', 16, .16) + `<path d="M0 210L70 120 128 170 214 84 300 184 380 118 470 196 560 110 640 180V400H0Z" fill="#525c9e"/><path d="M190 109L214 84 243 118 224 112 212 124Z" fill="#fff"/><path d="M0 300C170 262 430 262 640 296V400H0Z" fill="#dce8f6"/><path d="M-10 372C190 330 420 330 650 366" fill="none" stroke="${O}" stroke-width="66"/><path d="M-10 372C190 330 420 330 650 366" fill="none" stroke="#c79f6c" stroke-width="52"/>` +
+    lantern(330, 104, .62) + lantern(596, 108, .74) + shadow(190, 336, 130) + `<image href="@NIAN@" x="-4" y="62" width="346" height="289"/>` + shadow(474, 342, 66) + A('rooster', 404, 262, 216, { flip: 1 }) + A('dog', 582, 268, 220, { flip: 1 }) + A('monkey', 490, 282, 232, { flip: 1, st: 'jump' }) +
+    [[330, 236, 24], [366, 204, -18], [318, 180, 40]].map(([x, y, r]) => T(x, y, r, 1, `<rect x="-9" y="-19" width="18" height="38" rx="5" fill="#e0262e" ${st(5)}/><rect x="-7" y="-12" width="14" height="8" fill="#ffd23a"/>`)).join('') + star(346, 208, 15) + star(300, 214, 11) + star(352, 260, 10),
   run: () => bg('#7fd0ee', '#e4f6e4') + `<circle cx="540" cy="80" r="44" fill="#fff0b0"/>` + cloud(120, 74, .8) + cloud(430, 60, .6) + hills(236, '#a9d6a0') + `<rect y="300" width="640" height="100" fill="#3f9fd0"/>` + waves(326, '#d9f4ff', .6) +
     `<g ${st(7)}><path d="M-10 300H176L160 410H-10Z" fill="#8a4b24"/><path d="M-10 286H182V312H-10Z" fill="#7cb342"/><path d="M500 300H650V410H516Z" fill="#8a4b24"/><path d="M494 286H650V312H494Z" fill="#7cb342"/><path d="M288 336C290 312 390 312 394 336L382 372H300Z" fill="#a7adb5"/></g>` +
     [[196, 116], [262, 70], [340, 56], [418, 74], [482, 124]].map(([x, y]) => T(x, y, 0, 1, `<circle r="21" fill="#f2b822" ${st(5)}/><rect x="-7" y="-7" width="14" height="14" fill="#fff3c0" ${st(4)}/>`)).join('') +
@@ -96,9 +99,11 @@ const ART = {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 1.25 });
   // the lion is drawn by the game itself, on a page that loads the site's own drawing code
   let lion = ''; if (ids.includes('lion')) { const q = await b.newPage(); await q.route(/minigames\.js/, async r => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace('function drawPlushLionPortrait', 'window.LION = c => drawPlushLionPortrait(c); function drawPlushLionPortrait') }); }); await q.goto(process.env.SITE || 'http://localhost:8123/'); await q.waitForTimeout(1500); lion = await q.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 640; window.LION(c); return c.toDataURL(); }); }
+  // so is the Great Nian: its face is on the last night's button
+  let nian = ''; if (ids.includes('niangate')) { const q = await b.newPage(); await q.goto((process.env.SITE || 'http://localhost:8123/') + '#g-niangate'); nian = await q.getAttribute('.ng-nights button:last-child img', 'src'); await q.close(); }
   const font = fs.readFileSync(path.join(ROOT, 'css/fonts.css'), 'utf8').replace(/url\((['"]?)\.\.\/assets/g, 'url($1file://' + ROOT + '/assets');
   for (const id of ids) {
-    const f = path.join(out, id), svg = ART[id]().replace('@LION@', `<image href="${lion}" x="150" y="44" width="350" height="350"/>`);
+    const f = path.join(out, id), svg = ART[id]().replace('@LION@', `<image href="${lion}" x="150" y="44" width="350" height="350"/>`).replace('@NIAN@', nian);
     fs.writeFileSync(f + '.html', '<!DOCTYPE html><style>' + font + 'body{margin:0}svg{display:block}</style><svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">' + svg + '</svg>');
     await p.goto('file://' + f + '.html'); await p.evaluate(() => document.fonts.load('700 40px Fredoka').then(() => document.fonts.ready)); await p.waitForTimeout(150); await p.screenshot({ path: f + '.png' });
     cp.execFileSync('convert', [f + '.png', '-quality', '84', f + '.webp']); fs.unlinkSync(f + '.png'); fs.unlinkSync(f + '.html');
