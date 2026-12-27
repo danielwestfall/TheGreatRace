@@ -1122,6 +1122,13 @@ canvas[data-scene]{transition:opacity .25s}canvas[data-scene][data-wait]{opacity
 @media(orientation:landscape) and (max-height:560px){.dc .env i{font-size:calc(11.5px*var(--tz))}}
 @media(max-width:480px){.dc .mail{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.dc .mail b{font-size:calc(13px*var(--tz))}.dc .mail em{font-size:calc(13px*var(--tz))}.dc .mail .spr{margin:-3px 0 -5px}.dc .env{left:3%;right:3%;top:44%;height:30%;border-width:2px}.dc .env i{font-size:calc(11.5px*var(--tz))}#dc-card .stp{font-size:calc(16px*var(--tz));margin:6px 0 4px}.dc .luck button{min-height:50px;font-size:calc(13.5px*var(--tz))}#dc-card.dc-wide{padding:12px}.dc .stick{bottom:-12px}}
 @media(orientation:landscape) and (max-height:560px){.dc .mail{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:4px}.dc .mail b,.dc .mail em{font-size:calc(13px*var(--tz))}.dc .env{left:3%;right:3%}#dc-card.dc-wide h2{font-size:calc(20px*var(--tz))}}
+.dc .stats{flex-wrap:wrap}.dc .stats span{flex:0 1 auto;min-width:min-content;overflow-wrap:normal}
+/* Large text: the buttons of a card stay in sight while its words scroll, and the wishes take as many columns as fit. */
+#dc-card>.dc-row{position:sticky;bottom:-16px;z-index:2;background:var(--paper);padding:8px 0 12px;margin-bottom:-12px}.dc .luck{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(122px*var(--tz))),1fr))}.dc .mail b,.dc .mail em{font-size:min(calc(15px*var(--tz)),18px)}.dc .env i{font-size:min(calc(15px*var(--tz)),15px)}
+@media(orientation:landscape) and (max-height:560px){#dc-card{--tz:min(var(--ts),1.4)}#dc-card>.dc-row{bottom:-12px;padding:6px 0 10px}.dc .env i{font-size:11.5px}.dc .mail b,.dc .mail em{font-size:min(calc(13px*var(--tz)),14px)}#dc-goods.g8 button{font-size:min(calc(12.5px*var(--tz)),1.75vw)}}
+@media(max-width:480px){#dc-card{--tz:min(var(--ts),1.6)}.dc .mail b,.dc .mail em{font-size:min(calc(13px*var(--tz)),3.7vw)}}
+/* Large text on a narrow phone: words on the small tiles grow only as far as the longest one fits. */
+@media(max-width:480px) and (orientation:portrait){#dc-goods.g8 button{font-size:min(calc(14px*var(--tz)),3.35vw)}.dc .dc-nm{font-size:min(calc(13px*var(--tz)),3.5vw)}.dc .env i{font-size:min(calc(11.5px*var(--tz)),3vw)}}
 /* On an upright screen the news sits on top of the wishes, so it must be tall enough to cover them. */
 @media (max-aspect-ratio:1/1){.dc[data-at=home]:not(.party) #dc-toast:not([hidden]){display:grid;align-content:center;min-height:64px;width:96vw}}
 #dc-back svg{stroke-width:3}#dc-ask,#dc-toast,.dc .ht p,#dc-card p{text-wrap:pretty}.dc .dc-book li>span>*,.dc .luck span>*{display:block}
