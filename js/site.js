@@ -329,8 +329,8 @@
   // ---- sticker book: every treasure card (a place) and every New Year custom, across all the tellings
   setTimeout(() => INVITES.greet(SAVELINK.first), 0);
   setTimeout(SAVELINK.load, 0);
-  // The donation line (see DONATE in js/invite.js): in the footer, and once under a card that has just been sent.
-  if (INVITE.DONATE.line()) { $('#support').innerHTML = INVITE.DONATE.line(); $('#support').hidden = false; $('#priv-don').hidden = false; }
+  // The donation line (see DONATE in js/invite.js): a button in the footer, and one line under a card that has just been sent.
+  if (INVITE.DONATE.line()) { $('#support').innerHTML = INVITE.DONATE.packet(); $('#support').hidden = false; $('#priv-don').hidden = false; }
   addEventListener('card:sent', () => { const row = $$('#inv-share, #cg-share, #pc-dl').map(b => b.closest('.row') || b.parentElement).find(r => r.offsetParent); if (!row || !INVITE.DONATE.line() || row.parentElement.querySelector('.after-card')) return; const p = document.createElement('p'); p.className = 'small after-card'; p.innerHTML = INVITE.DONATE.line(); (row.parentElement.querySelector('#inv-note, #cg-note') || row).after(p); });
   // Another open tab saved, replaced or deleted progress: this tab has taken it in, so its address and its open page follow.
   KEEP.onChange = () => {

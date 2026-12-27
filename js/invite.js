@@ -3,11 +3,14 @@
 const INVITE = (() => {
   // Where the public site lives (GitHub Pages). Invitation links and share previews point here.
   const SITE_URL = 'https://greatzodiacrace.com/';
-  // Donations: one quiet line in the footer, and the same line under a card that has just been sent. Never a pop-up, never
+  // Donations: a red packet button in the footer, and one quiet line under a card that has just been sent. Never a pop-up, never
   // in a race, a story or a game, and always plain that it is real money, optional, and unlocks nothing.
-  // Empty the url and the line disappears everywhere.
+  // Empty the url and both disappear everywhere.
   const DONATE = { url: 'https://ko-fi.com/thegreatrace', where: 'Ko-fi' };
   DONATE.line = () => /^https:\/\//.test(DONATE.url) ? 'Grown-ups: if you enjoy this site, you can <a href="' + DONATE.url + '" target="_blank" rel="noopener noreferrer">donate a red envelope on ' + DONATE.where + '</a>. It is real money, always optional, and unlocks nothing.' : '';
+  // The footer's button: a red packet lying on its side (.packet in css/style.css), under the words that say what it is.
+  DONATE.packet = () => DONATE.line() && '<p class="small">Grown-ups: if you enjoy this site, you can donate a red envelope. It is real money, always optional, and unlocks nothing.</p>' +
+    '<a class="packet" href="' + DONATE.url + '" target="_blank" rel="noopener noreferrer"><span class="packet-seal han" aria-hidden="true">\u798f</span><span class="packet-t"><b>Donate a red envelope</b> <span>on the ' + DONATE.where + ' website</span></span></a>';
   const W = 1200, H = 630;
   function wrapText(c, text, x, y, maxW, lh, maxLines) {
     const lines = L10N.wrap(c, String(text), maxW); // breaks Chinese as well as English
