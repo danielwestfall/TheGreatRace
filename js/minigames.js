@@ -95,6 +95,7 @@ const MINI = (() => {
     if (id === 'kitchen') return Object.keys(d).length + ' of 5 dishes cooked';
     if (id === 'lion') return 'Best score ' + (d.best || 0);
     if (id === 'badluck') { const m = ['hard', 'normal', 'easy'].filter(k => d[k]), w = m.find(k => d[k] === 6), k = w || m[0], N = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }[k]; return !k ? '' : w ? 'Won on ' + N : 'Reached night ' + d[k] + ' on ' + N; }
+    if (id === 'packraft') { let n = 0; for (let i = 0; i < 7; i++) n += Math.max(d['help' + i] || 0, d['own' + i] || 0); return n ? n + ' of 21 stars' : ''; }
     const g = byId(id); return d.best !== undefined ? 'Best: ' + d.best + ((g && g.unit) || '') : '';
   }
 
