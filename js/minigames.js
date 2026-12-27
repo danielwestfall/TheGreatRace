@@ -94,6 +94,7 @@ const MINI = (() => {
     if (id === 'riddles') return 'Best: ' + (d.best || 0) + ' of 12 lit';
     if (id === 'kitchen') return Object.keys(d).length + ' of 5 dishes cooked';
     if (id === 'lion') return 'Best score ' + (d.best || 0);
+    if (id === 'badluck') { const m = ['hard', 'normal', 'easy'].filter(k => d[k]), w = m.find(k => d[k] === 6), k = w || m[0], N = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }[k]; return !k ? '' : w ? 'Won on ' + N : 'Reached night ' + d[k] + ' on ' + N; }
     const g = byId(id); return d.best !== undefined ? 'Best: ' + d.best + ((g && g.unit) || '') : '';
   }
 
