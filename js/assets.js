@@ -65,6 +65,8 @@ const ASSETS = (() => {
       wantAnim(s, 'idle'); wantAnim(s, anim);
       return Object.values(s.anims || {}).some(a => loaded(a.img)) ? s : null;
     },
+    // Where the picture of an animal is, for a page that shows it itself. The same address as sprite() uses, so it is fetched once.
+    url(id, anim = 'idle') { const s = M.sprites && M.sprites[id], a = s && s.anims && s.anims[anim]; return a ? (s.base || 'assets/sprites/') + a.file + ver() : 'assets/sprites/' + id + '/' + anim + '.webp'; },
     // True while the painted picture of an animal, or of a place, is still on its way: draw nothing yet.
     waiting(id) {
       if (api.sprite(id)) return false; const s = M.sprites && M.sprites[id];

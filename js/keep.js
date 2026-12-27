@@ -32,7 +32,7 @@ const KEEP = (() => {
   }
   // ---- the New Year games: what each one keeps. LOW: the lowest number is the best. COUNT: a running total.
   const BEST = { riddles: int(0, 12), lion: num(0, 1e5), raft: num(0, 1e5), river: num(3, 1e5), stones: int(0, 3), rain: num(0, 160), swim: num(0, 1e5), postcard: int(0, 1e5), quiz: int(0, 10), lanterns: int(0, 1e6), run: int(0, 1e6), lanternsky: int(0, 1e6) }, LUCK = /^(?:easy|normal|hard|c_(?:fu|fish|bats|knot|eight|coins|lion|peach)|s_(?:walk|tiger|rabbit|rooster|goat))$/, total = int(0, 1e5);
-  const DISH = ['jiaozi', 'banhchung', 'tteokguk', 'buuz', 'kozhe'], GAME_IDS = ['yut', 'shagai', 'kitchen', 'spot', 'badluck', 'packraft', 'niangate', ...Object.keys(BEST)];
+  const DISH = ['jiaozi', 'banhchung', 'tteokguk', 'buuz', 'kozhe'], GAME_IDS = ['yut', 'shagai', 'kitchen', 'spot', 'badluck', 'packraft', 'niangate', 'decorate', ...Object.keys(BEST)];
   const LOW = (g, k) => g === 'kitchen' || (g === 'river' && k === 'best'), COUNT = (g, k) => g === 'yut' || g === 'shagai' || (g === 'postcard' && k === 'best');
   function mini(o, strict) {
     if (o == null) return {}; if (!isObj(o)) { if (strict) throw new Error('not games'); return {}; }
@@ -55,6 +55,8 @@ const KEEP = (() => {
     return { bg: word(c.bg) ? c.bg : 'red', greet: int(0, 99)(c.greet) ? c.greet : 1, to: t(c.to, 30), from: t(c.from, 30), line: t(c.line, 70),
       items: c.items.filter(i => isObj(i) && (i.t === 'a' ? AID.has(i.k) : i.t === 's' && word(i.k)) && xy(i.x) && xy(i.y) && num(.1, 20)(i.s)).slice(0, 500).map(i => ({ t: i.t, k: i.k, x: i.x, y: i.y, s: i.s, f: i.f ? 1 : 0 })) };
   }
+  // ---- the home in Ready for New Year (js/decorate-rules.js). It is one thing: of two copies the later one is kept, never a mix.
+  const homes = o => DECOR.clean(o), newHome = (n, w) => str(n) === str(w) ? null : n, joinHome = (a, b, tab) => Object.assign({}, !b || !b.host ? a : tab ? b : DECOR.newer(a, b));
   // ---- ghosts (recordings of your best runs) and the element chosen for each animal
   const trail = p => Array.isArray(p) && p.length >= 20 && p.length <= 40000 && p.length % 2 === 0 && p.every(Number.isFinite);
   function ghosts(o) { const g = list(o, K.ghost, v => isObj(v) && secs(v.t) && trail(v.p), false, 200), out = {}; for (const k in g) out[k] = { t: g[k].t, p: g[k].p, at: Number.isFinite(g[k].at) ? g[k].at : 0 }; return out; }
@@ -99,7 +101,7 @@ const KEEP = (() => {
     if (last && last.length > 1e6 && str(v).length < last.length / 2) write(); // a stuffed copy gives its room back at once
     return { key, v, sync, fill, write, save() { sync(); const ok = write(); if (!ok && api.onFail) api.onFail(); return ok; } };
   }
-  const B = api.box = { progress: box('gr-progress', progress, newProgress, joinProgress), mini: box('gr-mini', mini, newMini, joinMini), ghosts: box('gr-ghosts', ghosts, fresh, joinGhosts), el: box('gr-el', elements, fresh, (a, b) => Object.assign({}, a, b)) };
+  const B = api.box = { progress: box('gr-progress', progress, newProgress, joinProgress), mini: box('gr-mini', mini, newMini, joinMini), ghosts: box('gr-ghosts', ghosts, fresh, joinGhosts), el: box('gr-el', elements, fresh, (a, b) => Object.assign({}, a, b)), home: box('gr-home', homes, newHome, joinHome) };
   const syncAll = () => { if (Object.values(B).filter(b => b.sync()).length && api.onChange) api.onChange(); };
   addEventListener('storage', e => { if (e.key === null || Object.values(B).some(b => b.key === e.key)) syncAll(); });
   addEventListener('pageshow', syncAll); document.addEventListener('visibilitychange', () => { if (!document.hidden) syncAll(); });
@@ -107,8 +109,8 @@ const KEEP = (() => {
   // ---- save links: check the whole code first, then add it. Throws, with nothing changed, if any part is wrong.
   function addLink(o) {
     if (!isObj(o) || o.v !== 1) throw new Error('unknown save');
-    const p = progress({ done: o.d, stars: o.s, cards: o.c, ny: o.n, looks: o.l, look: o.k, daily: o.y, trials: o.t, relay: o.r, awards: o.a }, true), m = mini(o.m, true);
-    B.progress.sync(); B.mini.sync(); B.progress.fill(joinProgress(B.progress.v, p)); B.mini.fill(joinMini(B.mini.v, m)); const ok = B.progress.save(); return B.mini.save() && ok;
+    const p = progress({ done: o.d, stars: o.s, cards: o.c, ny: o.n, looks: o.l, look: o.k, daily: o.y, trials: o.t, relay: o.r, awards: o.a }, true), m = mini(o.m, true), h = o.h == null ? null : DECOR.clean(DECOR.unpack(o.h), true);
+    B.progress.sync(); B.mini.sync(); if (h) { B.home.sync(); B.home.fill(joinHome(B.home.v, h)); B.home.save(); } B.progress.fill(joinProgress(B.progress.v, p)); B.mini.fill(joinMini(B.mini.v, m)); const ok = B.progress.save(); return B.mini.save() && ok;
   }
 
   // ---- progress files
@@ -116,7 +118,7 @@ const KEEP = (() => {
   const SET = { 'gr-tell': v => TELLINGS.some(t => t.id === v && t.ready) ? v : null, 'gr-cards': onOff, 'gr-ghost-on': onOff, 'gr-dir': oneOf('ltr', 'rtl'), 'gr-yang': oneOf('goat', 'sheep', 'ram'), 'gr-theme': oneOf('light', 'dark', 'contrast', 'contrast-dark'), 'gr-muted': flag, 'gr-narrate': flag, 'gr-join': flag, 'gr-level': v => BUILDER.stored(v),
     'gr-a11y': v => { const o = parse(v); return isObj(o) ? str(list(o, k => /^[a-zA-Z]{1,12}$/.test(k), x => typeof x === 'boolean' || Number.isFinite(x), false, 40)) : null; },
     'gr-lang': v => { const o = parse(v); return isObj(o) ? str(list(o, k => ['text', 'second', 'voice', 'draft'].includes(k), x => typeof x === 'boolean' || (typeof x === 'string' && /^[A-Za-z-]{0,12}$/.test(x)), false, 9)) : null; } };
-  const CLEAN = { 'gr-progress': progress, 'gr-mini': mini, 'gr-ghosts': ghosts, 'gr-el': elements };
+  const CLEAN = { 'gr-progress': progress, 'gr-mini': mini, 'gr-ghosts': ghosts, 'gr-el': elements, 'gr-home': homes };
   api.toFile = () => { syncAll(); const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const b of Object.values(B)) o.data[b.key] = str(b === B.mini ? Object.assign({}, b.v, { card: undefined }) : b.v); /* a postcard can hold names, so it stays here */ for (const k in SET) { const v = read(k); if (v != null) o.data[k] = v; } return str(o); };
   // Reads a file without changing anything: what to store under each key (null: nothing). Throws if it is not one of ours.
   api.fromFile = text => {

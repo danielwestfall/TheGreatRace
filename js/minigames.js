@@ -93,6 +93,7 @@ const MINI = (() => {
   ];
   const byId = id => GAMES.find(g => g.id === id);
   function best(id) {
+    if (id === 'decorate') return DECOR.best(KEEP.box.home.v);
     const d = data[id]; if (!d) return '';
     if (id === 'yut') return d.w ? 'Won ' + d.w + ' of ' + d.p : 'Played ' + d.p;
     if (id === 'shagai') return (d.w || 0) + (d.w === 1 ? ' win' : ' wins');
