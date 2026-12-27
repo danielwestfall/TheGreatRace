@@ -32,7 +32,8 @@ Each is labelled with what the story says and what we added.
 13. **Postcard maker** (`#g-postcard`): five backgrounds, greetings in nine languages, animals and New Year stickers to drag, resize and flip; downloads a picture.
 14. **Spot the difference** (`#g-spot`): the Chinese lineup beside each other telling; find what changed, then read whether it is a different animal or a close cousin.
 15. **Lantern drop** (`#g-lanterns`, js/lanterns.js): drop round lanterns into a box; two of the same animal join and make the next one in the telling's order. Going over the line for three seconds ends the game; a firecracker pops the three smallest kinds.
-16. **Rabbit’s long run** (`#g-run`, js/run.js, rules and course in js/runcourse.js): an endless run with one button, tap for a hop and hold for a big jump. Six places, each with one new thing; the run stops the first time each comes up and waits for the right press. 30 coins buy one rescue by the Dragon. `node tests/run-robots.js` plays it with robots of different skill.
+16. **Bad luck, be gone!** (`#g-badluck`, js/badluck-sim.js for the rules, js/badluck.js for the screen): Tiger, Rabbit or Rooster chases bad luck away through five nights of under a minute. Coins open red packets (stacking powers), each night ends with one good luck charm, and the last night is Sui, from the story behind red packets. The first run teaches walking and the yellow button by itself. `node tests/badluck-robots.js` plays whole runs to check the balance of each animal and level.
+17. **Rabbit’s long run** (`#g-run`, js/run.js, rules and course in js/runcourse.js): an endless run with one button, tap for a hop and hold for a big jump. Six places, each with one new thing; the run stops the first time each comes up and waits for the right press. 30 coins buy one rescue by the Dragon. `node tests/run-robots.js` plays it with robots of different skill.
 
 ## Still open from earlier lists
 

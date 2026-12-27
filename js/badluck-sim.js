@@ -1,0 +1,201 @@
+// The rules of “Bad luck, be gone!”, with no drawing in them, so that robots can play it too (node tests/badluck-robots.js).
+// BADLUCK.start() makes a run; BADLUCK.step(dt, input) moves it on; anything to see or hear goes to BADLUCK.on(event, data). The screen is js/badluck.js.
+const BADLUCK = (() => {
+  const W = 1200, H = 900, EDGE = 74, NIGHTS = 5, TAU = Math.PI * 2;
+  const LEN = [36, 42, 48, 50, 0]; // seconds in each night; the last one ends when Sui runs away
+  const MODES = { easy: { v: .76, rate: .68, hearts: 3, boss: .7 }, normal: { v: .95, rate: .92, hearts: 0, boss: .95 }, hard: { v: 1.25, rate: 1.65, hearts: 0, boss: 1.4 } };
+
+  const ANIMALS = {
+    tiger: { name: 'Tiger', hearts: 6, v: 160, cd: .56, rest: 6, special: 'Pounce' },
+    rabbit: { name: 'Rabbit', hearts: 5, v: 188, cd: .36, rest: 9, special: 'Moonbeam' },
+    rooster: { name: 'Rooster', hearts: 4, v: 156, cd: .6, rest: 12, special: 'Crow' }
+  };
+  const FOES = { // hp: how much it takes to chase it away. v: speed. r: size. luck: coins it drops
+    puff: { hp: 2.6, v: 54, r: 16, luck: 1 }, bowl: { hp: 5.5, v: 46, r: 20, luck: 1 }, shard: { hp: 1, v: 96, r: 10, luck: 0 },
+    broom: { hp: 7, v: 92, r: 18, luck: 2 }, four: { hp: 6.5, v: 40, r: 19, luck: 2 }, big: { hp: 34, v: 40, r: 34, luck: 0 }, sui: { hp: 300, v: 66, r: 40, luck: 0 }
+  };
+  // Red packets: small powers that stack, up to four of each.
+  const PACKETS = ['own', 'cracker', 'lantern', 'gong', 'cake', 'drum', 'shoes', 'noodles', 'orange'], WEAPON = ['own', 'cracker', 'lantern', 'gong'], MAX = 4;
+  // Charms: one after each night. Each one changes a rule.
+  const CHARMS = ['fu', 'fish', 'bats', 'knot', 'eight', 'coins', 'lion', 'peach'];
+
+  let S = null, on = () => {};
+  const rnd = () => { S.seed = (S.seed + 0x6D2B79F5) | 0; let t = Math.imul(S.seed ^ S.seed >>> 15, 1 | S.seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const lv = k => S.packs[k] || 0, has = k => S.charms.includes(k), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const pow = () => 1 + .22 * lv('cake'), haste = () => 1 / (1 + .16 * lv('drum'));
+  const need = n => 6 + n * 3.6;
+  const pickSome = (list, n) => { const a = list.slice(), out = []; while (a.length && out.length < n) out.push(a.splice(rnd() * a.length | 0, 1)[0]); return out; };
+
+  function start(animal, mode = 'normal', seed = Math.random() * 1e9 | 0) {
+    const A = ANIMALS[animal], M = MODES[mode], hearts = A.hearts + M.hearts;
+    S = { animal, mode, A, M, seed, t: 0, night: 0, nt: 0, state: 'intro', hearts, max: hearts, luck: 0, opened: 0, packs: {}, charms: [], away: 0, lost: 0, touched: 0,
+      p: { x: W / 2, y: H / 2 + 40, dir: 1, ang: 0, vx: 0, vy: 0, safe: 0, cd: .5, rest: 3, leap: null, swing: 0, moving: false },
+      foes: [], coins: [], drops: [], shots: [], bombs: [], lights: [], spawnIn: 1, fourIn: 6, bigDone: false, crackIn: 1.5, gongIn: 2.5, attacks: 0, knot: false, boss: null, choice: null, owed: 0 };
+    return S;
+  }
+  function begin() { if (S.state !== 'intro') return; S.state = 'play'; if (S.night === NIGHTS - 1 && !S.boss) boss(); }
+
+  // ---- bad luck arrives
+  function place(d0, d1) { // somewhere out of reach, inside the walls
+    for (let i = 0; i < 12; i++) { const a = rnd() * TAU, d = d0 + rnd() * (d1 - d0), x = S.p.x + Math.cos(a) * d, y = S.p.y + Math.sin(a) * d; if (x > EDGE && x < W - EDGE && y > EDGE && y < H - EDGE) return { x, y }; }
+    return { x: S.p.x < W / 2 ? W - EDGE - 20 : EDGE + 20, y: clamp(S.p.y + (rnd() - .5) * 300, EDGE, H - EDGE) };
+  }
+  function foe(kind, x, y, more) {
+    const F = FOES[kind], e = Object.assign({ kind, x, y, r: F.r, hp: F.hp * (1 + S.night * .16) * (S.mode === 'hard' ? 1.15 : 1), v: F.v * S.M.v, grow: .8, flash: 0, sleep: 0, kx: 0, ky: 0, bag: 0, id: S.id = (S.id || 0) + 1, ph: rnd() * 9 }, more);
+    e.of = e.hp; S.foes.push(e); return e;
+  }
+  function spawn() {
+    if (S.foes.length > 64) return; const n = S.night, r = rnd(), q = place(240, 390);
+    const kind = n === 0 ? 'puff' : n === 1 ? (r < .42 ? 'bowl' : 'puff') : n === 2 ? (r < .22 ? 'broom' : r < .42 ? 'bowl' : 'puff') : (r < .16 ? 'broom' : r < .4 ? 'bowl' : 'puff');
+    if (kind === 'broom' && S.foes.filter(e => e.kind === 'broom').length > 3) return foe('puff', q.x, q.y);
+    foe(kind, q.x, q.y);
+    if (kind === 'puff') for (let i = rnd() * (1 + n * .7) | 0; i > 0; i--) foe('puff', clamp(q.x + (rnd() - .5) * 70, EDGE, W - EDGE), clamp(q.y + (rnd() - .5) * 70, EDGE, H - EDGE));
+  }
+  function fours() { // four of them march round you in a ring that slowly gets smaller
+    const set = { a: rnd() * TAU, d: 215, n: 4, x: S.p.x, y: S.p.y }; for (let i = 0; i < 4; i++) { const a = set.a + i * TAU / 4; foe('four', clamp(S.p.x + Math.cos(a) * set.d, EDGE, W - EDGE), clamp(S.p.y + Math.sin(a) * set.d, EDGE, H - EDGE), { set, i }); }
+    on('fours');
+  }
+  function boss() { S.boss = foe('sui', W / 2, EDGE + 110, { grow: 1.6, daze: 0, lunge: null, next: 4, call: 5, lamp: 2.2 }); S.boss.hp = S.boss.of = FOES.sui.hp * S.M.boss; on('boss'); }
+
+  // ---- chasing it away
+  function hurt(e, d, fx, fy, push = 60) {
+    if (e.grow > 0 || e.gone) return false; let k = e.sleep > 0 ? 2 : 1; if (e.kind === 'sui' && e.daze <= 0) k *= .12;
+    e.hp -= d * k; e.flash = .14; const dx = e.x - fx, dy = e.y - fy, l = Math.hypot(dx, dy) || 1, m = push * (e.kind === 'sui' ? 0 : e.kind === 'big' ? .25 : 1); e.kx += dx / l * m * 4; e.ky += dy / l * m * 4;
+    on('hit', { e, d: d * k, weak: e.kind === 'sui' && e.daze <= 0 }); if (e.hp <= 0) away(e); return true;
+  }
+  function away(e) {
+    if (e.gone) return; e.gone = true; S.away++; on('away', e);
+    for (let i = 0; i < FOES[e.kind].luck + e.bag; i++) coin(e.x + (rnd() - .5) * 26, e.y + (rnd() - .5) * 26);
+    if (e.kind === 'bowl') for (let i = 0; i < 3; i++) { const a = e.ph + i * TAU / 3; foe('shard', clamp(e.x + Math.cos(a) * 16, EDGE, W - EDGE), clamp(e.y + Math.sin(a) * 16, EDGE, H - EDGE), { grow: .25, kx: Math.cos(a) * 260, ky: Math.sin(a) * 260 }); }
+    if (e.kind === 'shard' && rnd() < .34) coin(e.x, e.y);
+    if (e.kind === 'four' && !e.set.broken) { e.set.broken = true; on('broken', e); for (const o of S.foes) if (o.set === e.set && !o.gone) { o.hp *= .5; o.sleep = 1.6; } }
+    if (e.kind === 'big') S.coins.push({ x: e.x, y: e.y, red: 1, t: 0 });
+    if (has('eight') && S.away % 8 === 0) { on('eight', e); for (let i = 0; i < 8; i++) shot(e.x, e.y, i * TAU / 8, 3 * pow(), 'spark', .7); }
+    if (has('lion') && S.p.rest > 0) S.p.rest = Math.max(0, S.p.rest - .3);
+    if (e.kind === 'sui') { S.state = 'won'; for (const o of S.foes) if (!o.gone) { o.gone = true; on('away', o); } S.foes = []; on('won'); }
+  }
+  const coin = (x, y) => S.coins.push({ x: clamp(x, EDGE, W - EDGE), y: clamp(y, EDGE, H - EDGE), t: 0 });
+  const shot = (x, y, a, d, look, life = .8, r = 11) => S.shots.push({ x, y, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, d, look, life, r, through: look === 'spark' ? 2 : 1, seen: [] });
+  function burst(x, y, r, d, push, look) { let n = 0; for (const e of S.foes.slice()) if (!e.gone && Math.hypot(e.x - x, (e.y - y)) < r + e.r) { if (hurt(e, d, x, y, push)) n++; } on('burst', { x, y, r, look }); return n; }
+  const near = (x, y, d) => { let b = null, bd = d; for (const e of S.foes) if (!e.gone && e.grow <= 0) { const q = Math.hypot(e.x - x, e.y - y) - e.r; if (q < bd) { bd = q; b = e; } } return b; };
+
+  // ---- the animal's own attack: it happens by itself
+  function attack(p) {
+    const n = lv('own'), big = has('bats') && (S.attacks + 1) % 5 === 0, B = big ? 2.2 : 1;
+    if (S.animal === 'tiger') {
+      const reach = (98 + n * 10) * (big ? 1.35 : 1), e = near(p.x, p.y, reach + 6); if (!e) return false; const a = Math.atan2(e.y - p.y, e.x - p.x), half = big ? 3.2 : 1.2 + n * .16;
+      for (const o of S.foes.slice()) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (o.gone || d > reach + o.r) continue; let q = Math.abs(Math.atan2(o.y - p.y, o.x - p.x) - a); if (q > Math.PI) q = TAU - q; if (q < half || d < 34) hurt(o, (2.5 + n * .8) * pow() * B, p.x, p.y, 95); }
+      if (Math.abs(Math.cos(a)) > .2) p.dir = Math.cos(a) > 0 ? 1 : -1; p.face = .3; on('swipe', { a, reach, half, big });
+    } else if (S.animal === 'rabbit') {
+      if (!p.moving && (S.idle = !S.idle)) return true; // standing still makes only half as much
+      S.drops.push({ x: p.x, y: p.y + 4, t: 0, life: 4.6 + n * .5, r: (40 + n * 7) * (big ? 1.6 : 1), d: (2.8 + n * .8) * pow() * B, big }); on('drop');
+    } else {
+      const e = near(p.x, p.y, 255); if (!e) return false; const a = Math.atan2(e.y - p.y, e.x - p.x), c = 1 + (n > 0) + (n > 2); for (let i = 0; i < c; i++) shot(p.x, p.y - 14, a + (i - (c - 1) / 2) * .2, (1.95 + n * .35) * pow() * B, big ? 'bigfeather' : 'feather', .8, big ? 24 : 12);
+      if (n > 1) for (const s of S.shots.slice(-c)) s.through = n > 3 ? 3 : 2; if (Math.abs(Math.cos(a)) > .2) p.dir = Math.cos(a) > 0 ? 1 : -1; p.face = .3; on('feather');
+    }
+    S.attacks++; return true;
+  }
+  // ---- the yellow button
+  function special() {
+    const p = S.p; if (S.state !== 'play' || p.rest > 0 || p.leap) return false; p.rest = S.A.rest; S.specials = (S.specials || 0) + 1;
+    if (S.animal === 'tiger') { // leap to where most of the bad luck is
+      let best = null, bn = 0; for (const e of S.foes) if (!e.gone && Math.hypot(e.x - p.x, e.y - p.y) < 270) { let n = e.kind === 'sui' ? 6 : 0; for (const o of S.foes) if (!o.gone && Math.hypot(e.x - o.x, e.y - o.y) < 100) n++; if (n > bn) { bn = n; best = e; } }
+      const tx = best ? best.x : p.x + Math.cos(p.ang) * 160, ty = best ? best.y : p.y + Math.sin(p.ang) * 160; p.leap = { x0: p.x, y0: p.y, x1: clamp(tx, EDGE, W - EDGE), y1: clamp(ty, EDGE, H - EDGE), t: 0 }; p.dir = tx < p.x ? -1 : 1; p.safe = Math.max(p.safe, 1.2); on('leap');
+    } else if (S.animal === 'rabbit') { p.safe = Math.max(p.safe, .8); for (const e of S.foes) if (Math.hypot(e.x - p.x, e.y - p.y) < 235 + e.r && !e.gone) { if (e.kind === 'sui') { if (e.daze > 0) e.daze += 1.5; else e.lunge = null, e.next = Math.max(e.next, 2.5); } else e.sleep = 3.6; } on('moon', { r: 235 }); }
+    else { p.safe = Math.max(p.safe, .8); on('crow'); for (const e of S.foes.slice()) if (!e.gone && Math.hypot(e.x - p.x, e.y - p.y) < 430) hurt(e, 4.5 * pow(), p.x, p.y, e.kind === 'big' ? 300 : 190); }
+    return true;
+  }
+  function touched(e) {
+    const p = S.p; if (p.safe > 0 || p.leap || S.state !== 'play') return; if (!S.gentle) S.hearts--; /* the setting “Nothing slows me down” */ S.touched++; p.safe = 1.5; on('ouch', e);
+    for (const o of S.foes) { const d = Math.hypot(o.x - p.x, o.y - p.y) || 1; if (d < 120 && o.kind !== 'sui') { o.kx += (o.x - p.x) / d * 330; o.ky += (o.y - p.y) / d * 330; } }
+    if (has('coins')) burst(p.x, p.y, 130, 5 * pow(), 90, 'gold');
+    if (S.hearts <= 0) { if (has('knot') && !S.knot) { S.knot = true; S.hearts = 2; p.safe = 3; burst(p.x, p.y, 190, 8, 150, 'gold'); on('knot'); } else { S.hearts = 0; S.state = 'lost'; on('lost'); } }
+  }
+
+  // ---- choices
+  function packet() {
+    const open = PACKETS.filter(k => lv(k) < MAX && !(k === 'noodles' && S.max >= S.A.hearts + S.M.hearts + 3)); if (!open.length) { S.hearts = Math.min(S.max, S.hearts + 1); return; }
+    let list = pickSome(open, 3); if (S.opened < 2 && !list.some(k => WEAPON.includes(k))) list[0] = pickSome(WEAPON.filter(k => !list.includes(k)), 1)[0];
+    S.opened++; S.choice = { kind: 'packet', list }; S.state = 'choose'; on('choose', S.choice);
+  }
+  function charm() { const list = pickSome(CHARMS.filter(k => !has(k)), 3); S.choice = { kind: 'charm', list }; S.state = 'choose'; on('choose', S.choice); }
+  function choose(i) {
+    const c = S.choice; if (!c || !c.list[i]) return; const k = c.list[i]; S.choice = null;
+    if (c.kind === 'packet') { S.packs[k] = lv(k) + 1; if (k === 'noodles') { S.max++; S.hearts = Math.min(S.max, S.hearts + 2); } S.state = 'play'; S.p.safe = Math.max(S.p.safe, .8); if (S.owed > 0) { S.owed--; packet(); } else if (S.dawn) S.state = 'dawn'; }
+    else { S.charms.push(k); if (k === 'fish') S.hearts = Math.min(S.max, S.hearts + 1); nextNight(); }
+  }
+  function nextNight() {
+    S.night++; S.nt = 0; S.dawn = 0; S.spawnIn = 1; S.fourIn = 5; S.bigDone = false; S.foes = []; S.shots = []; S.bombs = []; S.drops = []; S.coins = [];
+    S.hearts = Math.min(S.max, S.hearts + 1 + (has('fish') ? 1 : 0)); S.p.x = W / 2; S.p.y = H / 2 + 60; S.p.rest = Math.min(S.p.rest, 2); S.state = 'intro'; on('night', S.night);
+  }
+  function gain(red) {
+    if (red) { on('red'); return S.boss ? dazzle() : packet(); }
+    S.luck += has('fu') ? 1.5 : 1; on('coin'); if (S.luck >= need(S.opened)) { S.luck -= need(S.opened); if (S.state === 'choose') S.owed++; else packet(); }
+  }
+  function dazzle() { const b = S.boss; b.daze = 5; b.lunge = null; b.next = 7; b.lamp = 9; on('dazzle', b); for (const e of S.foes.slice()) if (e !== b) hurt(e, 6, S.p.x, S.p.y, 160); }
+
+  // ---- one small step of time
+  function step(dt, inp) {
+    if (S.state !== 'play' && S.state !== 'dawn') return; const p = S.p; S.t += dt; S.nt += dt;
+    if (p.safe > 0) p.safe -= dt; if (p.rest > 0) p.rest -= dt; if (p.face > 0) p.face -= dt;
+    let ix = inp.x || 0, iy = inp.y || 0; const il = Math.hypot(ix, iy); if (il > 1) { ix /= il; iy /= il; } p.moving = il > .15;
+    if (p.leap) { const l = p.leap; l.t += dt / .42; const k = Math.min(1, l.t); p.x = l.x0 + (l.x1 - l.x0) * k; p.y = l.y0 + (l.y1 - l.y0) * k; if (l.t >= 1) { p.leap = null; burst(p.x, p.y, 118, 8 * pow(), 130, 'slam'); } }
+    else if (p.moving) { const v = S.A.v * (1 + .09 * lv('shoes')); p.x = clamp(p.x + ix * v * dt, EDGE, W - EDGE); p.y = clamp(p.y + iy * v * dt, EDGE, H - EDGE); p.ang = Math.atan2(iy, ix); if (!(p.face > 0) && Math.abs(ix) > .15) p.dir = ix > 0 ? 1 : -1; }
+    if (S.state === 'play') fight(dt, p);
+    if (S.state === 'play' || S.state === 'dawn') pickUp(dt, p);
+    if (S.state === 'dawn') { S.dawn += dt; if (S.dawn > 1.9 && (!S.coins.length || S.dawn > 4)) { S.coins = []; charm(); } }
+  }
+  function fight(dt, p) {
+    const n = S.night, M = S.M, last = n === NIGHTS - 1;
+    if (!last) {
+      if ((S.spawnIn -= dt) <= 0) { spawn(); S.spawnIn = Math.max(.32, (1.5 - n * .17 - S.nt / LEN[n] * .5)) / M.rate * (.8 + rnd() * .4); }
+      if (n === 3 && (S.fourIn -= dt) <= 0) { if (!S.foes.some(e => e.set && !e.set.broken)) fours(); S.fourIn = 11; }
+      if (n > 0 && !S.bigDone && S.nt > LEN[n] * .45) { S.bigDone = true; const q = place(260, 360); foe('big', q.x, q.y, { grow: 1.4 }); on('big'); }
+      if (S.nt >= LEN[n]) { for (const e of S.foes) if (!e.gone) { e.gone = true; on('away', e); if (e.kind !== 'shard') coin(e.x, e.y); if (e.kind === 'big') S.coins.push({ x: e.x, y: e.y, red: 1, t: 0 }); } S.foes = []; S.drops = []; S.dawn = .001; S.state = 'dawn'; on('dawn', n); return; }
+    }
+    // attacks
+    if ((p.cd -= dt) <= 0 && !p.leap) p.cd = attack(p) ? S.A.cd * haste() : .06;
+    const c = lv('cracker'), g = lv('gong'), l = lv('lantern');
+    if (c && (S.crackIn -= dt) <= 0) { S.crackIn = (2.5 - c * .15) * haste(); const near0 = S.foes.filter(e => !e.gone && e.grow <= 0 && Math.hypot(e.x - p.x, e.y - p.y) < 270); for (let i = 0; i < (c > 2 ? 2 : 1) && near0.length; i++) { const e = near0.splice(rnd() * near0.length | 0, 1)[0]; S.bombs.push({ x0: p.x, y0: p.y - 20, x: e.x, y: e.y, t: 0, r: 52 + c * 8, d: (2.6 + c * 1) * pow() }); } }
+    for (const b of S.bombs) if ((b.t += dt / .5) >= 1) { b.done = true; burst(b.x, b.y, b.r, b.d, 80, 'cracker'); if (S.state !== 'play') return; }
+    if (g && (S.gongIn -= dt) <= 0) { S.gongIn = 3.8 * haste(); burst(p.x, p.y, 92 + g * 17, (1.3 + g * .7) * pow(), 120, 'gong'); }
+    S.lights.length = 0; if (l) for (let i = 0; i < l + 1; i++) { const a = S.t * 2.5 + i * TAU / (l + 1), x = p.x + Math.cos(a) * 82, y = p.y - 6 + Math.sin(a) * 82; S.lights.push({ x, y }); for (const e of S.foes.slice()) if (!e.gone && !((e.lit || 0) > S.t) && Math.hypot(e.x - x, e.y - y) < e.r + 17) { e.lit = S.t + .45; hurt(e, (1.3 + l * .3) * pow(), p.x, p.y, 45); } }
+    if (S.state !== 'play') return;
+    for (const d of S.drops) { d.t += dt; const e = near(d.x, d.y, 120); if (e && d.t > .15) { const q = Math.hypot(e.x - d.x, e.y - d.y) || 1; d.x += (e.x - d.x) / q * 62 * dt; d.y += (e.y - d.y) / q * 62 * dt; if (q < e.r + 13) { d.done = true; burst(d.x, d.y, d.r, d.d, 42, d.big ? 'bigdrop' : 'drop'); if (S.state !== 'play') return; } } if (d.t > d.life) d.done = true; }
+    for (const s of S.shots) { s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt; for (const e of S.foes.slice()) if (!s.done && !e.gone && e.grow <= 0 && !s.seen.includes(e.id) && Math.hypot(e.x - s.x, e.y - s.y) < e.r + s.r) { s.seen.push(e.id); hurt(e, s.d, s.x - s.vx * .1, s.y - s.vy * .1, 40); if (--s.through <= 0 && s.look !== 'bigfeather') s.done = true; } if (s.life <= 0) s.done = true; }
+    if (S.state !== 'play') return;
+    // bad luck moves
+    for (const e of S.foes) { if (e.gone) continue; if (e.flash > 0) e.flash -= dt; if (e.grow > 0) { e.grow -= dt; continue; } if (e.sleep > 0) { e.sleep -= dt; slide(e, dt); continue; } move(e, dt, p); if (S.state !== 'play') return; }
+    for (let i = 0; i < S.foes.length; i++) for (let j = i + 1; j < S.foes.length; j++) { const a = S.foes[i], b = S.foes[j], dx = b.x - a.x, dy = b.y - a.y, m = (a.r + b.r) * .82; if (Math.abs(dx) > m || Math.abs(dy) > m || a.kind === 'sui' || b.kind === 'sui') continue; const d = Math.hypot(dx, dy) || 1; if (d < m) { const k = (m - d) / 2 * .3, ux = dx / d || 1, uy = dy / d; a.x -= ux * k; a.y -= uy * k; b.x += ux * k; b.y += uy * k; } }
+    S.foes = S.foes.filter(e => !e.gone); S.shots = S.shots.filter(s => !s.done); S.bombs = S.bombs.filter(b => !b.done); S.drops = S.drops.filter(d => !d.done);
+  }
+  function slide(e, dt) { e.x = clamp(e.x + e.kx * dt, EDGE - 10, W - EDGE + 10); e.y = clamp(e.y + e.ky * dt, EDGE - 10, H - EDGE + 10); const f = Math.pow(.004, dt); e.kx *= f; e.ky *= f; }
+  function go(e, x, y, v, dt) { const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy) || 1; if (d > 2) { e.x += dx / d * v * dt; e.y += dy / d * v * dt; e.dir = dx < 0 ? -1 : 1; } return d; }
+  function move(e, dt, p) {
+    let v = e.v; if (has('peach') && Math.hypot(e.x - p.x, e.y - p.y) < 150) v *= .62;
+    if (e.kind === 'sui') sui(e, dt, p, v);
+    else if (e.kind === 'broom') { // it is after your coins, and gives them all back when it is chased away
+      let c = null, bd = 420; for (const q of S.coins) if (!q.red && !q.pull) { const d = Math.hypot(q.x - e.x, q.y - e.y); if (d < bd) { bd = d; c = q; } }
+      if (c) { if (go(e, c.x, c.y, v, dt) < 20) { c.done = true; e.bag++; on('swept', e); S.coins = S.coins.filter(q => !q.done); } } else go(e, p.x, p.y, v * .55, dt);
+    } else if (e.kind === 'four' && !e.set.broken) { const s = e.set; if (e.i === lead(s)) { s.a += dt * .55; s.d = Math.max(20, s.d - dt * 17 * S.M.v); s.x += (p.x - s.x) * Math.min(1, dt * 1.1); s.y += (p.y - s.y) * Math.min(1, dt * 1.1); } const a = s.a + e.i * TAU / 4; go(e, clamp(s.x + Math.cos(a) * s.d, EDGE, W - EDGE), clamp(s.y + Math.sin(a) * s.d, EDGE, H - EDGE), v * 3.2, dt); }
+    else go(e, p.x, p.y, v, dt);
+    slide(e, dt); if (!(e.kind === 'sui' && e.daze > 0) && Math.hypot(e.x - p.x, e.y - p.y) < e.r * .8 + 15) touched(e);
+  }
+  const lead = s => { for (const e of S.foes) if (e.set === s && !e.gone) return e.i; return -1; };
+  // Sui, who hides in the dark. Gold light dazzles him, and only then can he be chased away.
+  function sui(e, dt, p, v) {
+    if (e.daze > 0) { e.daze -= dt; if (e.daze <= 0) on('hides', e); return; }
+    if (!S.coins.some(c => c.red) && (e.lamp -= dt) <= 0) { for (let i = 0; i < 2; i++) { const q = place(170, 300); S.coins.push({ x: q.x, y: q.y, red: 1, t: 0 }); } e.lamp = 4; on('lamps'); }
+    if ((e.call -= dt) <= 0) { e.call = 6.5 / S.M.rate; for (let i = 0; i < 3; i++) { const q = place(190, 320); if (S.foes.length < 26) foe(rnd() < .3 ? 'bowl' : 'puff', q.x, q.y); } }
+    if (e.lunge) { const l = e.lunge; l.t += dt; if (l.t > .95) { e.x = clamp(e.x + Math.cos(l.a) * 400 * dt, EDGE, W - EDGE); e.y = clamp(e.y + Math.sin(l.a) * 400 * dt, EDGE, H - EDGE); if (l.t > 1.65) { e.lunge = null; e.next = 4.5 / S.M.v; } } else if (l.t < .6) l.a = Math.atan2(p.y - e.y, p.x - e.x); return; }
+    if ((e.next -= dt) <= 0) { e.lunge = { t: 0, a: Math.atan2(p.y - e.y, p.x - e.x) }; on('ready', e); return; }
+    go(e, p.x, p.y, v, dt);
+  }
+  function pickUp(dt, p) {
+    const pull = 58 * (1 + .45 * lv('orange')), dawn = S.state === 'dawn';
+    for (const c of S.coins) { if (c.done) continue; c.t += dt; const d = Math.hypot(c.x - p.x, c.y - p.y); if (dawn || (!c.red && d < pull)) c.pull = 1; if (c.pull) { const v = dawn ? 620 : 380, q = Math.min(1, v * dt / (d || 1)); c.x += (p.x - c.x) * q; c.y += (p.y - c.y) * q; } if (d < (c.red ? 34 : 20)) { c.done = true; gain(c.red); } }
+    S.coins = S.coins.filter(c => !c.done);
+  }
+  return { W, H, EDGE, NIGHTS, LEN, ANIMALS, FOES, PACKETS, CHARMS, MAX, MODES, start, begin, step, special, choose, need, near, on: f => { on = f; }, get S() { return S; }, set S(v) { S = v; } };
+})();
+if (typeof module !== 'undefined') module.exports = BADLUCK;
