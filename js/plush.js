@@ -441,7 +441,7 @@ const PLUSH = (() => {
 
   function draw(c, id, x, y, t, st = {}) {
     LOOK = st.look || null; // an unlocked charm, worn in place of the telling's own
-    const vid = id === 'goat' && typeof YANG !== 'undefined' && (typeof TELL === 'undefined' || TELL.T.yang !== false) ? YANG.form : id;
+    const vid = st.form ? st.form : id === 'goat' && typeof YANG !== 'undefined' && (typeof TELL === 'undefined' || TELL.T.yang !== false) ? YANG.form : id;
     const ext = typeof ASSETS !== 'undefined' && ASSETS.sprite(vid, animOf(t, st));
     if (ext) { drawExt(c, ext, vid, x, y, t, st); return; }
     const p = P[vid]; if (!p) return;

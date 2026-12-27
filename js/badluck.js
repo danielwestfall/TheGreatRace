@@ -2,11 +2,14 @@
 // charm after each night. The rules are in js/badluck-sim.js. The game fills the screen in a <dialog>; the page holds the choices.
 (() => {
   // Every word the player reads that belongs to a thing: animals, nights, packets and charms.
+  // Goat, Sheep or Ram: whichever the site shows (js/yang.js). Some tellings only know the Goat.
+  const yangOn = () => TELL.T.yang !== false, yang = () => yangOn() ? YANG.name : 'Goat';
   const WORDS = {
     animals: {
       tiger: { about: '<b>Strong and close.</b> Swipes at anything near. Press <b>Pounce</b> to leap into the thick of it.', auto: 'Tiger swipes by itself. Just walk up close!', tip: 'Tiger leaps on the biggest crowd and lands with a crash.', own: ['Mighty swipe', 'Your swipe reaches further and hits harder.'] },
       rabbit: { about: '<b>Quick on its feet.</b> Leaves moon medicine behind it. Press <b>Moonbeam</b> to send bad luck to sleep.', auto: 'Rabbit drops moon medicine as it runs. Let bad luck chase you into it!', tip: 'Everything near you falls asleep, and is twice as easy to chase away.', own: ['Stronger medicine', 'Your moon medicine bursts bigger and hits harder.'] },
-      rooster: { about: '<b>Good from far away.</b> Throws feathers. Press <b>Crow</b> to call the sun and push bad luck back.', auto: 'Rooster throws feathers by itself. Keep your distance!', tip: 'The sun comes up for a moment and pushes all bad luck away.', own: ['More feathers', 'More feathers at a time, and they hit harder.'] }
+      rooster: { about: '<b>Good from far away.</b> Throws feathers. Press <b>Crow</b> to call the sun and push bad luck back.', auto: 'Rooster throws feathers by itself. Keep your distance!', tip: 'The sun comes up for a moment and pushes all bad luck away.', own: ['More feathers', 'More feathers at a time, and they hit harder.'] },
+      get goat() { const n = yang(); return { about: '<b>Stubborn and strong.</b> Butts bad luck so hard that it flies into the rest. Press <b>Charge</b> to call two friends.', auto: n + ' butts by itself. Knock one bad luck into another!', tip: 'Goat, Sheep and Ram charge side by side!', own: ['Harder head', 'Bad luck flies further and crashes harder.'] }; }
     },
     nights: [
       { foe: 'puff', title: 'Gloom puffs', text: 'They float after you. Don\u2019t let them touch you, and pick up the coins they drop.', why: 'Fill the luck bar with coins to open a red packet.' },
@@ -60,6 +63,7 @@
     const ICON = {
       tiger: c => { for (const x of [-13, 0, 13]) path(c, `M${x - 5} -22 Q${x + 7} 0 ${x - 3} 24 Q${x - 13} 0 ${x - 5} -22Z`, '#ff9a2e', 3); },
       rabbit: c => { C(c, 0, 0, 21); fs(c, '#fff3b8'); C(c, -7, -5, 5); fs(c, '#f0d880', 0); C(c, 8, 6, 6.5); fs(c, '#f0d880', 0); path(c, 'M-4 12 l0 -9 q-5 -10 0 -13 q3 4 3 9 q1 -5 5 -8 q3 6 -1 12 l0 9Z', '#fff', 2.4); },
+      goat: c => { path(c, 'M-20 20 C-27 -8 -12 -26 7 -24 C25 -22 29 2 15 12 C5 18 -7 11 -3 1 C0 -5 8 -4 8 2 C15 -1 13 -12 4 -12 C-9 -12 -15 4 -4 24 Z', '#e8bd74', 3); path(c, 'M-22 -1 l9 3 M-15 -15 l7 6 M1 -24 l1 9 M17 -17 l-5 7 M23 -2 l-9 -1', null, 2.4, '#a06a2c'); },
       rooster: c => { path(c, 'M-18 22 Q-24 -10 16 -24 Q24 8 -10 16 Z', '#2f8f6a', 3); path(c, 'M-20 26 Q-6 4 13 -18', null, 3); path(c, 'M-6 8 l12 -1 M0 -1 l11 -3', null, 2.2, '#bfe8c8'); },
       cracker: c => { path(c, 'M0 -26 L0 22', null, 3); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { c.save(); c.translate(s * 9, -13 + i * 15); c.rotate(-s * .45); c.beginPath(); c.roundRect(-5.5, -9, 11, 18, 3); fs(c, '#e0262e', 2.6); c.fillStyle = '#ffd23a'; c.fillRect(-4.2, -6.5, 8.4, 3.4); c.restore(); } c.strokeStyle = '#ff9a1a'; c.lineWidth = 3; for (let a = 0; a < 5; a++) { c.beginPath(); c.moveTo(Math.cos(a * 1.25) * 4, -26 + Math.sin(a * 1.25) * 4); c.lineTo(Math.cos(a * 1.25) * 9, -26 + Math.sin(a * 1.25) * 9); c.stroke(); } },
       lantern: c => { path(c, 'M0 -28 L0 -19 M0 17 L0 29', null, 3); E(c, 0, -1, 21, 17); fs(c, '#e8323a'); path(c, 'M-9 -16 Q-15 -1 -9 14 M9 -16 Q15 -1 9 14', null, 2.2, '#a0101c'); E(c, 0, -1, 7, 15); c.fillStyle = 'rgba(255,214,90,.75)'; c.fill(); c.beginPath(); c.roundRect(-9, -21, 18, 6, 2); fs(c, '#ffc93a', 2.6); c.beginPath(); c.roundRect(-9, 13, 18, 6, 2); fs(c, '#ffc93a', 2.6); },
@@ -124,7 +128,7 @@
     return { INK, TAU, D, canvas, foe, icon, src, foeSrc, redSrc, coin: co, packet: pk, glow, place, drop };
   })();
 
-  const M = MINI, data = M.store, TAU = Math.PI * 2, calm = () => A11Y.calm(), NAME = k => BADLUCK.ANIMALS[k].name, MODE = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, MODES = Object.keys(MODE);
+  const M = MINI, data = M.store, TAU = Math.PI * 2, calm = () => A11Y.calm(), NAME = k => k === 'goat' ? yang() : BADLUCK.ANIMALS[k].name, MODE = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, MODES = Object.keys(MODE);
   // What is kept (js/keep.js knows the names): how far you got on each level (6 = won), c_ charms you have had, s_ help you have seen.
   const rec = () => data.badluck || {}, mark = (k, v = 1) => { const d = data.badluck = data.badluck || {}; if (!(d[k] >= v)) { d[k] = v; M.keep(); } };
   let pick = 'tiger', mode = 'easy';
@@ -183,6 +187,7 @@
     hit() {},
     away(e) { bit(e.x, e.y, e.kind === 'big' || e.kind === 'sui' ? 34 : 9, ['#8f80c4', '#cbbff0', '#ffd84a'], e.kind === 'big' ? 230 : 140); snd('jump', .09); if (e.kind === 'bowl' && !S.sui1) { S.sui1 = 1; toast('Crash! \u201cSui sui ping an\u201d: safe and sound, year after year!', 3); } if (e.kind === 'broom' && e.bag) say(e.x, e.y - 24, 'Coins back!', '#ffe27a'); },
     burst({ x, y, r, look }) { const L = LOOK[look]; ring(x, y, r, L[0], look === 'gong' ? .5 : .32); if (L[2]) bit(x, y, L[2], L[1], r * 2.4); if (look === 'slam') { jolt(9); snd('bump'); snd('rumble', .3); } if (look === 'cracker') { snd('bump', .1); fx.push({ k: 'boom', x, y, r, t: 0, life: .22 }); } if (look === 'gong') snd('power', .5); if (look === 'gold') snd('cheer'); },
+    butt({ a, reach, big }) { const x = S.p.x + Math.cos(a) * (big ? 0 : 44), y = S.p.y + Math.sin(a) * (big ? 0 : 44); ring(x, y, big ? reach + 30 : 34, '#fff', .22, 7); snd('jump', .1); }, crash(e) { fx.push({ k: 'boom', x: e.x, y: e.y, r: 34, t: 0, life: .2 }); snd('bump', .09); }, charge() { snd('sprint'); snd('cheer'); snd('rumble', .3); jolt(6); },
     swipe(d) { fx.push({ k: 'swipe', ...d, t: 0, life: .2 }); snd('beep', .12); }, drop() {}, feather() { snd('beep', .12); },
     leap() { snd('sprint'); }, moon({ r }) { ring(S.p.x, S.p.y, r, '#cfe4ff', .7, 12); bit(S.p.x, S.p.y, 24, ['#fff', '#cfe4ff', '#fff3b8'], 260, 1); snd('card'); }, crow() { sun = 1; ring(S.p.x, S.p.y, 430, '#ffcf4a', .6, 18); snd('power'); snd('cheer'); jolt(5); say(S.p.x, S.p.y - 74, 'COCK-A-DOODLE-DOO!', '#ffe27a'); },
     ouch(e) { jolt(8); bit(S.p.x, S.p.y - 10, 12, ['#ef3b4c', '#ff9aa4'], 170); snd('rumble'); say(S.p.x, S.p.y - 60, S.hearts === 1 ? 'Last heart!' : 'Ouch!', '#ffb0b8'); },
@@ -226,7 +231,7 @@
   }
   function run(seed) {
     S = BADLUCK.start(pick, mode, seed); S.gentle = A11Y.get('gentle'); if (!D.open) { D.showModal(); const cap = document.getElementById('captions'); if (cap) D.append(cap); } size(); playing = true; paused = frozen = false; fx = []; shake = sun = warm = walked = bank = 0; letGo(); $('.bk-tip').hidden = true; $('.bk-special').classList.remove('glow');
-    $('.bk-sp-n').textContent = S.A.special; $('.bk-sp-i').src = ART.src(pick); $('.bk-special').setAttribute('aria-label', S.A.special); ASSETS.warmSprites([pick]); hud(true); AUDIO.init(); cam.x = S.p.x; cam.y = S.p.y; intro();
+    $('.bk-sp-n').textContent = S.A.special; $('.bk-sp-i').src = ART.src(pick); $('.bk-special').setAttribute('aria-label', S.A.special); ASSETS.warmSprites(pick === 'goat' ? YANG.FORMS : [pick]); hud(true); AUDIO.init(); cam.x = S.p.x; cam.y = S.p.y; intro();
   }
   // Back to the page. The big picture of the courtyard is given back too.
   function leave() { playing = paused = frozen = false; letGo(); cardN++; esc = null; $('.bk-veil').hidden = $('.bk-toast').hidden = $('.bk-tip').hidden = true; AUDIO.stop(); const cap = document.getElementById('captions'); if (cap && D.contains(cap)) document.body.append(cap); if (D.open) D.close(); ART.drop(); cv.width = cv.height = 1; menu(); const p = R('.bk-play'); if (p) p.focus({ preventScroll: true }); }
@@ -249,7 +254,7 @@
   function foe(e) {
     const w = calm() ? 0 : Math.sin(now * 6 + e.ph), g = e.grow > 0 ? e.grow : 0;
     if (g > 0) { const k = 1 - Math.min(1, g / .8); c.beginPath(); c.ellipse(e.x, e.y + e.r * .7, e.r * (1.2 + k * .3), e.r * .5, 0, 0, TAU); c.fillStyle = 'rgba(38,18,66,.75)'; c.fill(); if (k > .35) { c.save(); c.beginPath(); c.rect(e.x - 90, e.y - 180, 180, 180 + e.r * .8); c.clip(); st(ART.foe(e.kind, ''), e.x, e.y + (1 - k) * e.r * 2.2, 1); c.restore(); } return; }
-    const fl = e.kind === 'puff' || e.kind === 'big' ? w * 3 - 4 : 0; shade(e.x, e.y + e.r * .95, e.r * .95); let q = e.kind === 'broom' ? w * .22 : e.kind === 'shard' ? w * .3 : e.kind === 'four' ? w * .07 : 0, look = e.flash > 0 ? 'hit' : e.sleep > 0 ? 'sleep' : '', x = e.x, y = e.y + fl;
+    const fl = e.kind === 'puff' || e.kind === 'big' ? w * 3 - 4 : 0; shade(e.x, e.y + e.r * .95, e.r * .95); let q = e.kind === 'broom' ? w * .22 : e.kind === 'shard' ? w * .3 : e.kind === 'four' ? w * .07 : 0; if (e.fly && !calm()) q = now * 14 * (Math.cos(e.fly.a) < 0 ? -1 : 1); let look = e.flash > 0 ? 'hit' : e.sleep > 0 ? 'sleep' : '', x = e.x, y = e.y + fl;
     if (e.kind === 'sui') { const dz = e.daze > 0; if (!dz) { st(ART.glow('dark', 110, 'rgba(18,8,44,.85)'), x, y, 1); look = 'dark'; } else { look = e.flash > 0 ? 'hit' : ''; q = w * .12; } if (e.lunge && e.lunge.t < .95) { const l = e.lunge; if (!calm()) x += Math.sin(now * 60) * 3; c.save(); c.translate(e.x, e.y); c.rotate(l.a); c.globalAlpha = .55; c.fillStyle = '#ff5a4a'; for (let i = 0; i < 5; i++) { const o = 60 + i * 46; c.beginPath(); c.moveTo(o, -16); c.lineTo(o + 24, 0); c.lineTo(o, 16); c.lineTo(o + 8, 0); c.fill(); } c.restore(); } if (!dz) q = 0; }
     st(ART.foe(e.kind, look), x, y, (e.dir === -1 && e.kind !== 'four' ? -1 : 1) * (1 + w * .03), 1 - w * .03, q);
     if (e.sleep > 0) { c.font = '700 17px Fredoka, sans-serif'; c.fillStyle = '#fff'; c.strokeStyle = ART.INK; c.lineWidth = 4; const z = 'z'.repeat(1 + (now * 2 + e.ph | 0) % 3); c.strokeText(z, e.x + 10, e.y - e.r - 6); c.fillText(z, e.x + 10, e.y - e.r - 6); }
@@ -259,8 +264,12 @@
   }
   function star(x, y, r, col = '#ffe27a') { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i & 1 ? r * .45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 1.6; c.strokeStyle = ART.INK; c.stroke(); }
   function hero(p) {
+    if (p.charge) { // the two friends, one on each side: 羊 is all three
+      const l = p.charge, a = l.a, k = Math.min(1, l.t * 7), me = yangOn() ? YANG.form : 'goat', two = YANG.FORMS.filter(f => f !== me); c.globalAlpha = Math.min(k, (.8 - l.t) * 8 + .1);
+      two.forEach((form, i) => { const s = (i ? 1 : -1) * 66, x = p.x - Math.sin(a) * s - Math.cos(a) * 22, y = p.y + Math.cos(a) * s - Math.sin(a) * 22; shade(x, y + 17, 24); c.save(); c.translate(x, y + 17); c.scale(.86, .86); PLUSH.draw(c, 'goat', 0, 0, now, { form, run: true, flip: p.dir < 0, key: 'badluck' + i }); c.restore(); if (!calm() && Math.random() < .4) bit(x, y + 14, 1, ['#fff3d6'], 50, .4, 5); }); c.globalAlpha = 1;
+    }
     const y = p.y + 17, up = p.leap ? Math.sin(Math.min(1, p.leap.t) * Math.PI) * 90 : 0; shade(p.x, y, 26 - up * .1);
-    c.globalAlpha = p.safe > 0 && !p.leap && S.touched && (now * 9 | 0) % 2 && !calm() ? .55 : 1; c.save(); c.translate(p.x, y - up); c.scale(.9, .9); PLUSH.draw(c, S.animal, 0, 0, calm() && !p.moving ? 0 : now, { run: p.moving && !p.leap, air: !!p.leap, vy: p.leap && p.leap.t > .5 ? 200 : 0, flip: p.dir < 0, key: 'badluck' }); c.restore(); c.globalAlpha = 1;
+    c.globalAlpha = p.safe > 0 && !p.leap && S.touched && (now * 9 | 0) % 2 && !calm() ? .55 : 1; c.save(); const nod = p.butt > 0 ? Math.sin(p.butt / .18 * Math.PI) * 16 : 0; c.translate(p.x + (nod && Math.cos(p.buttAng) * nod), y - up + (nod && Math.sin(p.buttAng) * nod)); c.scale(.9, .9); PLUSH.draw(c, S.animal, 0, 0, calm() && !p.moving ? 0 : now, { run: !!p.charge || (p.moving && !p.leap), air: !!p.leap, vy: p.leap && p.leap.t > .5 ? 200 : 0, flip: p.dir < 0, key: 'badluck' }); c.restore(); c.globalAlpha = 1;
   }
   function paint(dt) {
     c.setTransform(dpr, 0, 0, dpr, 0, 0); const p = S.p, vw = W / Z, vh = H / Z, k = 1 - Math.pow(.0009, dt); cam.x += (p.x - cam.x) * k; cam.y += (p.y - cam.y) * k; const cl = (v, s, m) => s >= m ? m / 2 : Math.max(s / 2, Math.min(m - s / 2, v)), padT = Math.min(120, vh * .13), sx = shake ? (Math.random() - .5) * shake : 0, sy = shake ? (Math.random() - .5) * shake : 0; cam.x = cl(cam.x, vw, BADLUCK.W); const cy = Math.max(vh / 2 - padT, Math.min(BADLUCK.H - vh / 2 + 60, cam.y));
@@ -290,7 +299,7 @@
   // ---- first-time help: it waits until the button is really useful, then stops the game until it is pressed
   function teach(dt) {
     if (S.p.moving) walked += dt; if (S.night === 0 && !rec().s_walk && walked > .8) { mark('s_walk'); toast(WORDS.animals[S.animal].auto, 4); S.told = 1; } else if (S.night === 0 && !rec()['s_' + S.animal] && rec().s_walk && !S.told && S.nt > 1.5) { S.told = 1; toast(WORDS.animals[S.animal].auto, 4); }
-    if (!rec()['s_' + S.animal] && S.p.rest <= 0 && S.state === 'play') { const n = S.foes.filter(e => e.grow <= 0 && Math.hypot(e.x - S.p.x, e.y - S.p.y) < (S.animal === 'rooster' ? 280 : 180)).length; if (n >= 3 || (n && S.nt > 12)) { frozen = true; letGo(); $('.bk-toast').hidden = true; $('.bk-tip-t').textContent = 'Press ' + S.A.special + '!'; $('.bk-tip-p').textContent = WORDS.animals[S.animal].tip + (M.TOUCH() ? '' : ' Click the button, or press the space bar.'); $('.bk-tip').hidden = false; $('.bk-special').classList.add('glow'); AUDIO.fx('cue'); } }
+    if (!rec()['s_' + S.animal] && S.p.rest <= 0 && S.state === 'play') { const n = S.foes.filter(e => e.grow <= 0 && Math.hypot(e.x - S.p.x, e.y - S.p.y) < (S.animal === 'rooster' ? 280 : S.animal === 'goat' ? 230 : 180)).length; if (n >= 3 || (n && S.nt > 12)) { frozen = true; letGo(); $('.bk-toast').hidden = true; $('.bk-tip-t').textContent = 'Press ' + S.A.special + '!'; $('.bk-tip-p').textContent = WORDS.animals[S.animal].tip + (M.TOUCH() ? '' : ' Click the button, or press the space bar.'); $('.bk-tip').hidden = false; $('.bk-special').classList.add('glow'); AUDIO.fx('cue'); } }
   }
 
   // ---- the page: pick an animal and a level
@@ -328,7 +337,7 @@
 
   M.add({ id: 'badluck', group: 'more', name: 'Bad luck, be gone!', han: '霉运走开', from: 'Red packets and good luck charms', pic: 'tiger',
     blurb: 'Chase bad luck away before New Year. Open red packets for powers, pick good luck charms, and face Sui on New Year\u2019s Eve. Every run is different.',
-    about: ['Sui is a demon from a Chinese story. He comes on New Year\u2019s Eve to trouble sleeping children, until light shining off a coin hits him in the eye and he runs away. The money given in red packets is called \u201cmoney for keeping Sui down\u201d.', 'Much of the bad luck here comes from New Year customs: sweeping the floor on New Year\u2019s Day, breaking a bowl, and the number four, which sounds like the word for death. The charms are signs of good luck, and many of them work because one word sounds like another.', 'The three animals have old links with good luck too. Tigers and roosters were believed to scare evil spirits away, and the Jade Rabbit makes medicine on the moon.'],
+    about: ['Sui is a demon from a Chinese story. He comes on New Year\u2019s Eve to trouble sleeping children, until light shining off a coin hits him in the eye and he runs away. The money given in red packets is called \u201cmoney for keeping Sui down\u201d.', 'Much of the bad luck here comes from New Year customs: sweeping the floor on New Year\u2019s Day, breaking a bowl, and the number four, which sounds like the word for death. The charms are signs of good luck, and many of them work because one word sounds like another.', 'The animals have old links with good luck too. Tigers and roosters were believed to scare evil spirits away, and the Jade Rabbit makes medicine on the moon.', 'Goat, Sheep and Ram charge together because the Chinese word y\u00e1ng means all three. Three of them side by side are an old picture of spring, new beginnings and good fortune.'],
     ours: 'The five nights, the powers and the fights are our own. In the story it is one coin that dazzles Sui; here it is a shining red packet. Gloom puffs are made up.',
-    src: [['David K. Jordan, UC San Diego: The Story of Demon Su\u00ec', 'https://pages.ucsd.edu/~dkjordan/chin/chtales/story281.html'], ['China Highlights: Chinese New Year taboos', 'https://www.chinahighlights.com/travelguide/festivals/chinese-new-year-taboos.htm'], ['Primaltrek: The hidden meanings of Chinese charms', 'https://www.primaltrek.com/impliedmeaning.html'], ['Wikipedia: Fu, the good luck character', 'https://en.wikipedia.org/wiki/Fu_(character)'], ['Localiiz: The Jade Rabbit', 'https://www.localiiz.com/post/chinese-mythology-101-jade-rabbit']] }, badluck);
+    src: [['David K. Jordan, UC San Diego: The Story of Demon Su\u00ec', 'https://pages.ucsd.edu/~dkjordan/chin/chtales/story281.html'], ['China Highlights: Chinese New Year taboos', 'https://www.chinahighlights.com/travelguide/festivals/chinese-new-year-taboos.htm'], ['Primaltrek: The hidden meanings of Chinese charms', 'https://www.primaltrek.com/impliedmeaning.html'], ['Wikipedia: Fu, the good luck character', 'https://en.wikipedia.org/wiki/Fu_(character)'], ['Worcester Art Museum: Three Rams Resting Under a Pine Tree Near a Stream', 'https://worcester.emuseum.com/objects/24952/three-rams-resting-under-a-pine-tree-near-a-stream'], ['Localiiz: The Jade Rabbit', 'https://www.localiiz.com/post/chinese-mythology-101-jade-rabbit']] }, badluck);
 })();
