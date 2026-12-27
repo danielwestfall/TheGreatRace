@@ -66,6 +66,7 @@ const RUNCOURSE = (() => {
   function crash(S, why, o) {
     if (S.carry || S.dead) return;
     if (S.dragons > 0) { S.dragons--; S.carry = .001; S.want = 0; S.on = 0; S.jumping = false; tell('dragon', { why, o }); }
+    else if (S.bats > 0) { S.bats--; S.carry = .001; S.want = 0; S.on = 0; S.jumping = false; tell('bats', { why, o }); } // the charm from Raise a zodiac animal (js/luck.js)
     else { S.dead = why; S.what = o ? o.k : ''; S.vy = why === 'bump' ? 330 : S.vy; tell('dead', { why, o }); }
   }
   const press = S => { S.held = true; S.want = .13; }, release = S => { S.held = false; };

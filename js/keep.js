@@ -32,7 +32,7 @@ const KEEP = (() => {
   }
   // ---- the New Year games: what each one keeps. LOW: the lowest number is the best. COUNT: a running total.
   const BEST = { riddles: int(0, 12), lion: num(0, 1e5), raft: num(0, 1e5), river: num(3, 1e5), stones: int(0, 3), rain: num(0, 160), swim: num(0, 1e5), postcard: int(0, 1e5), quiz: int(0, 10), lanterns: int(0, 1e6), run: int(0, 1e6), lanternsky: int(0, 1e6) }, LUCK = /^(?:easy|normal|hard|c_(?:fu|fish|bats|knot|eight|coins|lion|peach)|s_(?:walk|tiger|rabbit|rooster|goat))$/, total = int(0, 1e5);
-  const DISH = ['jiaozi', 'banhchung', 'tteokguk', 'buuz', 'kozhe'], GAME_IDS = ['yut', 'shagai', 'kitchen', 'spot', 'badluck', 'packraft', 'niangate', 'decorate', ...Object.keys(BEST)];
+  const DISH = ['jiaozi', 'banhchung', 'tteokguk', 'buuz', 'kozhe'], GAME_IDS = ['yut', 'shagai', 'kitchen', 'spot', 'badluck', 'packraft', 'niangate', 'decorate', 'raise', ...Object.keys(BEST)];
   const LOW = (g, k) => g === 'kitchen' || (g === 'river' && k === 'best'), COUNT = (g, k) => g === 'yut' || g === 'shagai' || (g === 'postcard' && k === 'best');
   function mini(o, strict) {
     if (o == null) return {}; if (!isObj(o)) { if (strict) throw new Error('not games'); return {}; }
@@ -46,6 +46,7 @@ const KEEP = (() => {
     put('packraft', k => /^(?:(?:help|own)[0-7]|f_(?:rat|raft|snake|rabbit|dog|pig)|s_(?:[1-6]|sit))$/.test(k), int(1, 3)); // stars for each crossing, story moments found, help seen (js/packraft.js)
     put('niangate', k => /^(?:(?:easy|normal|hard)[0-4]|s_(?:guide|gong|cracker|ate))$/.test(k), int(1, 3)); // stars for each night on each level, help seen (js/niangate.js)
     put('spot', k => k === 'best' || TID.has(k), int(0, 99)); if (out.spot) count(out.spot);
+    { const p = pet(o.pet, strict); if (p) out.pet = p; }
     if (!strict) { const c = card(o.card); if (c) out.card = c; } // a postcard can hold names, so it is never taken from a link
     return out;
   }
@@ -57,6 +58,34 @@ const KEEP = (() => {
   }
   // ---- the home in Ready for New Year (js/decorate-rules.js). It is one thing: of two copies the later one is kept, never a mix.
   const homes = o => DECOR.clean(o), newHome = (n, w) => str(n) === str(w) ? null : n, joinHome = (a, b, tab) => Object.assign({}, !b || !b.host ? a : tab ? b : DECOR.newer(a, b));
+  // ---- the animal being raised (js/raise.js). c: the charms, as four running totals each: made, made golden, used, used golden. now: the animal and its day. album: the grown-up ones.
+  // A name that was typed in is never put in a link or a file, and never taken from a link: there, a name is its place in PET.NAMES.
+  const PET = { STEPS: ['morning', 'food', 'play', 'care', 'bed', 'night'], KINDS: ['strong', 'quick', 'lucky'], FOODS: ['dumplings', 'noodles', 'oranges', 'niangao', 'rolls', 'tangyuan'], CHARMS: ['lion', 'coins', 'knot', 'bats', 'fish', 'fu'], LOOKS: ['bell', 'lantern', 'blossom', 'coin'], ALBUM: 60,
+    NAMES: { rat: ['Pip', 'Sesame', 'Button'], ox: ['Bao', 'Clover', 'Biscuit'], tiger: ['Stripe', 'Mango', 'Ember'], rabbit: ['Mochi', 'Moon', 'Tofu'], dragon: ['Puff', 'Ruby', 'Cloud'], snake: ['Noodle', 'Jade', 'Wiggle'], horse: ['Maple', 'Comet', 'Star'], goat: ['Dandelion', 'Cotton', 'Pepper'], monkey: ['Peanut', 'Peach', 'Kiki'], rooster: ['Sunny', 'Popcorn', 'Corn'], dog: ['Lucky', 'Bean', 'Toast'], pig: ['Dumpling', 'Plum', 'Acorn'] } };
+  function pet(o, strict) {
+    if (o == null) return null; const bad = () => { if (strict) throw new Error('not an animal'); return null; }; if (!isObj(o)) return bad();
+    const own = (k, t) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k), day = int(1, 1e5), when = int(0, 9e15), of = (l, v, no) => l.includes(v) ? v : no, bit = v => v === 1 ? 1 : 0, amount = v => int(0, 1e5)(v) ? v : 0;
+    const who = x => isObj(x) && own(x.animal, PET.NAMES) && when(x.uid), called = x => { const L = PET.NAMES[x.animal], n = !strict && typeof x.name === 'string' ? x.name.trim().slice(0, 12) : ''; return n || L[int(0, 2)(x.nm) ? x.nm : 0]; };
+    const p = { c: {} }; if (o.c != null && !isObj(o.c)) return bad();
+    for (const k of PET.CHARMS) { const v = (o.c || {})[k]; if (v == null) continue; if (!Array.isArray(v) || v.length !== 4 || !v.every(int(0, 1e5))) { if (strict) return bad(); continue; } if (v[0] + v[1]) p.c[k] = [v[0], v[1], Math.min(v[0], v[2]), Math.min(v[1], v[3])]; }
+    if (o.album != null && !Array.isArray(o.album)) return bad(); const met = new Set(); p.album = (o.album || []).filter(a => who(a) && !met.has(a.uid) && met.add(a.uid)).slice(-PET.ALBUM).map(a => ({ uid: a.uid, animal: a.animal, name: called(a), look: of(PET.LOOKS, a.look, 'bell') }));
+    const n = o.now; if (n != null) { if (!who(n) || !day(n.day) || !PET.STEPS.includes(n.step)) { if (strict) return bad(); } else {
+      const h = isObj(n.hearts) ? n.hearts : {}, t = isObj(n.tally) ? n.tally : {}, s = p.now = { uid: n.uid, animal: n.animal, name: called(n), day: n.day, step: n.step, done: int(0, 1e6)(n.done) ? n.done : 0, look: n.day >= 8 ? of(PET.LOOKS, n.look, null) : null, cat: bit(n.cat), raced: bit(n.raced), hearts: { food: bit(h.food), play: bit(h.play), care: bit(h.care) }, tally: {}, seen: {}, food: of(PET.KINDS, n.food, null), play: of(PET.KINDS, n.play, null), ate: of(PET.FOODS, n.ate, null), wish: of(PET.FOODS, n.wish, null), menu: Array.isArray(n.menu) && n.menu.length === 3 && n.menu.every(k => PET.FOODS.includes(k)) ? n.menu.slice() : null };
+      for (const k of PET.KINDS) s.tally[k] = amount(t[k]); if (isObj(n.seen)) for (const k of Object.keys(n.seen)) if (/^(?:(?:kick|hide|drum)[0-2]|present)$/.test(k)) s.seen[k] = 1; if (!s.menu || !s.menu.includes(s.wish)) s.wish = s.menu = null;
+      if (!s.food && PET.STEPS.indexOf(s.step) > 1) s.food = 'lucky'; if (!s.play && PET.STEPS.indexOf(s.step) > 2) s.play = 'quick'; } } // what a damaged save lost is filled in, so that the animal is never lost
+    return p.now || p.album.length || Object.keys(p.c).length ? p : null;
+  }
+  const petRank = n => n.day * 20 + PET.STEPS.indexOf(n.step) * 2 + n.raced + (n.wish ? .5 : 0) + n.hearts.care * .1;
+  // Two copies: the most of every total, all the grown-up animals, and the one that is further along. Another animal takes this one's place only if it was picked in this browser, or if this one is grown up.
+  function joinPet(a, b, tab) {
+    if (!a || !b) return a || b; const o = { c: {}, album: a.album.concat(b.album.filter(x => !a.album.some(y => y.uid === x.uid))).slice(-PET.ALBUM) };
+    for (const k of PET.CHARMS) if (a.c[k] || b.c[k]) o.c[k] = [0, 1, 2, 3].map(i => Math.max((a.c[k] || [])[i] || 0, (b.c[k] || [])[i] || 0));
+    const x = a.now, y = b.now, n = !x || !y ? x || y : x.uid !== y.uid ? (tab || (x.raced && y.uid > x.uid) ? y : x) : petRank(y) > petRank(x) || (tab && petRank(y) === petRank(x)) ? Object.assign({}, y, { name: x.name }) : x; if (n) o.now = n; return o;
+  }
+  const petLink = p => { const f = x => { const o = Object.assign({}, x), i = PET.NAMES[x.animal].indexOf(x.name); delete o.name; if (i > 0) o.nm = i; for (const k in o) if (o[k] === null || o[k] === 0) delete o[k]; return o; }; return p && Object.assign({ c: p.c }, p.album.length && { album: p.album.map(f) }, p.now && { now: f(p.now) }); };
+  // The game data as it goes into a link or a file. A postcard can hold names, so it stays here.
+  const forLink = m => { const o = Object.assign({}, m); delete o.card; if (o.pet) o.pet = petLink(o.pet); return o; };
+
   // ---- ghosts (recordings of your best runs) and the element chosen for each animal
   const trail = p => Array.isArray(p) && p.length >= 20 && p.length <= 40000 && p.length % 2 === 0 && p.every(Number.isFinite);
   function ghosts(o) { const g = list(o, K.ghost, v => isObj(v) && secs(v.t) && trail(v.p), false, 200), out = {}; for (const k in g) out[k] = { t: g[k].t, p: g[k].p, at: Number.isFinite(g[k].at) ? g[k].at : 0 }; return out; }
@@ -73,7 +102,7 @@ const KEEP = (() => {
   }
   function joinMini(a, b, tab) {
     const o = Object.assign({}, a);
-    for (const g in b) { if (g === 'card') { o.card = b.card; continue; } const d = o[g] = Object.assign({}, o[g]);
+    for (const g in b) { if (g === 'card') { o.card = b.card; continue; } if (g === 'pet') { o.pet = joinPet(o.pet, b.pet, tab); continue; } const d = o[g] = Object.assign({}, o[g]);
       for (const k in b[g]) { const v = b[g][k], h = k in d; d[k] = !h ? v : COUNT(g, k) && tab ? d[k] + v : LOW(g, k) ? Math.min(d[k], v) : Math.max(d[k], v); }
       if (g === 'spot') count(d); if (g === 'yut') { d.w = d.w || 0; d.p = Math.max(d.p || 0, d.w); } }
     return o;
@@ -83,7 +112,7 @@ const KEEP = (() => {
   const more = (now, was, f) => { const o = fresh(now, was); for (const k in o) o[k] = f(o[k], (was || {})[k] || 0); return o; };
   const newProgress = (n, w) => ({ done: fresh(n.done, w.done), cards: n.cards.filter(c => !w.cards.includes(c)), stars: more(n.stars, w.stars, (a, b) => a & ~b), looks: Object.fromEntries(Object.entries(fresh(n.looks, w.looks)).map(([k, v]) => [k, v.filter(x => !(w.looks[k] || []).includes(x))])), look: fresh(n.look, w.look),
     ny: more(n.ny, w.ny, (a, b) => Math.max(0, a - b)), daily: fresh(n.daily, w.daily), trials: fresh(n.trials, w.trials), relay: fresh(n.relay, w.relay), awards: fresh(n.awards, w.awards), picked: n.picked !== w.picked ? n.picked : undefined });
-  const newMini = (n, w) => { const o = {}; for (const g in n) { if (str(n[g]) === str(w[g])) continue; if (g === 'card') { o.card = n.card; continue; } o[g] = fresh(n[g], w[g]); for (const k in o[g]) if (COUNT(g, k)) o[g][k] = Math.max(0, o[g][k] - ((w[g] || {})[k] || 0)); } return o; };
+  const newMini = (n, w) => { const o = {}; for (const g in n) { if (str(n[g]) === str(w[g])) continue; if (g === 'card' || g === 'pet') { o[g] = n[g]; continue; } o[g] = fresh(n[g], w[g]); for (const k in o[g]) if (COUNT(g, k)) o[g][k] = Math.max(0, o[g][k] - ((w[g] || {})[k] || 0)); } return o; };
   const joinGhosts = (a, b) => { const o = Object.assign({}, a); for (const k in b) if (!o[k] || b[k].t < o[k].t) o[k] = b[k]; return o; };
 
   // ---- the boxes
@@ -119,7 +148,7 @@ const KEEP = (() => {
     'gr-a11y': v => { const o = parse(v); return isObj(o) ? str(list(o, k => /^[a-zA-Z]{1,12}$/.test(k), x => typeof x === 'boolean' || Number.isFinite(x), false, 40)) : null; },
     'gr-lang': v => { const o = parse(v); return isObj(o) ? str(list(o, k => ['text', 'second', 'voice', 'draft'].includes(k), x => typeof x === 'boolean' || (typeof x === 'string' && /^[A-Za-z-]{0,12}$/.test(x)), false, 9)) : null; } };
   const CLEAN = { 'gr-progress': progress, 'gr-mini': mini, 'gr-ghosts': ghosts, 'gr-el': elements, 'gr-home': homes };
-  api.toFile = () => { syncAll(); const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const b of Object.values(B)) o.data[b.key] = str(b === B.mini ? Object.assign({}, b.v, { card: undefined }) : b.v); /* a postcard can hold names, so it stays here */ for (const k in SET) { const v = read(k); if (v != null) o.data[k] = v; } return str(o); };
+  api.toFile = () => { syncAll(); const o = { app: 'the-great-race', saved: new Date().toISOString(), data: {} }; for (const b of Object.values(B)) o.data[b.key] = str(b === B.mini ? forLink(b.v) : b.v); for (const k in SET) { const v = read(k); if (v != null) o.data[k] = v; } return str(o); };
   // Reads a file without changing anything: what to store under each key (null: nothing). Throws if it is not one of ours.
   api.fromFile = text => {
     const o = JSON.parse(text); if (!isObj(o) || o.app !== 'the-great-race' || !isObj(o.data)) throw new Error('not ours');
@@ -130,7 +159,8 @@ const KEEP = (() => {
   };
   // Stores all of it or none of it. What gets smaller goes first, to make room for the rest.
   api.replace = out => {
-    { const mine = B.mini.v.card, m = out['gr-mini'] && parse(out['gr-mini']); if (mine && !(m && m.card)) out['gr-mini'] = str(Object.assign({}, m, { card: mine })); } // the postcard being made is not in the file, so keep it
+    { const mine = B.mini.v.card, had = B.mini.v.pet, m = parse(out['gr-mini'] || null) || {}; let same = true; if (mine && !m.card) { m.card = mine; same = false; }
+      if (had && m.pet) { const own = new Map(had.album.concat(had.now || []).map(x => [x.uid, x.name])); for (const x of m.pet.album.concat(m.pet.now || [])) if (own.has(x.uid)) { x.name = own.get(x.uid); same = false; } } if (!same) out['gr-mini'] = str(m); } // the postcard being made is not in the file, so keep it. The same goes for a name typed for an animal.
     const old = {}; for (const k in out) { old[k] = read(k); if (old[k] === undefined) return false; }
     const size = s => (s || '').length, put = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v), did = [];
     try { for (const k of Object.keys(out).sort((a, b) => (size(out[a]) - size(old[a])) - (size(out[b]) - size(old[b])))) { put(k, out[k]); did.push(k); } return true; }
@@ -139,5 +169,5 @@ const KEEP = (() => {
   // Deletes everything the game stored. False if the browser would not let us.
   api.wipe = () => { let keys; try { keys = Object.keys(localStorage).filter(k => k.startsWith('gr-')); } catch (e) { return true; } // blocked: nothing was ever stored
     try { keys.forEach(k => localStorage.removeItem(k)); localStorage.setItem('gr-progress', '{}'); return true; } /* the empty record tells this and other tabs that deleting was meant (js/savelink.js) */ catch (e) { return false; } };
-  return Object.assign(api, { addLink, LOOKS });
+  return Object.assign(api, { addLink, LOOKS, PET, cleanPet: o => pet(o), forLink });
 })();

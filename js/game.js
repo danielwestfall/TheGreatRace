@@ -179,6 +179,8 @@ const GAME = (() => {
       else { L.springs.push({ x: q, w: 46, ramp: true }); gift(q + 150, GY - 130); rock(q + R(400, 430)); q += R(590, 620); }
     }
   }
+  // The coins on a red string from Raise a zodiac animal (js/luck.js): a flying start, and with golden ones a second push at the first river.
+  function coinPush(n) { const p = S.p; S.coins = n; if (n === 1) S.o.coins.use(); p.boostT = Math.max(p.boostT, 3.2); AUDIO.fx('coin'); AUDIO.fx('sprint'); puff(p.x, GY - 40, 26, '#ffcc3a', -220); toast(n === 1 ? 'Your lucky coins give you a flying start!' : 'Your golden coins give you a second push!', 2.4); }
   const inWater = (L, x) => L.water.some(w => x > w.x0 && x < w.x1);
   const inGap = (L, x) => L.gaps.some(g => x > g.x0 && x < g.x1);
   const platAt = (L, x) => L.plats.find(p => x >= p.x - 4 && x <= p.x + p.w + 4 && (p.kind !== 'bank' || p.top < WS - 2)); // a sandbank only shows at low water
@@ -368,7 +370,7 @@ const GAME = (() => {
     if (S.toastT > 0) S.toastT -= dt;
     for (const q of S.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; q.life -= dt; }
     S.parts = S.parts.filter(q => q.life > 0); if (RM() && S.parts.length > 24) S.parts.length = 24;
-    if (S.phase === 'count') { const before = Math.ceil(S.count); S.count -= dt; if (Math.ceil(S.count) !== before && S.count > 0) AUDIO.fx('beep'); if (S.count <= 0) { S.phase = 'race'; S.goT = 1; AUDIO.fx('go'); } return; }
+    if (S.phase === 'count') { const before = Math.ceil(S.count); S.count -= dt; if (Math.ceil(S.count) !== before && S.count > 0) AUDIO.fx('beep'); if (S.count <= 0) { S.phase = 'race'; S.goT = 1; AUDIO.fx('go'); if (S.o.coins && !S.coins) coinPush(1); } return; }
     if (S.phase === 'choice' || S.phase === 'stage') return;
     if (S.goT > 0) S.goT -= dt;
     if (newButton() || S.teach && lesson()) return;
@@ -516,6 +518,7 @@ const GAME = (() => {
     let base = (p.surf === 'water' && !p.raftT) ? 110 * A.water : 170 * A.land, m = 1;
     if (p.surf === 'water' && inCur(L, p.x)) { m *= 1.55; if (!S.curHint) { S.curHint = 1; toast('A fast current! Swim in the bright streams to speed across, like the Cat who swam the river.', 3); } if (Math.random() < .3) puff(p.x - 20, WS + 4, 1, '#d8f2ff', -60); }
     if (p.stunT > 0) m *= .4; else if (p.slowT > 0) m *= .5;
+    if (S.coins === 1 && S.o.coins.gold && !p.fin && (S.L.water.length ? inWater(S.L, p.x) : p.x > S.L.fin / 2)) coinPush(2);
     if (p.boostT > 0) m *= 1.3;
     if (p.abT > 0) m *= ({ charge: 1.5, gallop: 1.75, feast: 1.45, dash: 1.5, raft: 1.35, shell: 1.6 }[p.kind] || 1) * (p.kind === 'swim' ? (p.surf === 'water' ? 2.1 : 1.2) : 1);
     if (p.flyT > 0) { base = 170 * A.land; m = Math.max(m, 1.5); }

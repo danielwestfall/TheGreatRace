@@ -191,7 +191,7 @@
     swipe(d) { fx.push({ k: 'swipe', ...d, t: 0, life: .2 }); snd('beep', .12); }, drop() {}, feather() { snd('beep', .12); },
     leap() { snd('sprint'); }, moon({ r }) { ring(S.p.x, S.p.y, r, '#cfe4ff', .7, 12); bit(S.p.x, S.p.y, 24, ['#fff', '#cfe4ff', '#fff3b8'], 260, 1); snd('card'); }, crow() { sun = 1; ring(S.p.x, S.p.y, 430, '#ffcf4a', .6, 18); snd('power'); snd('cheer'); jolt(5); say(S.p.x, S.p.y - 74, 'COCK-A-DOODLE-DOO!', '#ffe27a'); },
     ouch(e) { jolt(8); bit(S.p.x, S.p.y - 10, 12, ['#ef3b4c', '#ff9aa4'], 170); snd('rumble'); say(S.p.x, S.p.y - 60, S.hearts === 1 ? 'Last heart!' : 'Ouch!', '#ffb0b8'); },
-    knot() { toast('The red knot saved you! Up you get.', 2.6); snd('cheer'); }, coin() { snd('coin', .05); }, red() { snd('card'); bit(S.p.x, S.p.y, 20, GOLD, 220); },
+    knot() { toast('The red knot saved you! Up you get.', 2.6); snd('cheer'); }, again() { if (knot) knot.use(); toast('Your lucky red knot saved you! Up you get.', 2.6); snd('cheer'); }, coin() { snd('coin', .05); }, red() { snd('card'); bit(S.p.x, S.p.y, 20, GOLD, 220); },
     swept(e) { say(e.x, e.y - 40, 'Swish!', '#ffd0a0'); snd('wind', .4); }, fours() { toast('Here come the fours! Chase one away to break the ring.', 2.6); snd('gong', 1); }, broken(e) { say(e.x, e.y - 30, 'The ring is broken!', '#ffe27a'); },
     big() { toast('A big gloom! It is guarding a red packet.', 2.6); snd('rumble'); }, eight(e) { if (now - (last.say8 || -9) > 5) { last.say8 = now; say(e.x, e.y - 30, 'Lucky eight!', '#ffe27a'); } bit(e.x, e.y, 8, GOLD, 160); snd('cheer', .3); }, boss() { snd('rumble'); },
     lamps() { toast(S.dazed ? 'Another red packet!' : 'Quick! Grab a shining red packet to dazzle Sui!', 2.6); snd('cue', .5); }, dazzle(b) { S.dazed = 1; warm = 1; ring(S.p.x, S.p.y, 360, '#ffe27a', .6, 20); toast('Sui can\u2019t see! Chase him now!', 2.2); snd('go'); }, hides() { toast('Sui hides in the dark again. Find another red packet!', 2.4); }, ready() { snd('cue', .5); },
@@ -229,8 +229,9 @@
     M.winner({ title: won ? NAME(S.animal) + ' won!' : 'Good try!', happy: won, animal: S.animal, look: 'Pick another animal', after: 200, again: () => run(), back: () => { leave(); return '.bk-play'; },
       text: won ? 'Sui has run away, and there is nothing but good luck left. Happy New Year! ' + got : where + ' ' + got + ' Every run brings different red packets, so try again!' });
   }
+  let knot = null; // the charm brought from Raise a zodiac animal
   function run(seed) {
-    S = BADLUCK.start(pick, mode, seed); S.gentle = A11Y.get('gentle'); if (!D.open) { D.showModal(); const cap = document.getElementById('captions'); if (cap) D.append(cap); } size(); playing = true; paused = frozen = false; fx = []; shake = sun = warm = walked = bank = 0; letGo(); $('.bk-tip').hidden = true; $('.bk-special').classList.remove('glow');
+    S = BADLUCK.start(pick, mode, seed); knot = LUCK.bring('knot'); S.again = knot ? knot.times : 0; S.gentle = A11Y.get('gentle'); if (!D.open) { D.showModal(); const cap = document.getElementById('captions'); if (cap) D.append(cap); } size(); playing = true; paused = frozen = false; fx = []; shake = sun = warm = walked = bank = 0; letGo(); $('.bk-tip').hidden = true; $('.bk-special').classList.remove('glow');
     $('.bk-sp-n').textContent = S.A.special; $('.bk-sp-i').src = ART.src(pick); $('.bk-special').setAttribute('aria-label', S.A.special); ASSETS.warmSprites(pick === 'goat' ? YANG.FORMS : [pick]); hud(true); AUDIO.init(); cam.x = S.p.x; cam.y = S.p.y; intro();
   }
   // Back to the page. The big picture of the courtyard is given back too.
@@ -309,7 +310,7 @@
   }
   function about() { const n = rec()[mode]; R('.bk-about').innerHTML = WORDS.animals[pick].about; R('.bk-best').textContent = !n ? '' : n === 6 ? 'You have won on this level!' : n === 5 ? 'Best on this level: New Year\u2019s Eve' : 'Best on this level: night ' + n + ' of 5'; }
   function menu() {
-    radios(R('.bk-animals'), Object.keys(BADLUCK.ANIMALS), pick, NAME, k => { pick = k; about(); stage(); }); radios(R('.bk-modes'), MODES, mode, k => MODE[k], k => { mode = k; about(); }); about(); stage();
+    radios(R('.bk-animals'), Object.keys(BADLUCK.ANIMALS), pick, NAME, k => { pick = k; about(); stage(); }); radios(R('.bk-modes'), MODES, mode, k => MODE[k], k => { mode = k; about(); }); about(); stage(); LUCK.put(R('.bk-panel'), 'knot');
     const has = BADLUCK.CHARMS.filter(k => rec()['c_' + k]); R('.bk-charms summary').textContent = 'Good luck charms you have found: ' + has.length + ' of 8';
     R('.bk-charms ul').innerHTML = BADLUCK.CHARMS.map(k => { const [a, , w] = WORDS.charms[k], f = has.includes(k); return '<li class="' + (f ? '' : 'bk-off') + '"><img alt="" src="' + ART.src(k) + '"><span><b>' + (f ? a : 'Not found yet') + '</b><span>' + (f ? w : 'Get through a night to pick a charm.') + '</span></span></li>'; }).join('');
   }

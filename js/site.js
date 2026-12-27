@@ -266,7 +266,7 @@
     const modes = custom ? [['surprise', 'Surprise race'], ['mix', 'Mixed stages'], ...Object.entries(CUSTOM.TWISTS).filter(([k]) => k !== 'none').map(([k, v]) => ['tw:' + k, v.name])] : [['easy', 'Easy race'], ['normal', 'Normal race'], ['hard', 'Tough race'], ['legend', 'Legendary race'], ['two', 'Two players'], ['relay', 'Relay race'], ['trial', 'Time trial'], ['surprise', 'Surprise race']];
     const tile = (k, r, name) => '<button type="button" class="qtile" data-q="' + k + '"><canvas data-scene="' + r.id + '" data-bg="' + (r.bg || r.id) + '" data-mech="' + (r.mech || r.id) + '" data-a="" aria-hidden="true"></canvas><b>' + esc(name) + '</b></button>';
     box.querySelector('.q-who').innerHTML = pc(id) + '<span>One tap and you race as the <b>' + esc(a.name) + '</b>.</span> <button type="button" class="btn ghost sm-btn" data-q="who">Another animal</button>'; paintPortraits(box.querySelector('.q-who'));
-    renderSky(); if (box.querySelector('.q-lv').firstChild) return; // the rest never changes
+    if (!custom) LUCK.put($('#luck-race'), 'coins'); renderSky(); if (box.querySelector('.q-lv').firstChild) return; // the rest never changes
     box.querySelector('.q-modes').innerHTML = modes.map(([k, t]) => b(k, t)).join('');
     const ev = box.querySelector('.q-ev'); if (ev) { ev.innerHTML = EVENTS.tiles().map(([k, art, name]) => '<button type="button" class="qtile" data-q="' + k + '">' + art + '<b>' + esc(name) + '</b></button>').join(''); requestAnimationFrame(() => EVENTS.paint(ev)); }
     for (const [q, list] of [['.q-ct', CUSTOM.CITIES], ['.q-bt', CUSTOM.BOATS]]) box.querySelector(q).innerHTML = list.map(r => tile('lv:' + r.id, r, r.name)).join('');
@@ -728,7 +728,8 @@
     paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
     GAME.opts.ghost = TELL.T.event ? null : ghosts[ghostKey(id)] || null; GAME.opts.look = lookOf(id) || null;
-    GAME.start({ id, mode: players === 2 && m === 'legend' ? 'normal' : m, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null, show: toShow(), teach: players !== 2 && !taught() && !TELL.T.chase && !TELL.T.event }, { choice, end, teach, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
+    const coins = players === 2 || TELL.T.event || TELL.T.custom || TELL.T.nian ? null : LUCK.bring('coins'); // from Raise a zodiac animal
+    GAME.start({ id, coins, mode: players === 2 && m === 'legend' ? 'normal' : m, flags, el: elOf(id), canvas: $('#cv'), p2: players === 2 && pick2 ? { id: pick2, el: elOf(pick2) } : null, show: toShow(), teach: players !== 2 && !taught() && !TELL.T.chase && !TELL.T.event }, { choice, end, teach, power: meter, sprint: spMeter, stage, say: t => { $('#race-text').textContent = t; } });
     $('#pw-name').textContent = TELL.T.nian ? 'Firecracker' : byId(id).abN; lastS = lastP = -1; waits(); if ($('#teach')) $('#teach').hidden = true;
   }
   // The Wait button is there on the stages where standing still helps. The key works everywhere, except with two players.

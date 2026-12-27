@@ -76,6 +76,7 @@ const PLUSH = (() => {
   }
   function seam(c, pts) { c.save(); c.setLineDash([2.2, 2.4]); c.strokeStyle = SEAM; c.lineWidth = 1.1; c.beginPath(); c.moveTo(pts[0], pts[1]); c.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); c.stroke(); c.restore(); }
   function eye(c, x, y, r, blink) {
+    if (blink === 'happy') { c.strokeStyle = '#1d1414'; c.lineWidth = 1.9; c.lineCap = 'round'; c.beginPath(); c.arc(x, y + r * .5, r * 1.05, Math.PI + .25, -.25); c.stroke(); return; }
     if (blink) { c.strokeStyle = '#1d1414'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, r, .2, Math.PI - .2); c.stroke(); return; }
     ell(c, x, y, r * .85, r, '#1d1414'); ell(c, x + r * .3, y - r * .35, r * .3, r * .3, '#fff');
   }
@@ -217,7 +218,7 @@ const PLUSH = (() => {
   // The Snake: one smooth body that tapers to a thin tail and slithers in S-curves, with a raised head.
   function snake(c, p, t, st) {
     const w = st.run ? t * 9 : t * 1.2, N = 20, pts = [];
-    for (let i = 0; i <= N; i++) { const k = i / N, x = -40 + k * 50; pts.push([x, -7 - Math.sin(k * Math.PI * 2.2 - w) * 4.5 * (1 - k * .3) - (k > .8 ? (k - .8) * 40 : 0)]); }
+    for (let i = 0; i <= N; i++) { const k = i / N, x = 10 - (1 - k) * 50 * (p.len || 1); pts.push([x, -7 - Math.sin(k * Math.PI * 2.2 - w) * 4.5 * (1 - k * .3) - (k > .8 ? (k - .8) * 40 : 0)]); }
     const wd = k => 2.5 + 11 * Math.pow(k, .6), dark = mix(p.c, '#000000', .25);
     c.lineCap = 'round';
     for (const [col, ws, off] of [[dark, 1, .6], [p.c, .84, 0]]) for (let i = 0; i < N; i++) { const k = (i + .5) / N; c.strokeStyle = col; c.lineWidth = wd(k) * ws; c.beginPath(); c.moveTo(pts[i][0], pts[i][1] + off); c.lineTo(pts[i + 1][0], pts[i + 1][1] + off); c.stroke(); }
@@ -236,7 +237,7 @@ const PLUSH = (() => {
   // a pale scaled belly, four clawed legs, antler horns, a flowing mane, a long snout and whiskers.
   function dragon(c, p, t, st, naga) {
     const w = st.run ? t * 7 : t * 2, N = 26, pts = [];
-    for (let i = 0; i <= N; i++) { const k = i / N, x = -70 + k * 76;
+    for (let i = 0; i <= N; i++) { const k = i / N, x = 6 - (1 - k) * 76 * (p.len || 1);
       pts.push([x, -26 - Math.sin(k * Math.PI * 2.1 + w) * 13 * (1 - k * .5) - k * 8]); }
     const wd = k => 3.5 + 12 * Math.pow(k, .7);       // thickness: thin tail, thick chest
     const nrm = i => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [dy / L, -dx / L]; };
@@ -343,6 +344,14 @@ const PLUSH = (() => {
   }
 
   // The Snail: a soft body that ripples along, eye stalks, and a big spiral shell.
+  function chick(c, t, st) { // the baby Rooster
+    const ph = st.run ? t * 16 : 0, b = st.run ? -Math.abs(Math.sin(ph)) * 2 : 0;
+    c.strokeStyle = '#f0902a'; c.lineWidth = 3; c.lineCap = 'round'; for (const s of [1, -1]) { c.beginPath(); c.moveTo(s * 4, -6 + b); c.lineTo(s * 4 + Math.sin(ph) * s * 4, 0); c.lineTo(s * 4 + Math.sin(ph) * s * 4 + 4, 0); c.stroke(); }
+    ell(c, -13, -17 + b, 5, 4, '#ffcf3a', .5); ell(c, 0, -15 + b, 14, 12, soft(c, 0, -15 + b, 14, '#ffd84a')); ell(c, -3, -14 + b, 7, 5, '#f7b92a', -.3 + (st.air ? -.9 : 0));
+    ell(c, 5, -39 + b, 2.4, 3.4, '#e8323a', -.3); ell(c, 9, -39 + b, 2.4, 3.2, '#e8323a', .3); ell(c, 7, -29 + b, 11.5, 11, soft(c, 7, -29 + b, 11.5, '#ffdf5a'));
+    c.fillStyle = '#f0902a'; c.beginPath(); c.moveTo(17, -31 + b); c.lineTo(25, -28 + b); c.lineTo(17, -25 + b); c.fill(); knot(c, 3, -17 + b);
+    eye(c, 11, -31 + b, 2.7, st.blink); cheek(c, 9, -25 + b, 3);
+  }
   function snail(c, p, t, st) {
     const w = st.run ? t * 8 : t * 1.5, str = st.run ? Math.sin(w) * 2.5 : 0;
     c.beginPath(); c.moveTo(-26, 0); c.quadraticCurveTo(-30, -9, -18, -10); c.lineTo(14 + str, -12); c.quadraticCurveTo(26 + str, -14, 28 + str, -4); c.quadraticCurveTo(28 + str, 0, 20, 0); c.closePath();
@@ -442,16 +451,17 @@ const PLUSH = (() => {
   function draw(c, id, x, y, t, st = {}) {
     LOOK = st.look || null; // an unlocked charm, worn in place of the telling's own
     const vid = st.form ? st.form : id === 'goat' && typeof YANG !== 'undefined' && (typeof TELL === 'undefined' || TELL.T.yang !== false) ? YANG.form : id;
-    const ext = typeof ASSETS !== 'undefined' && ASSETS.sprite(vid, animOf(t, st));
+    const toy = st.young !== undefined; // for js/raise.js: 1 is a baby, 0 is grown up. Always drawn, never painted, so that it can grow.
+    const ext = !toy && typeof ASSETS !== 'undefined' && ASSETS.sprite(vid, animOf(t, st));
     if (ext) { drawExt(c, ext, vid, x, y, t, st); return; }
-    if (!st.key && typeof ASSETS !== 'undefined' && ASSETS.waiting(vid)) return; // still loading: nothing yet. Runners in a race (key) are always drawn.
-    const p = P[vid]; if (!p) return;
+    if (!st.key && !toy && typeof ASSETS !== 'undefined' && ASSETS.waiting(vid)) return; // still loading: nothing yet. Runners in a race (key) are always drawn.
+    const p0 = P[vid]; if (!p0) return; const yg = st.young || 0, y1 = v => 1 + (v - 1) * yg, p = yg ? { ...p0, hr: (p0.hr || 0) * y1(1.12), bw: (p0.bw || 0) * y1(.68), bh: (p0.bh || 0) * y1(.8), leg: (p0.leg || 0) * y1(.62), len: y1(.6) } : p0;
     let sx = p.s, sy = p.s;
     if (st.air) { const k = Math.max(-.12, Math.min(.12, -(st.vy || 0) / 2500)); sx *= 1 - k * .6; sy *= 1 + k; }
     if (st.flip) sx = -sx;
     // Draw the toy into a scratch canvas, then stamp a dark silhouette around it as a cartoon outline,
     // so every animal reads clearly against any background.
-    const m = c.getTransform(), ps = Math.min(2, Math.max(.5, Math.hypot(m.a, m.b))); // at most 2x detail: sharper than that is not visible at this size
+    const m = c.getTransform(), ps = Math.min(toy ? 4 : 2, Math.max(.5, Math.hypot(m.a, m.b))); // at most 2x detail: sharper than that is not visible at the usual size
     // Runners in a race pass a key. Their finished picture (body + outline) is kept and redrawn only when the
     // pose changes (24 times a second, like cartoon animation), instead of being rebuilt every frame.
     const ow = st.thin ? 1.4 : 2.3, pad = Math.ceil(3 * ps);
@@ -470,7 +480,7 @@ const PLUSH = (() => {
     oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, Wd + 2, Ht + 2);
     oc.setTransform(ps * sx, 0, 0, ps * sy, BX * ps, BT * ps);
     const v = PSEL(id);
-    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'naga') dragon(oc, p, t, st, true); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'bird') rooster(oc, p, t, st, false, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else if (v === 'elephant') elephant(oc, p, t, st); else if (v === 'garuda') garuda(oc, p, t, st); else quad(oc, p, id, t, st);
+    if (v === 'snake') snake(oc, p, t, st); else if (v === 'dragon') dragon(oc, p, t, st); else if (v === 'naga') dragon(oc, p, t, st, true); else if (v === 'rooster' && yg > .7) chick(oc, t, st); else if (v === 'rooster') rooster(oc, p, t, st); else if (v === 'hen') rooster(oc, p, t, st, true); else if (v === 'bird') rooster(oc, p, t, st, false, true); else if (v === 'snail') snail(oc, p, t, st); else if (v === 'camel') camel(oc, p, t, st); else if (v === 'elephant') elephant(oc, p, t, st); else if (v === 'garuda') garuda(oc, p, t, st); else quad(oc, p, id, t, st);
     sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalCompositeOperation = 'copy'; sc.drawImage(OC, 0, 0);
     sc.globalCompositeOperation = 'source-in'; sc.fillStyle = OUTLINE; sc.fillRect(0, 0, Wd, Ht); sc.globalCompositeOperation = 'source-over';
     c.save(); c.translate(x, y);
@@ -532,5 +542,7 @@ const PLUSH = (() => {
     c.restore();
   }
   const has = id => !!P[id] || !!(typeof ASSETS !== 'undefined' && ASSETS.sprite(id));
-  return { draw, back, portrait, mix, has, knotFor };
+  // how high an animal stands, before it is scaled (js/raise.js)
+  const tall = (id, yg = 0) => { const p = P[id]; return p.hr ? (p.leg * (1 - .38 * yg) + p.bh * 2 * (1 - .2 * yg) + p.hr * 1.4) * p.s : 48 * p.s; };
+  return { tall, draw, back, portrait, mix, has, knotFor };
 })();

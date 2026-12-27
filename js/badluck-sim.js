@@ -126,7 +126,7 @@ const BADLUCK = (() => {
     const p = S.p; if (p.safe > 0 || p.leap || p.charge || S.state !== 'play') return; if (!S.gentle) S.hearts--; /* the setting “Nothing slows me down” */ S.touched++; p.safe = 1.5; on('ouch', e);
     for (const o of S.foes) { const d = Math.hypot(o.x - p.x, o.y - p.y) || 1; if (d < 120 && o.kind !== 'sui') { o.kx += (o.x - p.x) / d * 330; o.ky += (o.y - p.y) / d * 330; } }
     if (has('coins')) burst(p.x, p.y, 130, 5 * pow(), 90, 'gold');
-    if (S.hearts <= 0) { if (has('knot') && !S.knot) { S.knot = true; S.hearts = 2; p.safe = 3; burst(p.x, p.y, 190, 8, 150, 'gold'); on('knot'); } else { S.hearts = 0; S.state = 'lost'; on('lost'); } }
+    if (S.hearts <= 0) { if (has('knot') && !S.knot) { S.knot = true; S.hearts = 2; p.safe = 3; burst(p.x, p.y, 190, 8, 150, 'gold'); on('knot'); } else if (S.again > 0) { S.again--; S.hearts = 2; p.safe = 3; burst(p.x, p.y, 190, 8, 150, 'gold'); on('again'); /* the red knot from Raise a zodiac animal (js/luck.js) */ } else { S.hearts = 0; S.state = 'lost'; on('lost'); } }
   }
 
   // ---- choices

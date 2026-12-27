@@ -126,7 +126,8 @@
     async function run(evs) {
       const me = gen; busy = true; held = null; kb = null; jam = [];
       for (const e of evs) {
-        if (me !== gen) return; const fresh = () => { vis.cols = e.cols; vis.bank = e.bank; vis.wet = e.wet; vis.limit = e.limit; aim = e.T / e.limit * .17; gauge(); };
+        if (me !== gen) return; const far = Math.max(Math.abs(e.T), e.k === 'wind' ? Math.abs(e.T + e.s * e.push) : 0); if (fish && far > e.limit - S.extra && far <= e.limit) { fish.use(); fish = null; const q = $('.pr-toast'); q.innerHTML = '<img alt="" src="' + RAISE.PICS.charm('fish', S.extra > 2) + '"><span><b>Phew!</b><span>Your lucky fish is holding the raft up.</span></span>'; q.style.top = $('.pr-hud').getBoundingClientRect().bottom + 8 + 'px'; q.hidden = false; AUDIO.fx('coin'); const g = gen; later(() => { if (g === gen) q.hidden = true; }, 3.4); }
+        const fresh = () => { vis.cols = e.cols; vis.bank = e.bank; vis.wet = e.wet; vis.limit = e.limit; aim = e.T / e.limit * .17; gauge(); };
         if (e.k === 'board' || e.k === 'back') { fresh(); P[e.id].path = []; go(e.id, home, .2, e.k === 'back' ? u : u * .25, { end: () => { P[e.id].sq = .22; if (e.k === 'board') va += (e.c - 3) * R.W[e.id] * .006; AUDIO.fx('bump'); } }); say(e.k === 'back' ? WORDS.back(e.id) : WORDS.lean(R.side(e.cols, -1), R.side(e.cols, 1))); await wait(.42); }
         if (e.k === 'tip') { say(WORDS.tip(e, e.limit)); aim = e.s * .4; gust = e.by === 'wind' ? e.s : 0; AUDIO.fx('rumble'); await wait(calm() ? 1 : .75); }
         if (e.k === 'clash') { say(WORDS.clash(e.a, e.b)); quarrel = [e.a, e.b]; AUDIO.fx('cue'); await wait(.9); quarrel = null; }
@@ -156,8 +157,9 @@
     function teach() { const on = S.cols.flat(); if (S.wet || on.length > 3) guide = -1; else if (!on.length) guide = 0; else if (on.length === 1) guide = on[0] === 'ox' ? 1 : 3; else if (on.length === 2 && on.includes('goat') && R.pull(S.cols) > 0) guide = 2; else guide = 3; if (guide >= 0) say(Y(WORDS.guide[guide])); if (guide === 3) guide = -1; }
     // ---- where to go: a crossing, the next one, or back to the page
     function show() { if (!D.open) { D.showModal(); const cap = document.getElementById('captions'); if (cap) D.append(cap); last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } }
+    let fish = null; // the charm brought from Raise a zodiac animal: it holds the raft when it leans past where it would tip
     function begin(n, seed, L) { // L: the same animals again, for a surprise
-      gen++; due = []; mode = 'play'; S = R.start(n, how, seed || Math.floor(Math.random() * 1e9)); if (L) { S.L = L; S.bank = L.who.slice(); S.wind = L.wind ? { in: R.EVERY, side: 1 } : null; }
+      gen++; due = []; mode = 'play'; S = R.start(n, how, seed || Math.floor(Math.random() * 1e9)); fish = LUCK.bring('fish'); S.extra = fish ? fish.times * 2 : 0; S.limit += S.extra; if (L) { S.L = L; S.bank = L.who.slice(); S.wind = L.wind ? { in: R.EVERY, side: 1 } : null; }
       vis = { cols: S.cols, bank: S.bank, limit: S.limit, wet: 0, push: 0, logs: 0 }; busy = false; held = kb = quarrel = skip = null; gust = sail = land = pan = sink = ang = va = aim = 0; bits = []; jam = []; shut(); show(); ASSETS.warmSprites(R.ALL.map(LOOK)); AUDIO.init();
       $('.pr-splash').hidden = $('.pr-toast').hidden = true; $('.pr-hud').hidden = false; $('.pr-when').textContent = WORDS.levels[n]; guide = n === 0 ? 0 : -1; say(S.L.pick ? WORDS.pick(S.L.pick) : WORDS.any); if (!guide) teach(); signs(); gauge(); sound(); hudH = $('.pr-hud').offsetHeight; layout();
       for (const k of S.L.who) { P[k].path = []; P[k].wet = P[k].rot = 0; P[k].ashore = null; Object.assign(P[k], home(k)); } AUDIO.play('river'); cv.focus({ preventScroll: true }); const w = WORDS.news[n];
@@ -256,7 +258,7 @@
       Q('.pr-levels').querySelectorAll('button').forEach(x => { x.onclick = () => begin(+x.dataset.n); });
       A11Y.hold(Q('.pr-modes'), () => { Q('.pr-modes').innerHTML = Object.keys(WORDS.modes).map(k => '<button type="button" role="radio" data-m="' + k + '" aria-checked="' + (k === how) + '" tabindex="' + (k === how ? 0 : -1) + '"><b>' + WORDS.modes[k][0] + '</b><span>' + WORDS.modes[k][1] + '</span></button>').join(''); });
       Q('.pr-modes').querySelectorAll('button').forEach(x => { const to = k => { how = k; menu(); Q('[data-m=' + k + ']').focus({ preventScroll: true }); }; x.onclick = () => to(x.dataset.m); x.onkeydown = e => { if (/^Arrow/.test(e.key)) { e.preventDefault(); to(how === 'help' ? 'own' : 'help'); } }; });
-      Q('.pr-found summary').textContent = 'Moments from the story you have found: ' + STORY.filter(k => rec()['f_' + k]).length + ' of 6';
+      Q('.pr-found summary').textContent = 'Moments from the story you have found: ' + STORY.filter(k => rec()['f_' + k]).length + ' of 6'; LUCK.put(Q('.pr-panel'), 'fish');
       Q('.pr-found ul').innerHTML = STORY.map(k => { const s = WORDS.stories[k], on = rec()['f_' + k]; return '<li' + (on ? '' : ' class="off"') + '>' + im(k === 'raft' ? 'goat' : k) + '<span><b>' + (on ? s[0] : 'Not found yet') + '</b><span>' + (on ? Y(s[1]) : s[2]) + '</span></span></li>'; }).join(''); stage();
     }
     function stage() { // the picture on the page: a full raft

@@ -94,6 +94,7 @@ const MINI = (() => {
   const byId = id => GAMES.find(g => g.id === id);
   function best(id) {
     if (id === 'decorate') return DECOR.best(KEEP.box.home.v);
+    if (id === 'raise') { const p = data.pet, n = p && p.now; return n ? 'Day ' + n.day + ' with ' + n.name : p && p.album.length ? 'Grown up: ' + p.album.length : ''; }
     const d = data[id]; if (!d) return '';
     if (id === 'yut') return d.w ? 'Won ' + d.w + ' of ' + d.p : 'Played ' + d.p;
     if (id === 'shagai') return (d.w || 0) + (d.w === 1 ? ' win' : ' wins');
@@ -1032,12 +1033,12 @@ const MINI = (() => {
   function lion(root) {
     const LANES = [['cym', 'Cymbals', '钹', 'F'], ['drum', 'Drum', '鼓', 'J'], ['gong', 'Gong', '锣', 'G']];
     const KEYS = { KeyF: 0, KeyJ: 1, Space: 1, KeyG: 2, KeyD: 0, KeyK: 1, KeyH: 2 };
-    root.innerHTML = '<div class="row ar-top"><span class="seg" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Hard</button></span><button class="btn" id="lgo">Start the dance</button></div>' +
+    root.innerHTML = '<div class="row ar-top"><span class="seg" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Hard</button></span><button class="btn" id="lgo">Start the dance</button></div><div class="luck-at"></div>' +
       '<p class="small ar-help">Hit each beat as it reaches the circle. Keys: <kbd>F</kbd> cymbals, <kbd>J</kbd> or <kbd>Space</kbd> drum, <kbd>G</kbd> gong, or tap the buttons.</p>' +
       '<canvas class="lion-cv" width="960" height="460" role="img" aria-label="A lion dance. The lion wakes, explores and plucks the greens as you play."></canvas>' +
       '<div class="lion-pads">' + LANES.map((l, i) => '<button class="lion-pad p' + i + '" data-l="' + i + '"><b lang="zh">' + l[2] + '</b>' + l[1] + ' <kbd>' + l[3] + '</kbd></button>').join('') + '</div><p class="lion-msg" aria-live="polite"></p>';
     const $ = s => root.querySelector(s), cv = $('canvas'), c = cv.getContext('2d');
-    let diff = 0, S = null, raf = 0;
+    let diff = 0, S = null, raf = 0, mask = null; LUCK.put($('.luck-at'), 'lion');
     root.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diff = +b.dataset.d; root.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
     $('#lgo').onclick = start; root.querySelectorAll('.lion-cv').forEach(x => x.addEventListener('pointerdown', () => { if (!CO && (!S || (S.done && !S.practice && now() - S.t0 > S.len + 2.5))) start(); })); // tap the picture to start
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(+b.dataset.l); }));
@@ -1065,8 +1066,8 @@ const MINI = (() => {
       return { notes, marks, len: t + 2.5 };
     }
     function start() {
-      snd(); cancelAnimationFrame(raf); const ch = chart(); const lead = 2.4;
-      S = { notes: ch.notes.map(n => Object.assign({}, n, { t: n.t + lead })), marks: ch.marks.map(([t, n]) => [t + lead, n]), len: ch.len + lead, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 0, part: '' };
+      snd(); cancelAnimationFrame(raf); const ch = chart(); const lead = 2.4; mask = LUCK.bring('lion'); LUCK.put($('.luck-at'), 'lion');
+      S = { notes: ch.notes.map(n => Object.assign({}, n, { t: n.t + lead })), marks: ch.marks.map(([t, n]) => [t + lead, n]), len: ch.len + lead, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 0, part: '', saves: mask ? mask.gold ? 10 : 5 : 0 };
       say($('.lion-msg'), 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; root.querySelector('.lion-pad.p1').focus({ preventScroll: true }); show(cv, $('.lion-pads'));
       raf = requestAnimationFrame(loop);
     }
@@ -1087,7 +1088,7 @@ const MINI = (() => {
     function loop() {
       if (!S) return; const t = now() - S.t0;
       if (t < 2.4) { const k = Math.floor(t / .6); if (k > S.ticks && k < 4) { S.ticks = k; hit('tick'); } }
-      for (const n of S.notes) { if (!n.hit && !n.missed && t - n.t > .16) { n.missed = true; S.miss++; S.combo = 0; S.energy = Math.max(0, S.energy - .045); } }
+      for (const n of S.notes) { if (!n.hit && !n.missed && t - n.t > .16) { if (S.saves > 0) { S.saves--; mask.use(); n.hit = true; S.hits++; S.mouth = 1; S.shake = 1; hit(LANES[n.lane][0]); S.fx.push({ l: n.lane, t, txt: 'Got it!' }); continue; } /* the lion mask charm (js/luck.js) */ n.missed = true; S.miss++; S.combo = 0; S.energy = Math.max(0, S.energy - .045); } }
       for (const [mt, nm] of S.marks) if (t >= mt && S.part !== nm && t < mt + .1) { S.part = nm; say($('.lion-msg'), nm); }
       S.mouth *= .88; S.shake *= .9;
       drawScene(t);
@@ -1100,7 +1101,7 @@ const MINI = (() => {
       S.win = ok; S.score = Math.round(S.score);
       data.lion = data.lion || { best: 0 }; const nb = S.score > data.lion.best; if (nb) { data.lion.best = S.score; keep(); }
       say($('.lion-msg'), (ok ? 'The lion plucked the greens and scattered the leaves for good luck! ' : 'The lion is tired and goes home to rest. Keep the beat steady to help it reach the greens. ') + 'Score ' + S.score + (nb ? ' (a new best!)' : '') + ', ' + acc + '% of beats, longest streak ' + S.maxc + '.');
-      hit(ok ? 'gong' : 'low'); if (ok && !S.practice) winner({ title: 'You won!', text: 'The lion reached the greens and scattered the leaves for good luck!', after: RM() ? 700 : 3000, look: 'See my score', again: () => $('#lgo').click(), back: () => $('#lgo') });
+      LUCK.put($('.luck-at'), 'lion'); hit(ok ? 'gong' : 'low'); if (ok && !S.practice) winner({ title: 'You won!', text: 'The lion reached the greens and scattered the leaves for good luck!', after: RM() ? 700 : 3000, look: 'See my score', again: () => $('#lgo').click(), back: () => $('#lgo') });
     }
     function drawScene(t) {
       const W = cv.width, H = cv.height, k = Math.max(1, Math.min(1.8, 640 / (cv.clientWidth || W))); c.clearRect(0, 0, W, H); // k: bigger words where the picture is small
@@ -1213,6 +1214,6 @@ const MINI = (() => {
   TUTORIALS();
   return { winner, bits, minis, raceCard, hub, best, open, stop, add, coach, show, TOUCH, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
     // What goes into a save link: results only. The postcard draft can hold people's names, so it stays on this device.
-    forLink: () => Object.fromEntries(Object.entries(data).filter(([k]) => k !== 'card')),
+    forLink: () => KEEP.forLink(data),
     set onSave(f) { hook = f; } };
 })();

@@ -16,7 +16,7 @@
       '<ol class="ln-chain" aria-label="The order of the lanterns, smallest to biggest">' + ids.map((id, i) => '<li style="--c:' + COL[i] + '" title="' + esc(names[i]) + '"><img alt="' + esc(names[i]) + '" src="' + M.pic(id) + '"><span aria-hidden="true">' + esc(names[i]) + '</span></li>').join('') + '</ol>' +
       '<p class="ln-msg" role="status"></p>' +
       '<div class="ln-play"><canvas class="ln-cv" role="img" aria-label="A box of round lanterns, each with an animal on it"></canvas>' +
-      '<div class="ln-pads"><button class="ar-pad" data-a="left" aria-label="Move left">\u25c0</button><button class="ar-pad" data-a="drop">Drop <kbd>Space</kbd></button><button class="ar-pad" data-a="right" aria-label="Move right">\u25b6</button><button class="ar-pad ln-fire" data-a="fire"><span class="ln-ft">Firecracker</span> <b class="ln-fn"></b> <kbd>F</kbd></button></div></div></div>';
+      '<div class="ln-pads"><button class="ar-pad" data-a="left" aria-label="Move left">\u25c0</button><button class="ar-pad" data-a="drop">Drop <kbd>Space</kbd></button><button class="ar-pad" data-a="right" aria-label="Move right">\u25b6</button><button class="ar-pad ln-fire" data-a="fire"><span class="ln-ft">Firecracker</span> <b class="ln-fn"></b> <kbd>F</kbd></button><button class="ar-pad ln-swap" data-a="swap" hidden><img alt=""><span class="ln-ft">Swap with the next one</span> <b class="ln-sn"></b> <kbd>E</kbd></button></div></div></div>';
     const $ = s => root.querySelector(s), cv = $('.ln-cv'), c = cv.getContext('2d'), nx = $('.ln-next'), fire = $('.ln-fire');
     const S = {}; let raf = 0, last = 0, acc = 0, shown = '', sure = 0;
     const say = t => { $('.ln-msg').textContent = t; };
@@ -25,6 +25,7 @@
       for (const k of Object.keys(S)) delete S[k];
       Object.assign(S, { balls: [], x: W / 2, hold: 0, next: 0, wait: 0, score: 0, n: 0, made: 0, chain: 0, top: 0, fires: 1, fired: 0, full: 0, t: 0, fx: [], in: {}, run: true, over: false, won: false, bang: 0 }, o || {});
       S.hold = pick(); S.next = pick(); acc = 0; shown = ''; hud();
+      if (!S.practice) { fu = LUCK.bring('fu'); S.swaps = fu ? fu.times : 0; } swaps();
     }
     const ball = (t, x, y, o) => Object.assign({ t, x, y, vx: 0, vy: 0, r: SIZE[t], a: 0, w: 0, age: 0 }, o);
 
@@ -70,6 +71,10 @@
     }
 
     // ---- what the player does
+    // The upside-down fu from Raise a zodiac animal (js/luck.js): change the held lantern for the next one.
+    let fu = null; const sw = $('.ln-swap');
+    function swaps() { const n = S.practice || S.over ? 0 : S.swaps || 0; sw.hidden = !n; if (n) { sw.querySelector('img').src = RAISE.PICS.charm('fu', !!(fu && fu.gold)); $('.ln-sn').textContent = n; } }
+    function swap() { if (!S.run || S.practice || !S.swaps || S.hold === S.next) return; S.swaps--; if (fu) fu.use(); [S.hold, S.next] = [S.next, S.hold]; aim(S.x); S.fx.push({ k: 'txt', x: S.x, y: TOP + 60, s: 'Swapped!', w: 60, life: 1.4 }); hit('click', .6); hud(); swaps(); if (sw.hidden) $('[data-a=drop]').focus({ preventScroll: true }); }
     function aim(x) { const r = SIZE[S.hold]; S.x = Math.max(L + r + 1, Math.min(R - r - 1, x)); }
     function drop() {
       if (!S.run || S.wait > 0 || A11Y.open) return; aim(S.x);
@@ -147,8 +152,8 @@
     cv.addEventListener('pointerdown', e => { if (e.button) return; held = true; aim(at(e)); try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
     cv.addEventListener('pointermove', e => { if (held || e.pointerType === 'mouse') aim(at(e)); });
     cv.addEventListener('pointerup', e => { if (!held) return; held = false; aim(at(e)); drop(); }); cv.addEventListener('pointercancel', () => { held = false; });
-    const press = (k, rep) => { if (!S.run || A11Y.open) return; if (k === 'drop') { if (!rep) drop(); } else if (k === 'fire') { if (!rep) bang(); } else { if (!rep) aim(S.x + (k === 'left' ? -8 : 8)); S.in[k] = true; } };
-    const KEY = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'drop', ArrowDown: 'drop', KeyF: 'fire' };
+    const press = (k, rep) => { if (!S.run || A11Y.open) return; if (k === 'drop') { if (!rep) drop(); } else if (k === 'swap') { if (!rep) swap(); } else if (k === 'fire') { if (!rep) bang(); } else { if (!rep) aim(S.x + (k === 'left' ? -8 : 8)); S.in[k] = true; } };
+    const KEY = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'drop', ArrowDown: 'drop', KeyF: 'fire', KeyE: 'swap' };
     const key = e => { const k = KEY[e.code]; if (!k || A11Y.quiet(e) || e.ctrlKey || e.metaKey || e.altKey || !S.run || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && /^(BUTTON|A|SUMMARY)$/.test(document.activeElement.tagName) && !document.activeElement.classList.contains('ar-pad')) return; e.preventDefault(); press(k === 'drop' && e.code === 'Space' && document.activeElement === fire ? 'fire' : k, e.repeat); };
     const up = e => { const k = KEY[e.code]; if (k && S.in) S.in[k] = false; }, let0 = () => { S.in = {}; held = false; };
     document.addEventListener('keydown', key); document.addEventListener('keyup', up); addEventListener('blur', let0); document.addEventListener('visibilitychange', let0);
@@ -156,7 +161,7 @@
       b.addEventListener('pointerdown', e => { if (e.button) return; if (k === 'left' || k === 'right') press(k); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(v => b.addEventListener(v, () => { S.in[k] = false; }));
       b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); press(k, e.repeat); } }); b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.in[k] = false; } });
-      b.addEventListener('click', e => { if (k === 'drop' || k === 'fire') press(k); else if (e.detail === 0) { aim(S.x + (k === 'left' ? -24 : 24)); } }); }); // a click with no pointer: screen readers, switches and voice control
+      b.addEventListener('click', e => { if (k === 'drop' || k === 'fire' || k === 'swap') press(k); else if (e.detail === 0) { aim(S.x + (k === 'left' ? -24 : 24)); } }); }); // a click with no pointer: screen readers, switches and voice control
     const nw = $('.ln-new'), calm = () => { sure = 0; nw.textContent = 'Start again'; };
     nw.onclick = () => { if (S.over || !S.n || sure) { begin(); return; } sure = 1; nw.textContent = 'Sure? Press again'; setTimeout(calm, 3500); };
     function begin() { calm(); root.querySelectorAll('.win-bits').forEach(e => e.remove()); reset(); say('Move, then drop. Two of the same animal join.'); if (!M.TOUCH()) root.querySelector('[data-a="drop"]').focus({ preventScroll: true }); requestAnimationFrame(() => M.show($('.ln-hud'), $('.ln-play'))); }
@@ -167,7 +172,7 @@
     let mine = null; // the real game waits while the guide sets up its own
     return { root, S, names, begin, step, drop, bang, aim,
       practice(list, queue, o) { if (!S.practice && S.n && !S.over) mine = Object.assign({}, S); reset(Object.assign({ practice: true, queue: queue.slice(), balls: list.map(([t, x, y]) => ball(t, x, y === undefined ? FLOOR - SIZE[t] : y)) }, o)); say(''); },
-      endPractice() { if (!S.practice) return; reset(); if (mine) { Object.assign(S, mine, { in: {}, fx: [] }); mine = null; } shown = ''; hud(); say('Move, then drop. Two of the same animal join.'); },
+      endPractice() { if (!S.practice) return; reset(); if (mine) { Object.assign(S, mine, { in: {}, fx: [] }); mine = null; } shown = ''; hud(); swaps(); say('Move, then drop. Two of the same animal join.'); },
       stop() { if (S.run && S.n && !S.practice) kept = { tid, S: Object.assign({}, S) }; cancelAnimationFrame(raf); document.removeEventListener('keydown', key); document.removeEventListener('keyup', up); removeEventListener('blur', let0); document.removeEventListener('visibilitychange', let0); removeEventListener('assets:ready', redo); } };
   }
 

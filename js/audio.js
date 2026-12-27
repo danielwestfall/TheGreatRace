@@ -92,7 +92,7 @@ const AUDIO = (() => {
     if (!timer) timer = setInterval(tick, 40);
   }
   function stop() { if (timer) clearInterval(timer); timer = null; }
-  function fx(kind) {
+  function fx(kind, n = 1) {
     A11Y.heard(kind);
     const ext = typeof ASSETS !== 'undefined' && ASSETS.sfx(kind);
     if (ext) { if (!muted) { const a = ext.cloneNode(); a.volume = .7 * A11Y.get('fx') / 100; a.play().catch(() => {}); } return; }
@@ -110,6 +110,16 @@ const AUDIO = (() => {
     if (kind === 'go') { I.gong(t, .35, sfx); }
     if (kind === 'cue') { for (const d of [0, .09]) { const g = ctx.createGain(); env(g, t + d, .004, .5, .07); osc('square', 1760, t + d, t + d + .1, sfx, g); } }
     if (kind === 'beep') { I.block(t, .3, sfx); }
+    // for Raise a zodiac animal (js/raise-play.js). n is the pitch of the voice.
+    if (kind === 'drum') I.drum(t, .9, sfx);
+    if (kind === 'gong') I.gong(t, .5, sfx);
+    if (kind === 'cymbal') { I.cymbal(t, .5, sfx); I.cymbal(t + .05, .3, sfx); }
+    if (kind === 'munch') { noise(t, .07, 'bandpass', 1500, .5, sfx); noise(t + .09, .06, 'bandpass', 1000, .35, sfx); }
+    if (kind === 'kick') { I.block(t, .35, sfx); I.zheng(f(6 + n), t, .2, .18, sfx); }
+    if (kind === 'rub') noise(t, .1, 'bandpass', 2600 + Math.random() * 900, .12, sfx);
+    if (kind === 'pop') { const g = ctx.createGain(); env(g, t, .004, .35, .09); const o = osc('sine', 420, t, t + .12, sfx, g); o.frequency.exponentialRampToValueAtTime(1100, t + .08); }
+    if (kind === 'voice' || kind === 'aww') { const g = ctx.createGain(), up = kind === 'voice'; env(g, t, .02, .22, up ? .2 : .4); const o = osc('triangle', 420 * n, t, t + .5, sfx, g); o.frequency.exponentialRampToValueAtTime(420 * n * (up ? 1.6 : .7), t + (up ? .14 : .35)); }
+    if (kind === 'sleep') [7, 5, 3, 0].forEach((n, i) => I.zheng(f(n), t + i * .28, .5, .13, sfx));
     if (kind === 'finish') { I.gong(t, .4, sfx); for (let i = 0; i < 18; i++) noise(t + .3 + i * .06 + Math.random() * .04, .05, 'highpass', 2500, .25, sfx); }
   }
   function setMuted(m) { muted = m; try { localStorage.setItem('gr-muted', m ? '1' : '0'); } catch (e) {} if (master) master.gain.value = m ? 0 : .8; if (file) file.volume = m ? 0 : .5 * A11Y.get('music') / 100; }
