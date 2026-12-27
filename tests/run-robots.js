@@ -1,12 +1,12 @@
-// Robots play Rabbit's long run (js/runcourse.js): node tests/run-robots.js [runs] [place 0-17] [kinds]. perfect = plans ahead, good = small slips, kid = big slips, masher = presses all the time.
-const SIM = require('../js/runcourse.js'), N = +process.argv[2] || 20, from = +process.argv[3] || 0, DT = 1 / 120;
+// Robots play The long run (js/runcourse.js): node tests/run-robots.js [runs] [place 0-17] [kinds] [rabbit|goat]. perfect = plans ahead, good = small slips, kid = big slips, masher = presses all the time.
+const SIM = require('../js/runcourse.js'), N = +process.argv[2] || 20, from = +process.argv[3] || 0, WHO = process.argv[5] || 'rabbit', GOAT = WHO === 'goat', DT = 1 / 120;
 const SHORT = 420; let laid = [];
 for (const k in SIM.P) { const f = SIM.P[k]; SIM.P[k] = (S, a, b) => { laid.push([S.gx, k]); return f(S, a, b); }; }
 const here = x => { let r = ''; for (const [a, k] of laid) if (a <= x) r = k; return r; };
 const near = S => ({ ...S, segs: S.segs.filter(s => s.x + s.w > S.x - 60 && s.x < S.x + 1500).map(s => ({ ...s })), things: S.things.filter(o => o.k !== 'coin' && o.k !== 'lesson' && o.x + o.w > S.x - 80 && o.x < S.x + 1500).map(o => ({ ...o })), marks: S.marks, dragons: 0, gx: 1e12 });
 function go(S, h, until) { // hold for h seconds, then see where we come down
   if (h !== null) { SIM.press(S); } let t = 0; const lim = 7;
-  do { const w = SIM.windAt(S); if (h !== null && t >= h && !w) SIM.release(S); if (w) S.held = S.y < 95 + (S.vy < 0 ? 25 : 0); SIM.step(S, DT); t += DT; } while (!S.dead && t < lim && (h === null ? t < until : (!S.on || t < .05))); S.held = false; return S;
+  do { const w = SIM.windAt(S); if (h !== null && !GOAT && t >= h && !w) SIM.release(S); if (GOAT && h && !w && t >= h && t < h + DT) SIM.press(S); if (w) S.held = S.y < 95 + (S.vy < 0 ? 25 : 0); SIM.step(S, DT); t += DT; } while (!S.dead && t < lim && (h === null ? t < until : (!S.on || t < .05))); S.held = false; return S;
 }
 function plan(S, goal, depth = 0, seen = new Set()) { // is there a way to reach goal alive? gives the first move
   if (S.dead) return null; if (S.x >= goal) return []; const key = Math.round(S.x / 8) + ':' + Math.round(S.y); if (seen.has(key) || depth > 60) return null; seen.add(key);
@@ -23,13 +23,13 @@ function aim(S) {
   return best;
 }
 function run(kind, seed) {
-  laid = []; const S = SIM.start(seed, from), slip = { perfect: 0, good: .035, kid: .08 }[kind], G = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2 * slip; S.dragons = kind === 'perfect' ? 0 : 1; let saves = 0, i = 0, wait = -1, off = -1, tight = 9, at = '';
+  laid = []; const S = SIM.start(seed, from, WHO), slip = { perfect: 0, good: .035, kid: .08 }[kind], G = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2 * slip; S.dragons = kind === 'perfect' ? 0 : 1; let saves = 0, i = 0, wait = -1, off = -1, tight = 9, at = '', twice = false;
   SIM.on(k => { if (k === 'dragon') { saves++; const p = here(S.x); LOST[p] = (LOST[p] || 0) + 1; wait = off = -1; S.held = false; } }); const end = S.x + SIM.speed(from) * 26 * (kind === 'perfect' ? 12 : 24);
   while (!S.dead && S.x < end) {
     if (kind === 'masher') { if (i % 40 === 0) SIM.press(S); if (i % 40 === 12) SIM.release(S); SIM.step(S, DT); i++; continue; }
     if (SIM.windAt(S) && !S.on) { off = -1; if (i++ % Math.max(1, Math.round(slip * 220)) === 0) S.held = S.y < 95 + (S.vy < 0 ? 25 : 0) + G() * 300; SIM.step(S, DT); continue; }
-    if (S.on && wait < 0 && off < 0 && !S.carry && i++ % 6 === 0) { const b = SIM.hush(() => aim(S)); if (b) { const p = here(S.x + b.t * SIM.speed(S.n)); (WIDTH[p] = WIDTH[p] || []).push(b.w); if (b.w < tight) { tight = b.w; at = p + ' in ' + SIM.PLACES[S.n % 6]; } wait = Math.max(0, b.t + G()); off = Math.max(.03, b.h + G()); } }
-    if (wait >= 0) { wait -= DT; if (wait < 0) SIM.press(S); } else if (off >= 0) { off -= DT; if (off < 0) SIM.release(S); }
+    if (S.on && wait < 0 && off < 0 && !S.carry && i++ % 6 === 0) { const b = SIM.hush(() => aim(S)); if (b) { const p = here(S.x + b.t * SIM.speed(S.n)); (WIDTH[p] = WIDTH[p] || []).push(b.w); if (b.w < tight) { tight = b.w; at = p + ' in ' + SIM.PLACES[S.n % 6]; } wait = Math.max(0, b.t + G()); off = Math.max(.03, b.h + G()); twice = b.h > 0; } }
+    if (wait >= 0) { wait -= DT; if (wait < 0) SIM.press(S); } else if (off >= 0) { off -= DT; if (off < 0) { if (GOAT && twice && !S.on) SIM.press(S); else SIM.release(S); } }
     SIM.step(S, DT); if (S.on && off < 0) S.held = false;
   }
   return { m: SIM.metres(S), dead: S.dead, what: S.what, n: S.n, saves, tight, at };

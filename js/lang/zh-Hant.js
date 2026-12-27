@@ -4207,21 +4207,30 @@
     [/^You got as far as (?:night (\d) of 5|New Year’s Eve)\. You chased away (\d+) and opened (\d+) red packets\. Every run brings different red packets, so try again!$/, m => '你走到了' + (m[1] ? '第' + m[1] + '夜' : '除夕夜') + '。你趕走了' + m[2] + '個霉運，打開了' + m[3] + '個紅包。每次的紅包都不一樣，再試一次吧！']
   ]);
 }
-{ // Rabbit’s long run (js/run.js)
+{ // The long run (js/run.js)
   L10N.add('zh-Hant', {
-    "Rabbit’s long run": "小兔快跑",
-    "Rabbit’s long run {0}": "{0}",
-    "About Rabbit’s long run and where it comes from": "小兔快跑的由來",
-    "The Rabbit and the Dragon": "兔子和龍",
+    "The long run": "一路快跑",
+    "The long run {0}": "{0}",
+    "About The long run and where it comes from": "一路快跑的由來",
+    "The Rabbit, the {N} and their friends": "兔子、羊和朋友們",
+    "The {N} crossed with friends. The Rooster found a raft, and the {N} and the Monkey cleared the weeds and pushed it to the shore. So here the Rooster helps the {N} again.": "羊是和朋友們一起過河的。公雞找到了木筏，羊和猴子清開水草，把木筏推到岸邊。所以在這裡，公雞又來幫羊了。",
+    "Hold the button for a big jump.": "按住按鈕就能跳得高。",
+    "Press again in the air, and the Rooster lifts you.": "在空中再按一下，公雞就會把你托起來。",
+    "Again!": "再按！",
+    "This one is tall. Hop, then press again in the air.": "這個很高。先跳，再在空中按一下。",
+    "Nearly! Hop now, then press again in the air.": "差一點！現在跳，再在空中按一下。",
+    "Now! Press again, and the Rooster lifts you.": "就是現在！再按一下，公雞會把你托起來。",
+    "That one was tall. Hop, then press again in the air.": "那個很高。先跳，再在空中按一下。",
+    "You fell into the gap. Press just before the edge, and again in the air for a wide one.": "你掉進空隙裡了。快到邊上時按，空隙寬就在空中再按一下。",
     "Hop with one button through the six places of the race. How far can you get before the Dragon runs out of puff?": "只用一個按鈕，跳過賽跑的六個地方。在龍吹不動氣之前，你能跑多遠？",
     "In the story of the Great Race, the Rabbit did not swim. It hopped across the river on stepping stones, then found a floating log. The Dragon could have won, but it stopped to make rain. Then it saw the Rabbit on its log, and blew a puff of wind to push it to the river bank.": "在十二生肖賽跑的故事裡，兔子沒有游泳。牠踩著石頭跳過河，後來找到一根漂著的木頭。龍本來可以贏，可是牠停下來降雨。接著，牠看見兔子趴在木頭上，就吹了一口氣，把兔子送到岸邊。",
     "The poles in the palace come from the lion dance. Lion dancers leap from pole to pole, high above the ground, and lion dances are believed to bring good luck.": "宮殿裡的高樁來自舞獅。舞獅的人在離地很高的樁子之間跳來跳去。人們相信舞獅會帶來好運。",
     "The drums come from the Great Wall. Its towers passed on warnings with smoke by day and fire by night. On cloudy or rainy days, they used drums.": "鼓來自長城。長城上的烽火臺白天放煙、夜裡點火來示警。遇到陰天或下雨天，就用鼓。",
-    "{0} The run is ours: in the story the Rabbit only hops across the river, and nobody rolled drums along the wall. The bouncing bamboo and the wind you can float on are made up too.": "{0} 這場長跑是我們編的：故事裡兔子只是跳過了河，也沒有人在長城上滾過鼓。會彈的竹子和能托著你飄的風，也都是編的。",
+    "{0} The run is ours: in the story the Rabbit only hops across the river, no one is lifted into the air, and nobody rolled drums along the wall. The bouncing bamboo and the wind you can float on are made up too.": "{0} 這場長跑是我們編的：故事裡兔子只是跳過了河，沒有誰被托到空中，也沒有人在長城上滾過鼓。會彈的竹子和能托著你飄的風，也都是編的。",
     "Topmarks: The Great Race (the Chinese zodiac story)": "Topmarks：十二生肖賽跑的故事",
     "Roots.gov.sg (National Heritage Board, Singapore): Lion dance": "Roots.gov.sg（新加坡國家文物局）：舞獅",
     "TravelChinaGuide: Beacon towers of the Great Wall": "TravelChinaGuide：長城的烽火臺",
-    "Rabbit running. Press the button to hop.": "兔子在跑。按按鈕就跳。",
+    "The run. Press the button to hop.": "長跑。按按鈕就跳。",
     "One button. How far can you get?": "一個按鈕，你能跑多遠？",
     "Where do you want to start?": "你想從哪裡開始？",
     "Rice": "梯田",

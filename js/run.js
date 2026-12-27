@@ -1,4 +1,4 @@
-// Rabbit's long run: an endless run with one button, through the six places of the race. The rules and the course are in js/runcourse.js.
+// The long run: an endless run with one button, through the six places of the race. The rules and the course are in js/runcourse.js.
 // The first time something new comes up the run stops, says what to do and waits for the press, so there is no separate guide.
 (() => {
   const M = MINI, esc = M.esc, RC = RUNCOURSE, PLACES = RC.PLACES, data = M.store, INK = '#2a1410', TAU = Math.PI * 2, DT = 1 / 120, calm = () => M.RM();
@@ -11,6 +11,7 @@
     spring: ['Hop onto the bent bamboo. It will bounce you over the fence.', 'Hop!', 'Nearly! Just one quick press, to land on the bamboo.'], log: ['Logs sink under your feet. Hop off before this one does!', 'Hop!', 'Nearly! Press before the end of the log.'],
     wind: ['Jump, and keep holding. The wind carries you. Let go to come down.', 'Hold!', 'Nearly! Keep holding until you are over the ground, then let go.'], lanterns: ['Low lanterns! Just a quick press, so you stay under them.', 'Quick hop!', 'Nearly! Let go straight away, so the hop stays small.'],
     drum: ['A drum is rolling at you. Hop over it!', 'Hop!', 'Nearly! Press right now.'], poles: ['Lion dance poles! Press once for each one: hop, hop, hop.', 'Hop!', 'Nearly! Press again each time you land.'],
+    lift: ['This one is tall. Hop, then press again in the air.', 'Hop!', 'Nearly! Hop now, then press again in the air.'], again: ['Now! Press again, and the Rooster lifts you.', 'Again!', ''],
     dragon: ['The Dragon blew you out of trouble! Catch 30 coins to call the Dragon again.', 'Go on!', '']
   };
   const WHY = {
@@ -18,6 +19,11 @@
     drum: 'A drum rolled into you. Hop a little before it reaches you.', step: 'You ran into a step. Hop up onto it.', sank: 'The log sank under you. Hop off sooner.', pole: 'You missed a pole. Press again each time you land.', wind: 'The wind let go of you. Hold the button down to float.', fell: 'You fell into the gap. Press just before the edge, and hold for a wide one.'
   };
 
+  // the runners: how each gets over big things, and what we say instead when it has a way of its own
+  const RUNNERS = {
+    rabbit: { get name() { return 'Rabbit'; }, pic: () => 'rabbit', how: 'Hold the button for a big jump.', why: {} },
+    goat: { get name() { return YANG.name; }, pic: () => YANG.form, how: 'Press again in the air, and the Rooster lifts you.', why: { tall: 'That one was tall. Hop, then press again in the air.', fell: 'You fell into the gap. Press just before the edge, and again in the air for a wide one.' } }
+  };
   const relearn = new Set(); // help the player has asked to see again
 
   // ---- the pictures. Drawn in the units of the course, with y pointing down from the ground line.
@@ -90,20 +96,22 @@
   function plush(c, id, anim, f, x, y, s, rot = 0) { const sh = ASSETS.sprite(id, anim), a = sh && sh.anims[anim]; c.save(); c.translate(x, y - 34); c.rotate(rot); if (a && ASSETS.loaded(a.img)) { c.scale(s, s); c.drawImage(a.img, (Math.floor(f) % FR[anim]) * 256, 0, 256, 256, -132, -232 + 34 / s, 256, 256); } else { c.scale(s / .4, s / .4); PLUSH.draw(c, id, 0, 34 * .4 / s, f / 8, {}); } c.restore(); }
 
   function run(root) {
-    root.innerHTML = '<div class="rr"><canvas class="rr-cv" role="img" aria-label="Rabbit running. Press the button to hop."></canvas>' +
+    root.innerHTML = '<div class="rr"><canvas class="rr-cv" role="img" aria-label="The run. Press the button to hop."></canvas>' +
       '<div class="rr-hud" hidden><div><b class="rr-far">0 m</b><span class="rr-best"></span></div><div class="rr-help"><div class="rr-puffs" role="img"></div><div class="rr-luck"><i></i><span></span></div></div><button class="rr-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>' +
       '<p class="rr-toast" role="status" hidden></p><p class="rr-tip" role="alert" hidden></p><button class="rr-jump" type="button" hidden>Jump</button><div class="rr-card"></div></div>';
     const $ = s => root.querySelector(s), box = $('.rr'), cv = $('.rr-cv'), c = cv.getContext('2d', { alpha: false }), btn = $('.rr-jump'), tip = $('.rr-tip'), toastEl = $('.rr-toast'), cardEl = $('.rr-card');
     const mine = () => data.run = data.run || {}, know = id => !!mine()['h-' + id] && !relearn.has(id), learn = id => { relearn.delete(id); mine()['h-' + id] = 1; M.keep(); };
-    let from = 0, S = null, mode = 'menu', now = 0, held = false, raf = 0, last = 0, W = 1, H = 1, Z = 1, gy = 1, ox = 1, dpr = 1, music = false; // menu, play, help, pause, over
+    if (mine().best && !Object.keys(mine()).some(k => k.startsWith('m-'))) mine()['m-rabbit'] = mine().best; // from before there was a choice of animal
+    const bestOf = () => mine()['m-' + who] || 0;
+    let who = 'rabbit', from = 0, S = null, mode = 'menu', now = 0, held = false, raf = 0, last = 0, W = 1, H = 1, Z = 1, gy = 1, ox = 1, dpr = 1, music = false; // menu, play, help, pause, over
     function size() { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); box.dataset.shape = H < 430 ? 'flat' : W <= H ? 'tall' : 'wide'; Z = Math.max(.42, Math.min(W / 620, H / 480, 1.7)); gy = H * (W <= H ? (H < 620 ? .56 : .6) : H > 500 ? .66 : .7); ox = Math.max(64, W * (W > H ? .24 : .2)); draw(); }
     const tune = n => { music = true; AUDIO.play(PLACES[n % 6]); }, hush = () => { if (music) AUDIO.stop(); music = false; };
 
     // ---- the one button. The whole picture works too.
-    const label = t => { btn.textContent = t; };
+    let said = ''; const label = t => { if (t !== said) btn.textContent = said = t; };
     function press() {
       if (A11Y.open) return; held = true;
-      if (mode === 'help') { if (performance.now() - helpAt < 300) return; mode = 'play'; tip.hidden = true; label('Jump'); btn.classList.remove('glow'); if (help === 'dragon') { S.held = false; return; } if (teach) teach.x = 1; RC.press(S); return; }
+      if (mode === 'help') { if (performance.now() - helpAt < 300) return; mode = 'play'; tip.hidden = true; label('Jump'); btn.classList.remove('glow'); if (help === 'dragon') { S.held = false; return; } if (teach) teach.x = 1; RC.press(S); if (help === 'again') teach.two = 2; return; }
       if (mode === 'play' && !S.dead) RC.press(S);
     }
     const release = () => { held = false; if (S) RC.release(S); }, ids = new Set();
@@ -117,16 +125,17 @@
     // ---- help: the first time something new comes up, the run stops until the right press. If it goes wrong, that bit starts again.
     let help = '', helpAt = 0, teach = null, redo = false, metDragon = false;
     function ask(id, text) { help = id; helpAt = performance.now(); mode = 'help'; tip.textContent = text || LESSONS[id][0]; tip.hidden = false; toastEl.hidden = true; label(LESSONS[id][1]); btn.classList.add('glow'); }
-    const again = () => { S = RC.copy(teach.snap); teach.tries++; fx = []; ask(teach.id, LESSONS[teach.id][2]); };
+    const again = () => { S = RC.copy(teach.snap); teach.two = 0; teach.tries++; fx = []; ask(teach.id, LESSONS[teach.id][2]); };
 
     // ---- little bits that fly about, in the units of the course
-    let fx = [], shake = 0, dragon = null, squash = 0, fade = 0, was = 0, toastT = 0, shown = -1, cheered = false;
+    let fx = [], shake = 0, dragon = null, bird = 0, squash = 0, fade = 0, was = 0, toastT = 0, shown = -1, cheered = false;
     const bit = (x, y, n, cols, v = 130) => { if (calm()) n = Math.ceil(n / 3); for (let i = 0; i < n && fx.length < 200; i++) { const a = Math.random() * TAU, q = v * (.4 + Math.random() * .8); fx.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - 60, t: 0, life: .5 + Math.random() * .3, r: 3 + Math.random() * 4, col: cols[i % cols.length] }); } };
     const toast = (t, s = 2.4) => { toastEl.textContent = t; toastEl.hidden = false; toastT = s; }, jolt = n => { if (!calm()) shake = n; };
     function hud() { const f = RC.FULL; $('.rr-luck i').style.width = Math.min(100, S.coins / f * 100) + '%'; $('.rr-luck span').textContent = S.dragons >= RC.MOST ? 'Dragon help is full' : S.coins + ' of ' + f + ' coins'; const p = $('.rr-puffs'); p.innerHTML = Array.from({ length: RC.MOST }, (_, i) => '<img alt="" src="' + M.pic('dragon') + '"' + (i < S.dragons ? '' : ' class="off"') + '>').join(''); p.setAttribute('aria-label', 'Dragon help left: ' + S.dragons); }
     const GOLD = ['#ffd84a', '#fff3b0', '#ff9a2a'], EV = {
       lesson(o) { if (!know(o.lesson) && !S.dead && !S.carry) teach = { id: o.lesson, end: o.end, tries: 0 }; },
       jump() { AUDIO.fx('jump'); squash = -.16; bit(S.x - 10, -S.y, 4, ['#fff'], 70); },
+      lift() { AUDIO.fx('jump'); AUDIO.fx('wind'); squash = -.24; bird = .6; bit(S.x, -S.y, 8, ['#fff', '#ffd84a', '#e0262e'], 120); },
       land(s) { squash = .2; if (s.k === 'pole') { AUDIO.fx('bump'); bit(S.x, -S.y, 8, GOLD, 120); } else if (s.k === 'log' || s.k === 'stone') bit(S.x, -S.y + 24, 6, ['#fff', '#c9ecf5'], 110); },
       spring() { AUDIO.fx('sprint'); squash = -.3; bit(S.x, -S.y, 10, GOLD, 170); }, coin(o) { AUDIO.fx('coin'); bit(o.x, -o.y, 4, GOLD, 90); hud(); },
       full() { AUDIO.fx('card'); toast('The Dragon is ready to help again!'); },
@@ -141,14 +150,15 @@
     let acc = 0, lift = 0, room = 0;
     function step(dt) {
       if (mode === 'play' || mode === 'over') { acc = Math.min(acc + dt, .1); while (acc >= DT && (mode === 'play' || mode === 'over')) { acc -= DT; if (S.on && !held) S.held = false; RC.step(S, DT); if (redo) { redo = false; again(); break; }
-        if (teach) { if (!teach.snap) { teach.snap = RC.copy(S); held = false; ids.clear(); S.held = teach.snap.held = false; ask(teach.id); break; } if (S.x > teach.end || S.carry || S.dead) { learn(teach.id); teach = null; } }
+        if (teach) { if (!teach.snap) { teach.snap = RC.copy(S); held = false; ids.clear(); S.held = teach.snap.held = false; ask(teach.id); break; } if (teach.id === 'lift' && teach.x && !teach.two && !S.on && S.vy < 60) { teach.two = 1; ask('again'); break; } if (S.x > teach.end || S.carry || S.dead) { learn(teach.id); teach = null; } }
         if (metDragon && S.carry > .7) { metDragon = false; learn('dragon'); ask('dragon'); break; } } }
-      if (mode === 'pause') return; const m = RC.metres(S); if (m !== shown) { shown = m; $('.rr-far').textContent = m + ' m'; if (mode === 'play' && !cheered && mine().best && m > mine().best) { cheered = true; toast('New best!'); AUDIO.fx('cheer'); } }
+      if (mode === 'play' && !S.dead) label(S.lift && !S.on && !S.carry && S.who === 'goat' && !RC.windAt(S) ? 'Again!' : 'Jump'); if (bird > 0 && mode !== 'help') bird -= dt;
+      if (mode === 'pause') return; const m = RC.metres(S); if (m !== shown) { shown = m; $('.rr-far').textContent = m + ' m'; if (mode === 'play' && !cheered && bestOf() && m > bestOf()) { cheered = true; toast('New best!'); AUDIO.fx('cheer'); } }
       if (mode !== 'help') { for (const f of fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 500 * dt; } fx = fx.filter(f => f.t < f.life); if (dragon && (dragon.t += dt) > 2.2) dragon = null; }
       if (toastT > 0 && (toastT -= dt) <= 0) toastEl.hidden = true; shake = Math.max(0, shake - dt * 22); squash *= Math.exp(-dt * 11); fade = Math.max(0, fade - dt * 1.4);
     }
     function draw() {
-      if (!S) return; const t = calm() ? 0 : now, n = S.n, bestAt = mine().best || 0, G = mode === 'menu' && box.dataset.shape === 'tall' ? H * .4 : gy, top = -G / Z - 40; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!S) return; const t = calm() ? 0 : now, n = S.n, bestAt = bestOf(), G = mode === 'menu' && box.dataset.shape === 'tall' ? H * .4 : gy, top = -G / Z - 40; c.setTransform(dpr, 0, 0, dpr, 0, 0);
       lift += ((mode === 'play' ? Math.max(0, S.y - 150) * .5 : 0) - lift) * .1; room += ((dragon && dragon.t < 1.8 ? Math.max(0, 230 - ox / Z) : 0) - room) * .12; const cx = S.x - ox / Z - room, x1 = cx + W / Z, bottom = (H - G) / Z + 200, dark = Math.floor(n / 6) % 2 === 1;
       const nx = S.marks.find(m => m.n === n + 1); if (nx && nx.x - S.x < 2200) ASSETS.bg(PLACES[(n + 1) % 6], { height: 1 }); // fetched before we get there
       back(c, W, H, G, S.x * Z, n, dpr); if (fade > 0) { c.globalAlpha = fade; back(c, W, H, G, S.x * Z, was, dpr); c.globalAlpha = 1; }
@@ -161,44 +171,47 @@
       if (bestAt > 40) { const bx = S.x0 + bestAt * RC.M; if (bx > cx - 100 && bx < x1 + 20) { const g = S.segs.find(s => bx >= s.x && bx <= s.x + s.w); flag(c, bx, g ? -g.y : 0, 'Best ' + bestAt); } }
       for (const o of S.things) if (!o.gone && o.k !== 'wind' && o.k !== 'lesson' && seen(o)) thing(c, o, S, calm() ? 1 : now, top);
       const y = -S.y; if (S.on && !S.dead) { c.fillStyle = 'rgba(42,20,16,.22)'; c.beginPath(); c.ellipse(S.x, y + 3, 26, 5, 0, 0, TAU); c.fill(); }
-      if (!(S.dead && S.y < -60)) { c.save(); c.translate(S.x, y); c.scale(1 + squash, 1 - squash); const k = mode === 'menu' ? 'idle' : S.dead || S.carry || !S.on ? 'jump' : 'run'; plush(c, 'rabbit', k, k === 'run' ? S.x / 26 : k === 'idle' ? t * 5 : S.vy > 0 ? 0 : 1, 0, 0, .42, S.dead ? S.t * 5 % TAU : S.carry ? Math.sin(t * 9) * .12 : S.on ? 0 : Math.max(-.3, Math.min(.3, -S.vy / 1900))); c.restore(); }
+      if (!(S.dead && S.y < -60)) { c.save(); c.translate(S.x, y); c.scale(1 + squash, 1 - squash); const k = mode === 'menu' ? 'idle' : S.dead || S.carry || !S.on ? 'jump' : 'run'; plush(c, RUNNERS[S.who].pic(), k, k === 'run' ? S.x / 26 : k === 'idle' ? t * 5 : S.vy > 0 ? 0 : 1, 0, 0, .42, S.dead ? S.t * 5 % TAU : S.carry ? Math.sin(t * 9) * .12 : S.on ? 0 : Math.max(-.3, Math.min(.3, -S.vy / 1900))); c.restore(); }
+      if (bird > 0) { c.globalAlpha = Math.min(1, bird * 5); plush(c, 'rooster', 'jump', now * 14, S.x - 2, y - 62 - (.6 - bird) * 40, .3); c.globalAlpha = 1; }
       if (dragon) { const q = dragon.t, a = Math.min(1, q * 3, (2.2 - q) * 2.5), dx = S.x - 175 - (1 - Math.min(1, q * 3)) * 160, dy = y - 60; c.globalAlpha = Math.max(0, a); plush(c, 'dragon', 'run', t * 12, dx, dy + 70, .85); c.strokeStyle = '#fff'; c.lineWidth = 6; c.lineCap = 'round'; for (let i = 0; i < 4; i++) { const r = (q * 260 + i * 34) % 130; c.beginPath(); c.moveTo(dx + 100 + r, dy + 2 + i * 13); c.quadraticCurveTo(dx + 125 + r, dy - 8 + i * 13, dx + 150 + r, dy + 2 + i * 13); c.stroke(); } c.globalAlpha = 1; }
       for (const f of fx) { c.globalAlpha = 1 - f.t / f.life; dot(c, f.x, f.y, f.r, f.col, 0); } c.globalAlpha = 1; c.restore();
     }
     function loop(ms) { raf = requestAnimationFrame(loop); const real = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; if (A11Y.open || mode === 'pause') return; const dt = real * A11Y.speed(); now += dt; step(dt); draw(); }
 
     // ---- the cards: where to start, a pause, and how far you got
-    const ground0 = () => { S = RC.start(7, from); S.n0 = S.n; fx = []; dragon = teach = null; redo = metDragon = false; fade = lift = shake = room = 0; };
+    const ground0 = () => { S = RC.start(7, from, who); S.n0 = S.n; fx = []; dragon = teach = null; redo = metDragon = false; fade = lift = shake = room = 0; };
     function card(html, land) { cardEl.innerHTML = html; cardEl.hidden = false; cardEl.scrollTop = 0; toastEl.hidden = tip.hidden = btn.hidden = true; toastT = 0; const b = [...cardEl.querySelectorAll('button')]; if (land) { b.forEach(x => { x.disabled = true; }); setTimeout(() => { if (!b[0] || !b[0].isConnected) return; b.forEach(x => { x.disabled = false; }); const a = document.activeElement; if (!a || a === document.body || root.contains(a)) b[0].focus({ preventScroll: true }); }, 450); } } // so a last tap in the run cannot press a button here
     const tap = (s, f) => { const e = cardEl.querySelector(s); if (e) e.onclick = f; };
-    function begin() { free(); S = RC.start((Math.random() * 1e9) | 0, from); S.n0 = S.n; RC.on(on); fx = []; teach = dragon = null; redo = metDragon = cheered = false; acc = lift = fade = shake = room = 0; shown = -1; mode = 'play'; cardEl.hidden = true; tip.hidden = true; $('.rr-hud').hidden = btn.hidden = false; label('Jump'); btn.classList.remove('glow'); btn.focus({ preventScroll: true }); hud(); $('.rr-best').textContent = mine().best ? 'Best: ' + mine().best + ' m' : ''; AUDIO.init(); tune(from); AUDIO.fx('go'); toast(NAMES[from] + '. ' + NEWS[from]); M.show(box); }
+    function begin() { free(); S = RC.start((Math.random() * 1e9) | 0, from, who); S.n0 = S.n; RC.on(on); fx = []; teach = dragon = null; bird = 0; redo = metDragon = cheered = false; acc = lift = fade = shake = room = 0; shown = -1; mode = 'play'; cardEl.hidden = true; tip.hidden = true; $('.rr-hud').hidden = btn.hidden = false; label('Jump'); btn.classList.remove('glow'); btn.focus({ preventScroll: true }); hud(); $('.rr-best').textContent = bestOf() ? 'Best: ' + bestOf() + ' m' : ''; AUDIO.init(); tune(from); AUDIO.fx('go'); toast(NAMES[from] + '. ' + NEWS[from]); M.show(box); }
     let back1 = 'play'; function pause() { if (mode !== 'play' && mode !== 'help') return; back1 = mode; mode = 'pause'; free(); hush(); const tipOn = !tip.hidden; card('<h3>Paused</h3><p>You have run ' + RC.metres(S) + ' m.</p><p class="row"><button class="btn" data-go type="button">Keep running</button><button class="btn ghost" data-menu type="button">Stop this run</button></p>', true);
       tap('[data-go]', () => { cardEl.hidden = true; btn.hidden = false; tip.hidden = !tipOn; mode = back1; helpAt = 0; last = 0; btn.focus({ preventScroll: true }); tune(S.n); }); tap('[data-menu]', menu); }
     function reason() { if (S.dead === 'bump') return S.what; if (S.dead === 'sank' || S.dead === 'step') return S.dead; if (S.things.some(o => o.k === 'wind' && S.x > o.x - 40 && S.x < o.x + o.w + 60)) return 'wind'; return S.segs.some(q => q.k === 'pole' && Math.abs(q.x - S.x) < 260) ? 'pole' : 'fell'; }
     function over() {
-      const m = RC.metres(S), b = mine().best || 0, nw = m > b, i = S.n % 6, round = S.n - S.n0 >= 6; hush(); if (nw) { mine().best = m; M.keep(); } if (nw && b) M.hit('gong');
-      card((nw && b ? M.bits(30) : '') + '<h3>' + (nw && b ? 'New best!' : 'Well run!') + '</h3><p class="rr-num">' + m + ' m</p>' + (b ? '<p>' + (nw ? 'Your old best was ' + b + ' m.' : 'Your best is ' + b + ' m.') + '</p>' : '') + '<ol class="rr-trail">' + SHORT.map((p, k) => '<li' + (k === i ? ' class="here" aria-current="step"' : round || (k >= S.n0 && k < S.n) ? ' class="done"' : '') + '>' + (k === i ? '<img alt="" src="' + M.pic('rabbit') + '">' : '') + '<span>' + p + '</span></li>').join('') + '</ol><p class="rr-why">' + WHY[reason()] + '</p><p class="row"><button class="btn" data-go type="button">Run again</button><button class="btn ghost" data-menu type="button">Back to the start</button></p>', true);
+      const m = RC.metres(S), b = bestOf(), nw = m > b, i = S.n % 6, round = S.n - S.n0 >= 6; hush(); if (nw) { mine()['m-' + who] = m; mine().best = Math.max(mine().best || 0, m); M.keep(); } if (nw && b) M.hit('gong');
+      card((nw && b ? M.bits(30) : '') + '<h3>' + (nw && b ? 'New best!' : 'Well run!') + '</h3><p class="rr-num">' + m + ' m</p>' + (b ? '<p>' + (nw ? 'Your old best was ' + b + ' m.' : 'Your best is ' + b + ' m.') + '</p>' : '') + '<ol class="rr-trail">' + SHORT.map((p, k) => '<li' + (k === i ? ' class="here" aria-current="step"' : round || (k >= S.n0 && k < S.n) ? ' class="done"' : '') + '>' + (k === i ? '<img alt="" src="' + M.pic(RUNNERS[who].pic()) + '">' : '') + '<span>' + p + '</span></li>').join('') + '</ol><p class="rr-why">' + (RUNNERS[who].why[reason()] || WHY[reason()]) + '</p><p class="row"><button class="btn" data-go type="button">Run again</button><button class="btn ghost" data-menu type="button">Back to the start</button></p>', true);
       tap('[data-go]', begin); tap('[data-menu]', menu);
     }
     function menu() {
       hush(); mode = 'menu'; ground0(); $('.rr-hud').hidden = true;
-      A11Y.hold(cardEl, () => card('<h3>One button. How far can you get?</h3><p class="rr-from-t" id="rr-from">Where do you want to start?</p><div class="rr-from" role="group" aria-labelledby="rr-from">' + SHORT.map((p, i) => '<button type="button" aria-pressed="' + (i === from) + '" data-i="' + i + '">' + p + '</button>').join('') + '</div><p>' + HERE[from] + '</p><p class="row"><button class="btn" data-go data-start type="button">Run!</button></p>' + (know('tap') ? '<button class="rr-link" data-help type="button">Show the help again</button>' : '')), '[data-start]');
+      A11Y.hold(cardEl, () => card('<h3>One button. How far can you get?</h3><div class="rr-who" role="group" aria-label="Choose your animal">' + Object.keys(RUNNERS).map(k => '<button type="button" aria-pressed="' + (k === who) + '" data-who="' + k + '"><img alt="" src="' + M.pic(RUNNERS[k].pic()) + '"><span>' + RUNNERS[k].name + '</span></button>').join('') + '</div><p class="rr-how">' + RUNNERS[who].how + '</p><p class="rr-from-t" id="rr-from">Where do you want to start?</p><div class="rr-from" role="group" aria-labelledby="rr-from">' + SHORT.map((p, i) => '<button type="button" aria-pressed="' + (i === from) + '" data-i="' + i + '">' + p + '</button>').join('') + '</div><p>' + HERE[from] + '</p><p class="row"><button class="btn" data-go data-start type="button">Run!</button></p>' + (know('tap') ? '<button class="rr-link" data-help type="button">Show the help again</button>' : '')), '[data-start]');
       cardEl.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { from = +b.dataset.i; menu(); const e = cardEl.querySelector('[data-i="' + from + '"]'); if (e) e.focus({ preventScroll: true }); }; });
+      cardEl.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => { who = b.dataset.who; menu(); const e = cardEl.querySelector('[data-who="' + who + '"]'); if (e) e.focus({ preventScroll: true }); }; });
       tap('[data-go]', begin); tap('[data-help]', () => { for (const k of Object.keys(LESSONS)) relearn.add(k); const b = cardEl.querySelector('[data-help]'); b.textContent = 'You will see the help next time.'; b.disabled = true; cardEl.querySelector('[data-start]').focus({ preventScroll: true }); });
     }
     $('.rr-pause').addEventListener('click', () => pause());
     let turned = innerWidth > innerHeight; // a phone that is turned mid-run: bring the picture back into view
     const eye = new ResizeObserver(() => { size(); const t = innerWidth > innerHeight; if (t !== turned) { turned = t; if (mode !== 'menu') M.show(box); } }), redraw = () => draw();
     addEventListener('pointerup', up); addEventListener('pointercancel', up); document.addEventListener('keydown', key); document.addEventListener('keyup', keyup); addEventListener('blur', free); document.addEventListener('visibilitychange', away); addEventListener('assets:ready', redraw);
-    ASSETS.warmSprites(['rabbit', 'dragon']); menu(); size(); eye.observe(box); raf = requestAnimationFrame(loop);
+    ASSETS.warmSprites(['rabbit', YANG.form, 'rooster', 'dragon']); menu(); size(); eye.observe(box); raf = requestAnimationFrame(loop);
     return { root, begin, press, release, pause, get S() { return Object.assign(S, { over: mode === 'over' && !cardEl.hidden }); }, set S(v) { S = v; S.n0 = S.n0 === undefined ? S.n : S.n0; }, get mode() { return mode; }, get help() { return help; }, draw,
       stop() { cancelAnimationFrame(raf); hush(); mode = 'menu'; RC.on(() => {}); eye.disconnect(); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); document.removeEventListener('keydown', key); document.removeEventListener('keyup', keyup); removeEventListener('blur', free); document.removeEventListener('visibilitychange', away); removeEventListener('assets:ready', redraw); } };
   }
 
-  M.add({ id: 'run', group: 'story', name: 'Rabbit\u2019s long run', han: '小兔快跑', from: 'The Rabbit and the Dragon', pic: 'rabbit', unit: ' m',
+  M.add({ id: 'run', group: 'story', name: 'The long run', han: '一路快跑', get from() { return 'The Rabbit, the ' + YANG.name + ' and their friends'; }, pic: 'rabbit', unit: ' m',
     blurb: 'Hop with one button through the six places of the race. How far can you get before the Dragon runs out of puff?',
-    about: ['In the story of the Great Race, the Rabbit did not swim. It hopped across the river on stepping stones, then found a floating log. The Dragon could have won, but it stopped to make rain. Then it saw the Rabbit on its log, and blew a puff of wind to push it to the river bank.',
-      'The poles in the palace come from the lion dance. Lion dancers leap from pole to pole, high above the ground, and lion dances are believed to bring good luck.', 'The drums come from the Great Wall. Its towers passed on warnings with smoke by day and fire by night. On cloudy or rainy days, they used drums.'],
-    ours: 'The run is ours: in the story the Rabbit only hops across the river, and nobody rolled drums along the wall. The bouncing bamboo and the wind you can float on are made up too.',
+    get about() { return ['In the story of the Great Race, the Rabbit did not swim. It hopped across the river on stepping stones, then found a floating log. The Dragon could have won, but it stopped to make rain. Then it saw the Rabbit on its log, and blew a puff of wind to push it to the river bank.',
+      'The ' + YANG.name + ' crossed with friends. The Rooster found a raft, and the ' + YANG.name + ' and the Monkey cleared the weeds and pushed it to the shore. So here the Rooster helps the ' + YANG.name + ' again.',
+      'The poles in the palace come from the lion dance. Lion dancers leap from pole to pole, high above the ground, and lion dances are believed to bring good luck.', 'The drums come from the Great Wall. Its towers passed on warnings with smoke by day and fire by night. On cloudy or rainy days, they used drums.']; },
+    ours: 'The run is ours: in the story the Rabbit only hops across the river, no one is lifted into the air, and nobody rolled drums along the wall. The bouncing bamboo and the wind you can float on are made up too.',
     src: [['Topmarks: The Great Race (the Chinese zodiac story)', 'https://www.topmarks.co.uk/chinesenewyear/ZodiacStory.aspx'], ['Roots.gov.sg (National Heritage Board, Singapore): Lion dance', 'https://www.roots.gov.sg/ich-landing/ich/lion-dance'], ['TravelChinaGuide: Beacon towers of the Great Wall', 'https://www.travelchinaguide.com/china_great_wall/construction/tower/']] }, run);
 })();

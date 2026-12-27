@@ -40,7 +40,7 @@ const KEEP = (() => {
     put('seen', k => GAME_IDS.includes(k), int(0, 1)); put('kitchen', k => DISH.includes(k), int(1, 99)); put('shagai', k => k === 'w', total); put('yut', k => k === 'w' || k === 'p', total);
     if (out.yut) { const y = out.yut; y.w = y.w || 0; y.p = y.p || 0; if (y.w > y.p) { if (strict) throw new Error('more wins than games'); y.w = y.p; } }
     for (const g of Object.keys(BEST)) if (g !== 'run') put(g, k => k === 'best', BEST[g]);
-    put('run', k => k === 'best' || /^h-(tap|hold|gap|spring|log|wind|lanterns|drum|poles|dragon)$/.test(k), BEST.run); // h-: help that has been shown
+    put('run', k => k === 'best' || /^m-(rabbit|goat)$/.test(k) || /^h-(tap|hold|lift|gap|spring|log|wind|lanterns|drum|poles|dragon)$/.test(k), BEST.run); // m-: the best run of each animal, h-: help that has been shown
     put('badluck', k => LUCK.test(k), int(1, 6)); // how far on each level, charms had, help seen (js/badluck.js)
     put('spot', k => k === 'best' || TID.has(k), int(0, 99)); if (out.spot) count(out.spot);
     if (!strict) { const c = card(o.card); if (c) out.card = c; } // a postcard can hold names, so it is never taken from a link
