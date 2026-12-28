@@ -12,7 +12,7 @@ const PLAYAS = (() => {
     { id: 'raise', name: 'Raise a zodiac animal', text: 'Look after a baby animal', who: TWELVE },
     { id: 'papercut', name: 'Paper-cut windows', text: 'Light up your own window', who: TWELVE },
     { id: 'run', name: 'The long run', text: 'One button. How far can you get?', who: ['rabbit', 'goat', 'monkey', 'rooster', 'dog', 'pig', 'rat', 'ox', 'tiger', 'dragon', 'snake', 'horse'] },
-    { id: 'badluck', name: 'Bad luck, be gone!', text: 'Chase bad luck away', who: ['tiger', 'rabbit', 'rooster', 'goat', 'monkey', 'dog', 'pig', 'rat'] },
+    { id: 'badluck', name: 'Bad luck, be gone!', text: 'Chase bad luck away', who: ['tiger', 'rabbit', 'rooster', 'goat', 'monkey', 'dog', 'pig', 'rat', 'ox', 'dragon'] },
     { id: 'river', name: 'The river crossing', text: 'Cross the river together', who: ['rat', 'ox'], cast: ['rat', 'ox'] },
     { id: 'stones', name: 'Stepping stones', text: 'Hop across the river', who: ['rabbit'], cast: ['rabbit'] },
     { id: 'rain', name: 'Make the rain', text: 'Bring rain to the dry fields', who: ['dragon'], cast: ['dragon'] },
