@@ -15,10 +15,10 @@ exports.GAMES = [
     ['postcard', 'Postcard maker', 'Make a New Year card'], ['decorate', 'Ready for New Year', 'Run a market and decorate a home'], ['raise', 'Raise a zodiac animal', 'Look after a baby animal, a little each day'] ]]
 ];
 exports.SHEETS = [
-  { id: 'twelve-animals', name: 'The twelve animals', text: 'A poster in colour, with the order, the Chinese names and birth years.' },
+  { id: 'twelve-animals', name: 'The twelve animals', text: 'A poster in color, with the order, the Chinese names and birth years.' },
   { id: 'race-order', name: 'Put the race in order', text: 'Number the animals from 1 to 12, then write about a helper.' },
   { id: 'find-your-animal', name: 'Find your animal', text: 'Look up a birth year from 2012 to 2023. Birthdays in January and February are explained.' },
-  { id: 'colour-the-goat', name: 'Colour the Goat', text: 'The animal of 2027, big enough for small hands.' },
-  { id: 'colour-all-twelve', name: 'Colour all twelve', text: 'Colour the animals, or cut them out and put them in order.' },
+  { id: 'color-goat-sheep-ram', name: 'Color a goat, a sheep or a ram', text: 'Three pages for 2027. The Chinese word means all three, so each child can choose.' },
+  { id: 'color-all-twelve', name: 'Color all twelve', text: 'Color the animals, or cut them out and put them in order.' },
   { id: 'answers', name: 'Answers for teachers', text: 'The order of the race, and who helped whom.' }
 ];
