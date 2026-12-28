@@ -110,6 +110,10 @@ const AUDIO = (() => {
     if (kind === 'go') { I.gong(t, .35, sfx); }
     if (kind === 'cue') { for (const d of [0, .09]) { const g = ctx.createGain(); env(g, t + d, .004, .5, .07); osc('square', 1760, t + d, t + d + .1, sfx, g); } }
     if (kind === 'beep') { I.block(t, .3, sfx); }
+    // for Nian's towers (js/niantowers.js)
+    if (kind === 'bang') { noise(t, .09, 'highpass', 1500, .6, sfx); noise(t, .45, 'lowpass', 420, .7, sfx); I.drum(t, .55, sfx); }
+    if (kind === 'crack') noise(t, .07, 'bandpass', 1900, .4, sfx);
+    if (kind === 'whoosh') noise(t, .38, 'bandpass', 1100, .2, sfx);
     // for Raise a zodiac animal (js/raise-play.js). n is the pitch of the voice.
     if (kind === 'drum') I.drum(t, .9, sfx);
     if (kind === 'gong') I.gong(t, .5, sfx);

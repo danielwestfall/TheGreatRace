@@ -46,6 +46,8 @@ module.exports = {
     'Choose a wish. Then steer with your finger, the mouse or the arrow keys.', 'Your flame gets smaller as you climb. Catch sparks to keep it bright.', 'Float around rooftops and branches, and pick up friends on the way.'] },
   niangate: { title: 'Nian at the gate: a tower defense game about the Nian story', places: ['cn'], how: [
     'Tap a place beside the road and choose an animal to stand there.', 'Tap the road to lay firecrackers.', 'Bang the gong to push every Nian back.', 'Keep the dumplings safe for five nights.'] },
+  niantowers: { title: 'Nian’s towers: a slingshot game with New Year firecrackers', places: ['cn'], how: [
+    'Pull back from the slingshot, then let go.', 'Press the yellow button while the firecracker flies. Each animal has its own trick.', 'Knock down the towers and scare every Nian home. The fewer firecrackers you use, the more stars you get.'] },
   decorate: { title: 'Ready for New Year: a Chinese New Year decorating game', places: ['cn'], how: [
     'Sell at the New Year market. Tap what each customer wants.', 'Spend your coins on lanterns, paper cuttings and door poems, and put them up at home.', 'The other animals hope to see something special. Make them happy, and they come to your party.'] },
   raise: { title: 'Raise a zodiac animal: a gentle daily pet game', how: [
