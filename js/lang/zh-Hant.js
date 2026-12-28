@@ -4759,6 +4759,44 @@
     [/^You got to wave (\d) of (\d)\.$/, m => '你堅持到了第' + m[1] + '波，共' + m[2] + '波。']
   ]);
 }
+{ // Nian's towers (js/niantowers.js)
+  L10N.add('zh-Hant', {
+    "Nian’s towers": "年獸的高塔", "Nian’s towers {0}": "{0}", "About Nian’s towers and where it comes from": "《年獸的高塔》的由來", "The Nians have built towers to watch the village. Pull back the slingshot, launch firecrackers and scare them home.": "年獸們搭起高塔，偷看村子。拉開彈弓，發射鞭炮，把它們嚇回家。",
+    "The first firecrackers were pieces of bamboo. Bamboo has pockets of air inside, so it goes bang in a fire. Later came gunpowder, packed into paper tubes.": "最早的鞭炮就是一節節竹子。竹子裡面有一格一格的空氣，放進火裡就會砰地響。後來有了火藥，人們把它裝進紙筒裡。", "Long strings of firecrackers are still a New Year sound in many places. Real ones are only for grown-ups to light.": "直到今天，在很多地方，長長的鞭炮聲還是過年的聲音。真的鞭炮只能由大人來點。",
+    "{0} The towers, the slingshot and the three kinds of Nian are made up, and so are the jobs the animals do. Nobody gets hurt: a scared Nian just runs home to the mountains.": "{0} 高塔、彈弓和三種年獸都是我們編的，動物們的本領也是。誰也不會受傷：年獸嚇到了，就會跑回山裡的家。",
+    "NPR: The history of fireworks": "美國國家公共電台：煙花的歷史（英文）", "Wikipedia: Firecracker": "維基百科：鞭炮（英文）", "The falling and knocking is worked out by planck.js, free software by Erin Catto and Ali Shakiba": "倒塌和碰撞由 planck.js 計算，它是 Erin Catto 和 Ali Shakiba 的自由軟體（英文）",
+    "Launch firecrackers and scare every Nian home.": "發射鞭炮，把年獸全都嚇回家。", "Getting the towers ready…": "正在搭高塔……", "The towers did not arrive. Check the internet, then press again.": "高塔沒有送到。請檢查網絡，再按一次。", "Shoots a firecracker. It bangs when it hits something, or when you press Bang!": "發射一個鞭炮。碰到東西就響，按「砰！」也會響。",
+    "Shoots a string of firecrackers. Press Split! and it becomes three.": "發射一串鞭炮。按「分開！」，一串變三串。", "Shoots a rocket. Press Zoom! and it flies fast and straight.": "發射火箭。按「咻！」，它就又快又直地飛。", "Shoots a double banger. Press Hop! for one bang and a big hop, then it bangs again.": "發射雙響炮。按「跳！」，先響一聲再高高跳起，然後再響一聲。",
+    "Shoots a heavy drum. It smashes through things and then goes off, or press Boom!": "發射重重的大鼓。它一路撞過去，然後炸響，也可以按「轟！」。", "Press Bang! to set it off in the air.": "按「砰！」，讓它在空中響。", "Press Split! to turn it into three.": "按「分開！」，讓它變成三串。",
+    "Press Zoom! It flies straight the way it is pointing now.": "按「咻！」，它會朝現在的方向直直地飛。", "Press Hop! It bangs, jumps over things and bangs again.": "按「跳！」，它響一聲，跳過去，再響一聲。", "Press Boom! when the drum is close to a Nian.": "大鼓靠近年獸時，按「轟！」。",
+    "Split!": "分開！", "Boom!": "轟！", "BOOM!": "轟！", "Little Nian": "小年獸", "Stubborn Nian": "倔強年獸", "One good scare sends it home.": "嚇一次，它就回家。", "Its thick fur means it needs two scares.": "它的毛很厚，要嚇兩次。", "It needs four scares. A bang, a bump or a fall each count as one.": "要嚇四次。響一聲、撞一下或摔一下，都算一次。",
+    "First bang": "第一聲響", "Behind the wall": "躲在牆後", "Three at once": "一次三隻", "Stolen fireworks": "偷來的煙花", "Straight in": "直直飛進去", "Hop over": "跳過去", "Heavy drum": "重重的大鼓", "Nian built a tower!": "年獸搭了一座高塔！", "It is watching the village from up there. Pull back the slingshot, let go, and scare it home.": "它在上面偷看村子。拉開彈弓，鬆手，把它嚇回家。",
+    "In the story, Nian comes at New Year and is afraid of loud noise, fire and the colour red.": "故事裡，年獸在過年時出來，它害怕響聲、火和紅色。", "Bang in the air": "在空中響", "One Nian hides between stone walls, and stone keeps the noise out. Bang above it, or drop one in.": "一隻年獸躲在石牆中間，石頭會擋住響聲。讓鞭炮在它頭上響，或者扔一個進去。",
+    "The first firecrackers were pieces of bamboo. Bamboo has pockets of air inside, so it goes bang in a fire.": "最早的鞭炮就是一節節竹子。竹子裡面有一格一格的空氣，放進火裡就會砰地響。", "Three towers": "三座高塔", "Three Nians, and not many firecrackers. Rooster can help!": "三隻年獸，鞭炮卻不多。公雞能幫忙！",
+    "The Nians took the red boxes of fireworks and built with them. Oh dear! Any bang close by sets them off.": "年獸把一箱箱紅色的煙花拿去搭塔了。哎呀！旁邊一響，它們就會跟著炸。", "Under the rock": "岩石下面", "Nothing can drop on this Nian from above, but its cave is open at the front. Horse can shoot straight in.": "從上面打不到這隻年獸，不過山洞的前面是開著的。馬能直直地射進去。",
+    "The big rock": "大岩石", "A Nian is sitting right behind a big rock. Rabbit knows how to get over it.": "一隻年獸就坐在大岩石後面。兔子知道怎麼跳過去。", "Their thick fur means they need two scares each. A bang, a bump or a fall all count.": "它們的毛很厚，每隻要嚇兩次。響一聲、撞一下或摔一下都算。",
+    "The Great Nian’s castle": "大年獸的城堡", "It takes four scares to send the Great Nian home. Everybody is here to help!": "要嚇四次，大年獸才肯回家。大家都來幫忙了！", "Long strings of firecrackers are still a New Year sound. Real ones are only for grown-ups to light.": "長長的鞭炮聲還是過年的聲音。真的鞭炮只能由大人來點。",
+    "I’m off!": "我走啦！", "Mummy!": "媽媽呀！", "Waaah!": "哇！", "TOO LOUD!": "太吵了！", "Once more!": "再來一次！", "Hm? Too quiet": "嗯？沒聽清", "Missed!": "沒打中！", "Stone keeps the noise out. Get the bang on the same side as the Nian.": "石頭會擋住響聲。要讓鞭炮在年獸那一邊響。",
+    "Some Nians need more than one scare. Knock the floor out from under them!": "有些年獸要嚇好幾次。把它們腳下的地板打掉！", "Aim low at the legs of a tower and it all comes down.": "瞄準高塔下面的柱子，整座塔就會倒下來。", "The slingshot and the tower. The arrow keys aim, Space lets go.": "彈弓和高塔。方向鍵瞄準，空格鍵發射。",
+    "Here it goes!": "飛出去啦！", "Getting the next one ready.": "正在準備下一個。", "That was the last one. Let’s see…": "這是最後一個了。看看會怎樣……", "Up and down turn it. Left and right change the power. Space lets go.": "上下鍵轉方向，左右鍵調力氣，空格鍵發射。", "Pull further back. Come back here to stop.": "再往後拉一點。拉回來就不發射。",
+    "Let go to launch!": "鬆手發射！", "Pull back from the slingshot, then let go.": "從彈弓往後拉，再鬆手。", "Wait…": "等一等……", "1 Nian to scare": "還要嚇跑1隻年獸", "Every Nian ran home.": "年獸全都跑回家了。", "Next tower": "下一座塔", "All towers": "全部高塔", "One Nian is still there!": "還有一隻年獸！",
+    "You are out of firecrackers.": "鞭炮用完了。", "A helping hand shows where your shot will go and gives you one more.": "「幫幫我」會畫出鞭炮飛的路線，還會多給你一個鞭炮。", "Here is one more firecracker to help.": "再送你一個鞭炮，幫幫你。", "Keys: the arrows aim, Space lets go and presses the yellow button, 1 to 5 pick an animal, R starts again, P pauses.": "按鍵：方向鍵瞄準，空格鍵發射，也能按黃色按鈕，1 到 5 選動物，R 重新開始，P 暫停。",
+    "Crack": "咔嚓", "Nian’s towers: a slingshot game with New Year firecrackers": "年獸的高塔：過年放鞭炮的彈弓遊戲", "Press the yellow button while the firecracker flies. Each animal has its own trick.": "鞭炮飛的時候，按黃色按鈕。每種動物都有自己的本領。", "Knock down the towers and scare every Nian home. The fewer firecrackers you use, the more stars you get.": "打倒高塔，把年獸全都嚇回家。鞭炮用得越少，星星就越多。"
+  }, [
+    [/^(\d+) of 24 stars$/, m => '得到 ' + m[1] + ' 顆星，共 24 顆'],
+    [/^Tower (\d) of (\d)$/, m => '第' + m[1] + '/' + m[2] + '座塔'],
+    [/^Tower (\d), (.+)$/, (m, T) => '第' + m[1] + '座塔，' + T(m[2])],
+    [/^(\d+) left$/, m => '剩' + m[1] + '個'],
+    [/^(Monkey|Rooster|Horse|Rabbit|Ox), (\d+) left$/, (m, T) => T(m[1]) + '，還剩' + m[2] + '個'],
+    [/^(Horse|Ox|Rooster) joins you!$/, (m, T) => T(m[1]) + '來幫你了！'],
+    [/^Press (Bang|Split|Zoom|Hop|Boom)! when you want\.$/, (m, T) => '想按的時候就按「' + T(m[1] + '!') + '」。'],
+    [/^(\d) Nians to scare$/, m => '還要嚇跑' + m[1] + '隻年獸'],
+    [/^(\d) Nians are still there!$/, m => '還有' + m[1] + '隻年獸！'],
+    [/^You used (\d+) firecrackers?\.$/, m => '你用了' + m[1] + '個鞭炮。'],
+    [/^Use (?:just 1|(\d) or fewer) for three stars\.$/, m => m[1] ? '用' + m[1] + '個或更少，就能得三顆星。' : '只用1個，就能得三顆星。'],
+    [/^The Great Nian needs (\d) more scares?!$/, m => '還要嚇大年獸' + m[1] + '次！']
+  ]);
+}
 { // Ready for New Year (js/decorate.js)
   const WHY = { // the six customs, shown on their own and after the good news that one was found
     "In Chinese, “upside down” sounds like “arrived”. So an upside-down 福 says: good fortune has arrived!": "「倒」和「到」讀音一樣。所以「福」字倒過來貼，就是說：福到了！",
