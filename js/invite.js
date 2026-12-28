@@ -9,7 +9,7 @@ const INVITE = (() => {
   const DONATE = { url: 'https://ko-fi.com/thegreatrace', where: 'Ko-fi' };
   DONATE.line = () => /^https:\/\//.test(DONATE.url) ? 'Grown-ups: if you enjoy this site, you can <a href="' + DONATE.url + '" target="_blank" rel="noopener noreferrer">donate a red envelope on ' + DONATE.where + '</a>. It is real money, always optional, and unlocks nothing.' : '';
   // The footer's button: a red packet lying on its side (.packet in css/style.css), under the words that say what it is.
-  DONATE.packet = () => DONATE.line() && '<p class="small">Grown-ups: if you enjoy this site, you can donate a red envelope. It is real money, always optional, and unlocks nothing.</p>' +
+  DONATE.packet = () => DONATE.line() && '<p class="small">Grown-ups: if you enjoy this site, you can donate a red envelope. It is real money, always optional, and unlocks nothing. Donations will go toward professional human narration in multiple languages, and human proofreading of our translations.</p>' +
     '<a class="packet" href="' + DONATE.url + '" target="_blank" rel="noopener noreferrer"><span class="packet-seal han" aria-hidden="true">\u798f</span><span class="packet-t"><b>Donate a red envelope</b> <span>on the ' + DONATE.where + ' website</span></span></a>';
   const W = 1200, H = 630;
   function wrapText(c, text, x, y, maxW, lh, maxLines) {
