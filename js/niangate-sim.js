@@ -19,9 +19,11 @@ const NIANGATE = (() => {
     dog: { cost: 80, r: 140, hit: 11, every: 1 },
     goat: { cost: 80, r: 110, hit: 16, every: 2.4, push: 74 },
     pig: { cost: 50, r: 0, every: 3.5, find: 6, most: 6 },
+    rat: { cost: 50, r: 145, help: [.68, .58, .48] },
+    ox: { cost: 90, r: 104, hit: 12, every: 4.5, bare: [3, 3.6, 4.2] },
     cracker: { cost: 20, r: 66, hit: 46, max: 6 }
   };
-  const MODES = { easy: { hp: .6, coins: 180 }, normal: { hp: 1, coins: 150 }, hard: { hp: 1.25, coins: 140 } };
+  const MODES = { easy: { hp: .46, coins: 180 }, normal: { hp: 1, coins: 150 }, hard: { hp: 1.25, coins: 140 } };
   // team: who can come along. At most PICK of them do (plus firecrackers): the first ones, unless the player picks others. need: has to come.
   // Waves: [kind, how many, seconds between, seconds before the first, road]
   const NIGHTS = [
@@ -31,9 +33,9 @@ const NIANGATE = (() => {
       waves: [[['cub', 7, 1.4, 0]], [['stubborn', 2, 4, 0], ['cub', 5, 1, 3]], [['cub', 12, .7, 0], ['stubborn', 2, 3, 6]], [['stubborn', 6, 2.4, 0]], [['cub', 20, .3, 0], ['stubborn', 5, 2, 5]], [['stubborn', 9, 1.5, 0], ['cub', 20, .3, 8]]] },
     { team: ['monkey', 'rooster', 'tiger', 'rabbit', 'pig', 'goat', 'cracker'], roads: [[[-40, 95], [570, 95], [570, 275], [110, 275], [110, 460], [705, 460]]],
       waves: [[['cub', 9, 1.1, 0]], [['runner', 6, 1.1, 0]], [['stubborn', 4, 2.4, 0], ['runner', 6, .8, 6]], [['runner', 18, .35, 0]], [['stubborn', 8, 1.8, 0], ['cub', 12, .6, 4]], [['runner', 14, .5, 0], ['stubborn', 7, 1.6, 3], ['runner', 14, .4, 15]]] },
-    { team: ['monkey', 'rooster', 'tiger', 'rabbit', 'dog', 'goat', 'pig', 'cracker'], need: 'dog', roads: [[[-40, 100], [245, 100], [245, 280], [410, 280], [410, 100], [585, 100], [585, 430], [705, 430]], [[-40, 460], [245, 460], [245, 280], [410, 280], [410, 100], [585, 100], [585, 430], [705, 430]]],
+    { team: ['monkey', 'rooster', 'tiger', 'dog', 'ox', 'rabbit', 'goat', 'pig', 'cracker'], need: 'dog', roads: [[[-40, 100], [245, 100], [245, 280], [410, 280], [410, 100], [585, 100], [585, 430], [705, 430]], [[-40, 460], [245, 460], [245, 280], [410, 280], [410, 100], [585, 100], [585, 430], [705, 430]]],
       waves: [[['cub', 6, 1.2, 0, 0], ['cub', 6, 1.2, 2, 1]], [['shadow', 5, 1.5, 0, 0]], [['runner', 8, .7, 0, 1], ['shadow', 6, 1.2, 3, 0]], [['stubborn', 5, 2, 0, 0], ['shadow', 8, 1, 2, 1]], [['runner', 12, .5, 0, 0], ['stubborn', 5, 1.8, 2, 1]], [['shadow', 12, .8, 0, 0], ['stubborn', 7, 1.6, 2, 1], ['runner', 12, .5, 12, 0]]] },
-    { team: ['monkey', 'rooster', 'tiger', 'rabbit', 'dog', 'goat', 'pig', 'cracker'], need: 'dog', roads: [[[-40, 100], [170, 100], [170, 280], [345, 280], [345, 95], [520, 95], [520, 465], [705, 465]], [[-40, 460], [170, 460], [170, 280], [345, 280], [345, 95], [520, 95], [520, 465], [705, 465]]],
+    { team: ['monkey', 'rooster', 'tiger', 'dog', 'rat', 'rabbit', 'goat', 'pig', 'ox', 'cracker'], need: 'dog', roads: [[[-40, 100], [170, 100], [170, 280], [345, 280], [345, 95], [520, 95], [520, 465], [705, 465]], [[-40, 460], [170, 460], [170, 280], [345, 280], [345, 95], [520, 95], [520, 465], [705, 465]]],
       waves: [[['cub', 10, .9, 0, 0], ['runner', 4, .8, 6, 1]], [['stubborn', 4, 2, 0, 1], ['shadow', 5, 1.2, 2, 0]], [['runner', 14, .5, 0, 0], ['shadow', 6, 1, 4, 1]], [['stubborn', 9, 1.5, 0, 0], ['cub', 14, .5, 4, 1]], [['great', 1, 1, 0, 0], ['cub', 14, 2.6, 5, 1], ['runner', 8, 3, 18, 0]]] }
   ];
 
@@ -72,7 +74,7 @@ const NIANGATE = (() => {
   function go() { if (S.state !== 'calm') return false; S.state = 'wave'; S.wt = 0; for (const a of S.team) a.dug = 0; S.line = []; for (const [k, n, gap, first, road] of NIGHTS[S.night].waves[S.wave]) for (let i = 0; i < n; i++) S.line.push({ k, t: (first || 0) + i * gap, road: road || 0 }); S.line.sort((a, b) => a.t - b.t); say('wave', S.wave); return true; }
 
   function scare(f, n, from) { // take courage away
-    if (f.gone) return; const thick = NIANS[f.kind].thick || 0, d = Math.max(1, n - thick); f.hp -= d; f.hurt = .18; say('hit', { f, d, weak: thick && n <= thick + 2, from });
+    if (f.gone) return; const thick = f.bare > 0 ? 0 : NIANS[f.kind].thick || 0, d = Math.max(1, n - thick); f.hp -= d; f.hurt = .18; say('hit', { f, d, weak: thick && n <= thick + 2, from });
     if (f.hp <= 0) { f.gone = 1; f.away = 0; S.coins += NIANS[f.kind].coin; S.scared++; if (S.gong < 100) { S.gong = Math.min(100, S.gong + (f.kind === 'stubborn' ? 7 : 4)); if (S.gong === 100) say('ready'); } say('away', f); }
   }
   const seen = f => !f.gone && (!f.hidden || f.seen > 0) && f.x > 0;
@@ -82,11 +84,14 @@ const NIANGATE = (() => {
   const first = L => L.reduce((m, g) => (S.M.roads[g.road].length * 4 - g.d) < (S.M.roads[m.road].length * 4 - m.d) ? g : m); // the one closest to the village
   // The goat pushes one Nian back, and those right beside it (they get a smaller scare). After that they stand firm for 5 seconds, so a row of goats can never hold them for ever.
   function butt(a, L, hit) {
-    const soft = L.filter(f => !(f.firm > 0)), f = first(soft.length ? soft : L), T = TEAM.goat; a.cd = T.every; a.act = .45; a.dir = f.x < a.x ? -1 : 1;
+    const soft = L.filter(f => !(f.firm > 0)), f = first(soft.length ? soft : L), T = TEAM.goat; a.cd = T.every * pace(a); a.act = .45; a.dir = f.x < a.x ? -1 : 1;
     for (const g of L) if (g === f || (g.road === f.road && Math.abs(g.d - f.d) < 34)) { if (!(g.firm > 0)) { g.push = T.push * [1, 1.2, 1.4][a.lv] * (g.kind === 'great' ? .2 : g.kind === 'stubborn' ? .5 : 1); g.stun = Math.max(g.stun, .7); g.firm = 5; } scare(g, g === f ? hit : hit * .4, 'goat'); }
     say('butt', { a, f });
   }
-  function dig(a) { const T = TEAM.pig; a.cd = T.every; if (a.dug >= T.most) return; a.dug = (a.dug || 0) + 1; a.act = .45; const n = Math.round(T.find * UP[a.lv]); S.coins += n; say('dig', { a, n }); }
+  // The ox stamps: Nians close by stop for a moment, and for a few seconds thick fur is no help. Nobody is stopped twice within 5 seconds.
+  function stamp(a, L, hit) { const T = TEAM.ox; a.cd = T.every * pace(a); a.act = .45; for (const g of L) { g.bare = T.bare[a.lv]; if (!(g.still > 0)) { if (g.kind !== 'great') g.stun = Math.max(g.stun, .9); g.still = 5; } scare(g, hit, 'ox'); } say('stamp', { a, r: reach(a) }); }
+  const pace = a => S.team.reduce((m, b) => b.kind === 'rat' && b !== a && !(b.ears > 0) && Math.hypot(b.x - a.x, b.y - a.y) <= reach(b) ? Math.min(m, TEAM.rat.help[b.lv]) : m, 1); // a rat makes the friends beside it quicker
+  function dig(a) { const T = TEAM.pig; a.cd = T.every * pace(a); if (a.dug >= T.most) return; a.dug = (a.dug || 0) + 1; a.act = .45; const n = Math.round(T.find * UP[a.lv]); S.coins += n; say('dig', { a, n }); }
 
   function step(dt) {
     if (S.state !== 'wave') return; S.t += dt; S.wt += dt;
@@ -100,15 +105,16 @@ const NIANGATE = (() => {
     for (const f of S.foes) {
       const N = NIANS[f.kind], R = S.M.roads[f.road]; f.hurt -= dt; if (f.seen > 0) f.seen -= dt;
       if (f.gone) { f.away += dt; f.d -= 240 * dt; const p = at(R, f.d); f.x = p[0]; f.y = p[1]; continue; }
-      if (f.firm > 0) f.firm -= dt; if (f.push > 0) { const m = Math.min(f.push, 300 * dt); f.push -= m; f.d = Math.max(0, f.d - m); } else if (f.stun > 0) f.stun -= dt; else f.d += N.v * f.slow * dt; const p = at(R, f.d), dx = p[0] - f.x; if (Math.abs(dx) > .8) f.dir = Math.sign(dx); f.x = p[0]; f.y = p[1];
+      if (f.firm > 0) f.firm -= dt; if (f.bare > 0) f.bare -= dt; if (f.still > 0) f.still -= dt; if (f.push > 0) { const m = Math.min(f.push, 300 * dt); f.push -= m; f.d = Math.max(0, f.d - m); } else if (f.stun > 0) f.stun -= dt; else f.d += N.v * f.slow * dt; const p = at(R, f.d), dx = p[0] - f.x; if (Math.abs(dx) > .8) f.dir = Math.sign(dx); f.x = p[0]; f.y = p[1];
       if (f.kind === 'great' && f.d > 120) { f.roar -= dt; if (f.roar <= 0) { f.roar = 11; f.roaring = 1.2; const deaf = S.team.filter(a => Math.hypot(a.x - f.x, a.y - f.y) < 230); for (const a of deaf) a.ears = 6; if (S.gong < 100) S.gong = Math.min(100, S.gong + 45); say('roar', { f, n: deaf.length }); } if (f.roaring > 0) f.roaring -= dt; }
       if (f.d >= R.length * 4 - 8) { f.ate = 1; S.plates = Math.max(S.gentle ? 1 : 0, S.plates - N.eats); /* gentle: the setting “Nothing slows me down” */ say('ate', f); }
     }
     S.foes = S.foes.filter(f => !f.ate && !(f.gone && f.away > 1.3));
     for (const a of S.team) {
-      if (a.act > 0) a.act -= dt; if (a.ears > 0 || a.kind === 'rabbit') continue; a.cd -= dt; if (a.cd > 0) continue; if (a.kind === 'pig') { dig(a); continue; } const T = TEAM[a.kind], r = reach(a), hit = T.hit * UP[a.lv], L = near(a, r); if (!L.length) continue;
+      if (a.act > 0) a.act -= dt; if (a.ears > 0 || a.kind === 'rabbit' || a.kind === 'rat') continue; a.cd -= dt; if (a.cd > 0) continue; if (a.kind === 'pig') { dig(a); continue; } const T = TEAM[a.kind], r = reach(a), hit = T.hit * UP[a.lv], L = near(a, r); if (!L.length) continue;
+      if (a.kind === 'ox') { stamp(a, L, hit); continue; }
       if (a.kind === 'goat') { butt(a, L, hit); continue; }
-      const f = first(L); a.cd = T.every; a.act = .45; a.dir = f.x < a.x ? -1 : 1;
+      const f = first(L); a.cd = T.every * pace(a); a.act = .45; a.dir = f.x < a.x ? -1 : 1;
       if (a.kind === 'rooster') { for (const g of L) scare(g, hit, 'rooster'); say('crow', { a, r }); }
       else if (a.kind === 'tiger') { a.leap = [f.x, f.y]; const miss = f.kind === 'runner' && f.slow === 1 && !(f.stun > 0 || f.push > 0); if (!miss) scare(f, hit, 'tiger'); say('pounce', { a, f, miss }); } // a fast Nian jumps clear, unless a rabbit has slowed it down or a goat has made it dizzy
       else { S.shots.push({ kind: a.kind, x: a.x, y: a.y - 20, f, hit, t: 0 }); say('throw', a); }
@@ -120,6 +126,6 @@ const NIANGATE = (() => {
     if (!S.line.length && !S.foes.some(f => !f.gone)) { S.wave++; S.foes = []; S.shots = []; for (const a of S.team) { a.ears = 0; a.act = 0; } if (S.wave >= S.of) { S.state = 'won'; say('won'); } else { const b = 25 + S.wave * 5; S.coins += b; S.state = 'calm'; say('calm', b); } }
   }
   const stars = () => S.plates >= 9 ? 3 : S.plates >= 5 ? 2 : 1;
-  return { W, H, ROAD, PLATES, PICK, five, NIANS, TEAM, MODES, NIGHTS, map, at, start, place, lay, lift, up, home, go, gong, step, price, upPrice, back, reach, stars, on: f => hear = f, get S() { return S; } };
+  return { W, H, ROAD, PLATES, PICK, five, pace, NIANS, TEAM, MODES, NIGHTS, map, at, start, place, lay, lift, up, home, go, gong, step, price, upPrice, back, reach, stars, on: f => hear = f, get S() { return S; } };
 })();
 if (typeof module !== 'undefined') module.exports = NIANGATE;
