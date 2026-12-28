@@ -39,9 +39,9 @@ const PLAYAS = (() => {
       ...(C.races ? [...RACES.filter(r => ready || !r.ready), ...CITIES] : [])];
   }
   const link = (g, animal, tell) => g.go ? '#play!tell=' + tell + '&as=' + animal + '&go=' + g.go : '#g-' + g.id + '!as=' + animal;
-  // Three of them: a New Year game first when there is one, at most one city, and nothing from last time while there is something else.
-  function draw(all, last = []) {
-    const fresh = shuffle(all).sort((a, b) => last.includes(a.name) - last.includes(b.name)), out = [fresh.find(g => g.id && !last.includes(g.name)) || fresh[0]];
+  // Three of them: a New Year game first when there is one, at most one city, and what has not been shown for the longest time. shown: the names so far, in order.
+  function draw(all, shown = []) {
+    const fresh = shuffle(all).sort((a, b) => shown.lastIndexOf(a.name) - shown.lastIndexOf(b.name)), out = [fresh.find(g => g.id && !shown.slice(-3).includes(g.name)) || fresh[0]];
     for (const g of fresh) if (out.length < 3 && !out.includes(g) && !(g.city && out.some(o => o.city))) out.push(g);
     return shuffle(out);
   }
@@ -55,7 +55,7 @@ const PLAYAS = (() => {
     const opts = { sprites: radios.map(b => b.dataset.k), ready: box.dataset.ready === '1' }; let me = null, last = [];
     function deal(focus) {
       const all = list(me.dataset.k, { ...opts, saved: saved() }); if (!all.length) { out.innerHTML = '<p>None of your class games can be played as this animal. Try another one.</p>'; box.querySelector('.sr').textContent = out.textContent; return; }
-      const three = draw(all, last), name = me.dataset.n; last = three.map(g => g.name);
+      const three = draw(all, last), name = me.dataset.n; last.push(...three.map(g => g.name));
       out.innerHTML = '<h3></h3><div class="minis">' + three.map(g => '<a class="mini" href="' + home + link(g, me.dataset.k, tell) + '"><img class="mg-art" src="' + home + g.pic + '" width="800" height="500" alt=""><b>' + g.name + '</b><span class="pa-text">' + g.text + '</span><span class="pa-go">Play now</span></a>').join('') + '</div><p><button class="btn ghost pa-more" type="button">Show me other games</button></p>';
       out.querySelector('h3').textContent = box.querySelector('.sr').textContent = 'Play as the ' + name; out.querySelector('.pa-more').onclick = () => deal(true);
       if (focus) out.querySelector('.pa-more').focus({ preventScroll: true });

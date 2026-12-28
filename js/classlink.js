@@ -29,15 +29,18 @@ const CLASSLINK = (() => {
       if (!ok(h)) { if (a.matches(BLOCK) || a.closest('footer')) gone(a); else a.removeAttribute('href'); return; }
       if (!raw.startsWith('#')) a.setAttribute('href', tag(u));
     } else if (path.startsWith('teachers/')) { if (a.closest('footer')) gone(a); else a.removeAttribute('href'); return; }
+    else if (path === 'games/' || path === 'games/index.html') a.setAttribute('href', home + '?class=' + code + '#games'); // the list of every game: to the games of this class instead
+    else if (path.startsWith('games/') && !(a.dataset.game && has(a.dataset.game))) { gone(a); return; } // the page of a game (data-game comes from tools/build-pages.js)
     else if (/\/$|\.html$/.test(path)) a.setAttribute('href', tag(u));
     a.dataset.cl = a.getAttribute('href');
   }
   function tidy(el) {
     if (el.nodeType !== 1) return; const all = s => (el.matches(s) ? [el] : []).concat([...el.querySelectorAll(s)]);
-    all('a[href]').forEach(link); if (!races) all(RACE_BUTTONS).forEach(b => { b.hidden = true; });
+    all('a[href]').forEach(link); all('.minis.six').forEach(m => { if (m.querySelector('[data-game]') && !m.querySelector('[data-game]:not([hidden])')) m.closest('.band').hidden = true; }); // no heading above an empty row if (!races) all(RACE_BUTTONS).forEach(b => { b.hidden = true; });
   }
   if (on) {
     root.dataset.class = 'on';
+    if (root.dataset.page === 'games' || (root.dataset.game && !has(root.dataset.game))) location.replace(home + '?class=' + code + '#games'); // the page of a game that this class does not have
     document.addEventListener('DOMContentLoaded', () => { tidy(document.body); new MutationObserver(list => { for (const m of list) if (m.type === 'attributes') { if (m.target.isConnected) link(m.target); } else m.addedNodes.forEach(n => n.isConnected && tidy(n)); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] }); });
   }
   return { on, has, ok, races, get query() { return on ? '?class=' + code : ''; } };
