@@ -61,14 +61,15 @@ const RUNCOURSE = (() => {
   const FIRST = { terraces: ['low', 'tall', 'gap'], bamboo: ['spring'], river: ['log'], peaks: ['wind'], wall: ['lanterns', 'drum'], palace: ['poles'] };
   const ANY = ['two', 'wide', 'chasm', 'spring', 'log', 'wind', 'lanterns', 'drum', 'poles', 'stones'];
 
+  const first = (who, n) => (who === 'rat' && n % 6 === 2 ? ['chasm'] : []).concat(FIRST[PLACES[n % 6]]), sets = (S, name) => S.who === 'rat' && name === 'river' ? SETS.river.concat('chasm', 'chasm') : SETS[name]; // the Ox swims the Rat over the river, as in the story
   function more(S) { // lay one more piece of the course
     const name = PLACES[S.gn % 6];
-    if (S.gx > S.gend) { S.gy = 0; flat(S, .5); S.gn++; const x = S.gx; S.marks.push({ x, n: S.gn }); S.gend = x + STAY * gv(S); S.todo = FIRST[PLACES[S.gn % 6]].slice(); S.last = ''; flat(S, 1.3); return; }
+    if (S.gx > S.gend) { S.gy = 0; flat(S, .5); S.gn++; const x = S.gx; S.marks.push({ x, n: S.gn }); S.gend = x + STAY * gv(S); S.todo = first(S.who, S.gn); S.last = ''; flat(S, 1.3); return; }
     if (S.todo.length) { const k = S.todo.shift(), a = S.things.length; P[k](S, S.gn < 6); for (const o of S.things.slice(a)) if (o.lesson) o.end = S.gx; flat(S, .25); return; }
-    let k; do k = S.gn >= 6 && rnd(S) < .45 ? pick(S, ANY) : pick(S, SETS[name]); while (k === S.last); S.last = k; P[k](S);
+    let k; do k = S.gn >= 6 && rnd(S) < .45 ? pick(S, ANY) : pick(S, sets(S, name)); while (k === S.last); S.last = k; P[k](S);
   }
   function start(seed, n = 0, who = 'rabbit') {
-    const S = { seed: seed | 0, who, lift: who === 'goat', flaps: FLAPS, bark: who === 'dog', flop: false, charge: who === 'ox', dash: 0, cling: 0, clung: 0, leap: false, skip: 0, ids: 1, t: 0, x: 0, x0: 0, y: 0, vy: 0, on: 0, coyote: 0, want: 0, air: 0, held: false, jumping: false, coins: 0, got: 0, dragons: 1, carry: 0, safe: 0, n, dead: '', segs: [], things: [], marks: [{ x: -500, n }], gx: -500, gy: 0, gn: n, gend: STAY * speed(n), todo: FIRST[PLACES[n % 6]].slice(), last: '' };
+    const S = { seed: seed | 0, who, lift: who === 'goat', flaps: FLAPS, bark: who === 'dog', flop: false, charge: who === 'ox', dash: 0, cling: 0, clung: 0, leap: false, skip: 0, ids: 1, t: 0, x: 0, x0: 0, y: 0, vy: 0, on: 0, coyote: 0, want: 0, air: 0, held: false, jumping: false, coins: 0, got: 0, dragons: 1, carry: 0, safe: 0, n, dead: '', segs: [], things: [], marks: [{ x: -500, n }], gx: -500, gy: 0, gn: n, gend: STAY * speed(n), todo: first(who, n), last: '' };
     flat(S, 500 / speed(n) + 1.1); S.on = S.segs[0].id; fill(S); return S;
   }
   function fill(S) { while (S.gx < S.x + 2400) more(S); if (S.segs[0] && S.segs[0].x + S.segs[0].w < S.x - 900) S.segs = S.segs.filter(s => s.x + s.w > S.x - 900); if (S.things.length > 60) S.things = S.things.filter(o => o.x > S.x - 900); if (S.marks.length > 3) S.marks.shift(); }
