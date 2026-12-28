@@ -36,7 +36,8 @@ const CLASSLINK = (() => {
   }
   function tidy(el) {
     if (el.nodeType !== 1) return; const all = s => (el.matches(s) ? [el] : []).concat([...el.querySelectorAll(s)]);
-    all('a[href]').forEach(link); all('.minis.six').forEach(m => { if (m.querySelector('[data-game]') && !m.querySelector('[data-game]:not([hidden])')) m.closest('.band').hidden = true; }); // no heading above an empty row if (!races) all(RACE_BUTTONS).forEach(b => { b.hidden = true; });
+    all('a[href]').forEach(link); all('.minis.six').forEach(m => { if (m.querySelector('[data-game]') && !m.querySelector('[data-game]:not([hidden])')) m.closest('.band').hidden = true; }); // no heading above an empty row
+    if (!races) all(RACE_BUTTONS).forEach(b => { b.hidden = true; });
   }
   if (on) {
     root.dataset.class = 'on';
