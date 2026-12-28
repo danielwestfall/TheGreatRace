@@ -32,6 +32,8 @@ module.exports = {
     'Move up and down between the lanes.', 'Dodge the rocks and driftwood, and collect lotus flowers.', 'Blue arrows are currents. They push the Cat sideways.'] },
   postcard: { title: 'New Year card maker: make and download a free card', how: [
     'Choose a background and a greeting.', 'Add animals and New Year stickers. Move them, flip them and change their size.', 'Write your message, then download the picture.'] },
+  jadegate: { title: 'The Jade Emperor’s gate: an ordering puzzle with the twelve animals', how: [
+    'Read what each animal says about the race.', 'Tap an animal, then tap the step where it belongs. You can also drag it.', 'In some queues, somebody is fibbing. Stamp the one whose story can’t be true.', 'When every clue fits, open the gate.'] },
   spot: { title: 'Spot the difference: zodiac animals across Asia', how: [
     'Choose a telling to compare with the Chinese one.', 'Find every animal in the second row that is different from the one above it.'] },
   lanterns: { title: 'Lantern drop: a merge game with the twelve zodiac animals', how: [
