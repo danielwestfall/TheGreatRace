@@ -187,7 +187,7 @@
       const set = k => { who = k; for (const b of Q('.rz-animals').children) { const on = b.dataset.k === k; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; } nick(); };
       for (const b of Q('.rz-animals').children) { const k = b.dataset.k; face(b.firstChild, k, { young: 1 }, k === 'dragon' || k === 'snake' ? .95 : .82); b.onclick = () => { AUDIO.init(); set(k); fx('pop'); }; }
       Q('.rz-animals').onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); set(KIDS[(KIDS.indexOf(who) + d + 12) % 12]); Q('[aria-checked=true]').focus(); } };
-      set(pickOne(KIDS)); Q('.rz-dice').onclick = nick; if (old) Q('.rz-keep').onclick = () => page();
+      set(KIDS.includes(M.as) ? M.as : pickOne(KIDS)); Q('.rz-dice').onclick = nick; if (old) Q('.rz-keep').onclick = () => page();
       // A name from the list is kept as its place in the list, so it can follow the language, and a save link.
       Q('[data-start]').onclick = () => { const v = box.value.trim().slice(0, 12), name = NAMES[who].find(n => T(n) === v) || v || NAMES[who][0]; box.blur(); away = 0;
         S = { uid: Math.max(Date.now(), old ? old.uid + 1 : 0), animal: who, name, day: 1, step: 'morning', done: today(), hearts: {}, tally: {}, seen: {} }; save(); visit(); };

@@ -103,7 +103,7 @@
     const mine = () => data.run = data.run || {}, know = id => !!mine()['h-' + id] && !relearn.has(id), learn = id => { relearn.delete(id); mine()['h-' + id] = 1; M.keep(); };
     if (mine().best && !Object.keys(mine()).some(k => k.startsWith('m-'))) mine()['m-rabbit'] = mine().best; // from before there was a choice of animal
     const bestOf = () => mine()['m-' + who] || 0;
-    let who = 'rabbit', from = 0, S = null, mode = 'menu', now = 0, held = false, raf = 0, last = 0, W = 1, H = 1, Z = 1, gy = 1, ox = 1, dpr = 1, music = false; // menu, play, help, pause, over
+    let who = RUNNERS[M.as] ? M.as : 'rabbit', from = 0, S = null, mode = 'menu', now = 0, held = false, raf = 0, last = 0, W = 1, H = 1, Z = 1, gy = 1, ox = 1, dpr = 1, music = false; // menu, play, help, pause, over
     function size() { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); box.dataset.shape = H < 430 ? 'flat' : W <= H ? 'tall' : 'wide'; Z = Math.max(.42, Math.min(W / 620, H / 480, 1.7)); gy = H * (W <= H ? (H < 620 ? .56 : .6) : H > 500 ? .66 : .7); ox = Math.max(64, W * (W > H ? .24 : .2)); draw(); }
     const tune = n => { music = true; AUDIO.play(PLACES[n % 6]); }, hush = () => { if (music) AUDIO.stop(); music = false; };
 

@@ -15,6 +15,7 @@ const YANG = (() => {
       try { localStorage.setItem('gr-yang', f); } catch (e) {}
       subs.forEach(fn => fn(f));
     },
+    visit(f) { if (FORMS.includes(f) && f !== form) { form = f; subs.forEach(fn => fn(f)); } }, // for this visit only: a link that names the sheep (js/site.js)
     on(fn) { subs.push(fn); }
   };
 })();

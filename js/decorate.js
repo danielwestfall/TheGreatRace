@@ -282,7 +282,7 @@
 
     // ==== the days, saving, and the cards that explain things ====
     const MAIN = (() => {
-      const veil = $('#dc-veil'), card = $('#dc-card'), box = KEEP.box.home; let S = null, host = 'rabbit', calm = 0, busy = false;
+      const veil = $('#dc-veil'), card = $('#dc-card'), box = KEEP.box.home; let S = null, host = KINDS.includes(M.as) ? M.as : 'rabbit', calm = 0, busy = false;
       const copy = o => JSON.parse(JSON.stringify(o)), load = () => { box.sync(); const s = DECOR.clean(copy(box.v)); return s.host ? s : null; };
       const save = () => { if (!S) return; S.v++; box.fill(DECOR.clean(copy(S))); box.save(); M.keep(); }; // M.keep: the bookmark takes it in too
       const fresh = n => ({ host, calm, n, v: 0, day: 1, phase: 'market', coins: 6, items: [{ i: 1, t: 'cut-' + host }], uid: 1, guests: [], secrets: [], seen: {}, sent: {}, cat: 0 });

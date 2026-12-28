@@ -117,7 +117,7 @@
   // A page that shares its heading with another gets a title of its own.
   const own = name => { document.documentElement.dataset.title = 'own'; document.title = name + ' \u00b7 The Great Race'; };
   function route() {
-    const h = routeOf(); setTimeout(SAVELINK.stamp, 0);
+    const h = routeOf(); if (h === 'play' && go && quickRace()) return; setTimeout(SAVELINK.stamp, 0);
     if (!h) return show('home');
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') toPart(h); return; }
     if (h === 'homescreen') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); show('privacy'); toPart(h); return; }
@@ -125,7 +125,7 @@
     if (h === 'relay' || h === 'trials') { if (TELL.isCustom && (TELL.T.chase || ANIMALS.length < 3)) { TELL.clearCustom(); refreshAll(); } // a relay needs three animals
       renderPick(); show('play'); history.replaceState(null, '', '#play' + (SAVELINK.code ? '!s=' + SAVELINK.code : '')); setTimeout(() => h === 'relay' ? openRelay() : openTrials(), 0); return; }
     if (h === 'games') { show('games'); MINI.hub($('#mg')); return; }
-    if (h.startsWith('g-')) { show('games'); MINI.open(h.slice(2), $('#mg')); const g = MINI.GAMES.find(x => x.id === h.slice(2)); if (g) own(g.name); return; }
+    if (h.startsWith('g-')) { const who = go && go.as; go = null; show('games'); if (who === 'sheep') YANG.visit('sheep'); MINI.open(h.slice(2), $('#mg'), who === 'sheep' ? 'goat' : who); if (who) MINI.quickstart(h.slice(2)); const g = MINI.GAMES.find(x => x.id === h.slice(2)); if (g) own(g.name); return; }
     if (h === 'classroom') { QUIZ.classroom(); return show('classroom'); }
     if (h === 'challenge') { CHALLENGE.render(); return show('challenge'); }
     if (h === 'build') { BUILDER.render(); return show('build'); }
@@ -285,13 +285,13 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-sky]'); if (b) { GAME.opts.sky = b.dataset.sky; renderSky(); } const s = e.target.closest('[data-season]'); if (s) { season = s.dataset.season; renderSky(); } });
   const paintQuick = custom => requestAnimationFrame(() => paintScenes($(custom ? '#quick-custom' : '#quick-play'), true));
-  function quick(k, custom) {
+  function quick(k, custom, here) { // here: the address already is #play
     if (k === 'who') { const ids = custom ? CUSTOM.list().map(e => e.id) : playable().map(a => a.id), now = quickAnimal(custom), id = someOf(ids.filter(x => x !== now)); if (custom) { cz.player = id; cz.rivals = cz.rivals.filter(x => x !== id); if (!cz.rivals.length) czRandom(); renderCustom(); } else { quickWho = id; renderQuick(false); } const w = $(custom ? '#quick-custom [data-q=who]' : '#quick-play [data-q=who]'); if (w) w.focus({ preventScroll: true }); return; }
     if (k.startsWith('ev:')) return EVENTS.go(k.slice(3));
     const who = quickAnimal(custom), own = { surprise: ['mix', someOf(Object.keys(CUSTOM.TWISTS))], mix: ['mix'], time: ['pick', 'none', CUSTOM.ERAS.map(r => r.id)] }[k] || (k.startsWith('tw:') ? ['none', k.slice(3)] : k.startsWith('lv:') ? ['pick', 'none', [k.slice(3)]] : k.startsWith('jr:') ? ['none'] : null);
     if (own) { // a custom race
       const L = CUSTOM.list().map(e => e.id).filter(id => id !== who), rivals = []; while (rivals.length < 11) rivals.push(L.splice(Math.random() * L.length | 0, 1)[0]);
-      players = 1; TELL.setCustom(CUSTOM.build({ player: who, rivals, course: 'cn', remix: own[0], twist: own[1] || 'none', stages: own[2] || [], season, journey: k.startsWith('jr:') ? k.slice(3) : '' })); refreshAll(); pick = who; history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); return begin(who, {});
+      players = 1; TELL.setCustom(CUSTOM.build({ player: who, rivals, course: 'cn', remix: own[0], twist: own[1] || 'none', stages: own[2] || [], season, journey: k.startsWith('jr:') ? k.slice(3) : '' })); refreshAll(); pick = who; if (!here) history.pushState(null, '', '#play'); SAVELINK.stamp(); show('play'); renderPick(); return begin(who, {});
     }
     if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); }
     const all = playable().map(a => a.id), me = all.includes(who) ? who : someOf(all), rest = all.filter(id => id !== me); pick = me;
@@ -301,6 +301,15 @@
     const ch = CHOICES[me]; begin(me, ch && ch.r === 0 && ch.f === 0 ? { [ch.a[1].flag]: true } : {}); // the Rat's opening question is answered as in the legend
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) quick(b.dataset.q, !!b.closest('#quick-custom')); });
+  // A card on a telling's page (js/playas.js): #play!tell=vn&as=vcat&go=relay starts that race at once. Anything unknown just opens the page.
+  let go = null; const askedGo = q => { const as = q.get('as'); go = as && CUSTOM.pool()[as] ? { as, race: q.get('go') || '' } : null; if (go) history.replaceState(null, '', '#' + routeOf()); }; // out of the address, so that Back does not start it again
+  function quickRace() {
+    const { as, race } = go, own = ['surprise', 'mix', 'time'].includes(race) || (race.startsWith('lv:') && CUSTOM.CITIES.some(r => 'lv:' + r.id === race)); go = null;
+    if (own) { cz.player = as; cz.rivals = cz.rivals.filter(x => x !== as); if (!cz.rivals.length) czRandom(); cz.player = as; }
+    else if ((race === 'relay' || race === 'trial') && playable().some(a => a.id === as)) { quickWho = as; renderPick(); show('play'); }
+    else return false;
+    quick(race, own, true); return true;
+  }
   // ---- daily race
   function dailyHTML(where) {
     const d = CUSTOM.daily(), P = CUSTOM.pool(), a = P[d.player].a, C = TELLINGS.find(t => t.id === d.course), best = prog.daily[d.key];
@@ -1011,14 +1020,14 @@
   // A bookmark opened in a tab that already shows the game only changes the part after #, so its save is taken in here.
   // A link from a telling's own page names the telling: #play!tell=vn
   const askedTell = q => { const t = q.get('tell'); if (t && t !== TELL.id && TELLINGS.some(x => x.id === t && x.ready)) TELL.set(t); };
-  addEventListener('hashchange', () => { const q = SAVELINK.params(); CHALLENGE.read(q); BUILDER.read(q); askedTell(q); INVITES.greet(q); if (q.get('s') && !SAVELINK.own()) SAVELINK.load(); route(); });
+  addEventListener('hashchange', () => { const q = SAVELINK.params(); CHALLENGE.read(q); BUILDER.read(q); askedTell(q); askedGo(q); INVITES.greet(q); if (q.get('s') && !SAVELINK.own()) SAVELINK.load(); route(); });
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
   // New art, a new font or another width: one repaint for all of them. fresh: only scenes still waiting for their art.
   let rt = 0, all = false; function repaint(fresh) { all = all || !fresh; clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(document, !all); all = false; if (!$('#v-invite').hidden) INVITES.draw(); }, fresh ? 60 : 150); }
   new ResizeObserver(() => repaint()).observe(document.body);
   addEventListener('assets:ready', () => repaint(true));
 
-  askedTell(SAVELINK.first);
+  askedTell(SAVELINK.first); askedGo(SAVELINK.first);
   const boot = d => { if (d && ['easy', 'normal', 'hard', 'legend'].includes(d.mode)) mode = d.mode; if (d && d.pick) pick = d.pick; renderHome(); route(); requestAnimationFrame(() => paintScenes()); };
   window.claude?.hot?.snapshot(() => ({ mode, pick }));
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});

@@ -17,7 +17,7 @@ const link = (u, l) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">
 const BTNS = cut('<div class="bar-btns">', '</div>');
 
 // up: the way from the page to the top folder ('/' for 404.html, which is shown at any address).
-function page({ up, addr, title, desc, image, body, ld, telling, noindex, tab = 'tellings/' }) {
+function page({ up, addr, title, desc, image, body, ld, telling, noindex, tab = 'tellings/', scripts = [] }) {
   const home = up || './', nav = [['', 'Home'], ['#play', 'Play'], ['#games', 'Games'], ['#watch', 'Story'], ['tellings/', 'Tellings'], ['#newyear', 'New Year'], ['#finder', 'Birthday'], ['#animals', 'Animals'], ['#sources', 'Sources']];
   return '<!DOCTYPE html>\n<html lang="en" data-home="' + home + '"' + (telling ? ' data-telling="' + telling + '"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + headScript +
     '\n<title>' + esc(title) + '</title>\n<meta name="description" content="' + esc(desc) + '">\n<meta name="theme-color" content="#c8102e">\n' + (noindex ? '<meta name="robots" content="noindex">\n' : '<link rel="canonical" href="' + addr + '">\n' +
@@ -29,7 +29,7 @@ function page({ up, addr, title, desc, image, body, ld, telling, noindex, tab = 
     '<p class="themepick" id="themepick"><label for="theme">Colours</label> <select id="theme"><option value="">Auto (match my device)</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option><option value="contrast-dark">High contrast dark</option></select></p>\n' +
     '<p><button class="btn ghost sm-btn" type="button" data-panel="dlg-a11y" aria-haspopup="dialog">Colours, text size and accessibility</button></p>\n' +
     '<p class="small"><a href="' + home + '#privacy">Privacy and saving: we keep no data</a> · <a href="' + home + '#classroom">For classrooms</a></p>\n<p class="small copy">© 2026 The Great Race. The words, pictures and code are ours. The traditional stories belong to the peoples who tell them.</p>\n</div></footer>\n' +
-    ['i18n', 'yang', 'page', 'a11y', 'narrate'].map(f => '<script src="' + home + 'js/' + f + '.js' + V + '"></script>').join('\n') + '\n</body>\n</html>\n';
+    ['i18n', 'yang', 'page', 'a11y', 'narrate', ...scripts].map(f => '<script src="' + home + 'js/' + f + '.js' + V + '"></script>').join('\n') + '\n</body>\n</html>\n';
 }
 const slot = zy => ((zy - 4) % 12 + 12) % 12, element = (t, y) => t.elements === 'none' ? '' : (e => t.elements === 'tibetan' && e === 'Metal' ? 'Iron' : e)(EL_ORDER[y % 10]);
 function years(t) {
@@ -54,6 +54,9 @@ function chart(t) {
 const chartLinks = up => '<ul class="tl-links">' + TELLINGS.filter(hasChart).map(t => '<li><a href="' + up + P[t.id].slug + '/#chart">' + esc(chartName(t)) + '</a></li>').join('') + '</ul>';
 const crumbs = t => ({ '@type': 'BreadcrumbList', itemListElement: [['The Great Race', SITE], ['Tellings', SITE + 'tellings/'], ...(t ? [[P[t.id].h1, url(t)]] : [])].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
 const org = { '@type': 'Organization', name: 'The Great Race', url: SITE, logo: SITE + 'assets/icons/icon-512.png' };
+// "Pick your animal and play": js/playas.js shows it and deals the games.
+const playAs = t => '<div class="band hero" id="play-as"' + (t.ready ? ' data-ready="1"' : '') + ' hidden><div class="wrap"><h2 id="pa-t">Pick your animal and play</h2><p>Who are you? Choose an animal, and we will find three games you can play as that animal.</p><div class="pa-who" role="radiogroup" aria-labelledby="pa-t">' +
+  t.sprites.map((s, i) => '<button type="button" role="radio" aria-checked="false" tabindex="' + (i ? -1 : 0) + '" data-k="' + s + '" data-n="' + esc(t.lineup[i].replace(/\*/g, '')) + '"><img src="../img/' + s + '.webp" width="192" height="192" loading="lazy" alt=""><span>' + esc(t.lineup[i].replace(/\*/g, '')) + '</span></button>').join('') + '</div><p class="sr" role="status"></p><div class="pa-games"></div></div></div>\n';
 function telling(t) {
   const d = P[t.id], img = '../img/', ny = NEWYEAR[t.id], S = SOURCES[t.id] || { src: [], gaps: [] }, story = !t.nostory, notes = S.notes || [];
   const animals = t.data.animals.map((a, i) => '<li><img src="' + img + t.sprites[i] + '.webp" width="192" height="192" loading="lazy" alt=""><div><h3>' + (i + 1) + '. ' + esc(t.lineup[i]) + nat(t, t.names ? t.names[i] : t.id === 'cn' ? a.han + ' ' + a.py : '') + '</h3>' + (story ? '<p>' + esc(a.legend) + '</p>' : '<p><b>Said to be</b> <span>' + esc(a.traits.join(', ')) + '</span></p>') + '</div></li>').join('\n');
@@ -61,7 +64,7 @@ function telling(t) {
       (story ? '<a class="btn big" href="../../#play!tell=' + t.id + '">Play the race</a> <a class="btn ghost" href="../../#watch!tell=' + t.id + '">Watch the story</a>' : '<a class="btn big" href="../../#custom">Race these animals in a custom race</a>') + (hasChart(t) ? ' <a class="btn ghost" href="#chart">Find your animal by birth year</a>' : '') + '</p></div>' +
       '<div class="tl-hero">' + d.show.map(id => '<img src="' + img + id + '.webp" width="192" height="192" alt="">').join('') + '</div></div></div>\n' +
     chart(t) + (story ? '<div class="band"><div class="wrap"><h2>The story in a minute</h2>' + t.minute.map(p => '<p class="tl-p">' + esc(p) + '</p>').join('') + '</div></div>\n' : '') +
-    '<div class="band alt"><div class="wrap"><h2>The twelve animals, in order</h2><ol class="tl-animals">' + animals + '</ol></div></div>\n' + years(t) + (hasChart(t) ? '' : '<div class="band"><div class="wrap"><h2>Find your animal by birth year</h2><p>This telling uses the calendar of the country where it is told. Pick a chart to see its years.</p>' + chartLinks('../') + '</div></div>\n') +
+    playAs(t) + '<div class="band alt"><div class="wrap"><h2>The twelve animals, in order</h2><ol class="tl-animals">' + animals + '</ol></div></div>\n' + years(t) + (hasChart(t) ? '' : '<div class="band"><div class="wrap"><h2>Find your animal by birth year</h2><p>This telling uses the calendar of the country where it is told. Pick a chart to see its years.</p>' + chartLinks('../') + '</div></div>\n') +
     '<div class="band alt"><div class="wrap two-t"><div><h2>Who follows it</h2><p>' + esc(t.where) + '</p>' + (t.mushel ? '<h3>Mushel</h3><p>' + esc(t.mushel) + '</p>' : '') + '</div>' + (ny ? '<div><h2>' + esc(ny.name || 'New Year') + '</h2>' + (ny.greet && ny.greet[0] ? '<p>' + nat(t, ny.greet[0]).trim() + ' ' + esc(ny.greet[1]) + '</p>' : '') + '<p>' + esc(ny.none || ny.when) + '</p><p><a href="../../new-year/' + (NY.PLACES[t.id] ? NY.PLACES[t.id].slug + '/' : '') + '">' + (NY.PLACES[t.id] ? 'What is shared and what is special' : 'New Year traditions across Asia') + '</a></p></div>' : '') + '</div>' +
       (ny && ny.items ? '<div class="wrap nyitems">' + ny.items.map(([h, x]) => '<div class="nyitem"><h3>' + esc(h) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div>' : '') + '</div>\n' +
     '<div class="band"><div class="wrap"><h2>Real places in the race</h2><p>' + esc(t.id === 'buddha' ? 'The stories do not say where the animals travelled from. In our game, the stages are real places in India and Nepal linked to the Buddha\u2019s life.' : 'The story does not say where the race took place. In our game, the stages are real places in ' + (t.country || 'the region') + ', where this telling is told.') .replace(story ? /$^/ : /^.*$/, esc(t.stagesP)) + '</p><ul class="tl-places">' +
@@ -70,7 +73,7 @@ function telling(t) {
       notes.map(([m, x, u]) => '<p class="small"><sup>' + esc(m) + '</sup> ' + esc(x) + ' ' + link(u, 'Source') + '</p>').join('') + ((S.gaps || []).length ? '<h3>Still to check</h3><ul>' + S.gaps.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul>' : '') +
       '<p>Spot a mistake, or know a better source? <a href="mailto:hello@greatzodiacrace.com?subject=' + encodeURIComponent('The Great Race: ' + t.name) + '">Email us</a>.</p></div></div>\n' +
     '<div class="band"><div class="wrap"><h2>Other tellings</h2><ul class="tl-links">' + TELLINGS.filter(o => o !== t).map(o => '<li><a href="../' + P[o.id].slug + '/">' + esc(P[o.id].h1) + '</a></li>').join('') + '</ul></div></div>';
-  return page({ up: '../../', addr: url(t), title: d.title, desc: d.desc, image: SITE + 'tellings/img/card-' + t.id + '.jpg', telling: t.id, body, ld: { '@context': 'https://schema.org', '@graph': [
+  return page({ up: '../../', addr: url(t), title: d.title, desc: d.desc, image: SITE + 'tellings/img/card-' + t.id + '.jpg', telling: t.id, scripts: ['playas'], body, ld: { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Article', headline: d.title, description: d.desc, image: SITE + 'tellings/img/card-' + t.id + '.jpg', inLanguage: 'en', isAccessibleForFree: true, mainEntityOfPage: url(t), author: org, publisher: org, about: t.lineup.map(n => n.replace(/\*/g, '')).concat(t.festival).map(name => ({ '@type': 'Thing', name })) }, crumbs(t)] } });
 }
 function list() {

@@ -12,6 +12,8 @@
   const feast = (x, T) => x === 'Tết' ? '越南春节' : x === 'the Water-Splashing Festival' ? '泼水节' : T(x);
   const re = s => new RegExp('^' + s + '$');
   L10N.add('zh-Hans', {
+    // ---- pick your animal and play, on the page of each telling (js/playas.js)
+    "Places from many tellings": "来自各地版本的地方", "Run through China’s old cities": "跑过中国的古城", "Pick your animal and play": "选择你的动物，马上玩", "Who are you? Choose an animal, and we will find three games you can play as that animal.": "你是谁？选择一种动物，我们会找出三个可以用这种动物来玩的游戏。", "Throw the sticks and race home": "掷木棍，比谁先到家", "Run a market and decorate your home": "摆摊，再装饰你的家", "Look after a baby animal": "照顾一只动物宝宝", "Chase bad luck away": "把坏运气赶走", "Cross the river together": "一起过河", "Hop across the river": "跳着过河", "Bring rain to the dry fields": "给干旱的田地下雨", "Steer the raft with your friends": "和朋友们一起划木筏", "Swim across the river": "游过河", "Every race is different": "每场比赛都不一样", "Three animals, one team": "三只动物，一个队", "One stage against the clock": "一个赛段，和时间比赛", "Race through the city": "在城市里赛跑", "Play now": "马上玩", "Show me other games": "换别的游戏",
     // ---- top bar, menu, footer
     'The Great Race': '生肖大赛跑', '{0} The Great Race': '{0} 大赛跑', 'Accessibility': '无障碍', 'Home': '首页', 'Tellings': '各地版本', 'Play': '玩游戏', 'Animals': '动物', 'Story': '故事', 'Places': '地点', 'Birthday': '生日', 'New Year': '新年', 'Games': '小游戏', 'Stickers': '贴纸', 'Invite': '邀请', 'Sources': '资料来源',
     'The Great Race: the zodiac animals’ New Year story': '生肖大赛跑：十二生肖的新年故事', 'Choose a telling': '选择一个版本', 'Previous telling': '上一个版本', 'Next telling': '下一个版本',
@@ -561,6 +563,7 @@
     "A Water Pig is gentle and understanding, and sees the best in everyone.": "属水的猪温柔体贴，总能看到别人的优点。",
   }, [
     [re('(?:The |the )?' + an), m => A[m[1]]],
+    [re('Play as the ' + an), m => '用' + A[m[1]] + '来玩'],
     [re('(\\d+)\\. ' + an), m => m[1] + '. ' + A[m[2]]],
     [re('(\\d+)\\. ' + an + ' (\\{\\d\\})'), m => m[1] + '. ' + A[m[2]] + ' ' + m[3]],
     [re(an + ' (\\{\\d\\})'), m => A[m[1]] + ' ' + m[2]],

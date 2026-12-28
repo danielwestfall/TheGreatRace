@@ -124,8 +124,10 @@ const MINI = (() => {
     return '<details class="mg-about"><summary>About ' + esc(g.name) + ' and where it comes from</summary>' + g.about.map(p => '<p>' + esc(p) + '</p>').join('') +
       '<p class="note"><b>In our game:</b> ' + esc(g.ours) + '</p>' + (src.length ? '<h3>Sources</h3><ul class="small">' + src.map(([t, u]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + esc(t) + '</a></li>').join('') + '</ul>' : '') + '</details>';
   }
-  function open(id, root) {
-    stop(); const g = byId(id); if (!g || !FN[id]) { if (g && g.href) { location.hash = g.href; return; } return hub(root); }
+  // who: the animal chosen on a telling's page (js/playas.js). A game that can be played as that animal reads it from MINI.as.
+  let as = null;
+  function open(id, root, who = null) {
+    as = who; stop(); const g = byId(id); if (!g || !FN[id]) { if (g && g.href) { location.hash = g.href; return; } return hub(root); }
     root.innerHTML = '<div class="band mg-wrap"><div class="wrap"><p class="mg-back"><a href="#games">\u2190 All games</a></p><div class="mg-head"><h2>' + esc(g.name) + ' <span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span></h2><p class="small">' + esc(g.from) + '</p></div><div class="mg-body"></div><div class="mg-foot"></div></div></div>';
     const body = root.querySelector('.mg-body'), foot = root.querySelector('.mg-foot');
     foot.innerHTML = aboutHTML(g);
@@ -137,6 +139,8 @@ const MINI = (() => {
       data.seen = data.seen || {}; const c0 = cur; if (!data.seen[id]) setTimeout(() => cur === c0 && coach(c0, tut, id), 50); // not if another game has been opened since
     }
   }
+  // Starts the game that is open, for a link that promised to. Raise a zodiac animal asks for a name first, and a guided practice goes before a first game.
+  function quickstart(id) { if (id === 'raise' || (TUT[id] && !(data.seen || {})[id])) return; const b = document.querySelector('#mg [data-start], #mg #ygo'); if (b) b.click(); }
   // ---- the big announcement when somebody has won: who, their animal, a shower of paper, and Play again.
   let party = null, partyT = 0;
   function calmDown() { clearTimeout(partyT); if (party) { const d = party; party = null; d.close(); d.remove(); } }
@@ -250,11 +254,12 @@ const MINI = (() => {
       return n > 1 && human() ? bit('You have ' + n + ' throws to use. Each one moves one piece.') : bit(WHY[S.q[S.sel]]) + (human() ? ' ' + bit('Choose the piece.') : '');
     }
     const ids = Object.keys(NAMES);
-    const S = { mode: 'ai', pick: ['rat', 'ox'], sides: null, turn: 0, phase: 'throw', q: [], sel: 0, over: false, sticks: [1, 0, 1, 0], log: '' };
+    const me = ids.includes(as) ? as : 'rat';
+    const S = { mode: 'ai', pick: [me, me === 'ox' ? 'rat' : 'ox'], sides: null, turn: 0, phase: 'throw', q: [], sel: 0, over: false, sticks: [1, 0, 1, 0], log: '' };
     let timer = 0;
     root.innerHTML = '<div class="mg-setup"><div class="row"><span class="seg" role="group" aria-label="Opponent"><button data-m="ai" aria-pressed="true">Against the computer</button><button data-m="two" aria-pressed="false">Two players</button></span></div>' +
-      '<div class="row"><label>Your pieces <select id="yp0">' + ids.map(i => '<option value="' + i + '"' + (i === 'rat' ? ' selected' : '') + '>' + NAMES[i] + '</option>').join('') + '</select></label>' +
-      '<label><span id="yp1l">Computer\u2019s pieces</span> <select id="yp1">' + ids.map(i => '<option value="' + i + '"' + (i === 'ox' ? ' selected' : '') + '>' + NAMES[i] + '</option>').join('') + '</select></label>' +
+      '<div class="row"><label>Your pieces <select id="yp0">' + ids.map(i => '<option value="' + i + '"' + (i === S.pick[0] ? ' selected' : '') + '>' + NAMES[i] + '</option>').join('') + '</select></label>' +
+      '<label><span id="yp1l">Computer\u2019s pieces</span> <select id="yp1">' + ids.map(i => '<option value="' + i + '"' + (i === S.pick[1] ? ' selected' : '') + '>' + NAMES[i] + '</option>').join('') + '</select></label>' +
       '<button class="btn" id="ygo">Start</button></div></div><div class="yut" hidden><div class="yut-board"><svg viewBox="0 0 440 440" role="img" aria-label="The yunnori board"></svg></div><div class="yut-side">' +
       '<div class="yut-turn" aria-live="polite"></div><p class="yut-why" aria-live="polite"></p><div class="yut-mid"><div class="yut-sticks" aria-hidden="true"></div><div class="yut-q"></div></div><div class="yut-act"><p class="row yut-throw"><button class="btn" id="ythrow">Throw the sticks</button> <span class="small keyhint">(Space)</span></p><div class="yut-opts"></div></div><div class="yut-key" role="group" aria-label="How far each throw moves a piece">' + KEY.map(([v, a, b]) => '<div data-v="' + v + '"><div>' + a + '</div><div>' + b + '</div></div>').join('') + '</div><div class="yut-yards"></div><p class="small yut-log" aria-live="polite"></p><p class="row"><button class="btn ghost" id="yagain">New game</button></p></div></div>';
     const $ = s => root.querySelector(s), svg = $('svg');
@@ -1212,7 +1217,7 @@ const MINI = (() => {
   }
   Object.assign(FN, { yut: yunnori, shagai, riddles, kitchen, lion });
   TUTORIALS();
-  return { winner, bits, minis, raceCard, hub, best, open, stop, add, coach, show, TOUCH, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
+  return { get as() { return as; }, quickstart, winner, bits, minis, raceCard, hub, best, open, stop, add, coach, show, TOUCH, hit, pic, esc, shuffle, RM, keep, GAMES, renderPlushLion, store: data, current: () => cur, data: () => data,
     // What goes into a save link: results only. The postcard draft can hold people's names, so it stays on this device.
     forLink: () => KEEP.forLink(data),
     set onSave(f) { hook = f; } };

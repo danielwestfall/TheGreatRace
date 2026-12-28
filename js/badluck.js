@@ -134,6 +134,7 @@
   let pick = 'tiger', mode = 'easy';
 
   function badluck(root) {
+  if (BADLUCK.ANIMALS[M.as]) pick = M.as;
   const stop = new AbortController(), listen = (t, e, f) => t.addEventListener(e, f, { signal: stop.signal });
   root.innerHTML = '<div class="bk-m"><canvas class="bk-stage" width="720" height="360" aria-hidden="true"></canvas><div class="bk-panel"><div class="bk-pick bk-animals" role="radiogroup" aria-label="Your animal"></div><p class="bk-about"></p>' +
     '<div class="bk-pick bk-modes" role="radiogroup" aria-label="How hard"></div><button class="btn bk-play" type="button" data-start>Play</button><p class="bk-best"></p></div>' +
