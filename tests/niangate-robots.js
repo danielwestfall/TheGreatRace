@@ -1,7 +1,7 @@
-// Robots play Nian at the gate (js/niangate-sim.js): node tests/niangate-robots.js [runs] [kid,good,one:tiger]. kid = buys at random and forgets the gong; good = picks well; one:<animal> = only one kind; none = does nothing.
+// Robots play Nian at the gate (js/niangate-sim.js): node tests/niangate-robots.js [runs] [kid,good,good:monkey+goat+pig,one:tiger]. kid = buys at random and forgets the gong; good = picks well; good:<animals> = picks well from that team; one:<animal> = only one kind; none = does nothing.
 const SIM = require('../js/niangate-sim.js'), runs = +process.argv[2] || 30, WANT = { cub: ['monkey', 'rooster'], stubborn: ['tiger'], runner: ['rabbit', 'rooster'], shadow: ['dog'], great: ['tiger', 'tiger'] };
 function play(night, mode, who, seed) {
-  const S = SIM.start(night, mode, seed), R = S.rnd, team = SIM.NIGHTS[night].team, only = who.startsWith('one:') && who.slice(4), free = () => S.M.pads.map((p, i) => i).filter(i => !S.team.some(a => a.pad === i));
+  const mine = who.startsWith('good:') && who.slice(5).split('+'); if (mine) who = 'good'; const all = SIM.NIGHTS[night].team, only1 = who.startsWith('one:') && who.slice(4), S = SIM.start(night, mode, seed, mine || (only1 ? [only1] : who === 'kid' ? all.slice().sort((a, b) => (seed * a.length * 7 + a.charCodeAt(1)) % 11 - (seed * b.length * 7 + b.charCodeAt(1)) % 11).slice(0, 5) : null)), R = S.rnd, team = S.pick, only = who.startsWith('one:') && who.slice(4), free = () => S.M.pads.map((p, i) => i).filter(i => !S.team.some(a => a.pad === i));
   const pickOf = l => l[Math.floor(R() * l.length)];
   function shop(mid) {
     if (who === 'none') return;
@@ -12,7 +12,7 @@ function play(night, mode, who, seed) {
       if (only === 'cracker') { if (!SIM.lay(Math.floor(R() * S.M.spots.length)) && (S.coins < 20 || S.bangs.length >= 6)) break; continue; }
       const n = k => S.team.filter(a => a.kind === k).length; let k = only;
       if (!only) { // a sensible player: reads what is coming, picks to match, sometimes levels up instead
-        const w = new Set(SIM.NIGHTS[night].waves.slice(S.wave, S.wave + 2).flat().map(x => x[0])), T = { monkey: 2 / (1 + n('monkey') / 2), rooster: 2 / (1 + n('rooster') / 2) }; if (w.has('stubborn') || w.has('great')) T.tiger = 5 / (1 + n('tiger')); if (w.has('runner')) T.rabbit = n('rabbit') < 2 ? 2 : 0; if (w.has('shadow') && n('dog') < 2) T.dog = n('dog') ? 3 : 99; if (S.team.length > 2) T.up = S.team.length * .7;
+        const w = new Set(SIM.NIGHTS[night].waves.slice(S.wave, S.wave + 2).flat().map(x => x[0])), T = { monkey: 2 / (1 + n('monkey') / 2), rooster: 2 / (1 + n('rooster') / 2) }; if (w.has('stubborn') || w.has('great')) T.tiger = 5 / (1 + n('tiger')); if (w.has('runner')) T.rabbit = n('rabbit') < 2 ? 2 : 0; if (w.has('shadow') && n('dog') < 2) T.dog = n('dog') ? 3 : 99; if (n('goat') < 3) T.goat = 1.5 / (1 + n('goat')); if (S.of - S.wave > 2 && n('pig') < 2 && S.team.length) T.pig = 3 / (1 + n('pig')); if (S.team.length > 2) T.up = S.team.length * .7;
         const l = Object.keys(T).filter(x => x === 'up' || team.includes(x)); let q = R() * l.reduce((m, x) => m + T[x], 0); k = l.find(x => (q -= T[x]) <= 0); if (k === 'up') k = null; else if (S.coins < SIM.price(k)) { if (mid || k === 'dog') break; k = null; } }
       if (k && f.length && S.coins >= SIM.price(k)) { f.sort((a, b) => S.M.pads[b].cover - S.M.pads[a].cover); SIM.place(k, f[Math.floor(R() * Math.min(3, f.length))]); continue; }
       const u = S.team.filter(a => SIM.upPrice(a) && SIM.upPrice(a) <= S.coins); if (u.length) { SIM.up(only ? pickOf(u) : u.sort((a, b) => S.M.pads[b.pad].cover - S.M.pads[a.pad].cover)[0]); continue; } break;
