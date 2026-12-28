@@ -5,7 +5,8 @@ exports.GAMES = [
   ['Think and remember', [
     ['yut', 'Yunnori', 'A Korean board game for one or two players'], ['shagai', 'Shagai', 'Mongolian games with ankle bones'], ['riddles', 'Lantern riddles', 'Solve twelve riddles'],
     ['quiz', 'Quiz cards', 'Ten questions about the story'], ['spot', 'Spot the difference', 'Compare how two places tell it'], ['kitchen', 'New Year kitchen', 'Put the steps of a dish in order'],
-    ['stones', 'Stepping stones', 'Remember which stones are safe'], ['packraft', 'Pack the raft', 'Balance twelve animals on a raft'], ['lanterns', 'Lantern drop', 'Join the animals in order'] ]],
+    ['stones', 'Stepping stones', 'Remember which stones are safe'], ['packraft', 'Pack the raft', 'Balance twelve animals on a raft'], ['lanterns', 'Lantern drop', 'Join the animals in order'],
+    ['jadegate', 'The Jade Emperor\u2019s gate', 'Work out who finished where'], ['papercut', 'Paper-cut windows', 'Fit red paper shapes into a window'], ['crackers', 'Firecracker chain', 'Plan a chain of firecrackers'] ]],
   ['Move and react', [
     ['race', 'The Great Race', 'Every kind of race, also for two players'], ['raft', 'The raft', 'Three friends cross the river together'], ['river', 'The river crossing', 'The Rat rides on the Ox'],
     ['rain', 'Make the rain', 'The Dragon helps the farmers'], ['swim', 'The Cat\u2019s swim', 'From the Vietnamese telling'], ['run', 'The long run', 'Hop with one button'],
