@@ -93,6 +93,7 @@
   // The menu shows where you are, by colour and for screen readers.
   const markNav = v => $$('nav a').forEach(a => { const on = a.getAttribute('href') === (v === 'home' ? '#' : '#' + v); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   function show(v) {
+    if (v === 'play' && !CLASSLINK.races && routeOf() !== 'watch') { history.replaceState(null, '', '#games'); v = 'games'; MINI.hub($('#mg')); }
     if (v !== 'play' && v !== 'custom' && v !== 'build') cameFrom = { v, h: v === 'tellings' && needTell ? 'tellings' : routeOf() || 'home' };
     NARRATE.stop();
     MINI.stop();
@@ -117,7 +118,8 @@
   // A page that shares its heading with another gets a title of its own.
   const own = name => { document.documentElement.dataset.title = 'own'; document.title = name + ' \u00b7 The Great Race'; };
   function route() {
-    const h = routeOf(); if (h === 'play' && go && quickRace()) return; setTimeout(SAVELINK.stamp, 0);
+    let h = routeOf(); if (CLASSLINK.on && !CLASSLINK.ok(h)) { go = null; h = 'games'; history.replaceState(null, '', '#games'); } // a class link shows only the teacher's games
+    if (h === 'play' && go && quickRace()) return; setTimeout(SAVELINK.stamp, 0);
     if (!h) return show('home');
     if (h === 'tellings' || h === 'nostory') { renderTellings(); show('tellings'); if (h === 'nostory') toPart(h); return; }
     if (h === 'homescreen') { const f = $('#priv-fb'); if (f && !f.innerHTML) f.innerHTML = fbHTML('Privacy question'); show('privacy'); toPart(h); return; }
@@ -665,6 +667,7 @@
     paintPortraits($('#grid'));
   }
   function intro(id, again) {
+    if (!CLASSLINK.races) return;
     const a = byId(id); if (!a || !ALL.includes(a)) { pick = null; $('#ov').hidden = true; return; } pick = id; cardAt = 0; // this window is opened by choosing an animal, so its buttons work at once
     const el = elOf(id);
     $('#ov').innerHTML = '<div class="book intro"><button class="x" id="x" aria-label="Back to the animals">\u00d7</button>' + pc(id, 'mid', el, lookOf(id)) + '<h2>The ' + a.name + '\u2019s story <span class="han">' + a.han + '</span></h2><p>' + esc(a.intro) + '</p>' +
@@ -715,9 +718,9 @@
   }
   const playLabel = () => { const s = STORYMODE.state; $('#w-start').hidden = !s || !s.wait; $('#w-pause').textContent = s && s.paused ? 'Play' : 'Pause'; };
   const joinLabel = () => { const b = $('#w-join'); b.textContent = STORYMODE.join ? 'Join in: on' : 'Join in: off'; b.setAttribute('aria-pressed', STORYMODE.join); };
-  function leaveWatch() { STORYMODE.stop(); setTimeout(() => A11Y.land('#watch-btn'), 0); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (SAVELINK.code ? '!s=' + SAVELINK.code : '')); renderPick(); markNav('play'); }
+  function leaveWatch() { STORYMODE.stop(); if (!CLASSLINK.races) { $('#ov').hidden = true; location.hash = 'games'; return; } setTimeout(() => A11Y.land('#watch-btn'), 0); $('#ov').hidden = true; $('#watch').hidden = true; $('#pick').hidden = false; if (routeOf() === 'watch') history.replaceState(null, '', '#play' + (SAVELINK.code ? '!s=' + SAVELINK.code : '')); renderPick(); markNav('play'); }
   function storyEnd() {
-    $('#ov').innerHTML = '<div class="book"><h2>The end</h2><p>' + (TELL.T.id === 'cn' ? 'That is the legend of the Great Race and the twelve animals of the Chinese zodiac.' : 'That is ' + esc(theName(TELL.T)) + ' of the twelve animals.' + (TELL.T.id === 'buddha' ? '' : ' The race is told our way, and the Sources page says which parts come from the tradition.')) + '</p><p class="row"><button class="btn" id="s-play">Play the race</button> <button class="btn ghost" id="s-again">Watch again</button> <a class="btn ghost" href="#finder">Find your animal</a></p></div>';
+    $('#ov').innerHTML = '<div class="book"><h2>The end</h2><p>' + (TELL.T.id === 'cn' ? 'That is the legend of the Great Race and the twelve animals of the Chinese zodiac.' : 'That is ' + esc(theName(TELL.T)) + ' of the twelve animals.' + (TELL.T.id === 'buddha' ? '' : ' The race is told our way, and the Sources page says which parts come from the tradition.')) + '</p><p class="row"><button class="btn" id="s-play">' + (CLASSLINK.races ? 'Play the race' : 'Back to the games') + '</button> <button class="btn ghost" id="s-again">Watch again</button> <a class="btn ghost" href="#finder">Find your animal</a></p></div>';
     $('#ov').hidden = false; newCard(); $('#s-play').focus();
     $('#s-play').onclick = () => leaveWatch();
     $('#s-again').onclick = () => { $('#ov').hidden = true; STORYMODE.replay(); playLabel(); $('#w-pause').focus({ preventScroll: true }); };
@@ -734,6 +737,7 @@
     $({ jump: '#jump', sprint: '#sp', power: '#pw', cover: '#pw', throw: '#pw' }[k]).classList.add('teach-hl'); el.querySelector('p').textContent = { jump: t ? 'Something is in the way! Tap Jump.' : 'Something is in the way! Press Space to jump.', sprint: t ? 'You are behind. Tap the blue button to sprint!' : 'You are behind. Press F to sprint!', power: t ? 'Now your special move. Tap the yellow button!' : 'Now your special move. Press E!', throw: t ? 'You have water! The yellow button now says Throw. Tap it to splash whoever is ahead.' : A11Y.get('noKeys') ? 'You have water! Press Shift to splash whoever is ahead.' : 'You have water! Press E to splash whoever is ahead.', cover: t ? 'Here comes the dust! The yellow button now says Cover up. Tap it to pull your scarf over your face.' : A11Y.get('noKeys') ? 'Here comes the dust! Press Shift to pull your scarf over your face.' : 'Here comes the dust! Press E to pull your scarf over your face.' }[k];
   }
   function begin(id, flags, m = mode) {
+    if (!CLASSLINK.races) return;
     GAME.opts.flip = TELL.T.flip || rtl;
     paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false;
     $('#stage').scrollIntoView({ block: 'start' });
@@ -750,6 +754,7 @@
   const playable = () => ALL.filter(a => a !== TELL.T.extra && !(a.id === 'cat' && !catOpen() && !TELL.T.custom));
   let relayTeam = [], lastAlt = null;
   function startAlt(o) {
+    if (!CLASSLINK.races) return;
     GAME.opts.flip = rtl;
     lastAlt = o; paused = false; $('#ov').hidden = true; $('#pick').hidden = true; $('#stage').hidden = false; $('#stage').scrollIntoView({ block: 'start' });
     pick = o.id;
@@ -907,7 +912,7 @@
     if (e.target.closest('#cz-pick')) placeTap(e);
     if (e.target.closest('#cz-go')) czStart();
     const yb = e.target.closest('[data-yang]'); if (yb) YANG.set(yb.dataset.yang);
-    const tb = e.target.closest('[data-tell]'); if (tb) { TELL.set(tb.dataset.tell); const go = needTell || 'play'; needTell = ''; location.hash = go; if (location.hash === '#' + go) route(); }
+    const tb = e.target.closest('[data-tell]'); if (tb) { TELL.set(tb.dataset.tell); const go = needTell || (CLASSLINK.races ? 'play' : 'watch'); needTell = ''; location.hash = go; if (location.hash === '#' + go) route(); }
     const ta = e.target.closest('[data-tell-animal]'); if (ta) { const [tid, aid] = ta.dataset.tellAnimal.split('|'); TELL.set(tid); location.hash = aid; route(); }
     const tg = e.target.closest('[data-tell-go]'); if (tg) { TELL.set(tg.dataset.tellGo); location.hash = 'play'; }
     const fb = e.target.closest('[data-tell-pick]'); if (fb) { const [tid, aid, el] = fb.dataset.tellPick.split('|'); TELL.set(tid); pick = aid; setElFor(aid, el); location.hash = 'play'; setTimeout(() => intro(aid), 60); }

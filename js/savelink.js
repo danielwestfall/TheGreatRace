@@ -36,7 +36,7 @@ const SAVELINK = (() => {
   const hashParams = () => new URLSearchParams(location.hash.split('!')[1] || '');
   // An address this page wrote itself is marked in the history, so that opening a bookmark in the same tab can be told from pressing Back.
   const ownEntry = () => !!(history.state && history.state.gr);
-  function withCode() { if (!saveCode || leaving) return; const want = '#' + routeOf() + '!s=' + saveCode; if (location.hash !== want || !ownEntry()) try { history.replaceState({ gr: 1 }, '', location.pathname + (FEST_Q ? '?fest=' + encodeURIComponent(FEST_Q) : '') + want); } catch (e) {} }
+  function withCode() { if (!saveCode || leaving) return; const want = '#' + routeOf() + '!s=' + saveCode; if (location.hash !== want || !ownEntry()) try { history.replaceState({ gr: 1 }, '', location.pathname + (FEST_Q ? '?fest=' + encodeURIComponent(FEST_Q) : CLASSLINK.query) + want); } catch (e) {} }
   const FEST_Q = new URLSearchParams(location.search).get('fest') || '';
   const INV0 = hashParams(); // an invitation's name and animals, read before the save code takes their place
   function saveLinkSoon() { clearTimeout(linkT); linkT = setTimeout(updateSaveLink, 300); }
@@ -63,7 +63,7 @@ const SAVELINK = (() => {
     if (!KEEP.wipe()) return saveNote('This browser did not let the game delete your progress. You can delete it in your browser\u2019s own settings, by clearing the data of this site.');
     reopen('#home'); });
   // Loads the page again without the save code in the address, which would bring the old progress back.
-  function reopen(h) { leaving = true; clearTimeout(linkT); try { history.replaceState(null, '', location.pathname + h); } catch (e) {} location.reload(); }
+  function reopen(h) { leaving = true; clearTimeout(linkT); try { history.replaceState(null, '', location.pathname + CLASSLINK.query + h); } catch (e) {} location.reload(); }
   // ---- back up and restore progress (everything is kept in this browser; there is no account)
   document.addEventListener('click', e => {
     if (e.target.id === 'bk-save') { INVITE.send.download(new Blob([KEEP.toFile()], { type: 'application/json' }), 'great-race-progress.json'); }

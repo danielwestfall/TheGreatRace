@@ -116,9 +116,14 @@ const MINI = (() => {
   function cardsHTML(list) {
     return '<div class="mg-cards">' + list.map(g => '<a class="mg-card" href="' + (g.href || '#g-' + g.id) + '">' + art(g.id) + '<span class="mg-han" lang="' + langOf(g) + '">' + esc(g.han) + '</span><b>' + esc(g.name) + '</b><span class="small">' + esc(g.from) + '</span><span>' + esc(g.blurb) + '</span>' + (best(g.id) ? '<span class="mg-best">' + esc(best(g.id)) + '</span>' : '') + '</a>').join('') + '</div>';
   }
-  function hub(root) { stop(); root.innerHTML = '<div class="band"><div class="wrap">' + raceCard(CUSTOM.daily().key, 'h2') + '<h2 class="mg-h2">New Year games</h2><p>Real games and customs from the places where the race is told. Every game has a guided practice, and your best results stay on this device.</p>' + cardsHTML(GAMES.filter(g => !g.group)) +
+  function hub(root) { stop(); if (CLASSLINK.on) return classHub(root); root.innerHTML = '<div class="band"><div class="wrap">' + raceCard(CUSTOM.daily().key, 'h2') + '<h2 class="mg-h2">New Year games</h2><p>Real games and customs from the places where the race is told. Every game has a guided practice, and your best results stay on this device.</p>' + cardsHTML(GAMES.filter(g => !g.group)) +
     (GAMES.some(g => g.group === 'story') ? '<h2 class="mg-h2">Games from the stories</h2><p>Play the moments from the race itself.</p>' + cardsHTML(GAMES.filter(g => g.group === 'story')) : '') +
     (GAMES.some(g => g.group === 'more') ? '<h2 class="mg-h2">More ways to play</h2><p>New ways to race, a card to make, and a puzzle about the tellings.</p>' + cardsHTML(GAMES.filter(g => g.group === 'more')) : '') + '</div></div>'; }
+  // The games page of a teacher's class link (js/classlink.js): only the games that the teacher ticked.
+  function classHub(root) {
+    const list = GAMES.filter(g => !g.href && CLASSLINK.has(g.id)), h1 = document.querySelector('#v-games h1'); h1.textContent = 'Games for your class';
+    root.innerHTML = '<div class="band"><div class="wrap">' + (list.length || CLASSLINK.races ? '<p>Your teacher chose these games. Have fun!</p>' + (CLASSLINK.races ? raceCard(CUSTOM.daily().key, 'h2') : '') + cardsHTML(list) : '<p class="note">This class link has no games in it. Part of it may be missing, so ask your teacher for the link again.</p>') + '</div></div>';
+  }
   function aboutHTML(g, extra = []) {
     const src = g.src.concat(extra);
     return '<details class="mg-about"><summary>About ' + esc(g.name) + ' and where it comes from</summary>' + g.about.map(p => '<p>' + esc(p) + '</p>').join('') +
