@@ -50,6 +50,8 @@ module.exports = {
     'Sell at the New Year market. Tap what each customer wants.', 'Spend your coins on lanterns, paper cuttings and door poems, and put them up at home.', 'The other animals hope to see something special. Make them happy, and they come to your party.'] },
   raise: { title: 'Raise a zodiac animal: a gentle daily pet game', how: [
     'Choose a baby animal and give it a name.', 'Feed it, play with it and read to it a little each day.', 'It grows up in twelve days, and every night it makes a good luck charm for another game.'] },
+  papercut: { title: 'Paper-cut windows: a block puzzle for Chinese New Year', places: ['cn'], how: [
+    'Drag a red paper shape into the window, or tap the shape and then the window.', 'Fill a whole line, across or down. The paper comes off, and part of an animal’s picture shines through.', 'If nothing fits, use the scissors to cut a shape down to one small piece.', 'Light up every pane to finish the window.'] },
   quiz: { title: 'Zodiac quiz: ten questions about the animals and New Year', how: [
     'Choose a telling.', 'Answer ten questions, or study with flip cards first.', 'Each answer explains itself and links to the page it comes from.'] }
 };
