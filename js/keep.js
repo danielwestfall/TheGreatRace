@@ -30,10 +30,10 @@ const KEEP = (() => {
       daily: list(o.daily, K.day, place, strict), trials: list(o.trials, K.trial, secs, strict), relay: list(o.relay, K.course, place, strict, 1000), awards: list(o.awards, K.award, int(1, 3), strict, 200) };
     if (TID.has(o.picked)) p.picked = o.picked; return p;
   }
-  // ---- the New Year games: what each one keeps. LOW: the lowest number is the best. COUNT: a running total.
-  const BEST = { riddles: int(0, 12), lion: num(0, 1e5), raft: num(0, 1e5), river: num(3, 1e5), stones: int(0, 3), rain: num(0, 160), swim: num(0, 1e5), postcard: int(0, 1e5), quiz: int(0, 10), lanterns: int(0, 1e6), run: int(0, 1e6), lanternsky: int(0, 1e6) }, LUCK = /^(?:easy|normal|hard|c_(?:fu|fish|bats|knot|eight|coins|lion|peach)|s_(?:walk|tiger|rabbit|rooster|goat))$/, total = int(0, 1e5);
-  const DISH = ['jiaozi', 'banhchung', 'tteokguk', 'buuz', 'kozhe'], GAME_IDS = ['yut', 'shagai', 'kitchen', 'spot', 'badluck', 'packraft', 'niangate', 'decorate', 'raise', ...Object.keys(BEST)];
-  const LOW = (g, k) => g === 'kitchen' || (g === 'river' && k === 'best'), COUNT = (g, k) => g === 'yut' || g === 'shagai' || (g === 'postcard' && k === 'best');
+  // ---- the New Year games: what each one keeps. LOW: the lowest number is the best. COUNT: a running total. BITS: a set, one bit for each thing in it.
+  const BEST = { riddles: int(0, 12), lion: num(0, 1e5), raft: num(0, 1e5), river: num(3, 1e5), stones: int(0, 3), rain: num(0, 160), swim: num(0, 1e5), postcard: int(0, 1e5), quiz: int(0, 10), lanterns: int(0, 1e6), run: int(0, 1e6), lanternsky: int(0, 1e6) }, LUCK = /^(?:easy|normal|hard|c_(?:fu|fish|bats|knot|eight|coins|lion|peach)|s_(?:walk|tiger|rabbit|rooster|goat|monkey|dog))$/, total = int(0, 1e5);
+  const DISH = ['jiaozi', 'banhchung', 'tteokguk', 'buuz', 'kozhe'], GAME_IDS = ['yut', 'shagai', 'kitchen', 'spot', 'badluck', 'packraft', 'niangate', 'jadegate', 'decorate', 'raise', 'papercut', 'crackers', ...Object.keys(BEST)];
+  const LOW = (g, k) => g === 'kitchen' || (g === 'river' && k === 'best'), COUNT = (g, k) => g === 'yut' || g === 'shagai' || (g === 'postcard' && k === 'best'), BITS = (g, k) => g === 'jadegate' && k[0] === 'x';
   function mini(o, strict) {
     if (o == null) return {}; if (!isObj(o)) { if (strict) throw new Error('not games'); return {}; }
     const out = {}, put = (g, key, val) => { if (o[g] == null) return; if (strict || isObj(o[g])) { const v = list(o[g], key, val, strict, 100); if (Object.keys(v).length) out[g] = v; } };
@@ -45,6 +45,10 @@ const KEEP = (() => {
     put('badluck', k => LUCK.test(k), int(1, 6)); // how far on each level, charms had, help seen (js/badluck.js)
     put('packraft', k => /^(?:(?:help|own)[0-7]|f_(?:rat|raft|snake|rabbit|dog|pig)|s_(?:[1-6]|sit))$/.test(k), int(1, 3)); // stars for each crossing, story moments found, help seen (js/packraft.js)
     put('niangate', k => /^(?:(?:easy|normal|hard)[0-4]|s_(?:guide|gong|cracker|ate))$/.test(k), int(1, 3)); // stars for each night on each level, help seen (js/niangate.js)
+    put('papercut', k => k === 'best' || /^(?:w(?:\d|1[01])|s_(?:drag|clear|old|fold|moon|wind|cat))$/.test(k), int(1, 999)); if (out.papercut) for (const k of Object.keys(out.papercut)) if (k !== 'best' && out.papercut[k] > 3) { if (strict) throw new Error('more than three stars'); out.papercut[k] = 3; } // stars for each window, pictures lit in Cat's window, help seen (js/papercut.js)
+    put('crackers', k => /^(?:[0-5]-[0-3]|s_[0-5])$/.test(k), int(1, 3)); // stars for each street, practices done (js/crackers.js)
+    put('jadegate', k => /^(?:(?:help|own)[0-7]|s_[1-6]|x_(?:rat|ox|tiger|rabbit|dragon|snake|horse|goat|monkey|rooster|dog|pig))$/.test(k), int(1, 63)); // stars for each queue, help seen, and the excuses heard from each animal, one bit for each (js/jadegate.js)
+    if (out.jadegate) for (const k in out.jadegate) if (!BITS('jadegate', k) && out.jadegate[k] > 3) { if (strict) throw new Error('bad value'); delete out.jadegate[k]; }
     put('spot', k => k === 'best' || TID.has(k), int(0, 99)); if (out.spot) count(out.spot);
     { const p = pet(o.pet, strict); if (p) out.pet = p; }
     if (!strict) { const c = card(o.card); if (c) out.card = c; } // a postcard can hold names, so it is never taken from a link
@@ -103,7 +107,7 @@ const KEEP = (() => {
   function joinMini(a, b, tab) {
     const o = Object.assign({}, a);
     for (const g in b) { if (g === 'card') { o.card = b.card; continue; } if (g === 'pet') { o.pet = joinPet(o.pet, b.pet, tab); continue; } const d = o[g] = Object.assign({}, o[g]);
-      for (const k in b[g]) { const v = b[g][k], h = k in d; d[k] = !h ? v : COUNT(g, k) && tab ? d[k] + v : LOW(g, k) ? Math.min(d[k], v) : Math.max(d[k], v); }
+      for (const k in b[g]) { const v = b[g][k], h = k in d; d[k] = !h ? v : COUNT(g, k) && tab ? d[k] + v : LOW(g, k) ? Math.min(d[k], v) : BITS(g, k) ? d[k] | v : Math.max(d[k], v); }
       if (g === 'spot') count(d); if (g === 'yut') { d.w = d.w || 0; d.p = Math.max(d.p || 0, d.w); } }
     return o;
   }

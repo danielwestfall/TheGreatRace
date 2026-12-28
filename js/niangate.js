@@ -9,15 +9,17 @@
       tiger: ['Tiger', 'One huge pounce, then a rest. Good against stubborn Nians. Fast ones dodge it.', 'Long ago, people in China painted tigers on their doors to keep evil out.'],
       rabbit: ['Rabbit', 'Moonlight slows every Nian close by. It does not scare them.', 'In the old stories, a rabbit lives on the moon.'],
       dog: ['Dog', 'Sniffs out shadow Nians so that everyone can see them. Barks too.'],
+      goat: ['Goat', 'Butts Nians back down the road. Dizzy Nians cannot dodge.', 'Three goats together are an old Chinese wish for a good new year.'],
+      pig: ['Pig', 'Digs up coins while the Nians are here. It does not scare them.', 'In China, the pig is a symbol of wealth.'],
       cracker: ['Firecrackers', 'Go on the road. They bang when a Nian steps on them.']
     },
     nians: { cub: ['little', 'Little Nians'], stubborn: ['stubborn', 'Stubborn Nians'], runner: ['fast', 'Fast Nians'], shadow: ['shadow', 'Shadow Nians'], great: ['the Great Nian', 'The Great Nian'] },
     hints: { stubborn: 'Small scares hardly work on stubborn Nians. Use a tiger or firecrackers.', runner: 'Fast Nians dodge the tiger. A rabbit slows them down.', shadow: 'Nobody can see shadow Nians until a dog sniffs them out.', great: 'The Great Nian roars. Bang the gong to wake your friends up!', cub: '' },
     nights: [
       { name: 'First snow', foe: 'cub', title: 'The Nians are coming!', text: 'They want the New Year dumplings. Put animals beside the road to scare them back to the mountains.', why: 'In the story, Nian comes at New Year, and it is afraid of loud noise, bright light and the colour red.' },
-      { name: 'Bamboo road', foe: 'stubborn', title: 'Stubborn Nians', text: 'Their thick fur keeps out small scares. Your new friend Tiger gives one huge scare.', friend: 'tiger' },
-      { name: 'Frozen terraces', foe: 'runner', title: 'Fast Nians', text: 'They run past everybody, and even dodge Tiger. Your new friend Rabbit slows them down with moonlight.', friend: 'rabbit' },
-      { name: 'No moon tonight', foe: 'shadow', title: 'Shadow Nians', text: 'Nobody can scare what they can\u2019t see. Your new friend Dog sniffs them out. There are two roads now!', friend: 'dog', nowhy: 1 },
+      { name: 'Bamboo road', foe: 'stubborn', title: 'Stubborn Nians', text: 'Their thick fur keeps out small scares. Your new friend Tiger gives one huge scare.', friend: ['tiger', 'goat'] },
+      { name: 'Frozen terraces', foe: 'runner', title: 'Fast Nians', text: 'They run past everybody, and even dodge Tiger. Your new friend Rabbit slows them down with moonlight.', friend: ['rabbit', 'pig'] },
+      { name: 'No moon tonight', foe: 'shadow', title: 'Shadow Nians', text: 'Nobody can scare what they can\u2019t see. Your new friend Dog sniffs them out. There are two roads now!', friend: ['dog'], nowhy: 1 },
       { name: 'New Year\u2019s Eve', foe: 'great', title: 'The Great Nian', text: 'It comes last, and it could eat every dumpling. Its roar makes your friends cover their ears. Bang the gong to wake them!', why: 'In the story, villagers hit drums and plates and bowls to chase Nian away.' }
     ]
   };
@@ -113,13 +115,14 @@
     }
     function pad(c, on, glow, t) { E(c, 0, 4, 31, 20); c.fillStyle = 'rgba(30,15,50,.28)'; c.fill(); E(c, 0, 0, 30, 19); fs(c, on ? '#d8262e' : '#f6ead2', 3); E(c, 0, -1, 22, 13); c.lineWidth = 2.4; c.strokeStyle = on ? '#ffc93a' : '#c9a878'; c.stroke(); if (!on) path(c, 'M-7 -1 h14 M0 -6 v10', null, 3.4, '#b98d5a'); if (glow) { E(c, 0, 0, 34 + Math.sin(t * 5) * 3, 23 + Math.sin(t * 5) * 2); c.lineWidth = 5; c.strokeStyle = '#ffd23a'; c.stroke(); } }
     const drop = () => { for (const x in cache) delete cache[x]; }; // gives the memory back
-    return { INK, TAU, scale, drop, beast, nian, face, icon, small, put, ground, pad, spark, ICON };
+    return { INK, TAU, scale, drop, beast, lantern, house, TREE, nian, face, icon, small, put, ground, pad, spark, ICON };
   })();
+  NIANGATE.ART = { beast: ART.beast, lantern: ART.lantern, house: ART.house, TREE: ART.TREE }; // also drawn by Firecracker chain (js/crackers.js)
   const SIM = NIANGATE, T = SIM.TEAM, M = MINI, data = M.store, TAU = Math.PI * 2, calm = () => A11Y.calm(), MODE = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
   // What is kept (js/keep.js knows the names): stars for each night on each level (easy0 to hard4), s_ help you have seen.
   const rec = () => data.niangate || {}, mark = (k, v = 1) => { const d = data.niangate = data.niangate || {}; if (!(d[k] >= v)) { d[k] = v; M.keep(); } };
   const au = (q, ...a) => { try { return AUDIO[q](...a); } catch (e) {} }; // a sound that fails must never stop a tap from working
-  const name = k => WORDS.team[k][0], im = q => q === 'cracker' ? '<img alt="" src="' + ART.icon(q) + '">' : '<img class="ng-a" alt="" src="' + M.pic(q) + '">';
+  const goat = () => TELL.T.yang === false ? 'goat' : YANG.form, name = k => k === 'goat' ? YANG.NAMES[goat()] : WORDS.team[k][0], im = q => q === 'cracker' ? '<img alt="" src="' + ART.icon(q) + '">' : '<img class="ng-a" alt="" src="' + M.pic(q) + '">';
   const star = '<svg viewBox="0 0 24 24" class="X" aria-hidden="true"><path d="M12 2l3 6.6 7.1.8-5.3 4.8 1.5 7L12 17.7l-6.3 3.5 1.5-7L1.9 9.4 9 8.6z"/></svg>', stars = n => '<span class="ng-st" role="img" aria-label="' + n + ' of 3 stars">' + [0, 1, 2].map(i => star.replace('X', i < n ? 'on' : '')).join('') + '</span>';
   let mode = 'easy';
 
@@ -132,7 +135,7 @@
     '<div class="ng-ctrl"><p class="ng-msg" aria-live="polite"></p><div class="ng-cards"></div><div class="ng-acts"><button class="btn ng-go" type="button"></button><button class="ng-gong" type="button"><i></i><img alt="" src="' + ART.icon('gong') + '"><b>Gong</b></button><button class="ng-fast" type="button" aria-pressed="false">Speed 1</button></div></div>' +
     '<div class="ng-veil" hidden><div class="ng-card" role="dialog" aria-labelledby="ng-card-t" tabindex="-1"></div></div></dialog>';
   const R = s => root.querySelector(s), D = R('.ng'), $ = s => D.querySelector(s), cv = $('.ng-c'), c = cv.getContext('2d', { alpha: false });
-  let S = null, playing = false, paused = false, frozen = false, fast = false, now = 0, held = null, spot = null, chosen = null, guide = 0;
+  let S = null, playing = false, paused = false, frozen = false, fast = false, now = 0, held = null, spot = null, chosen = null, guide = 0; const mine = {}; // who comes along each night, once the player has changed it
   const was = {}; // what the numbers and words show now, in English: the page may show them in another language
   // The guide only looks at what is on the field, so no order of taps can jam it: 1 pick an animal, 2 pick a place, 3 start.
   const steps = () => { if (guide) guide = S.team.length ? 3 : held && held !== 'cracker' ? 2 : 1; };
@@ -163,7 +166,7 @@
   function put(kind, i) { if (S.coins < T[kind].cost) return poor(T[kind].cost); if (SIM.place(kind, i)) { held = spot = null; panel(); } }
   function tapRoad(i) { if (frozen) return; if (SIM.lift(i)) { au('fx', 'beep'); return panel(); } if (S.bangs.length >= T.cracker.max) return tell(`Only ${T.cracker.max} strings of firecrackers fit on the road at once.`); if (S.coins < T.cracker.cost) return poor(T.cracker.cost); SIM.lay(i); mark('s_cracker'); panel(); }
   function take(kind) {
-    if (frozen || !SIM.NIGHTS[S.night].team.includes(kind)) return; chosen = null; if (S.coins < T[kind].cost) { held = null; panel(); return poor(T[kind].cost); }
+    if (frozen || !S.pick.includes(kind)) return; chosen = null; if (S.coins < T[kind].cost) { held = null; panel(); return poor(T[kind].cost); }
     if (spot !== null && kind !== 'cracker') return put(kind, spot); spot = null; held = held === kind && !guide ? null : kind; au('fx', 'beep'); panel();
   }
   const poor = n => { tell(`That costs ${n} coins. Scare more Nians to earn some.`); au('fx', 'bump'); };
@@ -184,12 +187,12 @@
     if (was.msg !== t) m.textContent = was.msg = t; m.classList.toggle('tell', hot);
   }
   function panel() {
-    if (!S) return; steps(); const box = $('.ng-cards'), team = SIM.NIGHTS[S.night].team, f = document.activeElement, was = box.contains(f) && Object.keys(f.dataset)[0], A = chosen;
+    if (!S) return; steps(); const box = $('.ng-cards'), team = S.pick, f = document.activeElement, was = box.contains(f) && Object.keys(f.dataset)[0], A = chosen;
     if (A) {
-      const u = SIM.upPrice(A); box.className = 'ng-cards two'; box.innerHTML = `<button type="button" data-u ${u && S.coins >= u ? '' : 'disabled'}>${u ? 'Level up<small>' + u + ' coins. ' + (innerHeight < 420 ? '' : A.kind === 'rabbit' ? 'Slows more, reaches further' : 'Scares more, reaches further') + '</small>' : 'Top level!<small>As good as it gets</small>'}</button><button type="button" class="w" data-h>Send home<small>Get ${SIM.back(A)} coins back</small></button><button type="button" class="w" data-x>Done</button>`;
+      const u = SIM.upPrice(A); box.className = 'ng-cards two'; box.innerHTML = `<button type="button" data-u ${u && S.coins >= u ? '' : 'disabled'}>${u ? 'Level up<small>' + u + ' coins. ' + (innerHeight < 420 ? '' : A.kind === 'rabbit' ? 'Slows more, reaches further' : A.kind === 'goat' ? 'Pushes further, reaches further' : A.kind === 'pig' ? 'Finds more coins' : 'Scares more, reaches further') + '</small>' : 'Top level!<small>As good as it gets</small>'}</button><button type="button" class="w" data-h>Send home<small>Get ${SIM.back(A)} coins back</small></button><button type="button" class="w" data-x>Done</button>`;
       box.querySelector('[data-u]').onclick = () => { if (SIM.up(A)) panel(); }; box.querySelector('[data-h]').onclick = () => { SIM.home(A); chosen = null; panel(); }; box.querySelector('[data-x]').onclick = () => { chosen = null; panel(); };
     } else {
-      if (box.className !== 'ng-cards' || box.dataset.n !== String(S.night) || !box.children.length) { box.className = 'ng-cards'; box.dataset.n = S.night; box.innerHTML = Object.keys(T).filter(x => team.includes(x)).map(x => `<button type="button" class="ng-k" data-k="${x}" aria-label="${name(x)}, ${T[x].cost} coins">${im(x)}<em>${x === 'cracker' ? 'Crackers' : name(x)}</em><i>${T[x].cost}</i></button>`).join(''); box.querySelectorAll('.ng-k').forEach(b => b.onclick = () => take(b.dataset.k)); }
+      if (box.className !== 'ng-cards' || box.dataset.n !== String(team) || !box.children.length) { box.className = 'ng-cards'; box.dataset.n = team; box.innerHTML = Object.keys(T).filter(x => team.includes(x)).map(x => `<button type="button" class="ng-k" data-k="${x}" aria-label="${name(x)}, ${T[x].cost} coins">${im(x)}<em>${x === 'cracker' ? 'Crackers' : name(x)}</em><i>${T[x].cost}</i></button>`).join(''); box.querySelectorAll('.ng-k').forEach(b => b.onclick = () => take(b.dataset.k)); }
       box.querySelectorAll('.ng-k').forEach(b => { const x = b.dataset.k; b.classList.toggle('no', S.coins < T[x].cost); b.classList.toggle('sel', held === x); b.setAttribute('aria-pressed', held === x); b.classList.toggle('ng-glow', (guide === 1 && x === 'monkey') || (x === 'cracker' && S.night === 0 && S.wave === 1 && S.state === 'calm' && !rec().s_cracker && !held && !chosen)); });
     }
     if (was && !box.contains(document.activeElement)) (box.querySelector('[data-' + was + ']:not([disabled])') || box.querySelector('button:not([disabled])')).focus({ preventScroll: true });
@@ -205,7 +208,7 @@
   listen(window, 'keydown', e => {
     if (!D.open || A11Y.quiet(e) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!$('.ng-veil').hidden) { const all = [...D.querySelectorAll('.ng-card button:not([disabled])')]; if (e.key === 'Tab') { const i = all.indexOf(document.activeElement), l = all.length - 1; if (l < 0) e.preventDefault(); else if (e.shiftKey ? i <= 0 : i === l) { all[e.shiftKey ? l : 0].focus(); e.preventDefault(); } } if (e.key === 'Escape') { e.preventDefault(); if (esc) esc(); } return; }
-    if (e.key === 'Escape') e.preventDefault(); if (!playing) return; const q = '123456'.indexOf(e.key); if (q >= 0 && e.key.length === 1) { const L = Object.keys(T).filter(x => SIM.NIGHTS[S.night].team.includes(x)); if (L[q]) take(L[q]); } if (e.code === 'KeyG') $('.ng-gong').click(); if (e.key === 'Escape') { if (held || chosen || spot !== null) { held = chosen = spot = null; panel(); } else if (!frozen) pause(); } if (e.code === 'KeyP' && !frozen) pause();
+    if (e.key === 'Escape') e.preventDefault(); if (!playing) return; const q = '123456'.indexOf(e.key); if (q >= 0 && e.key.length === 1) { const L = Object.keys(T).filter(x => S.pick.includes(x)); if (L[q]) take(L[q]); } if (e.code === 'KeyG') $('.ng-gong').click(); if (e.key === 'Escape') { if (held || chosen || spot !== null) { held = chosen = spot = null; panel(); } else if (!frozen) pause(); } if (e.code === 'KeyP' && !frozen) pause();
     if (/^Arrow/.test(e.key)) { const L = [...D.querySelectorAll('.ng-spots button')], i = L.indexOf(document.activeElement), dx = { ArrowLeft: -1, ArrowRight: 1 }[e.key] || 0, dy = { ArrowUp: -1, ArrowDown: 1 }[e.key] || 0; let to = L[0]; if (i >= 0) { const a = L[i].getBoundingClientRect(); let m = 1e9; to = null; for (const b of L) { const r = b.getBoundingClientRect(), x = r.x - a.x, y = r.y - a.y, f = x * dx + y * dy, s = Math.abs(x * dy) + Math.abs(y * dx); if (f > 8 && f + s * 2 < m) { m = f + s * 2; to = b; } } } if (to) to.focus(); e.preventDefault(); }
   });
 
@@ -217,9 +220,10 @@
   const here = o => at(o.x, o.y), once = q => { if (rec()['s_' + q]) return false; mark('s_' + q); return true; };
   const EV = {
     place(a) { const [x, y] = here(a); a.born = now; bit(x, y, 14, GOLD, 150); au('fx', 'coin'); }, lay() { au('fx', 'coin'); }, up(a) { const [x, y] = here(a); bit(x, y - 20, 24, GOLD, 200); say(x, y - 66, 'Level ' + (a.lv + 1) + '!', '#ffe27a'); au('fx', 'card'); }, home() { au('fx', 'jump'); },
-    hit({ f, weak, from }) { const [x, y] = here(f); if (weak && from !== 'gong' && now - (f.told || -9) > 2) { f.told = now; say(x, y - 62, 'Hmph!', '#fff', 16); } },
+    hit({ f, weak, from }) { const [x, y] = here(f); if (weak && from !== 'gong' && from !== 'goat' && now - (f.told || -9) > 2) { f.told = now; say(x, y - 62, 'Hmph!', '#fff', 16); } },
     away(f) { const [x, y] = here(f), N = SIM.NIANS[f.kind]; bit(x, y - 18, 8, ['#fff', '#ffd84a', '#cfe4ff'], 130); if (N.coin) say(x, y - 50, '+' + N.coin, '#ffe27a', 17); snd('jump', .12); if (f.kind === 'great') { jolt(10); bit(x, y - 40, 60, RED, 320, 1.1, 6); toast('The Great Nian runs away!', 4); snd('finish'); } },
     crow({ a, r }) { const [x, y] = here(a); ring(x, y - 10, r, '#ffcf4a', .42, 6); snd('cue', .5); }, pounce({ a, f, miss }) { const [x, y] = here(f); a.pt = now; a.to = [x, y]; if (miss && now - (f.told || -9) > 1.5) { f.told = now; say(x, y - 56, 'Too fast!', '#fff', 17); } setTimeout(() => { bit(x, y - 10, 10, ['#ff9a2e', '#fff', '#2a1410'], 170); }, 130); jolt(3); snd('bump', .12); }, throw() { snd('beep', .16); },
+    butt({ a, f }) { const [x, y] = here(f); a.pt = now; a.to = [x, y]; setTimeout(() => { bit(x, y - 14, 12, ['#fff', '#ffe27a', '#cfe4ff'], 190); ring(x, y - 10, 34, '#fff', .25, 6); }, 130); if (now - (a.told || -9) > 4) { a.told = now; say(x, y - 56, 'Bonk!', '#fff', 20); } jolt(4); snd('bump', .12); }, dig({ a, n }) { const [x, y] = here(a); say(x, y - 52, '+' + n, '#ffe27a', 19); bit(x, y + 4, 9, GOLD, 140); snd('coin', .2); },
     land(s) { const [x, y] = here(s); if (s.kind === 'dog') ring(x, y, 20, '#fff', .2, 4); else bit(x, y, 6, RED, 130, .35, 3.4); }, bang(b) { const [x, y] = here(b); ring(x, y, T.cracker.r, '#ff6a2a', .32, 11); bit(x, y, 30, RED, 270, .8, 5); say(x, y - 34, 'BANG!', '#ffd24a', 30); jolt(7); snd('bump', .05); snd('rumble', .3); if (held === 'cracker') buttons(); },
     gong() { const r = SIM.W; jolt(8); ring(tall ? SIM.H / 2 : SIM.W, tall ? SIM.W : SIM.H / 2, r, '#ffd84a', .8, 20); snd('go'); toast('GONG! Every Nian jumps back!', 1.6); }, ready() { snd('card'); if (rec().s_gong) toast('The gong is ready!', 1.6); },
     found(f) { const [x, y] = here(f); say(x, y - 50, 'Sniff! Found!', '#ffe27a', 16); snd('cue', .4); }, ate(f) { const e = S.M.roads[0], [x, y] = at(...e[e.length - 1]); say(x - 30, y - 60, 'Yum!', '#ffb0b8', 26); snd('rumble', .3); jolt(6); if (once('ate')) toast('Nian ate a dumpling! Keep at least one safe.'); },
@@ -241,20 +245,20 @@
     if (held === 'cracker') S.M.spots.forEach((p, i) => { if (S.bangs.some(b => b.spot === i)) return; const [x, y] = here(p); c.beginPath(); c.arc(x, y, 17 + Math.sin(t * 5) * 2, 0, TAU); c.fillStyle = 'rgba(255,226,122,.55)'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.stroke(); });
     const L = []; for (const b of S.bangs) { const [x, y] = here(b); L.push([y, () => { ART.put(c, ART.small('cracker', .92), x, y - 6); c.save(); c.translate(x, y - 6); ART.spark(c, t + b.spot); c.restore(); }]); }
     for (const f of S.foes) { const [x, y] = here(f); if (x < -90 || y < -60) continue; L.push([y + .1, () => nian(f, x, y, t)]); }
-    for (const a of S.team) { const [x, y] = here(a); L.push([y + (a.kind === 'tiger' && now - a.pt < .34 ? 40 : 0), () => animal(a, x, y, t)]); }
+    for (const a of S.team) { const [x, y] = here(a); L.push([y + (now - a.pt < .34 ? 40 : 0), () => animal(a, x, y, t)]); }
     L.sort((a, b) => a[0] - b[0]).forEach(o => o[1]());
     for (const s of S.shots) { const [x, y] = here(s); c.save(); c.translate(x, y); if (s.kind === 'dog') { const [q, w] = here(s.f); c.rotate(Math.atan2(w - 14 - y, q - x)); c.strokeStyle = ART.INK; for (const [col, lw] of [[ART.INK, 8], ['#fff', 4]]) { c.strokeStyle = col; c.lineWidth = lw; for (const d of [-7, 3]) { c.beginPath(); c.arc(d - 6, 0, 11, -.8, .8); c.stroke(); } } } else { c.rotate(now * 14); c.beginPath(); c.roundRect(-5, -9, 10, 18, 3); c.fillStyle = '#e0262e'; c.fill(); c.lineWidth = 2.6; c.strokeStyle = ART.INK; c.stroke(); c.fillStyle = '#ffd23a'; c.fillRect(-4, -6, 8, 4); } c.restore(); }
     for (const p of fx) { const u = p.t / p.life; c.globalAlpha = Math.max(0, 1 - u * u); if (p.k === 'bit') { c.fillStyle = p.col; c.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 1.5); } else if (p.k === 'ring') { c.beginPath(); c.arc(p.x, p.y, p.r * (1 - (1 - u) ** 2), 0, TAU); c.lineWidth = p.w; c.strokeStyle = p.col; c.stroke(); } else { c.font = `700 ${p.size * Math.max(1, .8 / k)}px Fredoka, sans-serif`; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = ART.INK; c.strokeText(p.text, p.x, p.y - 26 * u); c.fillStyle = p.col; c.fillText(p.text, p.x, p.y - 26 * u); } } c.globalAlpha = 1;
   }
   function animal(a, x, y, t) {
     const pop = a.born && now - a.born < .3 ? 1 + Math.sin((now - a.born) / .3 * Math.PI) * .25 : 1, z = .92 * (1 + a.lv * .07) * pop, deaf = a.ears > 0; let up = 0, X = x, Y = y + 6;
-    if (a.kind === 'tiger' && now - a.pt < .34) { const u = (now - a.pt) / .34, q = Math.sin(u * Math.PI); X += (a.to[0] - x) * q; Y += (a.to[1] - y) * q - 26 * Math.sin(u * TAU / 2); up = u < .5 ? -1 : 1; } else if (a.act > .2 && a.kind !== 'tiger') { up = -1; Y -= calm() ? 0 : 8 * Math.sin((a.act - .2) / .25 * Math.PI); }
+    if (now - a.pt < .34) { const u = (now - a.pt) / .34, q = Math.sin(u * Math.PI); X += (a.to[0] - x) * q; Y += (a.to[1] - y) * q - 26 * Math.sin(u * TAU / 2); up = u < .5 ? -1 : 1; } else if (a.act > .2 && a.kind !== 'tiger' && a.kind !== 'goat') { up = -1; Y -= calm() ? 0 : 8 * Math.sin((a.act - .2) / .25 * Math.PI); }
     if (deaf) c.globalAlpha = .6; sprite(a.kind, up, X, Y, z, at(a.dir, 0)[0] || 1, t + a.pad * .37); c.globalAlpha = 1;
     if (deaf) { c.font = '700 26px Fredoka, sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = ART.INK; c.fillStyle = '#ffe27a'; const s = 'Too loud!'; c.font = `700 ${17 * Math.max(1, .75 / k)}px Fredoka, sans-serif`; c.strokeText(s, x, y - 62); c.fillText(s, x, y - 62); }
     for (let i = 0; i < a.lv; i++) { c.beginPath(); c.arc(x - (a.lv - 1) * 8 + i * 16, y + 17, 6, 0, TAU); c.fillStyle = '#ffc93a'; c.fill(); c.lineWidth = 2.6; c.strokeStyle = ART.INK; c.stroke(); }
   }
   function nian(f, x, y, t) {
-    const N = SIM.NIANS[f.kind], hide = f.hidden && f.seen <= 0 && !f.gone, look = f.gone ? 'scared' : hide ? 'dark' : f.hurt > .08 ? 'hurt' : f.roaring > 0 ? 'roar' : f.stun > 0 ? 'scared' : '', fr = calm() || f.stun > 0 ? 0 : Math.floor(f.id * 3 + (f.gone ? now * 26 : f.d * .16 / N.size * .62)) & 7; let dir = f.dir; if (tall) { const R = S.M.roads[f.road], p = SIM.at(R, f.d + 24), q = SIM.at(R, f.d - 24), dx = p[1] - q[1]; if (Math.abs(dx) > 14) f.face = Math.sign(dx); dir = f.face || (f.id & 1 ? 1 : -1); } else { const R = S.M.roads[f.road], p = SIM.at(R, f.d + 24), q = SIM.at(R, f.d - 24), dx = p[0] - q[0]; if (Math.abs(dx) > 14) f.face = Math.sign(dx); dir = f.face || 1; } if (f.gone) dir = -dir;
+    const N = SIM.NIANS[f.kind], hide = f.hidden && f.seen <= 0 && !f.gone, look = f.gone ? 'scared' : hide ? 'dark' : f.hurt > .08 ? 'hurt' : f.roaring > 0 ? 'roar' : f.stun > 0 || f.push > 0 ? 'scared' : '', fr = calm() || f.stun > 0 ? 0 : Math.floor(f.id * 3 + (f.gone ? now * 26 : f.d * .16 / N.size * .62)) & 7; let dir = f.dir; if (tall) { const R = S.M.roads[f.road], p = SIM.at(R, f.d + 24), q = SIM.at(R, f.d - 24), dx = p[1] - q[1]; if (Math.abs(dx) > 14) f.face = Math.sign(dx); dir = f.face || (f.id & 1 ? 1 : -1); } else { const R = S.M.roads[f.road], p = SIM.at(R, f.d + 24), q = SIM.at(R, f.d - 24), dx = p[0] - q[0]; if (Math.abs(dx) > 14) f.face = Math.sign(dx); dir = f.face || 1; } if (f.gone) dir = -dir;
     c.save(); c.translate(x, y + 9); c.scale(dir, 1); if (f.gone) c.globalAlpha = Math.max(0, 1 - f.away / 1.3); else if (hide) c.globalAlpha = .55; ART.put(c, ART.nian(f.kind, fr, look, N.size), 0, 0); c.restore();
     if (f.slow < 1 && !f.gone) { c.beginPath(); c.ellipse(x, y + 8, 26 * N.size / .44 * .8, 7, 0, 0, TAU); c.lineWidth = 3.4; c.strokeStyle = '#fff'; c.stroke(); }
     if (!f.gone && f.hp < f.of) { const big = f.kind === 'great', w = big ? 120 : 34 + N.size * 14, Y = y - 132 * N.size - 4; c.beginPath(); c.roundRect(x - w / 2, Y, w, big ? 13 : 8, 5); c.fillStyle = '#4a2030'; c.fill(); c.beginPath(); c.roundRect(x - w / 2, Y, Math.max(5, w * f.hp / f.of), big ? 13 : 8, 5); c.fillStyle = '#ffc93a'; c.fill(); c.beginPath(); c.roundRect(x - w / 2, Y, w, big ? 13 : 8, 5); c.lineWidth = 2.6; c.strokeStyle = ART.INK; c.stroke(); }
@@ -266,10 +270,23 @@
   const shut = () => { cardN++; $('.ng-veil').hidden = true; esc = null; const g = $('.ng-cards button'); if (g) g.focus({ preventScroll: true }); }, on = (s, f) => { const e = $('.ng-card ' + s); if (e) e.onclick = f; };
   const music = () => au('play', ['terraces', 'bamboo', 'peaks', 'ice', 'palace'][S.night]);
   function play(n, seed) {
-    au('init'); S = SIM.start(n, mode, seed || Date.now() % 1e6 + 1); S.gentle = A11Y.get('gentle'); if (!D.open) { D.showModal(); const cap = document.getElementById('captions'); if (cap) D.append(cap); then = 0; raf = requestAnimationFrame(frame); }
-    ASSETS.warmSprites(SIM.NIGHTS[n].team.filter(q => q !== 'cracker')); playing = true; paused = true; frozen = false; held = spot = chosen = null; fx = []; tellT = toastT = shake = bank = 0; $('.ng-toast').hidden = true; for (const q in was) delete was[q]; guide = n === 0 && !rec().s_guide ? 1 : 0; $('.ng-cards').textContent = ''; panel(); size(); music();
-    const N = WORDS.nights[n], why = N.why || (N.friend && !N.nowhy && WORDS.team[N.friend][2]);
-    card('<img class="ng-pic" alt="" src="' + ART.face(N.foe) + '"><p class="ng-n"><b>Night ' + (n + 1) + ' of 5</b></p><h2 id="ng-card-t">' + N.title + '</h2><p>' + N.text + '</p>' + (N.friend ? '<div class="ng-friend">' + im(N.friend) + '<span><b>' + name(N.friend) + ' joins you!</b><span>' + WORDS.team[N.friend][1] + '</span></span></div>' : '') + (why ? '<p class="ng-why">' + why + '</p>' : '') + '<div class="row"><button class="btn" data-main data-go>Let\u2019s go!</button></div>'); on('[data-main]', () => { shut(); paused = false; au('fx', 'go'); });
+    au('init'); S = SIM.start(n, mode, seed || Date.now() % 1e6 + 1, mine[n]); S.gentle = A11Y.get('gentle'); if (!D.open) { D.showModal(); const cap = document.getElementById('captions'); if (cap) D.append(cap); then = 0; raf = requestAnimationFrame(frame); }
+    ASSETS.warmSprites(SIM.NIGHTS[n].team.filter(q => q !== 'cracker').map(q => q === 'goat' ? goat() : q)); playing = true; paused = true; frozen = false; held = spot = chosen = null; fx = []; tellT = toastT = shake = bank = 0; $('.ng-toast').hidden = true; for (const q in was) delete was[q]; guide = n === 0 && !rec().s_guide ? 1 : 0; $('.ng-cards').textContent = ''; panel(); size(); music();
+    intro();
+  }
+  // The card before a night: which Nian is coming, which friends are new, and who comes along.
+  const choice = () => SIM.NIGHTS[S.night].team.filter(q => q !== 'cracker');
+  function intro() {
+    const n = S.night, N = WORDS.nights[n], why = N.why || (N.friend && !N.nowhy && WORDS.team[N.friend[0]][2]), pick = choice().length > SIM.PICK;
+    card('<img class="ng-pic" alt="" src="' + ART.face(N.foe) + '"><p class="ng-n"><b>Night ' + (n + 1) + ' of 5</b></p><h2 id="ng-card-t">' + N.title + '</h2><p>' + N.text + '</p>' + (N.friend || []).map(q => '<div class="ng-friend">' + im(q) + '<span><b>' + name(q) + ' joins you!</b><span>' + WORDS.team[q][1] + '</span></span></div>').join('') + (why ? '<p class="ng-why">' + why + '</p>' : '') + '<div class="row"><button class="btn" data-main data-go>Let\u2019s go!</button>' + (pick ? '<button class="btn ghost ng-mine" data-t aria-label="Change your team"><span>' + S.pick.filter(q => q !== 'cracker').map(im).join('') + '</span>Change team</button>' : '') + '</div>'); on('[data-t]', squad); on('[data-main]', () => { shut(); paused = false; au('fx', 'go'); });
+  }
+  // Only five friends can come along, so from the third night on the player chooses.
+  function squad() {
+    const n = S.night, need = SIM.NIGHTS[n].need, all = choice(); let l = S.pick.filter(q => q !== 'cracker'), text = '';
+    card('<h2 id="ng-card-t">Who comes along?</h2><div class="ng-pick">' + all.map(q => '<button type="button" data-q="' + q + '">' + im(q) + '<b>' + name(q) + '</b></button>').join('') + '</div><p class="ng-who" role="status"></p><div class="row"><button class="btn" data-main></button></div>', '', () => intro());
+    const show = () => { const d = $('.ng-card'), left = SIM.PICK - l.length; d.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', l.includes(b.dataset.q))); d.querySelector('.ng-who').textContent = text || 'Tap a friend to leave it at home or to bring it along.'; const m = d.querySelector('[data-main]'); m.textContent = left ? 'Pick ' + left + ' more' : 'Ready!'; m.setAttribute('aria-disabled', !!left); };
+    $('.ng-card').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const q = b.dataset.q; au('fx', 'beep'); if (q === need && l.includes(q)) text = 'Dog has to come. Nobody else can sniff out the shadow Nians.'; else if (l.includes(q)) { l = l.filter(x => x !== q); text = name(q) + ' stays at home.'; } else if (l.length >= SIM.PICK) text = 'Only five can come. Tap one of them to leave it at home first.'; else { l.push(q); text = WORDS.team[q][1]; } show(); });
+    on('[data-main]', () => { if (l.length < SIM.PICK) { text = 'Pick five friends.'; return show(); } mine[n] = l; S.pick = SIM.five(n, l); panel(); intro(); }); show();
   }
   function end(won) {
     if (!playing) return; playing = false; S.over = true; const n = S.night, st = won ? SIM.stars() : 0; if (won) mark(mode + n, st); au('stop'); $('.ng-toast').hidden = true; const foe = !won && S.foes.find(f => !f.gone), tip = foe && WORDS.hints[foe.kind];
@@ -319,7 +336,7 @@
 
   M.add({ id: 'niangate', group: 'more', name: 'Nian at the gate', han: '年兽来了', from: 'The story of Nian', pic: 'rooster',
     blurb: 'The Nians want the New Year dumplings. Put animals beside the road, lay firecrackers and bang the gong to scare them home.',
-    about: ['An old story says that a beast called Nian comes at New Year. It is afraid of loud noise, bright light and the colour red. In the story, villagers hit drums and plates and bowls to chase it away.', 'Animals have guarded doors in China for a very long time. Families have put pictures of roosters on the door at New Year since at least the sixth century, and long ago people painted tigers on their doors to keep evil out.', 'Nobody knows how old the story of Nian really is. The first written version we know of is only about a hundred years old.'],
+    about: ['An old story says that a beast called Nian comes at New Year. It is afraid of loud noise, bright light and the colour red. In the story, villagers hit drums and plates and bowls to chase it away.', 'Animals have guarded doors in China for a very long time. Families have put pictures of roosters on the door at New Year since at least the sixth century, and long ago people painted tigers on their doors to keep evil out.', 'In Chinese, goats and sheep share one name, yáng, which sounds like the word for sun. Pictures of three of them together are an old wish for a good new year. Pigs are a symbol of wealth.', 'Nobody knows how old the story of Nian really is. The first written version we know of is only about a hundred years old.'],
     ours: 'The stubborn, fast and shadow Nians are made up, and so are the jobs the animals do. Nobody gets hurt: a Nian that has been scared enough runs home to the mountains.',
-    src: [['Wikipedia: Nian', 'https://en.wikipedia.org/wiki/Nian'], ['Topmarks: The Story of Nian', 'https://www.topmarks.co.uk/chinese-new-year/story-of-nian'], ['University of Michigan Museum of Art: The Rooster Protects the House', 'https://umma.umich.edu/objects/the-rooster-protects-the-house-from-suzhou-2006-2-47'], ['Wikipedia: Shenshu and Y\u00f9l\u01dc', 'https://en.wikipedia.org/wiki/Shenshu_and_Yul%C3%BC']] }, niangate);
+    src: [['Wikipedia: Nian', 'https://en.wikipedia.org/wiki/Nian'], ['Topmarks: The Story of Nian', 'https://www.topmarks.co.uk/chinese-new-year/story-of-nian'], ['University of Michigan Museum of Art: The Rooster Protects the House', 'https://umma.umich.edu/objects/the-rooster-protects-the-house-from-suzhou-2006-2-47'], ['Wikipedia: Shenshu and Y\u00f9l\u01dc', 'https://en.wikipedia.org/wiki/Shenshu_and_Yul%C3%BC'], ['The Met: Welcoming Spring, with three goats', 'https://www.metmuseum.org/art/collection/search/39730'], ['The Met: Celebrating the Year of the Pig', 'https://www.metmuseum.org/exhibitions/listings/2019/year-of-pig']] }, niangate);
 })();

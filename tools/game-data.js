@@ -32,6 +32,8 @@ module.exports = {
     'Move up and down between the lanes.', 'Dodge the rocks and driftwood, and collect lotus flowers.', 'Blue arrows are currents. They push the Cat sideways.'] },
   postcard: { title: 'New Year card maker: make and download a free card', how: [
     'Choose a background and a greeting.', 'Add animals and New Year stickers. Move them, flip them and change their size.', 'Write your message, then download the picture.'] },
+  jadegate: { title: 'The Jade Emperor’s gate: an ordering puzzle with the twelve animals', how: [
+    'Read what each animal says about the race.', 'Tap an animal, then tap the step where it belongs. You can also drag it.', 'In some queues, somebody is fibbing. Stamp the one whose story can’t be true.', 'When every clue fits, open the gate.'] },
   spot: { title: 'Spot the difference: zodiac animals across Asia', how: [
     'Choose a telling to compare with the Chinese one.', 'Find every animal in the second row that is different from the one above it.'] },
   lanterns: { title: 'Lantern drop: a merge game with the twelve zodiac animals', how: [
@@ -47,10 +49,14 @@ module.exports = {
     'Choose a wish. Then steer with your finger, the mouse or the arrow keys.', 'Your flame gets smaller as you climb. Catch sparks to keep it bright.', 'Float around rooftops and branches, and pick up friends on the way.'] },
   niangate: { title: 'Nian at the gate: a tower defense game about the Nian story', places: ['cn'], how: [
     'Tap a place beside the road and choose an animal to stand there.', 'Tap the road to lay firecrackers.', 'Bang the gong to push every Nian back.', 'Keep the dumplings safe for five nights.'] },
+  crackers: { title: 'Firecracker chain: a chain reaction puzzle for New Year', places: ['cn'], how: [
+    'Put your spare fireworks in the gaps on the street.', 'Tap the one you want to light. Yellow rings show what it will set off.', 'Light it and watch the chain. When the whole street goes off, Nian runs away.', 'Use one match and no hints to get three stars.'] },
   decorate: { title: 'Ready for New Year: a Chinese New Year decorating game', places: ['cn'], how: [
     'Sell at the New Year market. Tap what each customer wants.', 'Spend your coins on lanterns, paper cuttings and door poems, and put them up at home.', 'The other animals hope to see something special. Make them happy, and they come to your party.'] },
   raise: { title: 'Raise a zodiac animal: a gentle daily pet game', how: [
     'Choose a baby animal and give it a name.', 'Feed it, play with it and read to it a little each day.', 'It grows up in twelve days, and every night it makes a good luck charm for another game.'] },
+  papercut: { title: 'Paper-cut windows: a block puzzle for Chinese New Year', places: ['cn'], how: [
+    'Drag a red paper shape into the window, or tap the shape and then the window.', 'Fill a whole line, across or down. The paper comes off, and part of an animal’s picture shines through.', 'If nothing fits, use the scissors to cut a shape down to one small piece.', 'Light up every pane to finish the window.'] },
   quiz: { title: 'Zodiac quiz: ten questions about the animals and New Year', how: [
     'Choose a telling.', 'Answer ten questions, or study with flip cards first.', 'Each answer explains itself and links to the page it comes from.'] }
 };
