@@ -1,5 +1,5 @@
-// Robots play The long run (js/runcourse.js): node tests/run-robots.js [runs] [place 0-17] [kinds] [rabbit|goat|monkey|rooster]. perfect = plans ahead, good = small slips, kid = big slips, masher = presses all the time.
-const SIM = require('../js/runcourse.js'), N = +process.argv[2] || 20, from = +process.argv[3] || 0, WHO = process.argv[5] || 'rabbit', AGAIN = { goat: h => [h], rooster: h => h < .3 ? [.34] : [.34, .66, .98] }[WHO], // when to press again in the air, for each length of press
+// Robots play The long run (js/runcourse.js): node tests/run-robots.js [runs] [place 0-17] [kinds] [rabbit|goat|monkey|rooster|dog|pig]. perfect = plans ahead, good = small slips, kid = big slips, masher = presses all the time.
+const SIM = require('../js/runcourse.js'), N = +process.argv[2] || 20, from = +process.argv[3] || 0, WHO = process.argv[5] || 'rabbit', AGAIN = { goat: h => [h], rooster: h => h < .3 ? [.34] : [.34, .66, .98], dog: h => [h], pig: h => [h] }[WHO], // when to press again in the air, for each length of press
   grip = S => { if (S.cling && S.clung > .15) SIM.press(S); }, DT = 1 / 120;
 const SHORT = 420; let laid = [];
 for (const k in SIM.P) { const f = SIM.P[k]; SIM.P[k] = (S, a, b) => { laid.push([S.gx, k]); return f(S, a, b); }; }

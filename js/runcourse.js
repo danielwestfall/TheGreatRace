@@ -1,10 +1,11 @@
 // The long run: the rules and the endless course, with no drawing, so that robots can play it too (tests/run-robots.js). The game itself is js/run.js.
 // Each animal has its own way over big things: Rabbit holds the button for a big jump, the Goat presses again in the air, when the Rooster gives it a lift,
-// the Monkey hops onto things, holds on and leaps off, and the Rooster flaps in the air.
+// the Monkey hops onto things, holds on and leaps off, the Rooster flaps in the air, the Dog barks big things down, and the Pig flops onto its belly and bounces up high.
 // x grows to the right, y grows upwards, and 0 is the ground at the start. 40 units are one metre.
 const RUNCOURSE = (() => {
   const G = 1900, GH = 500, V0 = 480, TAP = .12, HOLD = .4; // a tap still counts as .12 s, so every tap jumps the same height
-  const LIFT = 440, FLAP = 330, FLAPS = 4, GRIP = 1.8; // how fast the Goat goes up on its second hop, the Rooster on a flap, how many flaps there are between landings, and how long the Monkey can hold on
+  const LIFT = 440, FLAP = 330, FLAPS = 4, GRIP = 1.8, FLOP = -1000, BOUNCE = 870, BARK = 1.15; // BARK: how far a bark reaches, in seconds of running. FLOP, BOUNCE: how fast the Pig comes down and goes up again.
+  // how fast the Goat goes up on its second hop, the Rooster on a flap, how many flaps there are between landings, and how long the Monkey can hold on
   const PLACES = ['terraces', 'bamboo', 'river', 'peaks', 'wall', 'palace'], STAY = 26, M = 40, FULL = 30, MOST = 3;
   const speed = n => 300 + 15 * Math.min(n, 18); // places passed, not time: it only creeps up
   let hear = () => {}, quiet = false; const tell = (k, d) => { if (!quiet) hear(k, d); };
@@ -14,6 +15,8 @@ const RUNCOURSE = (() => {
   function path(t, h, V0 = 480) { h = Math.max(TAP, Math.min(HOLD, h)); if (t < h) return V0 * t - GH * t * t / 2; const y = V0 * h - GH * h * h / 2, v = V0 - GH * h, u = t - h; return y + v * u - G * u * u / 2; }
  const lifted = (t, v = LIFT) => t < .34 ? path(t, 0) : path(.34, 0) + path(t - .34, 0, v); // the Goat's two hops, the second at the top of the first
 
+  const bounced = t => { const u = Math.max(0, t - .44); return u * BOUNCE - G * u * u / 2; }; // the Pig, after a hop and a flop
+
   // ---- laying the ground. Lengths are in seconds of running, so a gap stays just as fair when the run gets faster.
   const gv = S => speed(S.gn);
   function seg(S, k, w, y) { const s = { id: S.ids++, k, x: S.gx, w, y, n: S.gn, d: 0, t: -1 }; S.segs.push(s); S.gx += w; return s; }
@@ -21,22 +24,23 @@ const RUNCOURSE = (() => {
   const gap = (S, sec) => { S.gx += sec * gv(S); };
   const thing = (S, k, x, y, w, h, more) => { const o = { id: S.ids++, k, x, y, w, h, n: S.gn, ...more }; S.things.push(o); return o; };
   const coin = (S, x, y) => thing(S, 'coin', x, y, 0, 0);
-  function arc(S, x0, y0, h, from, to, n) { for (let i = 0; i < n; i++) { const t = from + (to - from) * i / (n - 1); coin(S, x0 + t * gv(S), y0 + Math.max(0, h !== HOLD || S.who === 'rabbit' ? path(t, h) : S.who === 'monkey' ? 150 : lifted(t, S.who === 'rooster' ? FLAP : LIFT)) + 30); } }
+  function arc(S, x0, y0, h, from, to, n) { for (let i = 0; i < n; i++) { const t = from + (to - from) * i / (n - 1); coin(S, x0 + t * gv(S), y0 + Math.max(0, h !== HOLD || S.who === 'rabbit' ? path(t, h) : S.who === 'monkey' ? 150 : S.who === 'dog' ? 60 : S.who === 'pig' ? bounced(t) : lifted(t, S.who === 'rooster' ? FLAP : LIFT)) + 30); } }
   const lesson = (S, id, x) => thing(S, 'lesson', x, 0, 0, 0, { lesson: id, end: 0 });
   const low = (S, x) => thing(S, 'low', x, S.gy, 38, 36), tall = (S, x) => thing(S, 'tall', x, S.gy, 40, 118);
-  const lead = S => S.gn < 6 ? .62 : .5, tail = S => S.gn < 6 ? .5 : .42;
+  const lead = S => S.gn < 6 ? .62 : .5, run = S => S.who === 'pig' ? .3 : 0, tail = S => S.gn < 6 ? .5 : .42;
 
   const P = {
     row(S) { flat(S, .3); const x = S.gx; flat(S, 1); for (let i = 0; i < 5; i++) coin(S, x + i * 48, S.gy + 30); },
     low(S, teach) { flat(S, lead(S)); const c = S.gx; if (teach) lesson(S, 'tap', c - .34 * gv(S)); low(S, c); arc(S, c - .34 * gv(S), S.gy, 0, .16, .52, 3); flat(S, tail(S)); },
-    tall(S, teach) { flat(S, lead(S) + .1); const c = S.gx, [how, d, a, b] = { goat: ['lift', .58, .3, .86], rooster: ['flap', .58, .3, .86], monkey: ['climb', .4, .42, .76] }[S.who] || ['hold', .46, .28, .82]; if (teach) lesson(S, how, c - d * gv(S)); tall(S, c); arc(S, c - d * gv(S) - (S.who === 'rabbit' ? .04 * gv(S) : 0), S.gy, HOLD, a - (S.who === 'rabbit' ? .04 : 0), b - (S.who === 'rabbit' ? .04 : 0), 4); flat(S, tail(S) + .15); },
+    tall(S, teach) { flat(S, lead(S) + .1 + run(S)); const c = S.gx, [how, d, a, b] = { goat: ['lift', .58, .3, .86], rooster: ['flap', .58, .3, .86], monkey: ['climb', .4, .42, .76], dog: ['woof', .72, .62, .98], pig: ['flop', .86, .6, 1.12] }[S.who] || ['hold', .46, .28, .82]; if (teach) lesson(S, how, c - d * gv(S)); tall(S, c); arc(S, c - d * gv(S) - (S.who === 'rabbit' ? .04 * gv(S) : 0), S.gy, HOLD, a - (S.who === 'rabbit' ? .04 : 0), b - (S.who === 'rabbit' ? .04 : 0), 4); flat(S, tail(S) + .15 + run(S) / 2); },
     two(S) { flat(S, lead(S)); low(S, S.gx); flat(S, mix(S, .98, 1.15)); low(S, S.gx); flat(S, tail(S)); },
     wide(S) { flat(S, lead(S)); const c = S.gx; low(S, c - 20); low(S, c + 20); arc(S, c - .45 * gv(S), S.gy, .3, .2, .66, 4); flat(S, tail(S)); },
     up(S) { if (S.gy > 60) return P.down(S); flat(S, lead(S)); S.gy += 48; flat(S, .75); },
     down(S) { if (S.gy < 40) return P.up(S); flat(S, lead(S)); S.gy -= 48; flat(S, .7); },
     gap(S, teach) { flat(S, lead(S)); const s = mix(S, .3, .42), x = S.gx; if (teach) lesson(S, 'gap', x - .1 * gv(S)); arc(S, x - .12 * gv(S), S.gy, 0, .15, .5, 3); gap(S, s); flat(S, tail(S) + .1); },
-    chasm(S) { if (S.who === 'monkey') return P.vine(S); flat(S, lead(S)); const x = S.gx; arc(S, x - .12 * gv(S), S.gy, HOLD, .2, .75, 4); gap(S, S.who === 'rooster' ? mix(S, .8, 1) : mix(S, .55, .66)); flat(S, tail(S) + .15); },
+    chasm(S) { if (S.who === 'monkey') return P.vine(S); if (S.who === 'dog') return P.bridge(S); flat(S, lead(S) + run(S)); const x = S.gx, b = run(S) && .4; arc(S, x - (.12 + b) * gv(S), S.gy, HOLD, .2 + b, .75 + b, 4); gap(S, S.who === 'rooster' ? mix(S, .8, 1) : S.who === 'pig' ? mix(S, .5, .62) : mix(S, .55, .66)); flat(S, tail(S) + .15); },
     vine(S) { flat(S, lead(S)); const v = gv(S), x = S.gx, a = lesson(S, 'vine', x - .1 * v); thing(S, 'vine', x + .3 * v, S.gy, 10, 300); for (let i = 0; i < 4; i++) coin(S, x + (.42 + i * .14) * v, S.gy + 150 + [0, 22, 22, 0][i]); gap(S, mix(S, .95, 1.08)); flat(S, tail(S) + .3); a.end = S.gx; },
+    bridge(S) { flat(S, lead(S) + .2); const v = gv(S), x = S.gx, a = lesson(S, 'bridge', x - .5 * v), w = mix(S, .95, 1.08) * v; for (let i = 0; i < 4; i++) coin(S, x + w * (.2 + i * .2), S.gy + 30); S.gx += w; thing(S, 'bridge', S.gx, S.gy, w, 0); flat(S, tail(S) + .3); a.end = S.gx; }, // a tall bamboo on the far side: a bark brings it down over the gap
     spring(S, teach) { flat(S, lead(S) + .15); const v = gv(S), c = S.gx + 60; thing(S, 'spring', c, S.gy, 118, 40); if (teach) lesson(S, 'spring', c - .58 * v);
       const f = c + .52 * v; thing(S, 'fence', f, S.gy, 44, 214); for (let i = 0; i < 4; i++) coin(S, f - 60 + i * 40, S.gy + 282 - Math.abs(i - 1.5) * 12); flat(S, 1.55 + 60 / v + (teach ? .2 : 0)); },
     stones(S, teach, n) { flat(S, lead(S)); n = n || 2 + Math.floor(rnd(S) * 3); for (let i = 0; i < n; i++) { const g = mix(S, .26, .34); arc(S, S.gx - .14 * gv(S), S.gy, 0, .2, .46, 2); gap(S, g); seg(S, 'stone', mix(S, .44, .54) * gv(S), S.gy + Math.round(mix(S, -6, 10))); } gap(S, .32); flat(S, tail(S)); },
@@ -60,7 +64,7 @@ const RUNCOURSE = (() => {
     let k; do k = S.gn >= 6 && rnd(S) < .45 ? pick(S, ANY) : pick(S, SETS[name]); while (k === S.last); S.last = k; P[k](S);
   }
   function start(seed, n = 0, who = 'rabbit') {
-    const S = { seed: seed | 0, who, lift: who === 'goat', flaps: FLAPS, cling: 0, clung: 0, leap: false, skip: 0, ids: 1, t: 0, x: 0, x0: 0, y: 0, vy: 0, on: 0, coyote: 0, want: 0, air: 0, held: false, jumping: false, coins: 0, got: 0, dragons: 1, carry: 0, safe: 0, n, dead: '', segs: [], things: [], marks: [{ x: -500, n }], gx: -500, gy: 0, gn: n, gend: STAY * speed(n), todo: FIRST[PLACES[n % 6]].slice(), last: '' };
+    const S = { seed: seed | 0, who, lift: who === 'goat', flaps: FLAPS, bark: who === 'dog', flop: false, cling: 0, clung: 0, leap: false, skip: 0, ids: 1, t: 0, x: 0, x0: 0, y: 0, vy: 0, on: 0, coyote: 0, want: 0, air: 0, held: false, jumping: false, coins: 0, got: 0, dragons: 1, carry: 0, safe: 0, n, dead: '', segs: [], things: [], marks: [{ x: -500, n }], gx: -500, gy: 0, gn: n, gend: STAY * speed(n), todo: FIRST[PLACES[n % 6]].slice(), last: '' };
     flat(S, 500 / speed(n) + 1.1); fill(S); S.on = S.segs[0].id; return S;
   }
   function fill(S) { while (S.gx < S.x + 2400) more(S); if (S.segs[0] && S.segs[0].x + S.segs[0].w < S.x - 900) S.segs = S.segs.filter(s => s.x + s.w > S.x - 900); if (S.things.length > 60) S.things = S.things.filter(o => o.x > S.x - 900); if (S.marks.length > 3) S.marks.shift(); }
@@ -73,15 +77,22 @@ const RUNCOURSE = (() => {
   }
   const press = S => { S.held = true; S.want = .13; }, release = S => { S.held = false; };
   const windAt = S => S.things.find(o => o.k === 'wind' && S.x > o.x && S.x < o.x + o.w);
-  const clear = (S, a, b) => S.segs.some(s => s.k === 'ground' && s.x < a && s.x + s.w > b) && !S.things.some(o => ['low', 'tall', 'fence', 'lantern', 'spring', 'drum'].includes(o.k) && o.x > a - 40 && o.x - (o.k === 'drum' ? 170 : 0) < b + 30);
+  const clear = (S, a, b) => S.segs.some(s => s.k === 'ground' && s.x < a && s.x + s.w > b) && !S.things.some(o => ['low', 'tall', 'fence', 'lantern', 'spring', 'drum'].includes(o.k) && !o.down && o.x > a - 40 && o.x - (o.k === 'drum' ? 170 : 0) < b + 30);
 
   const soon = (S, v) => S.vy < 0 && S.segs.some(s => S.x + 14 + .1 * v > s.x && S.x - 14 < s.x + s.w && S.y >= s.y - s.d && S.y - s.y + s.d < -S.vy * .1); // about to land: a press now is for the next hop
 
+  function bark(S, v) { // the nearest big thing ahead falls over, and is no longer in the way
+    let o = null; for (const q of S.things) if (['tall', 'fence', 'drum', 'bridge'].includes(q.k) && !q.down && !q.gone) { const d = q.x - (q.k === 'bridge' ? q.w : 0) - S.x; if (d > -60 && d < BARK * v && (!o || q.x < o.x)) o = q; }
+    if (o) { o.down = S.t; if (o.k === 'bridge') S.segs.push({ id: S.ids++, k: 'plank', x: o.x - o.w, w: o.w, y: o.y, n: o.n, d: 0, t: -1 }); }
+    S.bark = false; S.want = 0; S.vy = Math.max(S.vy, 60); tell('bark', o);
+  }
   const HOLDS = ['tall', 'fence', 'vine'];
   function hang(S, dt) { // the Monkey holds on, climbs to the top by itself, and leaps off when the button is pressed
     const o = S.things.find(q => q.id === S.cling), top = o.k === 'vine' ? S.y : o.y + o.h - 34; S.clung += dt; S.y = Math.min(top, S.y + 300 * dt); if (S.want > 0) { S.leap = true; S.want = 0; }
     if (S.leap && S.y >= top) { S.vy = V0; S.air = 0; S.jumping = true; S.cling = 0; S.skip = o.id; tell('leap', o); } else if (S.clung > GRIP) { S.cling = 0; S.skip = o.id; S.vy = 0; crash(S, 'bump', { k: 'slip' }); }
   }
+
+  function bounce(S, o) { S.flop = false; S.vy = BOUNCE; S.jumping = false; if (o.k === 'log' && o.t < 0) o.t = 0; tell('bounce', o); }
 
   function step(S, dt) {
     S.t += dt; if (S.dead) { S.vy -= G * dt; S.y += S.vy * dt; return; }
@@ -90,7 +101,7 @@ const RUNCOURSE = (() => {
     const mk = S.marks.find(m => m.n === S.n + 1); if (mk && S.x >= mk.x) { S.n++; tell('place', S.n); }
     for (const s of S.segs) if (s.k === 'log' && s.t >= 0) { s.t += dt; if (s.t > .35) s.d += (30 + 95 * (s.t - .35)) * dt; }
     if (S.carry) { // the Dragon's breath: high over everything, until there is clear ground to land on
-      S.carry += dt; S.y += (190 - S.y) * Math.min(1, dt * 7); S.vy = 0; if (S.carry > 1 && clear(S, S.x + .25 * v, S.x + .95 * v)) { S.carry = 0; S.safe = .5; S.lift = S.who === 'goat'; S.flaps = FLAPS; tell('down'); }
+      S.carry += dt; S.y += (190 - S.y) * Math.min(1, dt * 7); S.vy = 0; if (S.carry > 1 && clear(S, S.x + .25 * v, S.x + .95 * v)) { S.carry = 0; S.safe = .5; S.lift = S.who === 'goat'; S.flaps = FLAPS; S.bark = S.who === 'dog'; S.flop = false; tell('down'); }
     } else {
       let on = S.on ? S.segs.find(s => s.id === S.on) : null;
       if (on && S.x - 14 > on.x + on.w) { on = null; S.on = 0; S.coyote = .1; S.vy = 0; }
@@ -99,10 +110,12 @@ const RUNCOURSE = (() => {
       else {
         const w = windAt(S); if (S.want > 0 && S.lift && !w && !soon(S, v)) { S.vy = LIFT; S.air = 0; S.jumping = true; S.lift = false; S.want = 0; tell('lift'); }
         if (S.want > 0 && S.who === 'rooster' && S.flaps > 0 && !w && !soon(S, v)) { S.vy = FLAP; S.air = 0; S.jumping = true; S.flaps--; S.want = 0; tell('flap'); }
+        if (S.want > 0 && S.bark && !w && !soon(S, v)) bark(S, v);
+        if (S.want > 0 && S.who === 'pig' && !S.flop && !w && !soon(S, v)) { S.flop = true; S.jumping = false; S.vy = FLOP; S.want = 0; tell('flop'); }
         S.air += dt; if (S.jumping && !(S.air < TAP || (S.held && S.air < HOLD && S.who === 'rabbit'))) S.jumping = false;
-        if (S.jumping) S.vy -= GH * dt; else if (w && S.held) S.vy += (S.vy < 190 ? 1500 : -400) * dt; else S.vy -= G * (w ? .5 : 1) * dt;
+        if (S.jumping) S.vy -= GH * dt; else if (w && S.held) S.vy += (S.vy < 190 ? 1500 : -400) * dt; else if (!S.flop || w) S.vy -= G * (w ? .5 : 1) * dt;
         if (w && S.vy < -300) S.vy = -300; S.y += S.vy * dt; if (S.y > 300 && (w || S.who === 'rooster')) { S.y = 300; S.vy = Math.min(0, S.vy); }
-        if (S.vy <= 0) for (const s of S.segs) { const top = s.y - s.d; if (S.x + 14 > s.x && S.x - 14 < s.x + s.w && S.y <= top && y0 >= top - 24) { S.y = top; S.vy = 0; S.on = s.id; S.jumping = false; S.lift = S.who === 'goat'; S.flaps = FLAPS; if (s.k === 'log' && s.t < 0) s.t = 0; tell('land', s); break; } }
+        if (S.vy <= 0) for (const s of S.segs) { const top = s.y - s.d; if (S.x + 14 > s.x && S.x - 14 < s.x + s.w && S.y <= top && y0 >= top - 24) { if (S.flop) { S.y = top; bounce(S, s); break; } S.y = top; S.vy = 0; S.on = s.id; S.jumping = false; S.lift = S.who === 'goat'; S.flaps = FLAPS; S.bark = S.who === 'dog'; if (s.k === 'log' && s.t < 0) s.t = 0; tell('land', s); break; } }
         if (S.y < -110) crash(S, 'fell');
       }
       if (!S.carry && !S.dead && !S.on) for (const s of S.segs) if (x0 + 14 <= s.x && S.x + 14 > s.x && S.y < s.y - s.d - 24) crash(S, S.y < s.y - s.d - 30 && !S.segs.some(q => Math.abs(q.x + q.w - s.x) < 2) ? 'fell' : 'step', s);
@@ -110,13 +123,14 @@ const RUNCOURSE = (() => {
     }
     for (const o of S.things) {
       if (o.gone) continue;
-      if (o.k === 'drum' && o.x - S.x < 620 && o.x > o.from + 30) o.x -= 110 * dt;
+      if (o.k === 'drum' && !o.down && o.x - S.x < 620 && o.x > o.from + 30) o.x -= 110 * dt;
       const dx = o.x - S.x; if (dx > 200 || dx < -200) { if (!(o.k === 'drum' && o.lesson)) continue; }
       if (o.k === 'coin') { if (Math.abs(dx) < 40 && Math.abs(o.y - S.y - 30) < (S.carry ? 300 : 46)) { o.gone = 1; S.got++; if (++S.coins >= FULL) { if (S.dragons < MOST) { S.coins = 0; S.dragons++; tell('full'); } else S.coins = FULL; } tell('coin', o); } continue; }
       if (o.lesson && !o.told && (o.k === 'lesson' ? dx <= 0 : dx < (v + 110) * .36)) { o.told = 1; tell('lesson', o); }
       if (S.carry || S.dead) continue;
-      if (o.k === 'spring') { if (Math.abs(dx) < o.w / 2 + 12 && !S.on && S.vy <= 0 && S.y <= o.y + o.h && y0 >= o.y + o.h - 14) { S.y = o.y + o.h; S.vy = 980; S.jumping = false; S.lift = false; o.hit = S.t; tell('spring', o); } continue; }
-      if (o.id === S.skip) continue;
+      if (o.k === 'spring') { if (Math.abs(dx) < o.w / 2 + 12 && !S.on && S.vy <= 0 && S.y <= o.y + o.h && y0 >= o.y + o.h - 14) { S.y = o.y + o.h; S.vy = 980; S.jumping = false; S.lift = false; S.flop = false; o.hit = S.t; tell('spring', o); } continue; }
+      if (o.id === S.skip || o.down) continue;
+      if (S.flop && (o.k === 'low' || o.k === 'drum') && Math.abs(dx) < o.w / 2 + 18 && S.y < o.y + o.h && y0 > o.y + 4) { o.gone = 1; S.y = o.y + o.h; bounce(S, o); tell('squash', o); continue; } // the Pig flops on small things
       if (S.who === 'monkey' && !S.on && HOLDS.includes(o.k) && Math.abs(dx) < o.w / 2 + 15 && S.y < o.y + o.h - 6 && S.y > o.y - 40) { S.cling = o.id; S.clung = 0; S.leap = S.want > 0; S.want = S.vy = 0; S.jumping = false; if (o.k !== 'vine') S.x = o.x - o.w / 2 - 15; else S.x = o.x; tell('grab', o); break; }
       if (S.safe) continue;
       if (['low', 'tall', 'fence', 'lantern', 'drum'].includes(o.k) && Math.abs(dx) < o.w / 2 + 15 && S.y < o.y + o.h - 6 && S.y + 50 > o.y + 4) crash(S, 'bump', o);
