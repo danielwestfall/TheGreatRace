@@ -20,6 +20,7 @@
     'Our sources, open questions, and how to suggest a correction': '我們的資料來源、待查問題，以及如何提出更正', 'Colours': '顏色', 'Auto (match my device)': '自動（跟隨設備）', 'Light': '淺色', 'Dark': '深色', 'High contrast': '高對比度', 'High contrast dark': '深色高對比度', 'Colours, text size and accessibility': '顏色、字號與無障礙設置',
     'Privacy and saving: we keep no data': '隱私與存檔：我們不保存任何數據', 'Add the game to your home screen': '把遊戲加到主屏幕', 'Invite a friend': '邀請朋友', 'Keep your progress': '保存你的進度', 'Follow us on': '關注我們：',
     'Grown-ups: if you enjoy this site, you can donate a red envelope. It is real money, always optional, and unlocks nothing.': '給大人看的：如果你喜歡這個網站，可以捐一個紅包。這是真的付錢，完全自願，不會解鎖任何東西。', 'Donate a red envelope': '捐一個紅包', 'on the Ko-fi website': '在 Ko-fi 網站上',
+    'Donations will go toward professional human narration in multiple languages, and human proofreading of our translations.': '捐款將用於請專業的真人用多種語言朗讀故事，並請真人校對翻譯。',
     'Grown-ups: if you enjoy this site, you can {0}. It is real money, always optional, and unlocks nothing.': '給大人看的：如果你喜歡這個網站，可以{0}。這是真的付錢，完全自願，不會解鎖任何東西。', 'donate a red envelope on Ko-fi': '在 Ko-fi 上捐一個紅包',
     // ---- language and accessibility panels
     'Close': '關閉', 'Done': '完成', 'Language': '語言', 'Read the site in': '網站文字', 'Two languages at once': '同時顯示兩種語言', 'Second language, written underneath': '第二種語言，寫在下方', 'None': '不顯示', 'In stories, stage cards and page text. The race itself shows one language, as there is no time to read two.': '用於故事、關卡卡片和頁面文字。比賽中只顯示一種語言，因為來不及看兩種。',
