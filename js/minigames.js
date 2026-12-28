@@ -107,6 +107,7 @@ const MINI = (() => {
     if (id === 'niangate') { let n = 0; for (let i = 0; i < 5; i++) n += Math.max(...['easy', 'normal', 'hard'].map(m => d[m + i] || 0)); return n ? n + ' of 15 stars' : ''; }
     if (id === 'papercut') { let n = 0; for (let i = 0; i < 12; i++) n += d['w' + i] || 0; return n ? n + ' of 36 stars' : d.best ? 'Best: ' + (d.best === 1 ? '1 picture' : d.best + ' pictures') : ''; }
     if (id === 'crackers') { let n = 0; for (const k in d) if (k[0] !== 's') n += d[k]; return n ? n + ' of 72 stars' : ''; }
+    if (id === 'niantowers') { let n = 0; for (let i = 0; i < 8; i++) n += Math.max(d['help' + i] || 0, d['own' + i] || 0); return n ? n + ' of 24 stars' : ''; }
     const g = byId(id); return d.best !== undefined ? 'Best: ' + d.best + ((g && g.unit) || '') : '';
   }
 

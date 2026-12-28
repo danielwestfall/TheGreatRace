@@ -31,8 +31,8 @@ const KEEP = (() => {
     if (TID.has(o.picked)) p.picked = o.picked; return p;
   }
   // ---- the New Year games: what each one keeps. LOW: the lowest number is the best. COUNT: a running total. BITS: a set, one bit for each thing in it.
-  const BEST = { riddles: int(0, 12), lion: num(0, 1e5), raft: num(0, 1e5), river: num(3, 1e5), stones: int(0, 3), rain: num(0, 160), swim: num(0, 1e5), postcard: int(0, 1e5), quiz: int(0, 10), lanterns: int(0, 1e6), run: int(0, 1e6), lanternsky: int(0, 1e6) }, LUCK = /^(?:easy|normal|hard|c_(?:fu|fish|bats|knot|eight|coins|lion|peach)|s_(?:walk|tiger|rabbit|rooster|goat|monkey|dog))$/, total = int(0, 1e5);
-  const DISH = ['jiaozi', 'banhchung', 'tteokguk', 'buuz', 'kozhe'], GAME_IDS = ['yut', 'shagai', 'kitchen', 'spot', 'badluck', 'packraft', 'niangate', 'jadegate', 'decorate', 'raise', 'papercut', 'crackers', ...Object.keys(BEST)];
+  const BEST = { riddles: int(0, 12), lion: num(0, 1e5), raft: num(0, 1e5), river: num(3, 1e5), stones: int(0, 3), rain: num(0, 160), swim: num(0, 1e5), postcard: int(0, 1e5), quiz: int(0, 10), lanterns: int(0, 1e6), run: int(0, 1e6), lanternsky: int(0, 1e6) }, LUCK = /^(?:easy|normal|hard|c_(?:fu|fish|bats|knot|eight|coins|lion|peach)|s_(?:walk|tiger|rabbit|rooster|goat|monkey|dog|pig|rat))$/, total = int(0, 1e5);
+  const DISH = ['jiaozi', 'banhchung', 'tteokguk', 'buuz', 'kozhe'], GAME_IDS = ['yut', 'shagai', 'kitchen', 'spot', 'badluck', 'packraft', 'niangate', 'niantowers', 'jadegate', 'decorate', 'raise', 'papercut', 'crackers', ...Object.keys(BEST)];
   const LOW = (g, k) => g === 'kitchen' || (g === 'river' && k === 'best'), COUNT = (g, k) => g === 'yut' || g === 'shagai' || (g === 'postcard' && k === 'best'), BITS = (g, k) => g === 'jadegate' && k[0] === 'x';
   function mini(o, strict) {
     if (o == null) return {}; if (!isObj(o)) { if (strict) throw new Error('not games'); return {}; }
@@ -40,7 +40,7 @@ const KEEP = (() => {
     put('seen', k => GAME_IDS.includes(k), int(0, 1)); put('kitchen', k => DISH.includes(k), int(1, 99)); put('shagai', k => k === 'w', total); put('yut', k => k === 'w' || k === 'p', total);
     if (out.yut) { const y = out.yut; y.w = y.w || 0; y.p = y.p || 0; if (y.w > y.p) { if (strict) throw new Error('more wins than games'); y.w = y.p; } }
     for (const g of Object.keys(BEST)) if (g !== 'run' && g !== 'lanternsky') put(g, k => k === 'best', BEST[g]);
-    put('run', k => k === 'best' || /^m-(rabbit|goat)$/.test(k) || /^h-(tap|hold|lift|gap|spring|log|wind|lanterns|drum|poles|dragon)$/.test(k), BEST.run); // m-: the best run of each animal, h-: help that has been shown
+    put('run', k => k === 'best' || /^m-(rat|ox|tiger|rabbit|dragon|snake|horse|goat|monkey|rooster|dog|pig)$/.test(k) || /^h-(tap|hold|lift|climb|vine|flap|gap|spring|log|wind|lanterns|drum|poles|dragon)$/.test(k), BEST.run); // m-: the best run of each animal, h-: help that has been shown
     put('lanternsky', k => k === 'best' || /^m-[0-5]$/.test(k) || /^h-(steer|spark|roof|pine|rope|friend|wind|geese|cloud|burst|star|dragon)$/.test(k), BEST.lanternsky); // m-: the best from each starting place, h-: help that has been shown
     put('badluck', k => LUCK.test(k), int(1, 6)); // how far on each level, charms had, help seen (js/badluck.js)
     put('packraft', k => /^(?:(?:help|own)[0-7]|f_(?:rat|raft|snake|rabbit|dog|pig)|s_(?:[1-6]|sit))$/.test(k), int(1, 3)); // stars for each crossing, story moments found, help seen (js/packraft.js)
@@ -49,6 +49,7 @@ const KEEP = (() => {
     put('crackers', k => /^(?:[0-5]-[0-3]|s_[0-5])$/.test(k), int(1, 3)); // stars for each street, practices done (js/crackers.js)
     put('jadegate', k => /^(?:(?:help|own)[0-7]|s_[1-6]|x_(?:rat|ox|tiger|rabbit|dragon|snake|horse|goat|monkey|rooster|dog|pig))$/.test(k), int(1, 63)); // stars for each queue, help seen, and the excuses heard from each animal, one bit for each (js/jadegate.js)
     if (out.jadegate) for (const k in out.jadegate) if (!BITS('jadegate', k) && out.jadegate[k] > 3) { if (strict) throw new Error('bad value'); delete out.jadegate[k]; }
+    put('niantowers', k => /^(?:(?:help|own)[0-7]|s_(?:pull|monkey|rooster|horse|rabbit|ox))$/.test(k), int(1, 3)); // stars for each tower with help and without, help seen (js/niantowers.js)
     put('spot', k => k === 'best' || TID.has(k), int(0, 99)); if (out.spot) count(out.spot);
     { const p = pet(o.pet, strict); if (p) out.pet = p; }
     if (!strict) { const c = card(o.card); if (c) out.card = c; } // a postcard can hold names, so it is never taken from a link

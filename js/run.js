@@ -12,6 +12,8 @@
     wind: ['Jump, and keep holding. The wind carries you. Let go to come down.', 'Hold!', 'Nearly! Keep holding until you are over the ground, then let go.'], lanterns: ['Low lanterns! Just a quick press, so you stay under them.', 'Quick hop!', 'Nearly! Let go straight away, so the hop stays small.'],
     drum: ['A drum is rolling at you. Hop over it!', 'Hop!', 'Nearly! Press right now.'], poles: ['Lion dance poles! Press once for each one: hop, hop, hop.', 'Hop!', 'Nearly! Press again each time you land.'],
     lift: ['This one is tall. Hop, then press again in the air.', 'Hop!', 'Nearly! Hop now, then press again in the air.'], again: ['Now! Press again, and the Rooster lifts you.', 'Again!', ''],
+    climb: ['This one is tall. Hop onto it, and the Monkey holds on.', 'Hop!', 'Nearly! Hop now, onto the tall one.'], vine: ['Too wide to hop! Hop to the vine, and the Monkey holds on.', 'Hop!', 'Nearly! Hop now, just before the edge.'], leap: ['Now! Press again to leap off.', 'Leap!', ''],
+    flap: ['This one is tall. Hop, then press again to flap.', 'Hop!', 'Nearly! Hop now, then press again to flap.'], beat: ['Now! Press to flap. You have four flaps until you land.', 'Flap!', ''],
     dragon: ['The Dragon blew you out of trouble! Catch 30 coins to call the Dragon again.', 'Go on!', '']
   };
   const WHY = {
@@ -22,8 +24,11 @@
   // the runners: how each gets over big things, and what we say instead when it has a way of its own
   const RUNNERS = {
     rabbit: { get name() { return 'Rabbit'; }, pic: () => 'rabbit', how: 'Hold the button for a big jump.', why: {} },
-    goat: { get name() { return YANG.name; }, pic: () => YANG.form, how: 'Press again in the air, and the Rooster lifts you.', why: { tall: 'That one was tall. Hop, then press again in the air.', fell: 'You fell into the gap. Press just before the edge, and again in the air for a wide one.' } }
+    goat: { get name() { return YANG.name; }, pic: () => YANG.form, how: 'Press again in the air, and the Rooster lifts you.', why: { tall: 'That one was tall. Hop, then press again in the air.', fell: 'You fell into the gap. Press just before the edge, and again in the air for a wide one.' } },
+    monkey: { get name() { return 'Monkey'; }, pic: () => 'monkey', how: 'Hop onto tall things and vines to hold on, then press to leap off.', why: { tall: 'That one was tall. Hop onto it to hold on, then press to leap off.', fence: 'Hop onto the fence to hold on, then press to leap off.', slip: 'You held on too long. Press to leap off.', fell: 'You fell into the gap. Press just before the edge.' } },
+    rooster: { get name() { return 'Rooster'; }, pic: () => 'rooster', how: 'Press again in the air to flap, up to four times.', why: { tall: 'That one was tall. Hop, then press again to flap.', fence: 'The fence is high. Hop, then keep flapping.', fell: 'You fell into the gap. Press just before the edge, and flap over a wide one.' } }
   };
+  const TWO = { lift: ['again', S => !S.on && S.vy < 60], flap: ['beat', S => !S.on && S.vy < 60], climb: ['leap', S => S.cling], vine: ['leap', S => S.cling] }; // help in two parts: what comes next, and when
   const relearn = new Set(); // help the player has asked to see again
 
   // ---- the pictures. Drawn in the units of the course, with y pointing down from the ground line.
@@ -86,6 +91,7 @@
     if (o.k === 'drum') drum(c, x, y, x / 29);
     if (o.k === 'fence') { for (const q of [-15, 0, 15]) { box(c, x + q - 8, y - o.h, 16, o.h, 4, '#7fb54a', 4); c.fillStyle = '#4f8433'; for (let r = 40; r < o.h; r += 46) c.fillRect(x + q - 6, y - r, 12, 5); } box(c, x - 27, y - 170, 54, 11, 3, '#c98f4e', 3); box(c, x - 27, y - 60, 54, 11, 3, '#c98f4e', 3); }
     if (o.k === 'spring') { const d = o.hit !== undefined ? Math.max(0, 1 - (S.t - o.hit) * 2.4) : 0, q = d * Math.cos((S.t - (o.hit || 0)) * 30) * 22; for (const [lw, col] of [[17, INK], [9, '#ffc93a']]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 62, y); c.quadraticCurveTo(x - 50, y - 38 + q * .5, x, y - 34 + q); c.quadraticCurveTo(x + 50, y - 38 + q * .5, x + 62, y); c.stroke(); } c.fillStyle = '#b97a12'; for (const k of [-30, 0, 30]) c.fillRect(x + k - 2, y - 40 + q + Math.abs(k) * .12, 4, 10); poly(c, [[x + 58, y - 6], [x + 84, y - 26], [x + 72, y - 2]], '#7fb54a', 3); }
+    if (o.k === 'vine') { const a = Math.sin(t * 1.6 + o.id) * (S.cling === o.id ? 0 : 7); for (const [lw, col] of [[13, INK], [6, '#7fb54a']]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, top); c.quadraticCurveTo(x, y - 200, x + a, y - 34); c.stroke(); } for (let i = 0; i < 6; i++) { const q = i % 2 ? 1 : -1, v = y - 70 - i * 62; poly(c, [[x + 3 * q, v], [x + 24 * q, v - 15], [x + 28 * q, v + 3], [x + 10 * q, v + 9]], '#8fc05a', 3); } dot(c, x + a, y - 32, 9, '#5fa052', 3.5); }
     if (o.k === 'wind') { c.save(); c.beginPath(); c.rect(x, top, o.w, 900); c.clip(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 5; c.lineCap = 'round'; for (let i = 0; i * 62 < o.w; i++) { const q = x + 30 + i * 62, r = ((t * 170 + i * 97) % 420), a = Math.sin(Math.PI * r / 420); c.globalAlpha = a; c.beginPath(); for (let k = 0; k < 9; k++) c.lineTo(q + Math.sin(k * .8 + i) * 9, 90 - r - k * 9); c.stroke(); } c.restore(); }
   }
   function gate(c, x, n, label) { // a gate at the start of each place
@@ -104,14 +110,14 @@
     if (mine().best && !Object.keys(mine()).some(k => k.startsWith('m-'))) mine()['m-rabbit'] = mine().best; // from before there was a choice of animal
     const bestOf = () => mine()['m-' + who] || 0;
     let who = RUNNERS[M.as] ? M.as : 'rabbit', from = 0, S = null, mode = 'menu', now = 0, held = false, raf = 0, last = 0, W = 1, H = 1, Z = 1, gy = 1, ox = 1, dpr = 1, music = false; // menu, play, help, pause, over
-    function size() { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); box.dataset.shape = H < 430 ? 'flat' : W <= H ? 'tall' : 'wide'; Z = Math.max(.42, Math.min(W / 620, H / 480, 1.7)); gy = H * (W <= H ? (H < 620 ? .56 : .6) : H > 500 ? .66 : .7); ox = Math.max(64, W * (W > H ? .24 : .2)); draw(); }
+    function size() { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); box.dataset.shape = H < 430 ? 'flat' : W <= H ? 'tall' : 'wide'; box.toggleAttribute('data-short', H < 560); Z = Math.max(.42, Math.min(W / 620, H / 480, 1.7)); gy = H * (W <= H ? (H < 620 ? .56 : .6) : H > 500 ? .66 : .7); ox = Math.max(64, W * (W > H ? .24 : .2)); draw(); }
     const tune = n => { music = true; AUDIO.play(PLACES[n % 6]); }, hush = () => { if (music) AUDIO.stop(); music = false; };
 
     // ---- the one button. The whole picture works too.
     let said = ''; const label = t => { if (t !== said) btn.textContent = said = t; };
     function press() {
       if (A11Y.open) return; held = true;
-      if (mode === 'help') { if (performance.now() - helpAt < 300) return; mode = 'play'; tip.hidden = true; label('Jump'); btn.classList.remove('glow'); if (help === 'dragon') { S.held = false; return; } if (teach) teach.x = 1; RC.press(S); if (help === 'again') teach.two = 2; return; }
+      if (mode === 'help') { if (performance.now() - helpAt < 300) return; mode = 'play'; tip.hidden = true; label('Jump'); btn.classList.remove('glow'); if (help === 'dragon') { S.held = false; return; } if (teach) teach.x = 1; RC.press(S); return; }
       if (mode === 'play' && !S.dead) RC.press(S);
     }
     const release = () => { held = false; if (S) RC.release(S); }, ids = new Set();
@@ -136,6 +142,8 @@
       lesson(o) { if (!know(o.lesson) && !S.dead && !S.carry) teach = { id: o.lesson, end: o.end, tries: 0 }; },
       jump() { AUDIO.fx('jump'); squash = -.16; bit(S.x - 10, -S.y, 4, ['#fff'], 70); },
       lift() { AUDIO.fx('jump'); AUDIO.fx('wind'); squash = -.24; bird = .6; bit(S.x, -S.y, 8, ['#fff', '#ffd84a', '#e0262e'], 120); },
+      flap() { AUDIO.fx('jump'); squash = -.2; bit(S.x, -S.y - 10, 5, ['#fff', '#ffd84a', '#e0262e'], 100); },
+      grab() { AUDIO.fx('bump'); squash = .16; bit(S.x + 12, -S.y - 30, 5, ['#8fc05a', '#fff'], 80); }, leap() { AUDIO.fx('jump'); squash = -.24; bit(S.x, -S.y, 8, GOLD, 120); },
       land(s) { squash = .2; if (s.k === 'pole') { AUDIO.fx('bump'); bit(S.x, -S.y, 8, GOLD, 120); } else if (s.k === 'log' || s.k === 'stone') bit(S.x, -S.y + 24, 6, ['#fff', '#c9ecf5'], 110); },
       spring() { AUDIO.fx('sprint'); squash = -.3; bit(S.x, -S.y, 10, GOLD, 170); }, coin(o) { AUDIO.fx('coin'); bit(o.x, -o.y, 4, GOLD, 90); hud(); },
       full() { AUDIO.fx('card'); toast('The Dragon is ready to help again!'); },
@@ -151,9 +159,9 @@
     let acc = 0, lift = 0, room = 0;
     function step(dt) {
       if (mode === 'play' || mode === 'over') { acc = Math.min(acc + dt, .1); while (acc >= DT && (mode === 'play' || mode === 'over')) { acc -= DT; if (S.on && !held) S.held = false; RC.step(S, DT); if (redo) { redo = false; again(); break; }
-        if (teach) { if (!teach.snap) { teach.snap = RC.copy(S); held = false; ids.clear(); S.held = teach.snap.held = false; ask(teach.id); break; } if (teach.id === 'lift' && teach.x && !teach.two && !S.on && S.vy < 60) { teach.two = 1; ask('again'); break; } if (S.x > teach.end || S.carry || S.dead) { learn(teach.id); teach = null; } }
+        if (teach) { if (!teach.snap) { teach.snap = RC.copy(S); held = false; ids.clear(); S.held = teach.snap.held = false; ask(teach.id); break; } const two = TWO[teach.id]; if (two && teach.x && !teach.two && two[1](S)) { teach.two = 1; ask(two[0]); break; } if (S.x > teach.end || S.carry || S.dead) { learn(teach.id); teach = null; } }
         if (metDragon && S.carry > .7) { metDragon = false; learn('dragon'); ask('dragon'); break; } } }
-      if (mode === 'play' && !S.dead) label(S.lift && !S.on && !S.carry && S.who === 'goat' && !RC.windAt(S) ? 'Again!' : 'Jump'); if (bird > 0 && mode !== 'help') bird -= dt;
+      if (mode === 'play' && !S.dead) label(S.cling ? 'Leap!' : S.on || S.carry || RC.windAt(S) ? 'Jump' : S.lift ? 'Again!' : S.who === 'rooster' && S.flaps ? 'Flap!' : 'Jump'); if (bird > 0 && mode !== 'help') bird -= dt;
       if (mode === 'pause') return; const m = RC.metres(S); if (m !== shown) { shown = m; $('.rr-far').textContent = m + ' m'; if (mode === 'play' && !cheered && bestOf() && m > bestOf()) { cheered = true; toast('New best!'); AUDIO.fx('cheer'); } }
       if (mode !== 'help') { for (const f of fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 500 * dt; } fx = fx.filter(f => f.t < f.life); if (dragon && (dragon.t += dt) > 2.2) dragon = null; }
       if (toastT > 0 && (toastT -= dt) <= 0) toastEl.hidden = true; shake = Math.max(0, shake - dt * 22); squash *= Math.exp(-dt * 11); fade = Math.max(0, fade - dt * 1.4);
@@ -172,7 +180,8 @@
       if (bestAt > 40) { const bx = S.x0 + bestAt * RC.M; if (bx > cx - 100 && bx < x1 + 20) { const g = S.segs.find(s => bx >= s.x && bx <= s.x + s.w); flag(c, bx, g ? -g.y : 0, 'Best ' + bestAt); } }
       for (const o of S.things) if (!o.gone && o.k !== 'wind' && o.k !== 'lesson' && seen(o)) thing(c, o, S, calm() ? 1 : now, top);
       const y = -S.y; if (S.on && !S.dead) { c.fillStyle = 'rgba(42,20,16,.22)'; c.beginPath(); c.ellipse(S.x, y + 3, 26, 5, 0, 0, TAU); c.fill(); }
-      if (!(S.dead && S.y < -60)) { c.save(); c.translate(S.x, y); c.scale(1 + squash, 1 - squash); const k = mode === 'menu' ? 'idle' : S.dead || S.carry || !S.on ? 'jump' : 'run'; plush(c, RUNNERS[S.who].pic(), k, k === 'run' ? S.x / 26 : k === 'idle' ? t * 5 : S.vy > 0 ? 0 : 1, 0, 0, .42, S.dead ? S.t * 5 % TAU : S.carry ? Math.sin(t * 9) * .12 : S.on ? 0 : Math.max(-.3, Math.min(.3, -S.vy / 1900))); c.restore(); }
+      if (!(S.dead && S.y < -60)) { c.save(); c.translate(S.x, y); c.scale(1 + squash, 1 - squash); const k = mode === 'menu' ? 'idle' : S.dead || S.carry || !S.on ? 'jump' : 'run'; plush(c, RUNNERS[S.who].pic(), k, k === 'run' ? S.x / 26 : k === 'idle' ? t * 5 : S.vy > 0 ? 0 : 1, 0, 0, .42, S.dead ? S.t * 5 % TAU : S.carry ? Math.sin(t * 9) * .12 : S.cling ? -.5 : S.on ? 0 : Math.max(-.3, Math.min(.3, -S.vy / 1900))); c.restore(); }
+      if (S.who === 'rooster' && !S.on && !S.carry && !S.dead && mode !== 'menu') for (let i = 0; i < RC.FLAPS; i++) dot(c, S.x - 24 + i * 16, y - 92, 5.5, i < S.flaps ? '#ffc93a' : 'rgba(255,255,255,.45)', 3); // flaps left
       if (bird > 0) { c.globalAlpha = Math.min(1, bird * 5); plush(c, 'rooster', 'jump', now * 14, S.x - 2, y - 62 - (.6 - bird) * 40, .3); c.globalAlpha = 1; }
       if (dragon && dragon.bats) { const q = dragon.t; c.globalAlpha = Math.max(0, Math.min(1, q * 4, (2.2 - q) * 2.5)); for (const [bx, by, bz] of [[-46, -58, .9], [40, -72, 1.05], [-4, -112, .8]]) { c.save(); c.translate(S.x + bx, y + by + (calm() ? 0 : Math.sin(t * 6 + bx) * 4)); c.scale(bz * (calm() ? 1 : 1 + Math.sin(t * 22 + bx) * .16), bz); RAISE.PICS.sign(c, 'bats'); c.restore(); } c.globalAlpha = 1; }
       else if (dragon) { const q = dragon.t, a = Math.min(1, q * 3, (2.2 - q) * 2.5), dx = S.x - 175 - (1 - Math.min(1, q * 3)) * 160, dy = y - 60; c.globalAlpha = Math.max(0, a); plush(c, 'dragon', 'run', t * 12, dx, dy + 70, .85); c.strokeStyle = '#fff'; c.lineWidth = 6; c.lineCap = 'round'; for (let i = 0; i < 4; i++) { const r = (q * 260 + i * 34) % 130; c.beginPath(); c.moveTo(dx + 100 + r, dy + 2 + i * 13); c.quadraticCurveTo(dx + 125 + r, dy - 8 + i * 13, dx + 150 + r, dy + 2 + i * 13); c.stroke(); } c.globalAlpha = 1; }
@@ -196,7 +205,7 @@
     }
     function menu() {
       hush(); mode = 'menu'; ground0(); $('.rr-hud').hidden = true;
-      A11Y.hold(cardEl, () => card('<h3>One button. How far can you get?</h3><div class="rr-who" role="group" aria-label="Choose your animal">' + Object.keys(RUNNERS).map(k => '<button type="button" aria-pressed="' + (k === who) + '" data-who="' + k + '"><img alt="" src="' + M.pic(RUNNERS[k].pic()) + '"><span>' + RUNNERS[k].name + '</span></button>').join('') + '</div><p class="rr-how">' + RUNNERS[who].how + '</p><p class="rr-from-t" id="rr-from">Where do you want to start?</p><div class="rr-from" role="group" aria-labelledby="rr-from">' + SHORT.map((p, i) => '<button type="button" aria-pressed="' + (i === from) + '" data-i="' + i + '">' + p + '</button>').join('') + '</div><p>' + HERE[from] + '</p><p class="row"><button class="btn" data-go data-start type="button">Run!</button></p>' + (know('tap') ? '<button class="rr-link" data-help type="button">Show the help again</button>' : '')), '[data-start]');
+      A11Y.hold(cardEl, () => card('<h3>One button. How far can you get?</h3><div class="rr-who" role="group" aria-label="Choose your animal">' + Object.keys(RUNNERS).map(k => '<button type="button" aria-pressed="' + (k === who) + '" data-who="' + k + '"><img alt="" src="' + M.pic(RUNNERS[k].pic()) + '"><span>' + RUNNERS[k].name + '</span></button>').join('') + '</div><p class="rr-how">' + RUNNERS[who].how + '</p><p class="rr-from-t" id="rr-from">Where do you want to start?</p><div class="rr-from" role="group" aria-labelledby="rr-from">' + SHORT.map((p, i) => '<button type="button" aria-pressed="' + (i === from) + '" data-i="' + i + '">' + p + '</button>').join('') + '</div><p class="rr-here">' + HERE[from] + '</p><p class="row"><button class="btn" data-go data-start type="button">Run!</button></p>' + (know('tap') ? '<button class="rr-link" data-help type="button">Show the help again</button>' : '')), '[data-start]');
       cardEl.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { from = +b.dataset.i; menu(); const e = cardEl.querySelector('[data-i="' + from + '"]'); if (e) e.focus({ preventScroll: true }); }; });
       cardEl.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => { who = b.dataset.who; menu(); const e = cardEl.querySelector('[data-who="' + who + '"]'); if (e) e.focus({ preventScroll: true }); }; });
       LUCK.put(cardEl, 'bats'); tap('[data-go]', begin); tap('[data-help]', () => { for (const k of Object.keys(LESSONS)) relearn.add(k); const b = cardEl.querySelector('[data-help]'); b.textContent = 'You will see the help next time.'; b.disabled = true; cardEl.querySelector('[data-start]').focus({ preventScroll: true }); });
@@ -205,7 +214,7 @@
     let turned = innerWidth > innerHeight; // a phone that is turned mid-run: bring the picture back into view
     const eye = new ResizeObserver(() => { size(); const t = innerWidth > innerHeight; if (t !== turned) { turned = t; if (mode !== 'menu') M.show(box); } }), redraw = () => draw();
     addEventListener('pointerup', up); addEventListener('pointercancel', up); document.addEventListener('keydown', key); document.addEventListener('keyup', keyup); addEventListener('blur', free); document.addEventListener('visibilitychange', away); addEventListener('assets:ready', redraw);
-    ASSETS.warmSprites(['rabbit', YANG.form, 'rooster', 'dragon']); menu(); size(); eye.observe(box); raf = requestAnimationFrame(loop);
+    ASSETS.warmSprites(['rabbit', YANG.form, 'monkey', 'rooster', 'dragon']); menu(); size(); eye.observe(box); raf = requestAnimationFrame(loop);
     setTimeout(() => box.isConnected && M.show(box), 120); // straight to the game, so that Run! is on the screen on a phone
     return { root, begin, press, release, pause, get S() { return Object.assign(S, { over: mode === 'over' && !cardEl.hidden }); }, set S(v) { S = v; S.n0 = S.n0 === undefined ? S.n : S.n0; }, get mode() { return mode; }, get help() { return help; }, draw,
       stop() { cancelAnimationFrame(raf); hush(); mode = 'menu'; RC.on(() => {}); eye.disconnect(); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); document.removeEventListener('keydown', key); document.removeEventListener('keyup', keyup); removeEventListener('blur', free); document.removeEventListener('visibilitychange', away); removeEventListener('assets:ready', redraw); } };
@@ -214,8 +223,8 @@
   M.add({ id: 'run', group: 'story', name: 'The long run', han: '一路快跑', get from() { return 'The Rabbit, the ' + YANG.name + ' and their friends'; }, pic: 'rabbit', unit: ' m',
     blurb: 'Hop with one button through the six places of the race. How far can you get before the Dragon runs out of puff?',
     get about() { return ['In the story of the Great Race, the Rabbit did not swim. It hopped across the river on stepping stones, then found a floating log. The Dragon could have won, but it stopped to make rain. Then it saw the Rabbit on its log, and blew a puff of wind to push it to the river bank.',
-      'The ' + YANG.name + ' crossed with friends. The Rooster found a raft, and the ' + YANG.name + ' and the Monkey cleared the weeds and pushed it to the shore. So here the Rooster helps the ' + YANG.name + ' again.',
+      'The ' + YANG.name + ' crossed with friends. The Rooster found a raft, and the ' + YANG.name + ' and the Monkey cleared the weeds and pushed it to the shore. So here the Rooster helps the ' + YANG.name + ' again, and you can run as all three.',
       'The poles in the palace come from the lion dance. Lion dancers leap from pole to pole, high above the ground, and lion dances are believed to bring good luck.', 'The drums come from the Great Wall. Its towers passed on warnings with smoke by day and fire by night. On cloudy or rainy days, they used drums.']; },
-    ours: 'The run is ours: in the story the Rabbit only hops across the river, no one is lifted into the air, and nobody rolled drums along the wall. The bouncing bamboo and the wind you can float on are made up too.',
+    ours: 'The run is ours: in the story the Rabbit only hops across the river, no one is lifted into the air, and nobody rolled drums along the wall. The bouncing bamboo, the vines and the wind you can float on are made up too.',
     src: [['Topmarks: The Great Race (the Chinese zodiac story)', 'https://www.topmarks.co.uk/chinesenewyear/ZodiacStory.aspx'], ['Roots.gov.sg (National Heritage Board, Singapore): Lion dance', 'https://www.roots.gov.sg/ich-landing/ich/lion-dance'], ['TravelChinaGuide: Beacon towers of the Great Wall', 'https://www.travelchinaguide.com/china_great_wall/construction/tower/']] }, run);
 })();

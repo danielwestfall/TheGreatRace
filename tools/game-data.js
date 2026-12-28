@@ -41,7 +41,8 @@ module.exports = {
   badluck: { title: 'Bad luck, be gone! A Chinese New Year action game', places: ['cn'], how: [
     'Choose an animal and run around with your finger or the arrow keys. It fights bad luck by itself.', 'Pick up coins to open red packets, and choose a new power each time.', 'Get through five nights, and face Sui on New Year’s Eve.'] },
   run: { title: 'The long run: a one-button running game with zodiac animals', how: [
-    'Press to hop over things. The Rabbit jumps higher when you hold the button, and the Goat can press again in the air.', 'If you trip, the Dragon blows you out of trouble.', 'Catch 30 coins to call the Dragon again.'] },
+    'Press to hop over things. The Rabbit jumps higher when you hold the button, and the Goat gets a second hop when you press again in the air.',
+    'The Monkey holds on to tall things and vines until you press to leap off, and the Rooster flaps when you press in the air.', 'If you trip, the Dragon blows you out of trouble.', 'Catch 30 coins to call the Dragon again.'] },
   packraft: { title: 'Pack the raft: a balancing puzzle with the twelve animals', how: [
     'Drag an animal onto the raft, or tap the animal and then the place.', 'The further from the middle an animal stands, the harder it pulls.', 'Keep the raft level until everyone is aboard.'] },
   lanternsky: { title: 'Lantern sky: a sky lantern game from the Lantern Festival', places: ['tp'], how: [
@@ -50,6 +51,8 @@ module.exports = {
     'Tap a place beside the road and choose an animal to stand there.', 'Tap the road to lay firecrackers.', 'Bang the gong to push every Nian back.', 'Keep the dumplings safe for five nights.'] },
   crackers: { title: 'Firecracker chain: a chain reaction puzzle for New Year', places: ['cn'], how: [
     'Put your spare fireworks in the gaps on the street.', 'Tap the one you want to light. Yellow rings show what it will set off.', 'Light it and watch the chain. When the whole street goes off, Nian runs away.', 'Use one match and no hints to get three stars.'] },
+  niantowers: { title: 'Nian’s towers: a slingshot game with New Year firecrackers', places: ['cn'], how: [
+    'Pull back from the slingshot, then let go.', 'Press the yellow button while the firecracker flies. Each animal has its own trick.', 'Knock down the towers and scare every Nian home. The fewer firecrackers you use, the more stars you get.'] },
   decorate: { title: 'Ready for New Year: a Chinese New Year decorating game', places: ['cn'], how: [
     'Sell at the New Year market. Tap what each customer wants.', 'Spend your coins on lanterns, paper cuttings and door poems, and put them up at home.', 'The other animals hope to see something special. Make them happy, and they come to your party.'] },
   raise: { title: 'Raise a zodiac animal: a gentle daily pet game', how: [

@@ -10,7 +10,7 @@ exports.GAMES = [
   ['Move and react', [
     ['race', 'The Great Race', 'Every kind of race, also for two players'], ['raft', 'The raft', 'Three friends cross the river together'], ['river', 'The river crossing', 'The Rat rides on the Ox'],
     ['rain', 'Make the rain', 'The Dragon helps the farmers'], ['swim', 'The Cat\u2019s swim', 'From the Vietnamese telling'], ['run', 'The long run', 'Hop with one button'],
-    ['lion', 'Lion dance', 'Play the drum in time'], ['lanternsky', 'Lantern sky', 'Guide a lantern up'], ['niangate', 'Nian at the gate', 'Scare the Nians away with animals and noise'], ['badluck', 'Bad luck, be gone!', 'Chase bad luck away, one night after another'] ]],
+    ['lion', 'Lion dance', 'Play the drum in time'], ['lanternsky', 'Lantern sky', 'Guide a lantern up'], ['niangate', 'Nian at the gate', 'Scare the Nians away with animals and noise'], ['niantowers', 'Nian\u2019s towers', 'Launch firecrackers and scare the Nians home'], ['badluck', 'Bad luck, be gone!', 'Chase bad luck away, one night after another'] ]],
   ['Make and look after', [
     ['postcard', 'Postcard maker', 'Make a New Year card'], ['decorate', 'Ready for New Year', 'Run a market and decorate a home'], ['raise', 'Raise a zodiac animal', 'Look after a baby animal, a little each day'] ]]
 ];
