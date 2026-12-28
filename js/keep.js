@@ -40,7 +40,7 @@ const KEEP = (() => {
     put('seen', k => GAME_IDS.includes(k), int(0, 1)); put('kitchen', k => DISH.includes(k), int(1, 99)); put('shagai', k => k === 'w', total); put('yut', k => k === 'w' || k === 'p', total);
     if (out.yut) { const y = out.yut; y.w = y.w || 0; y.p = y.p || 0; if (y.w > y.p) { if (strict) throw new Error('more wins than games'); y.w = y.p; } }
     for (const g of Object.keys(BEST)) if (g !== 'run' && g !== 'lanternsky') put(g, k => k === 'best', BEST[g]);
-    put('run', k => k === 'best' || /^m-(rabbit|goat)$/.test(k) || /^h-(tap|hold|lift|gap|spring|log|wind|lanterns|drum|poles|dragon)$/.test(k), BEST.run); // m-: the best run of each animal, h-: help that has been shown
+    put('run', k => k === 'best' || /^m-(rat|ox|tiger|rabbit|dragon|snake|horse|goat|monkey|rooster|dog|pig)$/.test(k) || /^h-(tap|hold|lift|climb|vine|flap|gap|spring|log|wind|lanterns|drum|poles|dragon)$/.test(k), BEST.run); // m-: the best run of each animal, h-: help that has been shown
     put('lanternsky', k => k === 'best' || /^m-[0-5]$/.test(k) || /^h-(steer|spark|roof|pine|rope|friend|wind|geese|cloud|burst|star|dragon)$/.test(k), BEST.lanternsky); // m-: the best from each starting place, h-: help that has been shown
     put('badluck', k => LUCK.test(k), int(1, 6)); // how far on each level, charms had, help seen (js/badluck.js)
     put('packraft', k => /^(?:(?:help|own)[0-7]|f_(?:rat|raft|snake|rabbit|dog|pig)|s_(?:[1-6]|sit))$/.test(k), int(1, 3)); // stars for each crossing, story moments found, help seen (js/packraft.js)
