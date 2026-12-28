@@ -43,7 +43,8 @@ module.exports = {
   run: { title: 'The long run: a one-button running game with zodiac animals', how: [
     'Press to hop over things. The Rabbit jumps higher when you hold the button, and the Goat gets a second hop when you press again in the air.',
     'The Monkey holds on to tall things and vines until you press to leap off, and the Rooster flaps when you press in the air.',
-    'The Dog barks big things down, and the Pig belly-flops to bounce up high.', 'If you trip, the Dragon blows you out of trouble.', 'Catch 30 coins to call the Dragon again.'] },
+    'The Dog barks big things down, and the Pig belly-flops to bounce up high.',
+    'The Rat rides on the Ox and leaps off its head, and the Ox charges through things.', 'If you trip, the Dragon blows you out of trouble.', 'Catch 30 coins to call the Dragon again.'] },
   packraft: { title: 'Pack the raft: a balancing puzzle with the twelve animals', how: [
     'Drag an animal onto the raft, or tap the animal and then the place.', 'The further from the middle an animal stands, the harder it pulls.', 'Keep the raft level until everyone is aboard.'] },
   lanternsky: { title: 'Lantern sky: a sky lantern game from the Lantern Festival', places: ['tp'], how: [
