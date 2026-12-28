@@ -115,9 +115,9 @@
     }
     function pad(c, on, glow, t) { E(c, 0, 4, 31, 20); c.fillStyle = 'rgba(30,15,50,.28)'; c.fill(); E(c, 0, 0, 30, 19); fs(c, on ? '#d8262e' : '#f6ead2', 3); E(c, 0, -1, 22, 13); c.lineWidth = 2.4; c.strokeStyle = on ? '#ffc93a' : '#c9a878'; c.stroke(); if (!on) path(c, 'M-7 -1 h14 M0 -6 v10', null, 3.4, '#b98d5a'); if (glow) { E(c, 0, 0, 34 + Math.sin(t * 5) * 3, 23 + Math.sin(t * 5) * 2); c.lineWidth = 5; c.strokeStyle = '#ffd23a'; c.stroke(); } }
     const drop = () => { for (const x in cache) delete cache[x]; }; // gives the memory back
-    return { INK, TAU, scale, drop, beast, lantern, house, TREE, nian, face, icon, small, put, ground, pad, spark, ICON };
+    return { INK, TAU, C, E, fs, path, canvas, stamp, scale, drop, beast, lantern, house, TREE, nian, face, icon, small, put, ground, pad, spark, ICON };
   })();
-  NIANGATE.ART = { beast: ART.beast, lantern: ART.lantern, house: ART.house, TREE: ART.TREE }; // also drawn by Firecracker chain (js/crackers.js)
+  NIANGATE.ART = ART; // also drawn by Firecracker chain (js/crackers.js) and Nian's towers (js/niantowers.js)
   const SIM = NIANGATE, T = SIM.TEAM, M = MINI, data = M.store, TAU = Math.PI * 2, calm = () => A11Y.calm(), MODE = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
   // What is kept (js/keep.js knows the names): stars for each night on each level (easy0 to hard4), s_ help you have seen.
   const rec = () => data.niangate || {}, mark = (k, v = 1) => { const d = data.niangate = data.niangate || {}; if (!(d[k] >= v)) { d[k] = v; M.keep(); } };
