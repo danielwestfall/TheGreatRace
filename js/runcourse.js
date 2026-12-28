@@ -69,7 +69,7 @@ const RUNCOURSE = (() => {
   }
   function start(seed, n = 0, who = 'rabbit') {
     const S = { seed: seed | 0, who, lift: who === 'goat', flaps: FLAPS, bark: who === 'dog', flop: false, charge: who === 'ox', dash: 0, cling: 0, clung: 0, leap: false, skip: 0, ids: 1, t: 0, x: 0, x0: 0, y: 0, vy: 0, on: 0, coyote: 0, want: 0, air: 0, held: false, jumping: false, coins: 0, got: 0, dragons: 1, carry: 0, safe: 0, n, dead: '', segs: [], things: [], marks: [{ x: -500, n }], gx: -500, gy: 0, gn: n, gend: STAY * speed(n), todo: FIRST[PLACES[n % 6]].slice(), last: '' };
-    flat(S, 500 / speed(n) + 1.1); fill(S); S.on = S.segs[0].id; return S;
+    flat(S, 500 / speed(n) + 1.1); S.on = S.segs[0].id; fill(S); return S;
   }
   function fill(S) { while (S.gx < S.x + 2400) more(S); if (S.segs[0] && S.segs[0].x + S.segs[0].w < S.x - 900) S.segs = S.segs.filter(s => s.x + s.w > S.x - 900); if (S.things.length > 60) S.things = S.things.filter(o => o.x > S.x - 900); if (S.marks.length > 3) S.marks.shift(); }
 
