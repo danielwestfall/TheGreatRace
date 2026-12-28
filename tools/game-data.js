@@ -45,7 +45,8 @@ module.exports = {
     'The Monkey holds on to tall things and vines until you press to leap off, and the Rooster flaps when you press in the air.',
     'The Dog barks big things down, and the Pig belly-flops to bounce up high.',
     'The Rat rides on the Ox and leaps off its head, and the Ox charges through things.',
-    'The Tiger pounces from one big thing to the next, and the Dragon flies while you hold the button.', 'If you trip, the Dragon blows you out of trouble.', 'Catch 30 coins to call the Dragon again.'] },
+    'The Tiger pounces from one big thing to the next, and the Dragon flies while you hold the button.',
+    'The Snake dives and tunnels under things, and the Horse leaps when you press just as it lands.', 'If you trip, the Dragon blows you out of trouble.', 'Catch 30 coins to call the Dragon again.'] },
   packraft: { title: 'Pack the raft: a balancing puzzle with the twelve animals', how: [
     'Drag an animal onto the raft, or tap the animal and then the place.', 'The further from the middle an animal stands, the harder it pulls.', 'Keep the raft level until everyone is aboard.'] },
   lanternsky: { title: 'Lantern sky: a sky lantern game from the Lantern Festival', places: ['tp'], how: [
