@@ -66,7 +66,7 @@
     "Zodiac quiz: ten questions about the animals and New Year": "生肖问答：关于动物和新年的十个问题",
     "Tap a place beside the road and choose an animal to stand there.": "点路边的一个位置，再选一种动物站在那里。",
     "Bang the gong to push every Nian back.": "敲锣，把所有年兽都推回去。",
-    "Keep the dumplings safe for five nights.": "保护饺子五个夜晚。",
+    "Keep the dumplings safe for eight nights.": "保护饺子八个夜晚。",
     "Nian at the gate: a tower defense game about the Nian story": "年兽来了：年兽故事的守路游戏",
     "Sell at the New Year market. Tap what each customer wants.": "在年货市场卖东西。客人要什么，就点什么。",
     "Spend your coins on lanterns, paper cuttings and door poems, and put them up at home.": "用铜钱买灯笼、剪纸和春联，把它们挂在家里。",
@@ -4691,14 +4691,14 @@
   ]);
 }
 { // Nian at the gate (js/niangate.js)
-  const KIND = { little: '小年兽', stubborn: '倔强年兽', fast: '飞快年兽', shadow: '影子年兽' };
+  const KIND = { little: '小年兽', stubborn: '倔强年兽', fast: '飞快年兽', shadow: '影子年兽', piggyback: '背娃年兽', singing: '唱歌年兽', flying: '飞天年兽' };
   L10N.add('zh-Hans', {
     "Nian at the gate": "年兽来了", "Nian at the gate {0}": "{0}", "About Nian at the gate and where it comes from": "《年兽来了》的由来", "The story of Nian": "年兽的故事",
     "The Nians want the New Year dumplings. Put animals beside the road, lay firecrackers and bang the gong to scare them home.": "年兽想吃过年的饺子。让动物们守在路边，铺好鞭炮，敲响铜锣，把它们吓回家。",
     "An old story says that a beast called Nian comes at New Year. It is afraid of loud noise, bright light and the colour red. In the story, villagers hit drums and plates and bowls to chase it away.": "有一个老故事说，过年时会来一只叫“年”的怪兽。它害怕响声、亮光和红色。故事里，村民敲鼓、敲盘子、敲碗，把它赶走。",
     "Animals have guarded doors in China for a very long time. Families have put pictures of roosters on the door at New Year since at least the sixth century, and long ago people painted tigers on their doors to keep evil out.": "在中国，动物守门的历史很长。至少从六世纪起，人们过年时就在门上贴公鸡的画。更早以前，人们还在门上画老虎来辟邪。",
     "Nobody knows how old the story of Nian really is. The first written version we know of is only about a hundred years old.": "没有人知道年兽的故事到底有多老。目前知道的最早的文字记录，只有大约一百年历史。",
-    "{0} The stubborn, fast and shadow Nians are made up, and so are the jobs the animals do. Nobody gets hurt: a Nian that has been scared enough runs home to the mountains.": "{0} 倔强的、飞快的和影子年兽都是我们编的，动物们的本领也是。谁也不会受伤：年兽被吓够了，就会跑回山里的家。",
+    "{0} The stubborn, fast, shadow, piggyback, singing and flying Nians are made up, and so are the jobs the animals do. Nobody gets hurt: a Nian that has been scared enough runs home to the mountains.": "{0} 倔强的、飞快的、影子、背娃、唱歌和飞天年兽都是我们编的，动物们的本领也是。谁也不会受伤：年兽被吓够了，就会跑回山里的家。",
     "Wikipedia: Nian": "维基百科：年兽（英文）", "Topmarks: The Story of Nian": "Topmarks：年兽的故事（英文）", "University of Michigan Museum of Art: The Rooster Protects the House": "密歇根大学艺术博物馆：公鸡护宅图（英文）", "Wikipedia: Shenshu and Yùlǜ": "维基百科：神荼和郁垒（英文）",
     "Scare the Nians away before they eat the New Year dumplings.": "在年兽吃掉过年的饺子之前，把它们吓跑。", "Who does what": "谁会做什么",
     "Throws firecrackers a long way, at one Nian at a time.": "能把鞭炮扔得很远，一次吓一只年兽。", "Crows at every Nian close by. Good against crowds.": "对着身边所有的年兽打鸣，最会对付一大群。",
@@ -4708,6 +4708,7 @@
     "Sniffs out shadow Nians so that everyone can see them. Barks too.": "能闻出影子年兽，让大家都看得见。还会汪汪叫。", "Go on the road. They bang when a Nian steps on them.": "铺在路上，年兽一踩就响。",
     "Butts Nians back down the road. Dizzy Nians cannot dodge.": "把年兽顶回路上去。晕乎乎的年兽躲不开。", "Three goats together are an old Chinese wish for a good new year.": "三只羊在一起，是中国古老的新年祝福。", "Digs up coins while the Nians are here. It does not scare them.": "年兽来的时候，能拱出铜钱，但不会吓到年兽。", "In China, the pig is a symbol of wealth.": "在中国，猪是财富的象征。", "Pushes further, reaches further": "顶得更远，范围更大", "Finds more coins": "找到更多铜钱", "Bonk!": "咚！", "Change your team": "更换队伍", "Change team": "换队伍", "Who comes along?": "谁一起去？", "Tap a friend to leave it at home or to bring it along.": "点一位朋友，让它留在家里，或者一起去。", "Ready!": "准备好了！", "Dog has to come.": "狗一定要去。", "Nobody else can sniff out the shadow Nians.": "别的动物都闻不出影子年兽。", "Only five can come.": "只能去五位。", "Tap one of them to leave it at home first.": "先点其中一位，让它留在家里。", "Pick five friends.": "选五位朋友。", "In Chinese, goats and sheep share one name, yáng, which sounds like the word for sun. Pictures of three of them together are an old wish for a good new year. Pigs are a symbol of wealth.": "在中文里，山羊和绵羊都叫“羊”，和“太阳”的“阳”读音一样。画三只羊在一起，是古老的新年祝福，叫“三阳开泰”。猪是财富的象征。", "The Met: Welcoming Spring, with three goats": "大都会艺术博物馆：三羊迎春图（英文）", "The Met: Celebrating the Year of the Pig": "大都会艺术博物馆：庆祝猪年（英文）",
     "Helps the friends beside it to be quicker. It does not scare Nians.": "让身边的朋友动作更快，但不会吓到年兽。", "Stamps, and Nians close by stop. Then small scares work on stubborn ones too.": "一跺脚，身边的年兽就停下来。这时，小动静也能吓到倔强年兽。", "Helps more, reaches further": "帮得更多，范围更大", "Works longer, reaches further": "效果更久，范围更大", "Stomp!": "跺！", "In the story of the great race, the Rat rode across the river on the Ox. So here the Rat is good at helping its friends.": "在大赛跑的故事里，老鼠骑在牛背上过了河。所以在这里，老鼠很会帮朋友的忙。",
+    "Gallops up the road and scares every Nian it meets.": "沿着路飞奔，吓跑路上遇到的每只年兽。", "Stares at one brave Nian, and it has to stop.": "盯住一只胆大的年兽，让它停下来。", "Nians cannot sing while it stares.": "被盯住的年兽唱不了歌。", "Breathes a long line of sparks. It reaches flying Nians too.": "喷出一长串火花，连飞在天上的年兽也够得着。", "Piggyback Nians": "背娃年兽", "Singing Nians": "唱歌年兽", "Flying Nians": "飞天年兽", "Three little ones jump off when it runs away. A horse scares them all.": "它一逃跑，三只小年兽就跳下来。马能把它们全吓跑。", "Their song makes other Nians brave again. A snake makes them stop.": "它们的歌声让别的年兽又变得勇敢。蛇能让它们停下来。", "Firecrackers cannot reach flying Nians. Use a dragon, a monkey or a rooster.": "鞭炮够不着飞天年兽。用龙、猴子或者公鸡吧。", "New Year’s Day": "大年初一", "Drums and songs": "锣鼓和歌声", "Lantern Festival": "元宵节", "The Nians are back! These carry three little ones, who jump off when the big one runs away. Your new friend Horse scares them all.": "年兽又回来了！它们背着三只小年兽，大的一逃跑，小的就跳下来。新朋友马能把它们全吓跑。", "In the story, the villagers wear red and let off firecrackers every New Year’s Eve from then on.": "故事里，从那以后，村民每年除夕都穿红衣服、放鞭炮。", "Their song makes the other Nians brave again. Your new friend Snake stares until they stop.": "它们的歌声让别的年兽又变得勇敢。新朋友蛇会盯着它们，直到它们停下来。", "At New Year, lion dancers follow the beat of the drum.": "过年时，舞狮的人跟着鼓点跳。", "They hang from kites, high over the road. Your new friend Dragon can reach them. And the Great Nian wants one last try!": "它们挂在风筝上，高高飞过路面。新朋友龙能够着它们。大年兽还想再试最后一次！", "On the fifteenth day of the New Year, at the first full moon, people light lanterns.": "正月十五，新年第一个月圆之夜，人们点亮灯笼。", "Clip-clop!": "嗒嗒嗒！", "Sssss!": "嘶！", "La la la!": "啦啦啦！", "Scares more, runs further": "更吓人，跑得更远", "Stares longer, reaches further": "盯得更久，范围更大",
     "Little Nians": "小年兽", "Stubborn Nians": "倔强年兽", "Fast Nians": "飞快年兽", "Shadow Nians": "影子年兽", "The Great Nian": "大年兽", "the Great Nian": "大年兽",
     "They come in crowds. A rooster scares many at once.": "它们成群结队地来。公鸡一次能吓跑好多只。", "Small scares hardly work on stubborn Nians. Use a tiger, an ox or firecrackers.": "小动静吓不到倔强年兽。用老虎、牛或者鞭炮吧。",
     "Fast Nians dodge the tiger. A rabbit slows them down.": "飞快年兽会躲开老虎。兔子能让它们变慢。", "Nobody can see shadow Nians until a dog sniffs them out.": "狗闻出影子年兽之前，谁也看不见它们。", "The Great Nian roars. Bang the gong to wake your friends up!": "大年兽会吼叫。敲响铜锣，叫醒你的朋友！",
@@ -4736,8 +4737,9 @@
     "Nian ate all the dumplings!": "年兽把饺子全吃光了！", "Put animals where the road bends, so they can reach it twice. Level up your best ones.": "把动物放在路转弯的地方，这样能吓到年兽两次。给最厉害的动物升级。",
     "Start this night again": "这一夜重新开始", "Keys: 1 to 6 pick a card, the arrows and Enter pick a place, G is the gong, P pauses.": "按键：1 到 6 选卡片，方向键和回车键选位置，G 敲锣，P 暂停。"
   }, [
-    [/^(\d+) of 15 stars$/, m => '得到 ' + m[1] + ' 颗星，共 15 颗'],
+    [/^(\d+) of 24 stars$/, m => '得到 ' + m[1] + ' 颗星，共 24 颗'],
     [/^(\d) of 3 stars$/, m => m[1] + ' 颗星，共 3 颗'],
+    [/^Night (\d) of 8$/, m => '第' + m[1] + '夜，共8夜'],
     [/^Wave (\d) of (\d)$/, m => '第' + m[1] + '/' + m[2] + '波'],
     [/^Start wave (\d)$/, m => '开始第' + m[1] + '波'],
     [/^Wave (\d) is over!$/, m => '第' + m[1] + '波结束！'],
@@ -4749,10 +4751,10 @@
     [/^Get (\d+) coins back$/, m => '拿回' + m[1] + '枚铜钱'],
     [/^Only (\d) strings of firecrackers fit on the road at once\.$/, m => '路上最多只能铺' + m[1] + '串鞭炮。'],
     [/^Next: ([^.]+)\.$/, m => '下一波：' + m[1].replace(/ Nians$/, '').split(/, | and /).map(x => x.replace(/^(\d+) (\w+)$/, (q, n, k) => n + '只' + KIND[k]).replace(/^the Great Nian$/, '大年兽')).join('、') + '。'],
-    [/^(Monkey|Rooster|Tiger|Rabbit|Dog|\{N\}|Pig|Rat|Ox|Firecrackers), (\d+) coins$/, (m, T) => T(m[1]) + '，' + m[2] + '枚铜钱'],
-    [/^(Monkey|Rooster|Tiger|Rabbit|Dog|\{N\}|Pig|Rat|Ox), level (\d)( of 3\.)?$/, (m, T) => T(m[1]) + '，' + m[2] + '级' + (m[3] ? '，最高3级。' : '')],
-    [/^(Tiger|Rabbit|Dog|\{N\}|Pig|Rat|Ox) joins you!$/, (m, T) => T(m[1]) + '来帮你了！'],
-    [/^(Monkey|Rooster|Tiger|Rabbit|Dog|\{N\}|Pig|Rat|Ox) stays at home\.$/, (m, T) => T(m[1]) + '留在家里。'],
+    [/^(Monkey|Rooster|Tiger|Rabbit|Dog|\{N\}|Pig|Rat|Ox|Horse|Snake|Dragon|Firecrackers), (\d+) coins$/, (m, T) => T(m[1]) + '，' + m[2] + '枚铜钱'],
+    [/^(Monkey|Rooster|Tiger|Rabbit|Dog|\{N\}|Pig|Rat|Ox|Horse|Snake|Dragon), level (\d)( of 3\.)?$/, (m, T) => T(m[1]) + '，' + m[2] + '级' + (m[3] ? '，最高3级。' : '')],
+    [/^(Tiger|Rabbit|Dog|\{N\}|Pig|Rat|Ox|Horse|Snake|Dragon) joins you!$/, (m, T) => T(m[1]) + '来帮你了！'],
+    [/^(Monkey|Rooster|Tiger|Rabbit|Dog|\{N\}|Pig|Rat|Ox|Horse|Snake|Dragon) stays at home\.$/, (m, T) => T(m[1]) + '留在家里。'],
     [/^Pick (\d) more$/, m => '再选' + m[1] + '位'],
     [/^Empty place (\d+)$/, m => '空位 ' + m[1]],
     [/^Road, place (\d+)(, firecrackers here)?$/, m => '路面，位置 ' + m[1] + (m[2] ? '，有鞭炮' : '')],

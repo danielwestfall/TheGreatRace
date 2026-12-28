@@ -104,7 +104,7 @@ const MINI = (() => {
     if (id === 'badluck') { const m = ['hard', 'normal', 'easy'].filter(k => d[k]), w = m.find(k => d[k] === 6), k = w || m[0], N = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }[k]; return !k ? '' : w ? 'Won on ' + N : 'Reached night ' + d[k] + ' on ' + N; }
     if (id === 'packraft') { let n = 0; for (let i = 0; i < 7; i++) n += Math.max(d['help' + i] || 0, d['own' + i] || 0); return n ? n + ' of 21 stars' : ''; }
     if (id === 'jadegate') { let n = 0; for (let i = 0; i < 7; i++) n += Math.max(d['help' + i] || 0, d['own' + i] || 0); return n ? n + ' of 21 stars' : ''; }
-    if (id === 'niangate') { let n = 0; for (let i = 0; i < 5; i++) n += Math.max(...['easy', 'normal', 'hard'].map(m => d[m + i] || 0)); return n ? n + ' of 15 stars' : ''; }
+    if (id === 'niangate') { let n = 0; for (let i = 0; i < 8; i++) n += Math.max(...['easy', 'normal', 'hard'].map(m => d[m + i] || 0)); return n ? n + ' of 24 stars' : ''; }
     if (id === 'papercut') { let n = 0; for (let i = 0; i < 12; i++) n += d['w' + i] || 0; return n ? n + ' of 36 stars' : d.best ? 'Best: ' + (d.best === 1 ? '1 picture' : d.best + ' pictures') : ''; }
     if (id === 'crackers') { let n = 0; for (const k in d) if (k[0] !== 's') n += d[k]; return n ? n + ' of 72 stars' : ''; }
     if (id === 'niantowers') { let n = 0; for (let i = 0; i < 8; i++) n += Math.max(d['help' + i] || 0, d['own' + i] || 0); return n ? n + ' of 24 stars' : ''; }

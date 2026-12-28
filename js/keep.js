@@ -44,7 +44,7 @@ const KEEP = (() => {
     put('lanternsky', k => k === 'best' || /^m-[0-5]$/.test(k) || /^h-(steer|spark|roof|pine|rope|friend|wind|geese|cloud|burst|star|dragon)$/.test(k), BEST.lanternsky); // m-: the best from each starting place, h-: help that has been shown
     put('badluck', k => LUCK.test(k), int(1, 6)); // how far on each level, charms had, help seen (js/badluck.js)
     put('packraft', k => /^(?:(?:help|own)[0-7]|f_(?:rat|raft|snake|rabbit|dog|pig)|s_(?:[1-6]|sit))$/.test(k), int(1, 3)); // stars for each crossing, story moments found, help seen (js/packraft.js)
-    put('niangate', k => /^(?:(?:easy|normal|hard)[0-4]|s_(?:guide|gong|cracker|ate))$/.test(k), int(1, 3)); // stars for each night on each level, help seen (js/niangate.js)
+    put('niangate', k => /^(?:(?:easy|normal|hard)[0-7]|s_(?:guide|gong|cracker|ate))$/.test(k), int(1, 3)); // stars for each night on each level, help seen (js/niangate.js)
     put('papercut', k => k === 'best' || /^(?:w(?:\d|1[01])|s_(?:drag|clear|old|fold|moon|wind|cat))$/.test(k), int(1, 999)); if (out.papercut) for (const k of Object.keys(out.papercut)) if (k !== 'best' && out.papercut[k] > 3) { if (strict) throw new Error('more than three stars'); out.papercut[k] = 3; } // stars for each window, pictures lit in Cat's window, help seen (js/papercut.js)
     put('crackers', k => /^(?:[0-5]-[0-3]|s_[0-5])$/.test(k), int(1, 3)); // stars for each street, practices done (js/crackers.js)
     put('jadegate', k => /^(?:(?:help|own)[0-7]|s_[1-6]|x_(?:rat|ox|tiger|rabbit|dragon|snake|horse|goat|monkey|rooster|dog|pig))$/.test(k), int(1, 63)); // stars for each queue, help seen, and the excuses heard from each animal, one bit for each (js/jadegate.js)
