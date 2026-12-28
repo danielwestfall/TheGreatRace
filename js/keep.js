@@ -31,7 +31,7 @@ const KEEP = (() => {
     if (TID.has(o.picked)) p.picked = o.picked; return p;
   }
   // ---- the New Year games: what each one keeps. LOW: the lowest number is the best. COUNT: a running total. BITS: a set, one bit for each thing in it.
-  const BEST = { riddles: int(0, 12), lion: num(0, 1e5), raft: num(0, 1e5), river: num(3, 1e5), stones: int(0, 3), rain: num(0, 160), swim: num(0, 1e5), postcard: int(0, 1e5), quiz: int(0, 10), lanterns: int(0, 1e6), run: int(0, 1e6), lanternsky: int(0, 1e6) }, LUCK = /^(?:easy|normal|hard|c_(?:fu|fish|bats|knot|eight|coins|lion|peach)|s_(?:walk|tiger|rabbit|rooster|goat|monkey|dog|pig|rat|ox|dragon))$/, total = int(0, 1e5);
+  const BEST = { riddles: int(0, 12), lion: num(0, 1e5), raft: num(0, 1e5), river: num(3, 1e5), stones: int(0, 3), rain: num(0, 160), swim: num(0, 1e5), postcard: int(0, 1e5), quiz: int(0, 10), lanterns: int(0, 1e6), run: int(0, 1e6), lanternsky: int(0, 1e6) }, LUCK = /^(?:easy|normal|hard|c_(?:fu|fish|bats|knot|eight|coins|lion|peach)|s_(?:walk|tiger|rabbit|rooster|goat|monkey|dog|pig|rat|ox|dragon|snake|horse))$/, total = int(0, 1e5);
   const DISH = ['jiaozi', 'banhchung', 'tteokguk', 'buuz', 'kozhe'], GAME_IDS = ['yut', 'shagai', 'kitchen', 'spot', 'badluck', 'packraft', 'niangate', 'niantowers', 'jadegate', 'decorate', 'raise', 'papercut', 'crackers', ...Object.keys(BEST)];
   const LOW = (g, k) => g === 'kitchen' || (g === 'river' && k === 'best'), COUNT = (g, k) => g === 'yut' || g === 'shagai' || (g === 'postcard' && k === 'best'), BITS = (g, k) => g === 'jadegate' && k[0] === 'x';
   function mini(o, strict) {
