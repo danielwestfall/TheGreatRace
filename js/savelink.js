@@ -33,7 +33,7 @@ const SAVELINK = (() => {
   // Everything after # stays in the browser: it is never sent to the web host. So the save code (and an
   // invitation's name and animals) live there, after a '!': #play!s=CODE. The part before '!' is the page.
   const routeOf = () => location.hash.slice(1).split('!')[0];
-  const hashParams = () => new URLSearchParams(location.hash.split('!')[1] || '');
+  const hashParams = (url = location.hash) => new URLSearchParams(url.slice(url.indexOf('#')).split('!')[1] || '');
   // An address this page wrote itself is marked in the history, so that opening a bookmark in the same tab can be told from pressing Back.
   const ownEntry = () => !!(history.state && history.state.gr);
   function withCode() { if (!saveCode || leaving) return; const want = '#' + routeOf() + '!s=' + saveCode; if (location.hash !== want || !ownEntry()) try { history.replaceState({ gr: 1 }, '', location.pathname + (FEST_Q ? '?fest=' + encodeURIComponent(FEST_Q) : CLASSLINK.query) + want); } catch (e) {} }

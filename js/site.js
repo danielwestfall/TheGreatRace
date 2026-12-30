@@ -1025,7 +1025,7 @@
   // A bookmark opened in a tab that already shows the game only changes the part after #, so its save is taken in here.
   // A link from a telling's own page names the telling: #play!tell=vn
   const askedTell = q => { const t = q.get('tell'); if (t && t !== TELL.id && TELLINGS.some(x => x.id === t && x.ready)) TELL.set(t); };
-  addEventListener('hashchange', () => { const q = SAVELINK.params(); CHALLENGE.read(q); BUILDER.read(q); askedTell(q); askedGo(q); INVITES.greet(q); if (q.get('s') && !SAVELINK.own()) SAVELINK.load(); route(); });
+  addEventListener('hashchange', e => { const q = SAVELINK.params(e.newURL); /* not location.hash: the save code may have replaced it already */ CHALLENGE.read(q); BUILDER.read(q); askedTell(q); askedGo(q); INVITES.greet(q); if (q.get('s') && !SAVELINK.own()) SAVELINK.load(); route(); });
   document.addEventListener('change', e => { if (e.target.id === 'cz-course') { cz.course = e.target.value; renderCustom(); } if (e.target.id === 'cz-remix') { cz.remix = e.target.value; renderCustom(); } if (e.target.id === 'cz-twist') { cz.twist = e.target.value; renderCustom(); } });
   // New art, a new font or another width: one repaint for all of them. fresh: only scenes still waiting for their art.
   let rt = 0, all = false; function repaint(fresh) { all = all || !fresh; clearTimeout(rt); rt = setTimeout(() => { paintPortraits(); paintScenes(document, !all); all = false; if (!$('#v-invite').hidden) INVITES.draw(); }, fresh ? 60 : 150); }

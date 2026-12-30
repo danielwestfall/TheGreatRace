@@ -6,8 +6,8 @@ const BUILDER = (() => {
   const BACKS = ['terraces', 'bamboo', 'wall', 'cn-danxia', 'cn-mingsha', 'cn-harbin', 'cn-zigong', 'mn-storm', 'cn-huashan', 'jp-beppu'];
   const FIRST = { bg: 'cn-danxia', sky: 'none', cells: '.re.lluse.gep.ddtte.sub.', name: '' }; // something to change, for the first visit
   const clean = o => { const c = String(o.cells || ''); return !BACKS.includes(o.bg) || !CUSTOM.SKIES[o.sky] || c.length !== N || [...c].some(x => x !== '.' && !THINGS[x]) ? null : { bg: o.bg, sky: o.sky, cells: c, name: String(o.name || '').replace(/\s+/g, ' ').trim().slice(0, 30) }; };
-  const code = o => o.bg + '~' + o.sky + '~' + o.cells, uncode = (t, name) => { const [bg, sky, cells] = String(t).slice(0, 90).split('~'); return clean({ bg, sky, cells, name }); };
-  const link = () => { const q = new URLSearchParams({ l: code(S) }); if (S.name) q.set('n', S.name); return INVITE.SITE_URL + '#build!' + q; };
+  const code = o => o.bg + '~' + o.sky + '~' + o.cells, uncode = (t, name) => { const [bg, sky, cells] = String(t).slice(0, 90).split('~'); return clean({ bg, sky, cells: cells && cells.padEnd(N, '.'), name }); }; // chat apps leave the dots at the end out of a link
+  const link = () => { const q = new URLSearchParams({ l: code(S) }); q.set(...(S.name ? ['n', S.name] : ['end', '1'])); return INVITE.SITE_URL + '#build!' + q; };
   // What is kept in this browser: the level you are building. Used by js/keep.js too.
   const stored = v => { const i = String(v).indexOf('|'), o = i < 0 ? null : uncode(v.slice(0, i), v.slice(i + 1)); return o ? code(o) + '|' + o.name : null; };
   const save = () => { try { localStorage.setItem(KEY, code(S) + '|' + S.name); } catch (e) {} };
