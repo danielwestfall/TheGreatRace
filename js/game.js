@@ -1,6 +1,6 @@
 // The Great Race: a side-scrolling race through six regions of China.
 const GAME = (() => {
-  const hop = (a, boat) => boat ? a.jump : a.land < .95 ? Math.min(a.jump, .86) : .8; // Every animal jumps to about the same height (the slow ones a hair higher, or they would not get as far; in a boat race the old jump stays, because the gifts there hang higher), low enough to stay in the lower half of the picture. tests/perfect.js and tests/perfect-run.js check that everything can still be reached.
+  const hop = (a, boat) => boat ? a.jump : Math.min(a.jump, .86); // Every animal jumps to about the same height, low enough to stay in the lower half of the picture, and high enough for the highest gifts (122 above the path) and for the step from a stall to the roofs. In a boat race the old jump stays, because the gifts there hang higher. tests/perfect.js and tests/perfect-run.js check that everything can still be reached.
   const GY = SCENE.GY, G = 1500; let WS = GY + 22, SWIM = WS + 12; // the water, and how deep a swimmer sits in it; both move with the tide
   const waterAt = d => { WS = GY + 22 + d; SWIM = WS + 12; };
   const TF = { bird:1.08, sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8, naga:.98, elephant:1.2, garuda:.98, deer:1.2, tcat:1.0 };
@@ -267,7 +267,7 @@ const GAME = (() => {
     if (vent) { vent.usedAt = S.t; p.vy = -790; p.ground = false; p.jumps = 1; p.bounce = true; p.boostT = 1.2; AUDIO.fx('jump'); AUDIO.fx('splash'); say(p, 'Wheee!', 1.2); puff(p.x, GY, 14, '#ffffff', -240); }
     else if (WILD.within(S.L.sea, p.x)) { p.vy = -245; p.ground = false; p.jumps = 1; AUDIO.fx('jump'); puff(p.x - 12, p.y, 3, '#dffaff', -60); } // a stroke: swim up as often as you like
     else if (p.ground) { p.vy = -(p.surf === 'water' && !p.raftT ? 460 : 545) * hop(S.A, (S.L.sail || []).length > 0) * LAB.j(); p.ground = false; p.jumps = 1; AUDIO.fx('jump'); if (p.surf === 'water') AUDIO.fx('splash'); }
-    else if (['rabbit', 'cat', 'vcat', 'tcat', 'rooster', 'hen', 'bird'].includes(S.o.id) && p.jumps < 2 && p.flyT <= 0) { if (held === true) return; p.vy = -(['rooster', 'hen', 'bird'].includes(S.o.id) ? 270 : 320); p.jumps = 2; AUDIO.fx('jump'); }
+    else if (['rabbit', 'cat', 'vcat', 'tcat', 'rooster', 'hen', 'bird'].includes(S.o.id) && p.jumps < 2 && p.flyT <= 0) { if (held === true) return; p.vy = -320; p.jumps = 2; AUDIO.fx('jump'); }
   }
   function power() {
     if (!S || S.phase !== 'race' || S.paused) return; const at = LAB.where(S), own = { dust: 'cover', pail: 'throw' }, on = S.teach && S.teach.on; if (!learnt(on ? (Object.values(own).includes(on) ? on : 'power') : own[at] || 'power')) return; const p = S.p, A = S.A;
@@ -651,6 +651,36 @@ const GAME = (() => {
       else { mine.cards.push(it.region); AUDIO.fx('card'); toast('Treasure card found: ' + REGIONS.find(r => r.id === it.region).name + '!', 2.6); }
     }
   }
+  // What is in a rival's way. It jumps in time, but now and then it misses, and then it bumps and slows down like you do.
+  // Only a special ability keeps an animal safe from a kind of obstacle: the Dragon and Garuda fly over everything, the Snail rolls over solid things
+  // in its shell, and whirlpools do not turn the Ox and the Water Buffalo, or a raft.
+  const MISS = { easy: .3, normal: .2, hard: .13, legend: .13 }, HOPH = 64;
+  const safe = (r, o) => FLY(r.id) || (r.a.ab === 'shell' && o.h > 0) || (o.kind === 'whirl' && ['ox', 'buffalo', 'goat', 'monkey', 'rooster'].includes(r.id));
+  const inHop = r => r.hop && S.t < r.hop.t + r.hop.T;
+  const hopY = r => { if (!inHop(r)) return 0; const u = (S.t - r.hop.t) / r.hop.T; return 4 * r.hop.h * u * (1 - u); };
+  function foes(r, v, L) { // v: how fast it runs now
+    const sea = WILD.within(L.sea, r.x); if (r.x > L.fin - 40) return;
+    if (r.over && r.trip <= .1) { const o = r.over; r.over = null; r.trip = 0; r.hop = { t: S.t, T: Math.max(.5, 2 * Math.max(10, o.x + o.w / 2 - r.x) / Math.max(60, v)), h: HOPH }; } // up again, and over it
+    for (const o of L.obs) {
+      if (o.smashed || (o.kind === 'chaser' && !o.go) || Math.abs(o.x - r.x) > 420) continue;
+      const mid = o.x + o.w / 2, half = o.w / 2 + 12, seen = r.seen || (r.seen = new Map()), k = seen.get(o); if (k === 'done') continue;
+      if (safe(r, o)) { seen.set(o, 'done'); continue; }
+      if (!sea && Math.abs((o.up || 0) - (o.kind === 'load' ? 0 : deckOf(r, L))) > 26) continue; // it is on the other path, or hangs high above
+      const ov = o.go && !o.hit ? (o.kind === 'roller' ? -(o.v || 30) : o.kind === 'chaser' ? Math.max(150, S.p.vx || 170) + 220 : 0) : 0, rel = v - ov, near = (mid - r.x) / (rel || 1); // seconds until they meet
+      if (!k) { // decide once, when it comes close
+        if (near < 0 || near > .75) { if (near < 0 && Math.abs(mid - r.x) > half && !ov) seen.set(o, 'done'); continue; }
+        if (S.t - (r.hopAt ?? -9) < .8) { seen.set(o, 'done'); continue; } // a short cut takes it right over
+        seen.set(o, Math.random() < (MISS[S.mode] ?? .2) ? 'miss' : 'jump'); continue;
+      }
+      const T = Math.min(1.05, Math.max(.58, (2 * half + 10) / Math.max(60, Math.abs(rel)) * 1.35));
+      if (k === 'jump') { if (near <= T / 2) { if (!inHop(r)) r.hop = { t: S.t, T, h: Math.max(HOPH, (o.h || 0) + 34) }; seen.set(o, 'done'); } continue; }
+      if (Math.abs(mid - r.x) < half && !inHop(r) && (o.kind !== 'bolt' || o.t > .95)) { // it ran right into it
+        seen.set(o, 'done'); const hard = o.h > 0 || o.kind === 'bolt'; r.trip = hard ? .75 : .95; r.tripV = hard ? .06 : .45; r.over = hard && o.kind !== 'bolt' ? o : null; r.trips = (r.trips || 0) + 1;
+        if (Math.abs(r.x - S.p.x) < W) puff(r.x + 8, r.y - 8, 6, hard ? '#bfae98' : '#8a6a4a'); if (Math.random() < .5) chat(r, ['Oof!', 'Ouch!', 'Whoops!', 'Oh no!'][Math.random() * 4 | 0]);
+      }
+    }
+    if (r.trip > 0) return r.tripV; return 1;
+  }
   function updateRival(r, dt, L) {
     if (r.fin) { r.x += 60 * dt; return; }
     if (r.sayT > 0) r.sayT -= dt;
@@ -669,7 +699,8 @@ const GAME = (() => {
     if (r.boostT > 0) r.boostT -= dt;
     const own = S.mode === 'hard' && r.mode === 'free' ? styled(r, dt, L) : 1;
     const foot = (L.tall || L.ice.length) && S.mode !== 'legend' && !FLY(r.id) ? footing(L, r.x) : 1;
-    r.x += v * LAB.rival(S, r) * own * foot * (TELL.T.twist === 'swift' ? 1.25 : 1) * (r.boostT > 0 ? 1.35 : 1) * dt; r.y = rivalY(r, L);
+    const pace = v * LAB.rival(S, r) * own * foot * (TELL.T.twist === 'swift' ? 1.25 : 1) * (r.boostT > 0 ? 1.35 : 1) * (S.mode === 'legend' ? 1 : 1.02); // a little quicker, to make up for the stumbles
+    if (r.trip > 0) r.trip -= dt; r.x += pace * (r.mode === 'dash' ? 1 : foes(r, pace, L) ?? 1) * dt; r.y = rivalY(r, L);
     if (r.x >= L.fin) r.fin = S.raceT;
   }
   // In a Tough race every rival runs in its own style, and answers what you do:
@@ -729,7 +760,8 @@ const GAME = (() => {
     }
   }
   const deckOf = (r, L) => L.decks.length && r.seed > 3 ? deckLift(L, r.x) : 0; // about half of them take the high path
-  function rivalY(r, L) {
+  function rivalY(r, L) { const h = hopY(r); return h ? Math.min(flatY(r, L), GY + 6) - h : flatY(r, L); }
+  function flatY(r, L) {
     if (LAB.inSail(L, r.x)) return LAB.rivalY(r);
     if (WILD.within(L.sea, r.x)) return GY - 52 - 44 * Math.sin(S.t * .9 + r.seed * 3);
     if (S.t - (r.hopAt ?? -9) < .8 && !inWater(L, r.x)) return GY - Math.max(deckOf(r, L), ledgeHop(L, r.x)) - 62 * Math.sin((S.t - r.hopAt) / .8 * Math.PI);
@@ -845,15 +877,14 @@ const GAME = (() => {
     for (const q of L.hills) if (q.arch && q.x1 > x0 - 20 && q.x0 < x1 + 20) SCENE.woodBridge(c, q.x0, q.x1, x => bumpAt(L, x));
     for (const q of L.decks) if (q.x1 > x0 - 20 && q.x0 < x1 + 20) { c.save(); c.translate(0, -riseAt(L, q.x0 + 1)); SCENE.deck(c, q, GY - q.h, GY, t); c.restore(); }
     if (L.flows.length) WILD.flows(c, L, x0, x1, t);
-    for (const o of L.obs) { if (o.x + o.w < x0 || o.x > x1 || o.smashed) continue; c.save(); if (o.up) c.translate(0, -o.up); onHill(L, o.x + o.w / 2, () => drawObs(o, t)); c.restore(); }
     for (const q of L.ledges) if (q.x > x0 && q.x < x1) goldArrow(q.x - 34, GY - riseAt(L, q.x - 2) - 34, t); // jump here
     for (const q of L.decks) if (q.h < 60 && q.kind !== 'float' && q.kind !== 'lift' && q.x0 > x0 && q.x0 < x1) goldArrow(q.x0 - 22, GY - riseAt(L, q.x0) - 40, t); // the way up to the high path
     for (const q of L.hills) { const top = q.x0 + (q.x1 - q.x0) * q.c - 20; if (top < x0 - 20 || top > x1 + 20) continue; // where to jump
       const y = GY - hillAt(L, top) - 8 + (RM() ? 0 : Math.sin(t * 6 + top) * 3); c.lineJoin = 'round'; c.lineCap = 'round';
       for (const [col, lw] of [[SCENE.INK, 8], ['#ffd23a', 4.5]]) { c.strokeStyle = col; c.lineWidth = lw; for (const k of [0, 11]) { c.beginPath(); c.moveTo(top - 10, y - k); c.lineTo(top, y - 9 - k); c.lineTo(top + 10, y - k); c.stroke(); } } }
     if (S.el === 'Earth' && p.sprT > 0) for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) { c.fillStyle = '#a8835a'; c.strokeStyle = SCENE.INK; c.lineWidth = 2; for (let x = g.x0 - 4; x < g.x1; x += 22) { c.beginPath(); c.roundRect(x, GY - 2, 24, 14, 5); c.fill(); c.stroke(); } }
-    const hilly = L.busy, marks = () => { for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && !(o.kind === 'load' && o.up > 40) && o.kind !== 'chaser' && d > -12 && d < 760 && o.x < x1) warn(o.x + o.w / 2, (o.kind === 'whirl' ? WS : GY - o.h - (o.up || 0)) - 26 - hillAt(L, o.x + o.w / 2), t); } };
-    const dim = L.dark.length || WEATHER.veiled(L.sky); if (!hilly && !dim) marks();
+    const hilly = L.busy, marks = () => { for (const o of L.obs) { const d = o.x - p.x; if (!o.hit && !(o.kind === 'load' && o.up > 40) && o.kind !== 'chaser' && d > -12 && d < 760 && o.x < x1) { const mx = o.x + o.w / 2, my = (o.kind === 'whirl' ? WS : GY - o.h - (o.up || 0)) - 26 - hillAt(L, mx); signs.push({ x: mx, y: my }); warn(mx, my, t); } } }, signs = [];
+    const dim = L.dark.length || WEATHER.veiled(L.sky); 
     for (const s of L.springs) { if (s.x < x0 - 60 || s.x > x1) continue; onHill(L, s.x + 23, () => { if (s.steam) { const d = s.x + s.w / 2 - p.x, near = d > -40 && d < 420; if (s.light) { SCENE.lightRing(c, s, t, near, S.t - (s.usedAt ?? -9) < .9); if (near) goldArrow(s.x + s.w / 2, GY - 40, t); return; } WILD.vent(c, s, t, near, S.t - (s.usedAt ?? -9) < .9); if (near) goldArrow(s.x + s.w / 2, GY - 40, t); return; } // a ramp on a slope stands on the snow
       if (s.ramp) { // a ramp of packed snow and ice
         c.lineJoin = 'round'; c.fillStyle = '#bfe8fa'; c.strokeStyle = SCENE.INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(s.x - 14, GY); c.quadraticCurveTo(s.x + 26, GY - 2, s.x + s.w, GY - 30); c.lineTo(s.x + s.w + 7, GY); c.closePath(); c.fill(); c.stroke();
@@ -873,7 +904,7 @@ const GAME = (() => {
     for (const r of runners) {
       if (r.mode === 'ride' || r.mode === 'hoof') continue;
       const inw = inWater(L, r.x) && r.y > WS - 3 && !FLY(r.id);
-      drawRunner(r.id, r.x, r.y, r.pause <= 0 && !r.fin && !r.asleep, inw && r.y !== WS - 2, r.id, r, .92, (r.nap || r.asleep) && !r.stand ? { sleep: 1 } : undefined);
+      drawRunner(r.id, r.x, r.y, r.pause <= 0 && !r.fin && !r.asleep, inw && r.y !== WS - 2, r.id, r, .92, (r.nap || r.asleep) && !r.stand ? { sleep: 1 } : inHop(r) ? { air: true, vy: (S.t - r.hop.t) / r.hop.T < .5 ? -300 : 200 } : undefined);
     }
     if (S.nian) NIAN.draw(c, S, x => hillAt(L, x), camX, t);
     const G = OPTS.ghostOn && OPTS.ghost; // your best run, as a faint ghost
@@ -886,7 +917,9 @@ const GAME = (() => {
     ps.el = S.el; ps.look = OPTS.look; drawRunner(S.o.id, p.x, p.y, ps.run, inWater(L, p.x) && p.surf === 'water', S.o.id, p, 1, ps);
     if (S.two) { const q = S.two.p, qs = { run: q.ground && q.pause <= 0 && !q.fin || q.ride, air: !q.ground && !q.ride, vy: q.vy, el: S.two.el }; drawRunner(S.two.o.id, q.x, q.y, qs.run, inWater(L, q.x) && q.surf === 'water', S.two.o.id, q, 1, qs); }
     for (const r of runners) if (r.mode === 'ride' || r.mode === 'hoof') drawRunner(r.id, r.x, r.y, false, false, r.id, r, .95, { run: r.mode === 'hoof' });
-    if (hilly) { for (const o of L.obs) if ((o.kind === 'roller' || o.kind === 'chaser') && o.go && !o.smashed && o.x > x0 && o.x < x1) { c.save(); if (o.up) c.translate(0, -o.up); onHill(L, o.x + o.w / 2, () => drawObs(o, t)); c.restore(); } if (!dim) marks();
+    // always in front of the pack, with its sign, so nothing you have to jump is hidden
+    for (const o of L.obs) { if (o.x + o.w < x0 || o.x > x1 || o.smashed) continue; c.save(); if (o.up) c.translate(0, -o.up); onHill(L, o.x + o.w / 2, () => drawObs(o, t)); c.restore(); }
+    if (hilly) {
       for (const o of L.obs) if (o.kind === 'chaser' && o.go && !o.hit && o.x < p.x) { const mx = Math.max(o.x + o.w / 2, camX + 20); warn(mx, GY - o.h - 26 - hillAt(L, mx), t); } } // in front of the pack, so nothing coming at you is hidden
     if (S.avX) SCENE.avalanche(c, S.avX, x0, x => GY - hillAt(L, x), RM() ? 0 : t);
     // water front, covering what is under the surface
@@ -906,6 +939,8 @@ const GAME = (() => {
     if (dim) { for (const it of L.items) if (it.kind === 'glow' && !it.got && it.x > x0 && it.x < x1) drawItem(it, t); marks(); }
     SEAS.over(c, S, L, camX, W, t); LAB.over(c, S, L, camX, W, t);
     // name labels, skipping ones that would overlap; yours always shows
+    if (!dim) marks(); // over the water, the sand and the snow
+    S.labels = S.labels.filter(l => l.you || signs.every(q => Math.abs(q.x - l.x) > 44 || Math.abs(q.y - l.y) > 24)); // a name never covers a sign
     const shown = S.labels.filter(l => l.you); // players' labels always show (both, in a two-player race)
     for (const l of S.labels.sort((a, b) => a.x - b.x)) if (!l.you && shown.every(o => Math.abs(o.x - l.x) > 56 || Math.abs(o.y - l.y) > 16)) shown.push(l);
     c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.85)';
