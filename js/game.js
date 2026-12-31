@@ -1,5 +1,6 @@
 // The Great Race: a side-scrolling race through six regions of China.
 const GAME = (() => {
+  const hop = (a, boat) => boat ? a.jump : a.land < .95 ? Math.min(a.jump, .86) : .8; // Every animal jumps to about the same height (the slow ones a hair higher, or they would not get as far; in a boat race the old jump stays, because the gifts there hang higher), low enough to stay in the lower half of the picture. tests/perfect.js and tests/perfect-run.js check that everything can still be reached.
   const GY = SCENE.GY, G = 1500; let WS = GY + 22, SWIM = WS + 12; // the water, and how deep a swimmer sits in it; both move with the tide
   const waterAt = d => { WS = GY + 22 + d; SWIM = WS + 12; };
   const TF = { bird:1.08, sheep:1.06, boar:1.2, buffalo:.86, vcat:.94, ox:.86, tiger:.9, rabbit:.94, dragon:.98, horse:1.02, goat:1.06, monkey:1.07, rooster:1.08, dog:1.12, pig:1.2, cat:1.0, rat:1.05, snake:1.04, leopard:.9, snail:.98, hen:1.08, camel:.8, naga:.98, elephant:1.2, garuda:.98, deer:1.2, tcat:1.0 };
@@ -257,7 +258,7 @@ const GAME = (() => {
   function puff(x, y, n, col, vy = -80) { if (RM()) n = Math.min(n, 2); for (let i = 0; i < n; i++) S.parts.push({ x, y, vx: R(-60, 60), vy: R(vy, vy * .3), life: R(.4, .8), col, r: R(2, 4) }); }
 
   // ---- input
-  function jump() {
+  function jump(held) { // held: the key is still down from the last jump, so it must not start the second jump in the air
     if (!S || S.phase !== 'race' || S.paused) return; if (!learnt('jump')) return; const p = S.p;
     if (p.sleepT > 0 || p.pause > 0 || p.fin) return;
     if (S.rule.jumps && S.hops >= S.rule.jumps) return toast('You have no jumps left! Run on to the finish.', 1.8); S.hops++;
@@ -265,8 +266,8 @@ const GAME = (() => {
     S.acts = (S.acts || 0) + 1; const vent = WILD.ventAt(S.L, p);
     if (vent) { vent.usedAt = S.t; p.vy = -790; p.ground = false; p.jumps = 1; p.bounce = true; p.boostT = 1.2; AUDIO.fx('jump'); AUDIO.fx('splash'); say(p, 'Wheee!', 1.2); puff(p.x, GY, 14, '#ffffff', -240); }
     else if (WILD.within(S.L.sea, p.x)) { p.vy = -245; p.ground = false; p.jumps = 1; AUDIO.fx('jump'); puff(p.x - 12, p.y, 3, '#dffaff', -60); } // a stroke: swim up as often as you like
-    else if (p.ground) { p.vy = -(p.surf === 'water' && !p.raftT ? 460 : 545) * S.A.jump * LAB.j(); p.ground = false; p.jumps = 1; AUDIO.fx('jump'); if (p.surf === 'water') AUDIO.fx('splash'); }
-    else if (['rabbit', 'cat', 'vcat', 'tcat', 'rooster', 'hen', 'bird'].includes(S.o.id) && p.jumps < 2 && p.flyT <= 0) { p.vy = -(['rooster', 'hen', 'bird'].includes(S.o.id) ? 380 : 470); p.jumps = 2; AUDIO.fx('jump'); }
+    else if (p.ground) { p.vy = -(p.surf === 'water' && !p.raftT ? 460 : 545) * hop(S.A, (S.L.sail || []).length > 0) * LAB.j(); p.ground = false; p.jumps = 1; AUDIO.fx('jump'); if (p.surf === 'water') AUDIO.fx('splash'); }
+    else if (['rabbit', 'cat', 'vcat', 'tcat', 'rooster', 'hen', 'bird'].includes(S.o.id) && p.jumps < 2 && p.flyT <= 0) { if (held === true) return; p.vy = -(['rooster', 'hen', 'bird'].includes(S.o.id) ? 270 : 320); p.jumps = 2; AUDIO.fx('jump'); }
   }
   function power() {
     if (!S || S.phase !== 'race' || S.paused) return; const at = LAB.where(S), own = { dust: 'cover', pail: 'throw' }, on = S.teach && S.teach.on; if (!learnt(on ? (Object.values(own).includes(on) ? on : 'power') : own[at] || 'power')) return; const p = S.p, A = S.A;
@@ -345,7 +346,7 @@ const GAME = (() => {
     const T = S.teach, p = S.p, L = S.L; if (T.on) return true; if (!T.todo.length || p.fin) { skipTeach(); return false; }
     if (S.raceT < T.next || !p.ground || p.sleepT > 0 || p.pause > 0 || p.stunT > 0 || p.slowT > 0 || p.ride || p.gust || p.sprT > 0 || p.abT > 0 || p.leap) return false;
     const v = p.vx || 170, ob = L.obs.find(o => !o.hit && o.kind !== 'whirl' && o.kind !== 'chaser' && o.x + o.w > p.x), d = ob ? ob.x - p.x : 1e9, k = T.todo[0]; let now = false;
-    if (k === 'jump') { if (A11Y.get('autoJump') || A11Y.get('gentle')) { T.todo.shift(); return false; } now = ob && p.surf === 'land' && d > 8 && d < Math.max(16, (v * .7 * S.A.jump - ob.w) / 2); }
+    if (k === 'jump') { if (A11Y.get('autoJump') || A11Y.get('gentle')) { T.todo.shift(); return false; } now = ob && p.surf === 'land' && d > 8 && d < Math.max(16, (v * .7 * hop(S.A) - ob.w) / 2); }
     else if (A11Y.get('autoPower')) { T.todo.shift(); return false; }
     else if (k === 'sprint') now = p.spr >= 1 && !leading(p) && (d > 230 || S.raceT > T.next + 6);
     else if (LAB.where(S)) return false; // the button means something else just now, such as Cover up

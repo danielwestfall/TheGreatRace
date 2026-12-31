@@ -970,15 +970,15 @@
     if (paused && /^(Tab|Shift|Control|Alt|Meta|CapsLock|Insert|F\d+)$/.test(e.key)) return; // moving to a button, or a screen reader's own key, does not end the pause
     if (paused && e.code !== 'KeyP' && e.code !== 'Escape') { paused = false; GAME.pause(false); return; } // any key resumes a paused race
     if (GAME.state.two) {
-      if (['Space', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(); }
+      if (['Space', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(e.repeat); }
       if (['KeyE', 'ShiftLeft'].includes(e.code)) { e.preventDefault(); GAME.power(); }
       if (['KeyF', 'KeyD'].includes(e.code)) { e.preventDefault(); GAME.sprint(); }
       if (e.code === 'Enter' && A11Y.get('noKeys')) { e.preventDefault(); GAME.sprint(); return; } // without letters, Enter is Player 1's; Player 2 still has the Left arrow and the right Shift
-      if (e.code === 'ArrowUp') { e.preventDefault(); GAME.jump2(); }
+      if (e.code === 'ArrowUp') { e.preventDefault(); GAME.jump2(e.repeat); }
       if (['ArrowLeft', 'ShiftRight', 'Enter'].includes(e.code)) { e.preventDefault(); GAME.power2(); }
       if (['ArrowRight', 'ArrowDown'].includes(e.code)) { e.preventDefault(); GAME.sprint2(); }
     } else {
-    if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(); }
+    if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); GAME.jump(e.repeat); }
     if (['KeyE', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(e.code)) { e.preventDefault(); GAME.power(); }
     if (['KeyF', 'ArrowRight', 'KeyD'].includes(e.code) || e.code === 'ArrowLeft' && GAME.state && GAME.state.flip) { e.preventDefault(); GAME.sprint(); }
     }
