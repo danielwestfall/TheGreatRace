@@ -121,8 +121,6 @@ const A11Y = (() => {
     $('#dlg-a11y').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; put(k, e.target.type === 'checkbox' ? e.target.checked : +e.target.value); });
     $('#dlg-a11y').addEventListener('change', e => { if (e.target.dataset.k === 'fx') AUDIO.fx('coin'); if (e.target.id === 'a-nar') { NARRATE.set(e.target.checked); dispatchEvent(new Event('a11y:narrator')); } });
     $('#a-reset').addEventListener('click', () => { set = clean(); try { localStorage.removeItem('gr-a11y'); } catch (e) {} const t = $('#theme'); t.value = ''; t.dispatchEvent(new Event('change')); apply(); fill(); $('#a-said').textContent = 'Settings are back to normal.'; });
-    // The menu is one row that scrolls sideways on small screens: the link with the focus is always brought into view.
-    { const nav = $('header.top nav'); if (nav) nav.addEventListener('focusin', e => e.target.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })); }
     const hd = $('header.top'), bar = $('.bar'), size = () => { const r = (root.dataset.bar === 'slim' ? bar : hd).getBoundingClientRect(); root.style.setProperty('--bar', Math.round(r.height) + 'px'); }; new ResizeObserver(size).observe(hd); new ResizeObserver(size).observe(bar); subs.push(size);
     new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('.han,.nat')) stamp(n); n.querySelectorAll('.han,.nat').forEach(stamp); wrapNames(n); } else if (n.nodeType === 3 && some.test(n.data) && n.parentElement) wrapNames(n.parentElement); }).observe(document.body, { childList: true, subtree: true }); document.querySelectorAll('.han,.nat').forEach(stamp); wrapNames(document.body);
     langPanel(); apply();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* saved colours and text settings, before the page draws */
-(function(r,a,z){try{var t=localStorage.getItem("gr-theme");if(t)r.dataset.theme=t;a=JSON.parse(localStorage.getItem("gr-a11y"))||{}}catch(e){a={}}z=a.size>=100&&a.size<=200?a.size/100:1;r.style.setProperty("--ts",z);if(a.space===true)r.dataset.space="wide";if(a.font===true)r.dataset.font="easy";r.dataset.bar=innerWidth<=(z>1?900*z:760)||innerHeight<=500?"slim":"full"})(document.documentElement)
+(function(r,a,z){try{var t=localStorage.getItem("gr-theme");if(t)r.dataset.theme=t;a=JSON.parse(localStorage.getItem("gr-a11y"))||{}}catch(e){a={}}z=a.size>=100&&a.size<=200?a.size/100:1;r.style.setProperty("--ts",z);if(a.space===true)r.dataset.space="wide";if(a.font===true)r.dataset.font="easy";r.dataset.menu="shut";r.dataset.bar=innerWidth<=(z>1?900*z:760)||innerHeight<=500?"slim":"full"})(document.documentElement)
 /* a page in another language stays blank until its words are in (3 seconds at most) */
 ;(function(r){try{var l=JSON.parse(localStorage.getItem("gr-lang"))||{};if((l.text&&l.text!=="en")||/[?&]lang=(?!en)/.test(location.search)){r.dataset.lwait=1;r.setAttribute("translate","no");r.classList.add("notranslate");setTimeout(function(){delete r.dataset.lwait},3000)}}catch(e){}})(document.documentElement)</script>
 <title>The long run: a one-button running game with zodiac animals</title>
@@ -26,8 +26,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"The long run","headline":"The long run: a one-button running game with zodiac animals","description":"Hop with one button through the six places of the race. How far can you get before the Dragon runs out of puff?","url":"https://greatzodiacrace.com/games/the-long-run/","image":"https://greatzodiacrace.com/assets/games/run.webp","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":["en","zh"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"author":{"@type":"Organization","name":"The Great Race","url":"https://greatzodiacrace.com/","logo":"https://greatzodiacrace.com/assets/icons/icon-512.png"},"publisher":{"@type":"Organization","name":"The Great Race","url":"https://greatzodiacrace.com/","logo":"https://greatzodiacrace.com/assets/icons/icon-512.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The Great Race","item":"https://greatzodiacrace.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://greatzodiacrace.com/games/"},{"@type":"ListItem","position":3,"name":"The long run","item":"https://greatzodiacrace.com/games/the-long-run/"}]}]}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../../css/fonts.css?v=art124">
-<link rel="stylesheet" href="../../css/style.css?v=art124">
+<link rel="stylesheet" href="../../css/fonts.css?v=art125">
+<link rel="stylesheet" href="../../css/style.css?v=art125">
 </head>
 <body>
 <header class="top">
@@ -36,9 +36,10 @@
     <div class="bar-btns">
       <button class="barb" type="button" data-panel="dlg-lang" aria-haspopup="dialog" aria-label="Language: English" id="lang-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9S15 18 12 21c-3-3-3.8-6-3.8-9S9 6 12 3Z"/></svg><span>English</span></button>
       <button class="barb" type="button" data-panel="dlg-a11y" aria-haspopup="dialog" aria-label="Accessibility"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><circle cx="12" cy="7.2" r="1.3" fill="currentColor"/><path d="M7 10.2c3.2 1 6.8 1 10 0M12 11v3.2M12 14l-2.4 4.4M12 14l2.4 4.4"/></svg><span>Accessibility</span></button>
+      <button class="barb menub" type="button" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
     </div>
   </div>
-  <nav class="scroll"><a href="../../">Home</a><a href="../../#play">Play</a><a href="../../games/" class="on">Games</a><a href="../../#watch">Story</a><a href="../../tellings/">Tellings</a><a href="../../#newyear">New Year</a><a href="../../#finder">Birthday</a><a href="../../#animals">Animals</a><a href="../../#sources">Sources</a></nav>
+  <nav class="menu" id="menu" aria-label="Menu"><a href="../../">Home</a><details class="tm-g wide"><summary>Play</summary><div class="tm-p"><p class="tm-all"><a href="../../games/">All games</a></p><div class="tm-c"><b>Races</b><a href="../../#play">The Great Race</a><a href="../../#custom">Custom race</a><a href="../../#relay">Relay race</a><a href="../../#trials">Time trials</a><a href="../../#build">Build your own level</a></div><div class="tm-c"><b>New Year games</b><a href="../../#g-yut">Yunnori</a><a href="../../#g-shagai">Shagai</a><a href="../../#g-riddles">Lantern riddles</a><a href="../../#g-kitchen">New Year kitchen</a><a href="../../#g-lion">Lion dance</a></div><div class="tm-c"><b>Games from the stories</b><a href="../../#g-raft">The raft</a><a href="../../#g-river">The river crossing</a><a href="../../#g-stones">Stepping stones</a><a href="../../#g-rain">Make the rain</a><a href="../../#g-swim">The Cat’s swim</a><a href="../../#g-run" class="on" aria-current="page">The long run</a><a href="../../#g-packraft">Pack the raft</a><a href="../../#g-jadegate">The Jade Emperor’s gate</a><a href="../../#g-crackers">Firecracker chain</a></div><div class="tm-c"><b>More ways to play</b><a href="../../#g-lanterns">Lantern drop</a><a href="../../#g-badluck">Bad luck, be gone!</a><a href="../../#g-lanternsky">Lantern sky</a><a href="../../#g-niangate">Nian at the gate</a><a href="../../#g-niantowers">Nian’s towers</a><a href="../../#g-decorate">Ready for New Year</a><a href="../../#g-raise">Raise a zodiac animal</a><a href="../../#g-papercut">Paper-cut windows</a><a href="../../#g-spot">Spot the difference</a><a href="../../#g-postcard">Postcard maker</a><a href="../../#g-quiz">Quiz cards</a></div></div></details><details class="tm-g"><summary>Story</summary><div class="tm-p"><div class="tm-c"><a href="../../#watch">Watch the story</a><a href="../../#tellings">Choose a telling</a><a href="../../tellings/">The stories to read</a></div></div></details><details class="tm-g"><summary>New Year</summary><div class="tm-p"><div class="tm-c"><a href="../../#newyear">New Year across Asia</a><a href="../../new-year/">New Year traditions</a><a href="../../lucky/">Lucky things</a></div></div></details><details class="tm-g"><summary>Explore</summary><div class="tm-p"><div class="tm-c"><a href="../../#animals">The animals</a><a href="../../#places">The places</a><a href="../../#finder">Find your zodiac animal</a><a href="../../#stickers">Sticker book</a></div></div></details><details class="tm-g"><summary>More</summary><div class="tm-p"><div class="tm-c"><a href="../../#save">Your saved game</a><a href="../../#invite">Invite a friend</a><a href="../../#challenge">Challenge a friend</a><a href="../../teachers/">For teachers</a><a href="../../#sources">Sources</a></div></div></details></nav>
 </header>
 <main>
 <div class="band hero"><div class="wrap two"><div><p class="crumb"><a href="../">All games</a></p><h1>The long run <span class="nat tl-nat" lang="zh">一路快跑</span></h1><p class="lead">Hop with one button through the six places of the race. How far can you get before the Dragon runs out of puff?</p><p class="row"><a class="btn big" href="../../#g-run">Play now</a></p><p>Free to play in your browser, with no sign-up.</p></div><div class="ny-pic"><img src="../../assets/games/run.webp" width="800" height="500" alt=""></div></div></div>
@@ -53,11 +54,12 @@
 <p class="small"><a href="../../#privacy">Privacy and saving: we keep no data</a> · <a href="../../teachers/">For teachers</a></p>
 <p class="small copy">© 2026 The Great Race. The words, pictures and code are ours. The traditional stories belong to the peoples who tell them.</p>
 </div></footer>
-<script src="../../js/i18n.js?v=art124"></script>
-<script src="../../js/classlink.js?v=art124"></script>
-<script src="../../js/yang.js?v=art124"></script>
-<script src="../../js/page.js?v=art124"></script>
-<script src="../../js/a11y.js?v=art124"></script>
-<script src="../../js/narrate.js?v=art124"></script>
+<script src="../../js/i18n.js?v=art125"></script>
+<script src="../../js/menu.js?v=art125"></script>
+<script src="../../js/classlink.js?v=art125"></script>
+<script src="../../js/yang.js?v=art125"></script>
+<script src="../../js/page.js?v=art125"></script>
+<script src="../../js/a11y.js?v=art125"></script>
+<script src="../../js/narrate.js?v=art125"></script>
 </body>
 </html>

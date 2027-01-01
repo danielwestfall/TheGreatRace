@@ -100,7 +100,7 @@
     if (!$('#ov').hidden && (v !== 'play' || !(typeof GAME !== 'undefined' && GAME.state && !GAME.state.done))) $('#ov').hidden = true; // don't leave an intro or result open over another page
     $$('main > section').forEach(s => s.hidden = true);
     const el = $('#v-' + v); if (el) el.hidden = false;
-    markNav(v === 'play' && routeOf() === 'watch' ? 'watch' : v);
+    { const now = v === 'play' && routeOf() === 'watch' ? 'watch' : v; markNav(now); $$('.tabs').forEach(t => { t.hidden = !t.dataset.for.split(' ').includes(now); }); } // pages that belong together share a row of tabs
     if (v === 'home') renderFest(); else $('#fest').hidden = true;
     if (v === 'play') toPick();
     if (v !== 'play') { GAME.stop(); $('#stage').hidden = true; $('#pick').hidden = false; if (TELL.isCustom) { TELL.clearCustom(); refreshAll(); } }

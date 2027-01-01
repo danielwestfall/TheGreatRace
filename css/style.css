@@ -1317,3 +1317,32 @@ canvas[data-scene]{transition:opacity .25s}canvas[data-scene][data-wait]{opacity
 .lk-list{columns:2;max-width:36em}.lk-habits{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(300px*var(--ts))),1fr))}.lk-habits ul{margin:0;padding-left:1.2em}.lk-habits li{margin:0 0 8px}.lk-habits .do{border-top:6px solid #1f8a3f}.lk-habits .dont{border-top:6px solid #b3202c}
 @media(max-width:560px){.lk-poem{flex-direction:column}.lk-hero .lk-pic{max-height:170px}}
 :root[data-theme^=contrast] :is(.lk-card,.lk-places li,.lk-words li,.lk-nums li,.lk-poem,.lk-habits>div){border:2px solid var(--line)}
+/* ---- the menu at the top: groups that open, never a row that scrolls (made by tools/menu.js, opened by js/menu.js) */
+.menu [hidden],.tabs[hidden]{display:none!important}
+.menu{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tm-g{position:relative}.tm-g>summary{list-style:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;color:#ffe9d6;font-family:var(--fd);font-weight:500;cursor:pointer;-webkit-user-select:none;user-select:none}
+.tm-g>summary::-webkit-details-marker{display:none}.tm-g>summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
+.tm-g[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.tm-g>summary:hover,.tm-g[open]>summary{background:rgba(255,255,255,.16);color:#fff}
+.tm-g:has(a.on)>summary{color:#fff;background:rgba(0,0,0,.2);outline:2px dashed rgba(255,243,218,.8);outline-offset:-5px}
+.tm-p{position:absolute;z-index:20;top:calc(100% + 6px);left:var(--dx,0px);display:flex;gap:6px 22px;padding:12px;min-width:210px;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 3px var(--gold),0 14px 34px rgba(0,0,0,.45);max-height:calc(100dvh - 90px);overflow:auto}
+.tm-g.wide .tm-p{display:grid;grid-template-columns:repeat(4,max-content);max-width:calc(100vw - 24px)}
+.tm-all{grid-column:1/-1;margin:0}.tm-p .tm-all a{display:inline-flex!important;background:#b3202c!important;color:#fff!important}
+.tm-c{display:grid;align-content:start}.tm-c b{padding:4px 12px;font-family:var(--fd);color:var(--soft);font-size:calc(14px*var(--ts))}
+.tm-p a{display:flex;align-items:center;min-height:38px;padding:4px 12px;border-radius:10px;color:var(--ink)!important;white-space:nowrap}
+.tm-p a:hover{background:rgba(179,32,44,.14);color:var(--ink)!important}.tm-p a.on{color:var(--ink)!important;background:rgba(179,32,44,.14);outline:2px dashed #b3202c;outline-offset:-4px}
+.menu :is(details:not(:has(a:not([hidden]))),.tm-c:not(:has(a:not([hidden])))){display:none}
+.menub{display:none}
+.tabs{flex-wrap:wrap;gap:6px;padding:8px max(5vw,12px,var(--gut));background:var(--red2)}
+.tabs a{display:flex;align-items:center;min-height:44px;padding:0 14px}
+:root:has(:is(#stage,#watch):not([hidden])) .tabs{display:none}
+/* small screens: one Menu button that stays in view, and the groups open under each other */
+:root[data-menu][data-bar=slim] .menub{display:inline-flex}
+:root[data-menu][data-bar=slim] .top .menu{display:none}
+:root[data-menu=open][data-bar=slim] .top .menu{display:block;position:fixed;z-index:30;top:var(--bar);left:0;right:0;max-height:calc(100dvh - var(--bar));overflow:auto;overscroll-behavior:contain;padding:6px max(5vw,12px,var(--gut)) 14px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+:root[data-bar=slim] .menu>a{display:flex;align-items:center;min-height:48px}
+:root[data-bar=slim] .tm-g>summary{min-height:48px;justify-content:space-between}
+:root[data-bar=slim] .tm-p{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150px*var(--ts))),1fr));margin:4px 0 8px;padding:8px;box-shadow:none;max-height:none;max-width:none}
+:root[data-bar=slim] .tm-p a{white-space:normal;min-height:44px;line-height:1.2}
+:root[data-bar=slim]:has(#v-play:not([hidden]) :is(#stage,#watch):not([hidden])) .menub{display:none}
+@media(max-width:430px){.bar-btns{gap:4px}}

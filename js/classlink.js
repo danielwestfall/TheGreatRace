@@ -28,7 +28,7 @@ const CLASSLINK = (() => {
       if (!h && logo) { a.setAttribute('href', raw.startsWith('#') ? '#games' : tag(u) + '#games'); a.dataset.cl = a.getAttribute('href'); return; }
       if (!ok(h)) { if (a.matches(BLOCK) || a.closest('footer')) gone(a); else a.removeAttribute('href'); return; }
       if (!raw.startsWith('#')) a.setAttribute('href', tag(u));
-    } else if (path.startsWith('teachers/')) { if (a.closest('footer')) gone(a); else a.removeAttribute('href'); return; }
+    } else if (path.startsWith('teachers/')) { if (a.closest('footer,nav')) gone(a); else a.removeAttribute('href'); return; }
     else if (path === 'games/' || path === 'games/index.html') a.setAttribute('href', home + '?class=' + code + '#games'); // the list of every game: to the games of this class instead
     else if (path.startsWith('games/') && !(a.dataset.game && has(a.dataset.game))) { gone(a); return; } // the page of a game (data-game comes from tools/build-pages.js)
     else if (/\/$|\.html$/.test(path)) a.setAttribute('href', tag(u));
