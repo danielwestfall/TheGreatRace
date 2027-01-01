@@ -38,8 +38,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Great Race">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/fonts.css?v=art123">
-<link rel="stylesheet" href="css/style.css?v=art123">
+<link rel="stylesheet" href="css/fonts.css?v=art124">
+<link rel="stylesheet" href="css/style.css?v=art124">
 </head>
 <body>
 <header class="top">
@@ -183,6 +183,7 @@
         <h1>The places</h1>
         <p id="places-p">The story does not say where the race took place. In our game, the stages are real places in China, the region where this telling is told. Find the treasure card in each one to unlock its fact.</p>
         <p class="ny-callout"><a href="new-year/">New Year traditions across Asia</a> <span>See what the places share, and what is special in each one.</span></p>
+        <p class="ny-callout"><a href="lucky/">Lucky things across Asia</a> <span>See lucky numbers, words and decorations from each place.</span></p>
         <p class="row pfilter"><label for="places-f">Show</label> <select id="places-f"></select> <span class="small" id="places-n" role="status"></span></p>
         <div id="all-places"></div>
       </div>
@@ -525,6 +526,7 @@
         <p>The race of the twelve animals is a New Year story. Here is how each place welcomes its new year. Customs differ from family to family and region to region; these are some of the best known.</p>
         <p><a href="#games">Play New Year games</a>: yunnori, shagai, lantern riddles, a New Year kitchen and the lion dance.</p>
         <p><a href="new-year/">New Year traditions across Asia</a>: what the places share, and what is special in each one.</p>
+        <p><a href="lucky/">Lucky things across Asia</a>: lucky numbers, words on the door, decorations and food from eighteen places, and what they mean.</p>
       </div>
     </div>
     <div class="band alt cal"><div class="wrap"><h2>The year in celebrations</h2><ul class="cal-cards" id="ny-cal"></ul></div></div>
@@ -571,71 +573,71 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
   var b = document.createElement('div'); b.id = 'load-err'; b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;padding:14px 18px;background:#5a0f1a;color:#fff;font:600 18px/1.5 sans-serif;text-align:center';
   b.innerHTML = '<span>Part of the game did not load. Check your internet connection, then press Reload.</span> <button type="button" style="min-height:44px;min-width:44px;margin:4px 8px;padding:8px 20px;border:2px solid #fff;border-radius:12px;background:#fff;color:#5a0f1a;font:inherit">Reload</button>';
   b.querySelector('button').onclick = function () { location.reload(); }; document.body.appendChild(b); }, true);</script>
-<script src="js/i18n.js?v=art123"></script>
-<script src="js/classlink.js?v=art123"></script>
-<script src="js/lny.js?v=art123"></script>
-<script src="js/yang.js?v=art123"></script>
-<script src="js/data.js?v=art123"></script>
-<script src="js/tellings.js?v=art123"></script>
-<script src="js/invite.js?v=art123"></script>
-<script src="js/courses.js?v=art123"></script>
-<script src="js/custom.js?v=art123"></script>
-<script src="js/events.js?v=art123"></script>
-<script src="js/decorate-rules.js?v=art123"></script>
-<script src="js/keep.js?v=art123"></script>
-<script src="js/assets.js?v=art123"></script>
-<script src="js/plush.js?v=art123"></script>
-<script src="js/scenes.js?v=art123"></script>
-<script src="js/a11y.js?v=art123"></script>
-<script src="js/audio.js?v=art123"></script>
-<script src="js/wild.js?v=art123"></script>
-<script src="js/weather.js?v=art123"></script>
-<script src="js/nian.js?v=art123"></script>
-<script src="js/asia.js?v=art123"></script>
-<script src="js/seasons.js?v=art123"></script>
-<script src="js/isles.js?v=art123"></script>
-<script src="js/lab.js?v=art123"></script>
-<script src="js/game.js?v=art123"></script>
-<script src="js/story.js?v=art123"></script>
-<script src="js/narrate.js?v=art123"></script>
-<script src="js/minigames.js?v=art123"></script>
-<script src="js/storygames.js?v=art123"></script>
-<script src="js/moregames.js?v=art123"></script>
-<script src="js/lanterns.js?v=art123"></script>
-<script src="js/badluck-sim.js?v=art123"></script>
-<script src="js/badluck.js?v=art123"></script>
-<script src="js/runcourse.js?v=art123"></script>
-<script src="js/run.js?v=art123"></script>
-<script src="js/packraft-sim.js?v=art123"></script>
-<script src="js/packraft.js?v=art123"></script>
-<script src="js/lanternsky-sim.js?v=art123"></script>
-<script src="js/lanternsky.js?v=art123"></script>
-<script src="js/niangate-sim.js?v=art123"></script>
-<script src="js/niangate.js?v=art123"></script>
-<script src="js/niantowers-sim.js?v=art123"></script>
-<script src="js/niantowers.js?v=art123"></script>
-<script src="js/jadegate-sim.js?v=art123"></script>
-<script src="js/jadegate-words.js?v=art123"></script>
-<script src="js/jadegate.js?v=art123"></script>
-<script src="js/decorate-art.js?v=art123"></script>
-<script src="js/decorate.js?v=art123"></script>
-<script src="js/raise-words.js?v=art123"></script>
-<script src="js/raise-art.js?v=art123"></script>
-<script src="js/luck.js?v=art123"></script>
-<script src="js/raise-yard.js?v=art123"></script>
-<script src="js/raise-play.js?v=art123"></script>
-<script src="js/raise.js?v=art123"></script>
-<script src="js/crackers-sim.js?v=art123"></script>
-<script src="js/crackers.js?v=art123"></script>
-<script src="js/papercut-sim.js?v=art123"></script>
-<script src="js/papercut.js?v=art123"></script>
-<script src="js/quiz.js?v=art123"></script>
-<script src="js/savelink.js?v=art123"></script>
-<script src="js/saved.js?v=art123"></script>
-<script src="js/invites.js?v=art123"></script>
-<script src="js/builder.js?v=art123"></script>
-<script src="js/challenge.js?v=art123"></script>
-<script src="js/festival.js?v=art123"></script>
-<script src="js/site.js?v=art123"></script>
+<script src="js/i18n.js?v=art124"></script>
+<script src="js/classlink.js?v=art124"></script>
+<script src="js/lny.js?v=art124"></script>
+<script src="js/yang.js?v=art124"></script>
+<script src="js/data.js?v=art124"></script>
+<script src="js/tellings.js?v=art124"></script>
+<script src="js/invite.js?v=art124"></script>
+<script src="js/courses.js?v=art124"></script>
+<script src="js/custom.js?v=art124"></script>
+<script src="js/events.js?v=art124"></script>
+<script src="js/decorate-rules.js?v=art124"></script>
+<script src="js/keep.js?v=art124"></script>
+<script src="js/assets.js?v=art124"></script>
+<script src="js/plush.js?v=art124"></script>
+<script src="js/scenes.js?v=art124"></script>
+<script src="js/a11y.js?v=art124"></script>
+<script src="js/audio.js?v=art124"></script>
+<script src="js/wild.js?v=art124"></script>
+<script src="js/weather.js?v=art124"></script>
+<script src="js/nian.js?v=art124"></script>
+<script src="js/asia.js?v=art124"></script>
+<script src="js/seasons.js?v=art124"></script>
+<script src="js/isles.js?v=art124"></script>
+<script src="js/lab.js?v=art124"></script>
+<script src="js/game.js?v=art124"></script>
+<script src="js/story.js?v=art124"></script>
+<script src="js/narrate.js?v=art124"></script>
+<script src="js/minigames.js?v=art124"></script>
+<script src="js/storygames.js?v=art124"></script>
+<script src="js/moregames.js?v=art124"></script>
+<script src="js/lanterns.js?v=art124"></script>
+<script src="js/badluck-sim.js?v=art124"></script>
+<script src="js/badluck.js?v=art124"></script>
+<script src="js/runcourse.js?v=art124"></script>
+<script src="js/run.js?v=art124"></script>
+<script src="js/packraft-sim.js?v=art124"></script>
+<script src="js/packraft.js?v=art124"></script>
+<script src="js/lanternsky-sim.js?v=art124"></script>
+<script src="js/lanternsky.js?v=art124"></script>
+<script src="js/niangate-sim.js?v=art124"></script>
+<script src="js/niangate.js?v=art124"></script>
+<script src="js/niantowers-sim.js?v=art124"></script>
+<script src="js/niantowers.js?v=art124"></script>
+<script src="js/jadegate-sim.js?v=art124"></script>
+<script src="js/jadegate-words.js?v=art124"></script>
+<script src="js/jadegate.js?v=art124"></script>
+<script src="js/decorate-art.js?v=art124"></script>
+<script src="js/decorate.js?v=art124"></script>
+<script src="js/raise-words.js?v=art124"></script>
+<script src="js/raise-art.js?v=art124"></script>
+<script src="js/luck.js?v=art124"></script>
+<script src="js/raise-yard.js?v=art124"></script>
+<script src="js/raise-play.js?v=art124"></script>
+<script src="js/raise.js?v=art124"></script>
+<script src="js/crackers-sim.js?v=art124"></script>
+<script src="js/crackers.js?v=art124"></script>
+<script src="js/papercut-sim.js?v=art124"></script>
+<script src="js/papercut.js?v=art124"></script>
+<script src="js/quiz.js?v=art124"></script>
+<script src="js/savelink.js?v=art124"></script>
+<script src="js/saved.js?v=art124"></script>
+<script src="js/invites.js?v=art124"></script>
+<script src="js/builder.js?v=art124"></script>
+<script src="js/challenge.js?v=art124"></script>
+<script src="js/festival.js?v=art124"></script>
+<script src="js/site.js?v=art124"></script>
 </body>
 </html>
