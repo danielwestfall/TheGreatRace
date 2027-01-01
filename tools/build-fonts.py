@@ -30,7 +30,7 @@ def src(k):
     return p
 
 def read(files): return ''.join(re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m[1], 16)), open(f, encoding='utf8').read()) for f in files)
-text = read(glob.glob(ROOT + '/js/*.js') + [ROOT + '/index.html']); langs = read(glob.glob(ROOT + '/js/lang/*.js')) # the translations' extra characters go in a file of their own, fetched only when one is on
+text = read(glob.glob(ROOT + '/js/*.js') + [ROOT + '/index.html', ROOT + '/tools/lucky-data.js']); langs = read(glob.glob(ROOT + '/js/lang/*.js')) # the translations' extra characters go in a file of their own, fetched only when one is on
 simp = read([ROOT + '/js/lang/zh-Hans.js']) # Simplified characters in one file, the Traditional ones the other languages add in another
 used = {c for c in text if ord(c) > 0x7e and not 0xD800 <= ord(c) < 0xE000}
 kind = lambda c: unicodedata.name(c, '?').split()[0]
