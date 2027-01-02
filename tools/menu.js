@@ -5,7 +5,7 @@ const STORIES = [['raft', 'The raft'], ['river', 'The river crossing'], ['stones
 const MORE = [['lanterns', 'Lantern drop'], ['badluck', 'Bad luck, be gone!'], ['lanternsky', 'Lantern sky'], ['niangate', 'Nian at the gate'], ['niantowers', 'Nian’s towers'], ['decorate', 'Ready for New Year'], ['raise', 'Raise a zodiac animal'], ['papercut', 'Paper-cut windows'], ['spot', 'Spot the difference'], ['postcard', 'Postcard maker'], ['quiz', 'Quiz cards']];
 const games = list => list.map(([id, name]) => ['#g-' + id, name]);
 const MENU = [
-  ['Play', [['Races', [['#play', 'The Great Race'], ['#custom', 'Custom race'], ['#relay', 'Relay race'], ['#trials', 'Time trials'], ['#build', 'Build your own level']]], ['New Year games', games(NEWYEAR)], ['Games from the stories', games(STORIES)], ['More ways to play', games(MORE)]]],
+  ['Play', [['Races', [['#play', 'Play the race'], ['#custom', 'Custom race'], ['#relay', 'Relay race'], ['#trials', 'Time trials'], ['#build', 'Build your own level']]], ['New Year games', games(NEWYEAR)], ['Games from the stories', games(STORIES)], ['More ways to play', games(MORE)]]],
   ['Story', [['', [['#watch', 'Watch the story'], ['#tellings', 'Choose a telling'], ['tellings/', 'The stories to read']]]]],
   ['New Year', [['', [['#newyear', 'New Year across Asia'], ['new-year/', 'New Year traditions'], ['new-year/questions/', 'New Year questions'], ['lucky/', 'Lucky things']]]]],
   ['Explore', [['', [['#animals', 'The animals'], ['#places', 'The places'], ['#finder', 'Find your zodiac animal'], ['#stickers', 'Sticker book']]]]],
