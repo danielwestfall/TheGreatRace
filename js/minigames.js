@@ -1056,8 +1056,8 @@ const MINI = (() => {
     const KEYS = { KeyF: 0, KeyJ: 1, Space: 1, KeyG: 2, KeyD: 0, KeyK: 1, KeyH: 2 };
     root.innerHTML = '<div class="row ar-top"><span class="seg" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Hard</button></span><button class="btn" id="lgo">Start the dance</button><button class="btn ghost" id="lday">Today\u2019s drumming</button></div><p class="small lion-day"></p><div class="luck-at"></div>' +
       '<p class="small ar-help">Hit each beat as it reaches the circle. Easy has the drum and the gong, and Normal adds the cymbals. Keys: <kbd>F</kbd> cymbals, <kbd>J</kbd> or <kbd>Space</kbd> drum, <kbd>G</kbd> gong, or tap the buttons.</p>' +
-      '<canvas class="lion-cv" width="960" height="460" role="img" aria-label="A lion dance. The lion wakes, explores and plucks the greens as you play."></canvas>' +
-      '<div class="lion-pads">' + LANES.map((l, i) => '<button class="lion-pad p' + i + '" data-l="' + i + '"><b lang="zh">' + l[2] + '</b>' + l[1] + ' <kbd>' + l[3] + '</kbd></button>').join('') + '</div><p class="lion-msg" aria-live="polite"></p>';
+      '<div class="lion-stage"><canvas class="lion-cv" width="960" height="460" role="img" aria-label="A lion dance. The lion wakes, explores and plucks the greens as you play."></canvas>' +
+      '<div class="lion-pads">' + LANES.map((l, i) => '<button class="lion-pad p' + i + '" data-l="' + i + '"><b lang="zh">' + l[2] + '</b>' + l[1] + ' <kbd>' + l[3] + '</kbd></button>').join('') + '</div><button class="lion-out" aria-label="Leave the full screen">\u2715</button></div><p class="lion-msg" aria-live="polite"></p>';
     const $ = s => root.querySelector(s), cv = $('canvas'), c = cv.getContext('2d');
     let diff = 0, today = false, V = null, S = null, raf = 0, mask = null; LUCK.put($('.luck-at'), 'lion');
     root.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diff = +b.dataset.d; root.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); fit(); if (!S) still(); });
@@ -1068,13 +1068,16 @@ const MINI = (() => {
     const key = e => { if (A11Y.quiet(e) || e.repeat || !(e.code in KEYS) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('lion-pad')) return; if (!S || S.done) return; e.preventDefault(); press(KEYS[e.code]); };
     document.addEventListener('keydown', key);
     // The picture is wide on computers, and nearly square on phones, so that the beats and the lion are big enough to follow. Easy has no cymbals, so their row and button are put away.
+    // On a phone held sideways the game fills the screen while it is played, with the buttons at the sides, under the thumbs (.on in css/style.css).
+    const stage = $('.lion-stage'), SIDE = matchMedia('(max-height:500px) and (orientation:landscape)'), full = on => stage.classList.toggle('on', on);
     function fit() {
-      const on = diff || (S && S.practice && S.notes.some(n => n.lane === 0)) ? [0, 1, 2] : [1, 2], tall = (root.clientWidth || 999) < 560 && innerHeight > 500, short = document.documentElement.classList.contains('guided');
-      const W = tall ? 600 : 960, H = tall ? (short ? 400 : 600) : 460, lh = tall ? (short ? 62 : on.length > 2 ? 72 : 88) : on.length > 2 ? 50 : 66;
-      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      V = { on, tall, W, H, lh, top: H - on.length * lh - (tall ? 0 : 10), hx: tall ? 84 : 110, r: tall ? 27 : on.length > 2 ? 19 : 23, spd: tall ? 300 : 330, gx: tall ? 510 : 800 };
+      const on = diff || (S && S.practice && S.notes.some(n => n.lane === 0)) ? [0, 1, 2] : [1, 2], short = document.documentElement.classList.contains('guided'), side = SIDE.matches && (short || stage.classList.contains('on')), tall = side || ((root.clientWidth || 999) < 560 && innerHeight > 500);
       root.querySelectorAll('.lion-pad').forEach((b, i) => { b.hidden = !on.includes(i); }); $('.lion-pads').style.setProperty('--n', on.length);
+      const H = tall ? (short ? 400 : 600) : 460, W = side ? Math.round(H * Math.max(.8, Math.min(2.2, (cv.clientWidth || 1) / (cv.clientHeight || 1)))) : tall ? 600 : 960, lh = tall ? (short ? 62 : on.length > 2 ? 72 : 88) : on.length > 2 ? 50 : 66;
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      V = { on, tall, W, H, lh, fx: tall ? W / 600 : 1, top: H - on.length * lh - (tall ? 0 : 10), hx: tall ? 84 : 110, r: tall ? 27 : on.length > 2 ? 19 : 23, spd: tall ? 300 : 330, gx: tall ? W - 90 : 800 };
     }
+    $('.lion-out').onclick = () => { full(false); cancelAnimationFrame(raf); S = null; fit(); still(); $('#lgo').textContent = 'Start the dance'; $('#lday').textContent = 'Today\u2019s drumming'; say($('.lion-msg'), ''); A11Y.land('#lgo'); };
     const resize = () => { fit(); if (!S) still(); }; addEventListener('resize', resize);
     // Today's drumming: made from the date, so it is new every day and the same for everyone. dd keeps the day and the days in a row, db the day and its best score (one number each, so the newest day wins when two copies are joined).
     const dayNo = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
@@ -1115,7 +1118,7 @@ const MINI = (() => {
     function start() {
       snd(); cancelAnimationFrame(raf); const ch = today ? dayChart() : chart(); const lead = 2.4; mask = LUCK.bring('lion'); LUCK.put($('.luck-at'), 'lion');
       S = { notes: ch.notes.map(n => Object.assign({}, n, { t: n.t + lead })), marks: ch.marks.map(([t, n, bpm]) => [t + lead, n, bpm]), len: ch.len + lead, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 0, part: '', saves: mask ? mask.gold ? 10 : 5 : 0 };
-      S.today = today; S.cheer = 0; S.pals = []; S.gone = []; S.most = 0; fit(); say($('.lion-msg'), 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; $('#lday').textContent = today ? 'Restart today\u2019s drumming' : 'Today\u2019s drumming'; if (today) $('#lgo').textContent = 'Start the dance'; root.querySelector('.lion-pad.p1').focus({ preventScroll: true }); show(cv, $('.lion-pads'));
+      S.today = today; S.cheer = 0; S.pals = []; S.gone = []; S.most = 0; PALS.forEach(sheet); full(true); fit(); say($('.lion-msg'), 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; $('#lday').textContent = today ? 'Restart today\u2019s drumming' : 'Today\u2019s drumming'; if (today) $('#lgo').textContent = 'Start the dance'; root.querySelector('.lion-pad.p1').focus({ preventScroll: true }); show(cv, $('.lion-pads'));
       raf = requestAnimationFrame(loop);
     }
     function practice(lanes, need, bpm = 66) {
@@ -1139,15 +1142,21 @@ const MINI = (() => {
       if (n < 12 && S.cheer >= need * (n + 1)) { S.pals.push({ id: PALS[n], i: n, t }); S.most = Math.max(S.most, n + 1); S.joined = { text: n === 11 ? ['All twelve animals', 'are dancing!'] : ['The ' + NAMES[PALS[n]], 'joins the dance!'], t }; }
       else if (n && S.cheer < need * (n - 1)) S.gone.push({ ...S.pals.pop(), left: t });
     }
+    // Their dance: eight drawn poses each (tools/build-dances.py), one on every beat, and two on every beat in the last bar of a phrase. Three groups have their own steps; the Snake sways on its coils.
+    const DANCE = [[1, 3, 1, 3, 6, 7, 6, 7], [0, 2, 0, 2, 1, 3, 6, 7], [6, 7, 6, 7, 4, 2, 4, 2]], SIZE = { rat: .84, rabbit: .96, snake: .86, ox: 1.08, horse: 1.06, tiger: 1.03, dragon: 1.08 }, SHEET = {};
+    function sheet(id) { const f = id === 'goat' ? YANG.form : id; let i = SHEET[f]; if (!i) { i = SHEET[f] = new Image(); i.onload = () => { i.ok = true; }; i.src = 'assets/dances/' + f + '.webp'; } return i.ok ? i : null; }
     function drawPals(t, front) {
-      if (!S.pals) return; const { W, tall, top } = V, m = [...S.marks].reverse().find(x => t >= x[0]), bpm = m ? m[2] : 92, beat = m ? (t - m[0]) * bpm / 60 : t * 1.5, still = RM(); S.gone = S.gone.filter(p => t - p.left < .8);
+      if (!S.pals) return; const { W, tall, top, fx } = V, m = [...S.marks].reverse().find(x => t >= x[0]), bpm = m ? m[2] : 92, beat = Math.max(0, m ? (t - m[0]) * bpm / 60 : t * 1.5), still = RM(), won = S.done && S.win; S.gone = S.gone.filter(p => t - p.left < .8);
+      const fast = won || beat % 16 >= 12 ? 2 : 1, n = Math.floor(beat * fast), u = beat * fast - n, snap = Math.exp(-6 * u) * Math.cos(12 * u); // u: how far into this step; snap: the little bounce as a pose lands
       for (const p of [...S.pals, ...S.gone]) { const [col, row] = ROOM[p.i]; if (!!row !== front) continue;
-        const x1 = tall ? [[40, 110, 182, 446, 504, 562], [46, 150, 250, 356, 456, 554]][row][col] : [[262, 352, 436, 672, 742, 912], [62, 196, 330, 620, 754, 888]][row][col], y = tall ? (row ? top - 12 : top * .66) : row ? 284 : 214, k = (tall ? [.98, 1.22] : [.86, 1.05])[row], side = x1 < W / 2 ? -60 : W + 60;
-        const come = still ? 1 : Math.min(1, (t - p.t) / .7), go = p.left === undefined ? 0 : still ? 1 : Math.min(1, (t - p.left) / .8), x = side + (x1 - side) * (1 - (1 - come) ** 2) * (1 - go * go), here = come === 1 && !go;
-        const b = beat + (p.i % 2 ? .5 : 0), h = Math.abs(Math.sin(b * Math.PI)), big = S.done && S.win ? 1.7 : 1, hop = still ? 0 : h * 15 * big * k, step = Math.floor(b) % 4;
-        c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x, y, 24 * k * (1 - hop / 90), 5 * k, 0, 0, 7); c.fill();
-        c.save(); c.translate(x, y - hop); c.scale(k, k); if (!still && here) { c.rotate((step % 2 ? 1 : -1) * .13 * h); const q = (1 - h) * .07; c.scale(1 + q, 1 - q); } // lean to one side and the other, squash on the ground
-        PLUSH.draw(c, p.id, 0, 0, still ? 0 : t, { key: 'lion-' + p.id, run: !still && !here, air: here && h > .6, flip: here ? step > 1 : go ? x1 > W / 2 === false : x1 > W / 2 }); c.restore(); }
+        const x1 = tall ? [[40, 112, 186, 446, 504, 562], [48, 150, 250, 354, 454, 552]][row][col] : [[262, 346, 430, 672, 742, 922], [62, 196, 330, 620, 740, 850]][row][col] * fx, y = tall ? (row ? top - 10 : top * .67) : row ? 288 : 218, h = (tall ? [82, 104] : [76, 96])[row] * (SIZE[p.id] || 1), side = x1 < W / 2 ? -70 : W + 70;
+        const come = still ? 1 : Math.min(1, (t - p.t) / .9), go = p.left === undefined ? 0 : still ? 1 : Math.min(1, (t - p.left) / .8), x = side + (x1 - side) * (1 - (1 - come) ** 2) * (1 - go * go), img = sheet(p.id);
+        const L = come < 1 || go ? [1, 3] : won ? [2, 5, 6, 5, 2, 5, 7, 5] : DANCE[p.id === 'snake' ? 0 : p.i % 3], pose = still ? 0 : L[n % L.length], up = pose === 5 && !still ? 4 * u * (1 - u) * h * .22 : 0;
+        const lean = still ? 0 : [0, -1, 0, 1, 0, 0, -1, 1][pose] * .07 * (1 - snap * .8) + (pose === 0 || pose === 2 ? Math.sin(u * Math.PI * 2) * .06 : 0), sway = still ? 0 : [0, -1, 0, 1, 0, 0, 1, -1][pose] * 5 * Math.sin(u * Math.PI / 2), sy = still ? 1 : 1 + snap * .06 - (pose === 4 ? Math.sin(u * Math.PI) * .05 : 0);
+        c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x, y, h * .32 * (1 - up / h), h * .06, 0, 0, 7); c.fill();
+        c.save(); c.translate(x + sway, y - up); c.rotate(lean); c.scale(2 - sy, sy);
+        if (img) { const w = img.width / 8, z = h / img.height; c.imageSmoothingQuality = 'high'; c.drawImage(img, pose * w, 0, w, img.height, -w * z / 2, 8 * z - h, w * z, h); } else { c.scale(h / 80, h / 80); PLUSH.draw(c, p.id, 0, 0, still ? 0 : t, { key: 'lion-' + p.id }); }
+        c.restore(); }
     }
     function loop() {
       if (!S) return; const t = now() - S.t0;
@@ -1167,14 +1176,14 @@ const MINI = (() => {
       say($('.lion-msg'), (ok ? 'The lion plucked the greens and scattered the leaves for good luck! ' : 'The lion is tired and goes home to rest. Keep the beat steady to help it reach the greens. ') + 'Score ' + S.score + (nb ? ' (a new best!)' : '') + ', ' + acc + '% of beats, longest streak ' + S.maxc + '.');
       if (S.today) { const r = row(), d = dayNo(); if (!r.done) data.lion.dd = d * 1000 + Math.min(999, r.n + 1); data.lion.db = d * 1e6 + Math.max(dayBest(), S.score); keep(); dayLine(); }
       const next = nextUp(['crackers', 'race', 'niangate', 'lanterns', 'badluck', 'run']), r = row(), line = S.today ? (r.n > 1 ? r.n + ' days in a row!' : 'Come back tomorrow for a new one.') : '', extra = S.today || r.done ? null : { label: 'Today\u2019s drumming', go: () => $('#lday').click() }, pals = S.most === 12 ? ' All twelve animals joined your dance!' : S.most ? ' ' + S.most + ' of 12 animals joined your dance.' : '', again = () => S && S.today ? $('#lday').click() : $('#lgo').click();
-      if (!ok) winner({ title: acc >= 45 ? 'So close!' : 'Good try!', happy: false, text: 'You hit ' + acc + '% of the beats. Keep the beat steady, and the lion will reach the greens.' + pals, after: RM() ? 700 : 1800, look: 'See my score', again, back: () => $('#lgo'), next, extra });
-      LUCK.put($('.luck-at'), 'lion'); hit(ok ? 'gong' : 'low'); if (ok && !S.practice) winner({ title: 'You won!', text: 'The lion reached the greens and scattered the leaves for good luck!' + pals + (line ? ' ' + line : ''), after: RM() ? 700 : 3000, look: 'See my score', again, back: () => $('#lgo'), next, extra });
+      if (!ok) winner({ title: acc >= 45 ? 'So close!' : 'Good try!', happy: false, text: 'You hit ' + acc + '% of the beats. Keep the beat steady, and the lion will reach the greens.' + pals, after: RM() ? 700 : 1800, look: 'See my score', again, back: () => { full(false); fit(); drawScene(now() - S.t0); return $('#lgo'); }, next, extra });
+      LUCK.put($('.luck-at'), 'lion'); hit(ok ? 'gong' : 'low'); if (ok && !S.practice) winner({ title: 'You won!', text: 'The lion reached the greens and scattered the leaves for good luck!' + pals + (line ? ' ' + line : ''), after: RM() ? 700 : 3000, look: 'See my score', again, back: () => { full(false); fit(); drawScene(now() - S.t0); return $('#lgo'); }, next, extra });
     }
     function drawScene(t) {
-      const { W, H, tall, gx, top, lh, hx, r: R0, spd: SPD } = V, k = tall ? 1.4 : Math.max(1, Math.min(1.8, 640 / (cv.clientWidth || W))); c.clearRect(0, 0, W, H); // k: bigger words where the picture is small
+      const { W, H, tall, fx, gx, top, lh, hx, r: R0, spd: SPD } = V, k = tall ? 1.4 : Math.max(1, Math.min(1.8, 640 / (cv.clientWidth || W))); c.clearRect(0, 0, W, H); // k: bigger words where the picture is small
       const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a1020'); g.addColorStop(1, '#7a1c24'); c.fillStyle = g; c.fillRect(0, 0, W, H);
       // lanterns along the top
-      for (let i = 0; i < (tall ? 6 : 9); i++) { const x = (tall ? 38 : 60) + i * 105, y = 26 + Math.sin(t * 1.5 + i) * (RM() ? 0 : 3);
+      for (let i = 0; i < (tall ? Math.round(W / 104) : 9); i++) { const x = (tall ? 38 : 60) + i * 105, y = 26 + Math.sin(t * 1.5 + i) * (RM() ? 0 : 3);
         c.strokeStyle = LION_INK; c.lineWidth = 2.6; c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(x, y, 18, 15, 0, 0, 7); c.fill(); c.stroke();
         c.fillStyle = '#ffd34a'; c.fillRect(x - 6, y - 17, 12, 4); c.strokeRect(x - 6, y - 17, 12, 4); c.fillRect(x - 6, y + 13, 12, 4); c.strokeRect(x - 6, y + 13, 12, 4); }
       // the greens, hung from a pole on the right
@@ -1189,7 +1198,7 @@ const MINI = (() => {
       else for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, r = 40 + (fin - .6) * 260; c.fillStyle = '#68be52'; c.strokeStyle = LION_INK; c.lineWidth = 2; c.beginPath(); c.ellipse(gx - 60 + Math.cos(a) * r, gy + 40 + Math.sin(a) * r * .6 + (fin - .6) * 120, 10, 6, a, 0, 7); c.fill(); c.stroke(); }
       // the lion: moves toward the greens as its energy rises
       const e = S.energy, bob = RM() ? 0 : Math.sin(t * 6) * 4 * (.4 + e);
-      const ls = tall ? Math.min(.95, top / 340) : .72; let lx = tall ? 150 + e * 190 : 230 + e * 330, ly = (tall ? top * .64 : 188) - e * 20 + bob;
+      const ls = tall ? Math.min(.95, top / 340) : .72; let lx = tall ? (160 + e * 180) * fx : 230 + e * 330, ly = (tall ? top * .64 : 188) - e * 20 + bob;
       if (S.done && S.win) { lx += (gx - 64 - lx) * Math.min(1, fin * 2); ly -= Math.sin(Math.min(1, fin * 1.5) * Math.PI) * 50; }
       if (S.done && !S.win) { lx -= fin * 120; ly += fin * 10; }
       drawPals(t, false);
@@ -1202,11 +1211,12 @@ const MINI = (() => {
         c.globalAlpha = n.missed ? .3 : 1; c.fillStyle = ['#f2c230', '#e8202f', '#c07a2a'][n.lane]; c.beginPath(); c.arc(x, y, R0 - (n.lane === 2 ? 2 : 5), 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; }
       S.fx = S.fx.filter(f => t - f.t < .5); S.fx.forEach(f => { if (!V.on.includes(f.l)) return; const y = top + V.on.indexOf(f.l) * lh + lh / 2, k1 = (t - f.t) / .5; c.strokeStyle = 'rgba(255,233,176,' + (1 - k1) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, R0 + k1 * 16, 0, 7); c.stroke(); if (f.txt) { c.fillStyle = 'rgba(255,255,255,' + (1 - k1) + ')'; c.font = '600 ' + 15 * k + 'px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(f.txt, hx + R0 + 41 * k, y - 10 - k1 * 10); } });
       // hud
-      c.fillStyle = '#fff'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText('Score ' + Math.round(S.score), 16, 54 + 22 * k); c.fillText('Streak ' + S.combo, 16, 54 + 46 * k); const ey = 54 + 58 * k;
-      c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(16, ey, 200, 12); c.fillStyle = '#ffd34a'; c.fillRect(16, ey, 200 * e, 12); c.fillStyle = '#fff'; c.font = '600 ' + 13 * k + 'px Fredoka, sans-serif'; c.fillText('Lion\u2019s energy', 16, ey + 15 + 15 * k);
+      c.strokeStyle = 'rgba(58,16,32,.9)'; c.lineWidth = 5; c.lineJoin = 'round'; const put = (x, y0) => { c.strokeText(x, 16, y0); c.fillText(x, 16, y0); };
+      c.fillStyle = '#fff'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.textAlign = 'left'; put('Score ' + Math.round(S.score), 54 + 22 * k); put('Streak ' + S.combo, 54 + 46 * k); const ey = 54 + 58 * k;
+      c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(16, ey, 200, 12); c.fillStyle = '#ffd34a'; c.fillRect(16, ey, 200 * e, 12); c.fillStyle = '#fff'; c.font = '600 ' + 13 * k + 'px Fredoka, sans-serif'; put('Lion\u2019s energy', ey + 15 + 15 * k);
       if (t >= 0 && t < 2.4) { c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 48px Fredoka, sans-serif'; c.fillText(String(4 - Math.max(1, Math.ceil(t / .6))), W / 2, tall ? top * .35 : 150); }
-      if (S.joined && t - S.joined.t < 1.5 && t >= 0) { c.fillStyle = '#ffd34a'; c.textAlign = 'center'; c.font = '700 ' + 19 * k + 'px Fredoka, sans-serif'; S.joined.text.forEach((x, i) => c.fillText(x, tall ? 352 : W / 2, (tall ? 82 : 66) + i * 23 * k)); }
-      else if (S.part && !S.done) { c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.fillText(S.part, tall ? 352 : W / 2, tall ? 92 : 78); }
+      if (S.joined && t - S.joined.t < 1.5 && t >= 0) { c.fillStyle = '#ffd34a'; c.textAlign = 'center'; c.font = '700 ' + 19 * k + 'px Fredoka, sans-serif'; S.joined.text.forEach((x, i) => c.fillText(x, tall ? 352 * fx : W / 2, (tall ? 82 : 66) + i * 23 * k)); }
+      else if (S.part && !S.done) { c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.fillText(S.part, tall ? 352 * fx : W / 2, tall ? 92 : 78); }
     }
     function drawLion(c, x, y, s, st) {
       renderPlushLion(c, x, y, s, st, false);

@@ -848,6 +848,7 @@
     "Hit 6 beats.": "打中6下。",
     "Good beats fill the {0}, and it dances closer to the greens. Misses tire it. Keep the energy high to the end!": "打得準，{0}就會上升，獅子也會離生菜越來越近。打空了它會累。把精力保持到最後！",
     "All twelve animals": "十二隻動物", "are dancing!": "都來跳舞了！", "joins the dance!": "也來跳舞了！", "All twelve animals joined your dance!": "十二隻動物都來跳舞了！",
+    "Leave the full screen": "退出全螢幕",
     "Skip the guide": "跳過說明",
     "How to play": "怎麼玩",
     "Start · home": "起點 · 家",
