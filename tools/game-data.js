@@ -16,7 +16,7 @@ module.exports = {
   riddles: { title: 'Lantern riddles: real Chinese riddles with answers, a new one every day', places: ['cn', 'tp', 'hk'], how: [
     'Start with today’s riddle. Everybody gets the same one, and there is a new one tomorrow.', 'Send a riddle to a friend, and see if they can solve it.', 'Open a lantern to read its riddle.', 'Choose one of three answers. If it is wrong, you can try again.', 'Light up all twelve lanterns to finish.'] },
   lohei: { title: 'Lo hei game: toss the Chinese New Year yusheng online, free', places: ['sg', 'my'], how: [
-    'Read the wish and its clue, and choose the food that belongs to it.', 'Put all eight foods on the plate.', 'Press when the marker is in the gold to toss the salad. You have seven tosses.', 'Every good toss makes the next one higher. Can you reach the moon?'] },
+    'Read the wish and its clue, and choose the food that belongs to it.', 'Put all eight foods on the plate.', 'Press when the marker is on the red bar for a perfect toss. You have seven tosses.', 'Every good toss makes the next one higher. Can you reach the moon?'] },
   kitchen: { title: 'New Year kitchen: a cooking game with five New Year dishes', places: ['cn', 'vn', 'ko', 'mn', 'kz'], how: [
     'Choose a dish: jiaozi from China, bánh chưng from Vietnam, tteokguk from Korea, buuz from Mongolia or Nauryz kozhe from Kazakhstan.',
     'Put the steps in order, starting with the first.', 'Check your order, then read what each step means at New Year.'] },
