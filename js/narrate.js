@@ -42,6 +42,11 @@ const NARRATE = (() => {
     };
     next(0);
   }
+  // One short Chinese wish, called out in a game. Only with a voice stored on the device; quiet when there is none.
+  function call(text) {
+    if (!on || !ss) return; pickVoice(L10N.speak === 'yue-Hant' ? 'yue-Hant' : 'zh-Hans'); const v = voice; pickVoice(); if (!v) return;
+    stop(); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = .95 * A11Y.get('nspeed') / 100; u.pitch = 1.15; ss.speak(u);
+  }
   function set(v) { on = v; try { localStorage.setItem('gr-narrate', v ? '1' : '0'); } catch (e) {} if (!v) stop(); }
-  return { say, stop, set, get on() { return on; }, get voiceName() { return voice ? voice.name + ' (' + voice.lang + ')' : ''; }, has(lang) { pickVoice(lang); const v = !!voice; pickVoice(); return v; }, get available() { return !!ss; } };
+  return { say, call, stop, set, get on() { return on; }, get voiceName() { return voice ? voice.name + ' (' + voice.lang + ')' : ''; }, has(lang) { pickVoice(lang); const v = !!voice; pickVoice(); return v; }, get available() { return !!ss; } };
 })();
