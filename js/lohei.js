@@ -58,8 +58,8 @@
   const aloud = t => { if (!AUDIO.muted) NARRATE.call(t); };
   // How high is that? The world is drawn in metres, with these things in it.
   const MARKS = [[2.1, 'the door'], [4.2, 'the lanterns'], [8, 'the roof'], [15, 'the big tree'], [30, 'the pagoda'], [45, 'the kites'], [60, 'the clouds'], [TOP, 'the moon']];
-  // Who stands where: [animal, x, where the feet are, height, mirrored]. Three behind the table and one at each side; the front is the player's place.
-  const CREW = [['ox', -.72, .4, 1.26, 1], ['tiger', .72, .4, 1.26, 0], ['pig', 0, .4, 1.22, 0], ['rabbit', -1.33, .02, 1.3, 1], ['rat', 1.33, .02, 1.22, 0]], TOSSES = 7, TW = 1.08;
+  // Who stands where: [animal, x, where the feet are, height, mirrored]. Three behind the table, with the Goat of 2027 in the middle, and one at each side; the front is the player's place.
+  const CREW = [['ox', -.72, .4, 1.26, 1], ['tiger', .72, .4, 1.26, 0], ['goat', 0, .4, 1.26, 0], ['rabbit', -1.33, .02, 1.3, 1], ['rat', 1.33, .02, 1.22, 0]], TOSSES = 7, TW = 1.08;
   // Each dance picture has eight poses. Where the hands are in some of them, as parts of the height: [out from the middle, up from the feet]
   const HANDS = { 0: [.4, .48], 2: [.33, .72], 5: [.38, .68] }, SHEET = {};
   const sheet = id => { let i = SHEET[id]; if (!i) { i = SHEET[id] = new Image(); i.onload = () => { i.ok = true; }; i.src = 'assets/dances/' + id + '.webp'; } return i.ok ? i : null; };
