@@ -9,7 +9,7 @@ module.exports = {
     'Stop exactly on a corner or on the centre, and your next move takes a shortcut.',
     'Land on the other side’s piece to send it back to the start, and throw again.',
     'Bring all four pieces home first to win.'] },
-  shagai: { title: 'Shagai online: play the Mongolian ankle-bone games', places: ['mn'], how: [
+  shagai: { title: 'Shagai game online: Mongolian ankle bone games and rules', places: ['mn'], how: [
     'Toss four shagai at a time. Each one lands on a horse, a camel, a sheep or a goat.',
     'In Horse Race, every horse you toss moves your horse one space. Go to the end of the track, turn round and get home first.',
     'In Four Shagai, score sets of animals. The first to 20 points wins.'] },
@@ -18,8 +18,8 @@ module.exports = {
   kitchen: { title: 'New Year kitchen: a cooking game with five New Year dishes', places: ['cn', 'vn', 'ko', 'mn', 'kz'], how: [
     'Choose a dish: jiaozi from China, bánh chưng from Vietnam, tteokguk from Korea, buuz from Mongolia or Nauryz kozhe from Kazakhstan.',
     'Put the steps in order, starting with the first.', 'Check your order, then read what each step means at New Year.'] },
-  lion: { title: 'Lion dance game: play the drum, cymbals and gong', places: ['cn', 'hk', 'my', 'sg'], how: [
-    'Beats slide toward a gold circle in three rows: cymbals, drum and gong.', 'Play each instrument when its beat is inside the circle.', 'Keep the lion’s energy high to the end, and it plucks the greens.'] },
+  lion: { title: 'Lion dance drum game: play the drumming online, free', places: ['cn', 'hk', 'my', 'sg'], how: [
+    'Beats slide toward a gold circle in three rows: cymbals, drum and gong.', 'Play each instrument when its beat is inside the circle.', 'When two beats are joined, press Both to play them together.', 'Play well, and the twelve zodiac animals come to dance around the lion.', 'Come back each day for a new drumming pattern.', 'Keep the lion’s energy high to the end, and it plucks the greens.'] },
   raft: { title: 'The raft: a Chinese zodiac story game', how: [
     'Weeds, driftwood and fog come toward the raft.', 'When something reaches the gold zone, press the friend who can help: the Monkey for weeds, the Goat for driftwood and the Rooster for fog.'] },
   river: { title: 'The river crossing: the Rat and Ox zodiac story game', how: [
@@ -53,7 +53,7 @@ module.exports = {
     'Choose a wish. Then steer with your finger, the mouse or the arrow keys.', 'Your flame gets smaller as you climb. Catch sparks to keep it bright.', 'Float around rooftops and branches, and pick up friends on the way.'] },
   niangate: { title: 'Nian at the gate: a tower defense game about the Nian story', places: ['cn'], how: [
     'Tap a place beside the road and choose an animal to stand there.', 'Tap the road to lay firecrackers.', 'Bang the gong to push every Nian back.', 'Keep the dumplings safe for eight nights.'] },
-  crackers: { title: 'Firecracker chain: a chain reaction puzzle for New Year', places: ['cn'], how: [
+  crackers: { title: 'Firecracker chain: a Chinese fireworks puzzle game', places: ['cn'], how: [
     'Put your spare fireworks in the gaps on the street.', 'Tap the one you want to light. Yellow rings show what it will set off.', 'Light it and watch the chain. When the whole street goes off, Nian runs away.', 'Use one match and no hints to get three stars.'] },
   niantowers: { title: 'Nian’s towers: a slingshot game with New Year firecrackers', places: ['cn'], how: [
     'Pull back from the slingshot, then let go.', 'Press the yellow button while the firecracker flies. Each animal has its own trick.', 'Knock down the towers and scare every Nian home. The fewer firecrackers you use, the more stars you get.'] },
