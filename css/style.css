@@ -890,6 +890,10 @@ html:is([data-fest=cn],[data-fest=vn]) #garland{height:52px;background-size:104p
 .ny-callout{background:var(--card);color:var(--ink);border-radius:16px;padding:6px 18px 12px;box-shadow:0 2px 0 var(--line)}.ny-callout a{display:flex;align-items:center;min-height:44px;font-weight:700;font-size:calc(19px*var(--ts));color:var(--link)}
 .ny-pic img{width:100%;height:auto;border-radius:24px;display:block}.ny-greet .nat{font-size:1.4em;color:#ffe08a}
 .ny-share{list-style:none;margin:0;padding:0;display:grid;gap:4px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(300px*var(--ts))),1fr))}.ny-share h4{margin:10px 0 0;font-size:calc(17px*var(--ts))}.ny-share p{margin:0}
+/* the page with every New Year question */
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(320px*var(--ts))),1fr));gap:20px 28px;align-items:start}.qa-p{scroll-margin-top:80px;min-width:0}.band .qa-p h3{margin:0 0 8px;font-size:calc(24px*var(--ts));color:var(--ink)}.qa-p .ny-also{margin:0}
+.qa-p details{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;margin:0 0 8px}.qa-p summary{display:flex;gap:10px;align-items:center;min-height:48px;padding:8px 14px;font-weight:700;cursor:pointer;list-style:none}.qa-p summary::-webkit-details-marker{display:none}.qa-p summary::before{content:"\25B8";content:"\25B8"/"";color:var(--link)}.qa-p details[open] summary::before{content:"\25BE";content:"\25BE"/""}.qa-p details p{margin:0;padding:0 14px 12px 34px}.qa-p .ny-also a{color:var(--link)}
+.qa-t th a{display:inline-flex;align-items:center;min-height:44px;color:var(--link)}@media (max-width:560px){.qa-t th,.qa-t td{padding:6px 8px}}
 .ny-also,.ny-share p{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}.nyitem .ny-also{margin-top:6px}.nyitem a,.ny-places h3 a{color:var(--link)}.ny-places h3 a{display:inline-flex;align-items:center;min-height:44px}
 .ny-dates{columns:2;max-width:26em}
 
