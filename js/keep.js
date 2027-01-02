@@ -39,7 +39,8 @@ const KEEP = (() => {
     const out = {}, put = (g, key, val) => { if (o[g] == null) return; if (strict || isObj(o[g])) { const v = list(o[g], key, val, strict, 100); if (Object.keys(v).length) out[g] = v; } };
     put('seen', k => GAME_IDS.includes(k), int(0, 1)); put('kitchen', k => DISH.includes(k), int(1, 99)); put('shagai', k => k === 'w', total); put('yut', k => k === 'w' || k === 'p', total);
     if (out.yut) { const y = out.yut; y.w = y.w || 0; y.p = y.p || 0; if (y.w > y.p) { if (strict) throw new Error('more wins than games'); y.w = y.p; } }
-    for (const g of Object.keys(BEST)) if (g !== 'run' && g !== 'lanternsky') put(g, k => k === 'best', BEST[g]);
+    for (const g of Object.keys(BEST)) if (g !== 'run' && g !== 'lanternsky' && g !== 'lion') put(g, k => k === 'best', BEST[g]);
+    put('lion', k => k === 'best' || k === 'dd' || k === 'db', num(0, 1e12)); if (out.lion) for (const [k, top] of [['best', 1e5], ['dd', 1e8], ['db', 1e11]]) if (out.lion[k] > top) { if (strict) throw new Error('bad value'); delete out.lion[k]; } // dd: the day of the last daily drumming and the days in a row, db: that day and its best score (js/minigames.js)
     put('run', k => k === 'best' || /^m-(rat|ox|tiger|rabbit|dragon|snake|horse|goat|monkey|rooster|dog|pig)$/.test(k) || /^h-(tap|hold|lift|climb|vine|flap|woof|bridge|flop|ride|ferry|charge|pounce|rocks|fly|burrow|hoof|gallop|gap|spring|log|wind|lanterns|drum|poles|dragon)$/.test(k), BEST.run); // m-: the best run of each animal, h-: help that has been shown
     put('lanternsky', k => k === 'best' || /^m-[0-5]$/.test(k) || /^h-(steer|spark|roof|pine|rope|friend|wind|geese|cloud|burst|star|dragon)$/.test(k), BEST.lanternsky); // m-: the best from each starting place, h-: help that has been shown
     put('badluck', k => LUCK.test(k), int(1, 6)); // how far on each level, charms had, help seen (js/badluck.js)

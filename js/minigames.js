@@ -154,14 +154,21 @@ const MINI = (() => {
   let party = null, partyT = 0;
   function calmDown() { clearTimeout(partyT); if (party) { const d = party; party = null; d.close(); d.remove(); } }
   const bits = n => RM() ? '' : '<span class="win-bits" aria-hidden="true">' + Array.from({ length: n }, (_, i) => '<i style="left:' + (i * 61.8 % 100).toFixed(1) + '%;background:' + ['#ffd24a', '#e8414a', '#2e9e6a', '#3a7ad0', '#ff9fb0'][i % 5] + ';animation-delay:' + (i * 37 % 100 / 90).toFixed(2) + 's;animation-duration:' + (2 + i * 53 % 100 / 70).toFixed(2) + 's"></i>').join('') + '</span>';
-  function winner({ title, text, animal, happy = true, again, back, look = 'See the board', after = 650 }) {
+  // Where to go after a game: one thing the player has not tried yet, a different one each time. In a class link, only the teacher's games.
+  let nextN = 0;
+  function nextUp(ids) {
+    const can = ids.filter(id => id === 'race' ? CLASSLINK.races : byId(id) && CLASSLINK.has(id)), fresh = can.filter(id => id === 'race' || !data[id] && !(data.seen || {})[id]), from = fresh.length > 1 ? fresh : can;
+    if (!from.length) return null; const id = from[nextN++ % from.length]; return id === 'race' ? { id, name: 'The Great Race', href: '#play' } : { id, name: byId(id).name, href: byId(id).href || '#g-' + id };
+  }
+  function winner({ title, text, animal, happy = true, again, back, look = 'See the board', after = 650, next = null, extra = null }) {
     calmDown(); partyT = setTimeout(() => {
       const d = party = document.createElement('dialog'); d.className = 'win' + (happy ? '' : ' plain'); d.setAttribute('aria-labelledby', 'win-t'); d.setAttribute('aria-describedby', 'win-p');
-      d.innerHTML = (happy ? bits(46) : '') + '<div class="win-in"><canvas width="320" height="240" aria-hidden="true"' + (animal ? '' : ' hidden') + '></canvas><h2 id="win-t">' + esc(title) + '</h2><p id="win-p">' + esc(text) + '</p><p class="row"><button class="btn" data-w="again" disabled>Play again</button> <button class="btn ghost" data-w="back" disabled>' + esc(look) + '</button></p></div>';
+      d.innerHTML = (happy ? bits(46) : '') + '<div class="win-in"><canvas width="320" height="240" aria-hidden="true"' + (animal ? '' : ' hidden') + '></canvas><h2 id="win-t">' + esc(title) + '</h2><p id="win-p">' + esc(text) + '</p>' + (next ? '<a class="win-next" href="' + next.href + '" inert>' + art(next.id).replace('loading="lazy"', '') + '<span><b>Play next</b> <span>' + esc(next.name) + '</span></span></a>' : '') + '<p class="row"><button class="btn' + (next ? ' ghost' : '') + '" data-w="again" disabled>Play again</button> ' + (extra ? '<button class="btn ghost" data-w="extra" disabled>' + esc(extra.label) + '</button> ' : '') + '<button class="btn ghost" data-w="back" disabled>' + esc(look) + '</button></p></div>';
       document.body.append(d); d.showModal(); const c = d.querySelector('canvas').getContext('2d'), t0 = performance.now(), btn = d.querySelectorAll('button');
       const paint = now => { if (party !== d) return; const t = (now - t0) / 1000; c.clearRect(0, 0, 320, 240); c.save(); c.translate(160, 218 - (happy && !RM() ? Math.abs(Math.sin(t * 5)) * 26 : 0)); c.scale(2.4, 2.4); if (animal) PLUSH.draw(c, animal, 0, 0, RM() ? 0 : t, {}); c.restore(); if (!RM()) requestAnimationFrame(paint); }; paint(t0);
-      const leave = go => { calmDown(); if (go) again(); else if (back) A11Y.land(back()); }; btn[0].onclick = () => leave(true); btn[1].onclick = () => leave(false); d.oncancel = e => { e.preventDefault(); leave(false); };
-      setTimeout(() => { btn.forEach(b => b.disabled = false); if (party === d) btn[0].focus(); }, 700); // so a last tap in the game cannot press a button here
+      const leave = go => { calmDown(); if (go) again(); else if (back) A11Y.land(back()); }; btn[0].onclick = () => leave(true); btn[btn.length - 1].onclick = () => leave(false); if (extra) btn[1].onclick = () => { calmDown(); extra.go(); }; d.oncancel = e => { e.preventDefault(); leave(false); };
+      const nx = d.querySelector('.win-next'); if (nx) nx.onclick = () => calmDown();
+      setTimeout(() => { btn.forEach(b => b.disabled = false); if (nx) nx.inert = false; if (party === d) btn[0].focus(); }, 700); // so a last tap in the game cannot press a button here
     }, after);
   }
   function stop() { calmDown(); endCoach(false, true); if (cur && cur.stop) cur.stop(); cur = null; }
@@ -1047,25 +1054,51 @@ const MINI = (() => {
   function lion(root) {
     const LANES = [['cym', 'Cymbals', '钹', 'F'], ['drum', 'Drum', '鼓', 'J'], ['gong', 'Gong', '锣', 'G']];
     const KEYS = { KeyF: 0, KeyJ: 1, Space: 1, KeyG: 2, KeyD: 0, KeyK: 1, KeyH: 2 };
-    root.innerHTML = '<div class="row ar-top"><span class="seg" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Hard</button></span><button class="btn" id="lgo">Start the dance</button></div><div class="luck-at"></div>' +
-      '<p class="small ar-help">Hit each beat as it reaches the circle. Keys: <kbd>F</kbd> cymbals, <kbd>J</kbd> or <kbd>Space</kbd> drum, <kbd>G</kbd> gong, or tap the buttons.</p>' +
+    root.innerHTML = '<div class="row ar-top"><span class="seg" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Hard</button></span><button class="btn" id="lgo">Start the dance</button><button class="btn ghost" id="lday">Today\u2019s drumming</button></div><p class="small lion-day"></p><div class="luck-at"></div>' +
+      '<p class="small ar-help">Hit each beat as it reaches the circle. Easy has the drum and the gong, and Normal adds the cymbals. Keys: <kbd>F</kbd> cymbals, <kbd>J</kbd> or <kbd>Space</kbd> drum, <kbd>G</kbd> gong, or tap the buttons.</p>' +
       '<canvas class="lion-cv" width="960" height="460" role="img" aria-label="A lion dance. The lion wakes, explores and plucks the greens as you play."></canvas>' +
       '<div class="lion-pads">' + LANES.map((l, i) => '<button class="lion-pad p' + i + '" data-l="' + i + '"><b lang="zh">' + l[2] + '</b>' + l[1] + ' <kbd>' + l[3] + '</kbd></button>').join('') + '</div><p class="lion-msg" aria-live="polite"></p>';
     const $ = s => root.querySelector(s), cv = $('canvas'), c = cv.getContext('2d');
-    let diff = 0, S = null, raf = 0, mask = null; LUCK.put($('.luck-at'), 'lion');
-    root.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diff = +b.dataset.d; root.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-    $('#lgo').onclick = start; root.querySelectorAll('.lion-cv').forEach(x => x.addEventListener('pointerdown', () => { if (!CO && (!S || (S.done && !S.practice && now() - S.t0 > S.len + 2.5))) start(); })); // tap the picture to start
+    let diff = 0, today = false, V = null, S = null, raf = 0, mask = null; LUCK.put($('.luck-at'), 'lion');
+    root.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diff = +b.dataset.d; root.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); fit(); if (!S) still(); });
+    $('#lgo').onclick = () => { today = false; start(); }; $('#lday').onclick = () => { today = true; start(); }; root.querySelectorAll('.lion-cv').forEach(x => x.addEventListener('pointerdown', () => { if (!CO && (!S || (S.done && !S.practice && now() - S.t0 > S.len + 2.5))) start(); })); // tap the picture to start
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(+b.dataset.l); }));
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); press(+b.dataset.l); } }));
     root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) press(+b.dataset.l); })); // screen readers, switches and voice control
     const key = e => { if (A11Y.quiet(e) || e.repeat || !(e.code in KEYS) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('lion-pad')) return; if (!S || S.done) return; e.preventDefault(); press(KEYS[e.code]); };
     document.addEventListener('keydown', key);
+    // The picture is wide on computers, and nearly square on phones, so that the beats and the lion are big enough to follow. Easy has no cymbals, so their row and button are put away.
+    function fit() {
+      const on = diff || (S && S.practice && S.notes.some(n => n.lane === 0)) ? [0, 1, 2] : [1, 2], tall = (root.clientWidth || 999) < 560 && innerHeight > 500, short = document.documentElement.classList.contains('guided');
+      const W = tall ? 600 : 960, H = tall ? (short ? 400 : 600) : 460, lh = tall ? (short ? 62 : on.length > 2 ? 72 : 88) : on.length > 2 ? 50 : 66;
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      V = { on, tall, W, H, lh, top: H - on.length * lh - (tall ? 0 : 10), hx: tall ? 84 : 110, r: tall ? 27 : on.length > 2 ? 19 : 23, spd: tall ? 300 : 330, gx: tall ? 510 : 800 };
+      root.querySelectorAll('.lion-pad').forEach((b, i) => { b.hidden = !on.includes(i); }); $('.lion-pads').style.setProperty('--n', on.length);
+    }
+    const resize = () => { fit(); if (!S) still(); }; addEventListener('resize', resize);
+    // Today's drumming: made from the date, so it is new every day and the same for everyone. dd keeps the day and the days in a row, db the day and its best score (one number each, so the newest day wins when two copies are joined).
+    const dayNo = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+    const row = () => { const v = (data.lion || {}).dd || 0, d = dayNo(), was = Math.floor(v / 1000); return { done: was === d, n: was >= d - 1 ? v % 1000 : 0 }; };
+    const dayBest = () => { const v = (data.lion || {}).db || 0; return Math.floor(v / 1e6) === dayNo() ? v % 1e6 : 0; };
+    function dayLine() { const r = row(); $('.lion-day').innerHTML = '<span>Today\u2019s drumming is new every day, and the same for everyone.</span>' + (r.n > 1 ? ' <b>' + r.n + ' days in a row!</b>' : r.done ? ' <span>Come back tomorrow for a new one.</span>' : '') + (r.done ? ' <span>Today\u2019s best: ' + dayBest() + '</span>' : r.n ? ' <span>Play today to keep it going.</span>' : ''); }
+    function dayChart() {
+      let z = dayNo() * 2654435761 >>> 0; const rnd = () => { z = z + 0x6D2B79F5 >>> 0; let q = Math.imul(z ^ z >>> 15, 1 | z); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }, one = a => a[Math.floor(rnd() * a.length)];
+      const DRUM = [[[0, 2], [0, 2, 3], [0, 1, 2], [0, 2, 3, 3.5], [0, 1, 1.5, 2]], [[0, 1, 2, 3], [0, 1, 3, 3.5], [0, 1.5, 2, 3], [0, .5, 1, 2], [0, 1, 2, 2.5, 3], [0, 2, 2.5, 3]], [[0, 1, 1.5, 2, 3, 3.5], [0, .5, 1, 2, 2.5, 3], [0, 1, 2, 2.5, 3, 3.5], [0, .5, 1.5, 2, 3], [0, 1, 1.5, 2, 2.5, 3]]], CYM = [[[1, 3], [2], [3]], [[0, 2], [1, 3], [2, 3]], [[0, 1, 2, 3], [0, 2, 3], [1, 2, 3]]];
+      const parts = [{ bpm: 88 + Math.floor(rnd() * 11), bars: 4, name: 'The lion wakes' }, { bpm: 104 + Math.floor(rnd() * 11), bars: 8, name: 'The lion explores' }, { bpm: 118 + Math.floor(rnd() * 11), bars: 8, name: 'Plucking the greens' }], notes = [], marks = []; let t = 0;
+      parts.forEach((p, pi) => { const b = 60 / p.bpm, A = one(DRUM[pi]), B = one(DRUM[pi].filter(x => x !== A)), C = one(DRUM[pi].filter(x => x !== A && x !== B)), c1 = one(CYM[pi]), c2 = one(CYM[pi]), g = rnd() < .5 ? 2 : 4; marks.push([t, p.name, p.bpm]);
+        for (let bar = 0; bar < p.bars; bar++) { const T = t + bar * 4 * b, k = bar % 4, add = (x, lane) => notes.push({ t: T + x * b, lane });
+          for (const x of k === 1 ? B : k === 3 ? C : A) if (diff || x % 1 === 0 || b / 2 > .3) add(x, 1); // a tune of four bars: A, B, A, C
+          if (bar % g === 0) add(0, 2); if (k === 3 && pi) add(3, 2);
+          if (diff) for (const x of k % 2 ? c2 : c1) add(x, 0); if (diff === 2 && pi) for (const x of [.5, 2.5]) if (!(k === 1 ? B : k === 3 ? C : A).includes(x)) add(x, 1); }
+        t += p.bars * 4 * b; });
+      notes.push({ t, lane: 2, end: 1 }); notes.sort((a, b) => a.t - b.t || a.lane - b.lane); return { notes, marks, len: t + 2.5 };
+    }
     const now = () => A11Y.clock() / 1000; // follows the chosen game speed, and stops while a panel is open
     function chart() {
       // three parts: waking (slow), exploring, plucking the greens (fast); patterns made for this game
       const parts = [{ bpm: 92, bars: 4, name: 'The lion wakes' }, { bpm: 108, bars: 6, name: 'The lion explores' }, { bpm: 124, bars: 6, name: 'Plucking the greens' }];
       const notes = [], marks = []; let t = 0;
-      parts.forEach((p, pi) => { const b = 60 / p.bpm; marks.push([t, p.name]);
+      parts.forEach((p, pi) => { const b = 60 / p.bpm; marks.push([t, p.name, p.bpm]);
         for (let bar = 0; bar < p.bars; bar++) {
           const T = t + bar * 4 * b, add = (beat, lane) => notes.push({ t: T + beat * b, lane });
           if (bar === 0 || (pi === 2 && bar % 2 === 0)) add(0, 2);
@@ -1080,29 +1113,46 @@ const MINI = (() => {
       return { notes, marks, len: t + 2.5 };
     }
     function start() {
-      snd(); cancelAnimationFrame(raf); const ch = chart(); const lead = 2.4; mask = LUCK.bring('lion'); LUCK.put($('.luck-at'), 'lion');
-      S = { notes: ch.notes.map(n => Object.assign({}, n, { t: n.t + lead })), marks: ch.marks.map(([t, n]) => [t + lead, n]), len: ch.len + lead, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 0, part: '', saves: mask ? mask.gold ? 10 : 5 : 0 };
-      say($('.lion-msg'), 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; root.querySelector('.lion-pad.p1').focus({ preventScroll: true }); show(cv, $('.lion-pads'));
+      snd(); cancelAnimationFrame(raf); const ch = today ? dayChart() : chart(); const lead = 2.4; mask = LUCK.bring('lion'); LUCK.put($('.luck-at'), 'lion');
+      S = { notes: ch.notes.map(n => Object.assign({}, n, { t: n.t + lead })), marks: ch.marks.map(([t, n, bpm]) => [t + lead, n, bpm]), len: ch.len + lead, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 0, part: '', saves: mask ? mask.gold ? 10 : 5 : 0 };
+      S.today = today; S.cheer = 0; S.pals = []; S.gone = []; S.most = 0; fit(); say($('.lion-msg'), 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; $('#lday').textContent = today ? 'Restart today\u2019s drumming' : 'Today\u2019s drumming'; if (today) $('#lgo').textContent = 'Start the dance'; root.querySelector('.lion-pad.p1').focus({ preventScroll: true }); show(cv, $('.lion-pads'));
       raf = requestAnimationFrame(loop);
     }
     function practice(lanes, need, bpm = 66) {
       snd(); cancelAnimationFrame(raf); const lead = 1.6, b = 60 / bpm, notes = [];
       for (let i = 0; i < 400; i++) notes.push({ t: lead + i * b, lane: lanes[i % lanes.length] });
       S = { practice: true, need, notes, marks: [], len: 1e9, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 99, part: '' };
-      say($('.lion-msg'), ''); raf = requestAnimationFrame(loop);
+      fit(); say($('.lion-msg'), ''); raf = requestAnimationFrame(loop);
     }
     function press(l) {
-      if (!S || S.done) return; const t = now() - S.t0; hit(LANES[l][0]);
+      if (!S || S.done || !V.on.includes(l)) return; const t = now() - S.t0; hit(LANES[l][0]);
       let bestN = null, bd = 1; for (const n of S.notes) { if (n.hit || n.missed || n.lane !== l) continue; const d = Math.abs(n.t - t); if (d < bd) { bd = d; bestN = n; } if (n.t - t > .3) break; }
-      if (bestN && bd < .15) { bestN.hit = true; const p = bd < .065; S.hits++; if (p) S.perfect++; S.combo++; S.maxc = Math.max(S.maxc, S.combo); S.score += (p ? 100 : 60) * (1 + Math.min(S.combo, 40) / 20); S.energy = Math.min(1, S.energy + (p ? .03 : .018)); S.fx.push({ l, t, txt: p ? 'Perfect' : 'Good' });
+      if (bestN && bd < .15) { bestN.hit = true; const p = bd < .065; S.hits++; if (p) S.perfect++; S.combo++; S.maxc = Math.max(S.maxc, S.combo); S.score += (p ? 100 : 60) * (1 + Math.min(S.combo, 40) / 20); S.energy = Math.min(1, S.energy + (p ? .03 : .018)); cheer(1, t); S.fx.push({ l, t, txt: p ? 'Perfect' : 'Good' });
         if (l === 1) S.mouth = 1; if (l === 0) S.shake = 1; if (l === 2) S.shake = 1.6;
         if (S.practice && S.hits >= S.need) { S.done = true; say($('.lion-msg'), 'Nice drumming!'); } }
       else { S.combo = 0; S.stray = (S.stray || 0) + 1; if (S.stray > 6 && !S.practice) S.energy = Math.max(0, S.energy - .02); S.fx.push({ l, t, txt: '' }); } // a few slips are free; drumming on everything tires the lion
     }
+    // The twelve animals come to dance around the lion, in the order of the race. Every good beat cheers them on, and about 85 good beats in 100 bring all twelve. Missed beats send the last one away.
+    const PALS = Object.keys(NAMES), ROOM = [[2, 1], [3, 1], [1, 0], [4, 0], [1, 1], [4, 1], [2, 0], [3, 0], [0, 1], [5, 1], [0, 0], [5, 0]];
+    function cheer(v, t) {
+      if (!S.pals) return; const need = S.notes.length * .85 / 12; S.cheer = Math.max(0, Math.min(need * 12.5, S.cheer + v)); const n = S.pals.length;
+      if (n < 12 && S.cheer >= need * (n + 1)) { S.pals.push({ id: PALS[n], i: n, t }); S.most = Math.max(S.most, n + 1); S.joined = { text: n === 11 ? ['All twelve animals', 'are dancing!'] : ['The ' + NAMES[PALS[n]], 'joins the dance!'], t }; }
+      else if (n && S.cheer < need * (n - 1)) S.gone.push({ ...S.pals.pop(), left: t });
+    }
+    function drawPals(t, front) {
+      if (!S.pals) return; const { W, tall, top } = V, m = [...S.marks].reverse().find(x => t >= x[0]), bpm = m ? m[2] : 92, beat = m ? (t - m[0]) * bpm / 60 : t * 1.5, still = RM(); S.gone = S.gone.filter(p => t - p.left < .8);
+      for (const p of [...S.pals, ...S.gone]) { const [col, row] = ROOM[p.i]; if (!!row !== front) continue;
+        const x1 = tall ? [[40, 110, 182, 446, 504, 562], [46, 150, 250, 356, 456, 554]][row][col] : [[262, 352, 436, 672, 742, 912], [62, 196, 330, 620, 754, 888]][row][col], y = tall ? (row ? top - 12 : top * .66) : row ? 284 : 214, k = (tall ? [.98, 1.22] : [.86, 1.05])[row], side = x1 < W / 2 ? -60 : W + 60;
+        const come = still ? 1 : Math.min(1, (t - p.t) / .7), go = p.left === undefined ? 0 : still ? 1 : Math.min(1, (t - p.left) / .8), x = side + (x1 - side) * (1 - (1 - come) ** 2) * (1 - go * go), here = come === 1 && !go;
+        const b = beat + (p.i % 2 ? .5 : 0), h = Math.abs(Math.sin(b * Math.PI)), big = S.done && S.win ? 1.7 : 1, hop = still ? 0 : h * 15 * big * k, step = Math.floor(b) % 4;
+        c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x, y, 24 * k * (1 - hop / 90), 5 * k, 0, 0, 7); c.fill();
+        c.save(); c.translate(x, y - hop); c.scale(k, k); if (!still && here) { c.rotate((step % 2 ? 1 : -1) * .13 * h); const q = (1 - h) * .07; c.scale(1 + q, 1 - q); } // lean to one side and the other, squash on the ground
+        PLUSH.draw(c, p.id, 0, 0, still ? 0 : t, { key: 'lion-' + p.id, run: !still && !here, air: here && h > .6, flip: here ? step > 1 : go ? x1 > W / 2 === false : x1 > W / 2 }); c.restore(); }
+    }
     function loop() {
       if (!S) return; const t = now() - S.t0;
       if (t < 2.4) { const k = Math.floor(t / .6); if (k > S.ticks && k < 4) { S.ticks = k; hit('tick'); } }
-      for (const n of S.notes) { if (!n.hit && !n.missed && t - n.t > .16) { if (S.saves > 0) { S.saves--; mask.use(); n.hit = true; S.hits++; S.mouth = 1; S.shake = 1; hit(LANES[n.lane][0]); S.fx.push({ l: n.lane, t, txt: 'Got it!' }); continue; } /* the lion mask charm (js/luck.js) */ n.missed = true; S.miss++; S.combo = 0; S.energy = Math.max(0, S.energy - .045); } }
+      for (const n of S.notes) { if (!n.hit && !n.missed && t - n.t > .16) { if (S.saves > 0) { S.saves--; mask.use(); n.hit = true; S.hits++; S.mouth = 1; S.shake = 1; hit(LANES[n.lane][0]); S.fx.push({ l: n.lane, t, txt: 'Got it!' }); continue; } /* the lion mask charm (js/luck.js) */ n.missed = true; S.miss++; S.combo = 0; cheer(-1, t); S.energy = Math.max(0, S.energy - .045); } }
       for (const [mt, nm] of S.marks) if (t >= mt && S.part !== nm && t < mt + .1) { S.part = nm; say($('.lion-msg'), nm); }
       S.mouth *= .88; S.shake *= .9;
       drawScene(t);
@@ -1115,17 +1165,20 @@ const MINI = (() => {
       S.win = ok; S.score = Math.round(S.score);
       data.lion = data.lion || { best: 0 }; const nb = S.score > data.lion.best; if (nb) { data.lion.best = S.score; keep(); }
       say($('.lion-msg'), (ok ? 'The lion plucked the greens and scattered the leaves for good luck! ' : 'The lion is tired and goes home to rest. Keep the beat steady to help it reach the greens. ') + 'Score ' + S.score + (nb ? ' (a new best!)' : '') + ', ' + acc + '% of beats, longest streak ' + S.maxc + '.');
-      LUCK.put($('.luck-at'), 'lion'); hit(ok ? 'gong' : 'low'); if (ok && !S.practice) winner({ title: 'You won!', text: 'The lion reached the greens and scattered the leaves for good luck!', after: RM() ? 700 : 3000, look: 'See my score', again: () => $('#lgo').click(), back: () => $('#lgo') });
+      if (S.today) { const r = row(), d = dayNo(); if (!r.done) data.lion.dd = d * 1000 + Math.min(999, r.n + 1); data.lion.db = d * 1e6 + Math.max(dayBest(), S.score); keep(); dayLine(); }
+      const next = nextUp(['crackers', 'race', 'niangate', 'lanterns', 'badluck', 'run']), r = row(), line = S.today ? (r.n > 1 ? r.n + ' days in a row!' : 'Come back tomorrow for a new one.') : '', extra = S.today || r.done ? null : { label: 'Today\u2019s drumming', go: () => $('#lday').click() }, pals = S.most === 12 ? ' All twelve animals joined your dance!' : S.most ? ' ' + S.most + ' of 12 animals joined your dance.' : '', again = () => S && S.today ? $('#lday').click() : $('#lgo').click();
+      if (!ok) winner({ title: acc >= 45 ? 'So close!' : 'Good try!', happy: false, text: 'You hit ' + acc + '% of the beats. Keep the beat steady, and the lion will reach the greens.' + pals, after: RM() ? 700 : 1800, look: 'See my score', again, back: () => $('#lgo'), next, extra });
+      LUCK.put($('.luck-at'), 'lion'); hit(ok ? 'gong' : 'low'); if (ok && !S.practice) winner({ title: 'You won!', text: 'The lion reached the greens and scattered the leaves for good luck!' + pals + (line ? ' ' + line : ''), after: RM() ? 700 : 3000, look: 'See my score', again, back: () => $('#lgo'), next, extra });
     }
     function drawScene(t) {
-      const W = cv.width, H = cv.height, k = Math.max(1, Math.min(1.8, 640 / (cv.clientWidth || W))); c.clearRect(0, 0, W, H); // k: bigger words where the picture is small
+      const { W, H, tall, gx, top, lh, hx, r: R0, spd: SPD } = V, k = tall ? 1.4 : Math.max(1, Math.min(1.8, 640 / (cv.clientWidth || W))); c.clearRect(0, 0, W, H); // k: bigger words where the picture is small
       const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a1020'); g.addColorStop(1, '#7a1c24'); c.fillStyle = g; c.fillRect(0, 0, W, H);
       // lanterns along the top
-      for (let i = 0; i < 9; i++) { const x = 60 + i * 105, y = 26 + Math.sin(t * 1.5 + i) * (RM() ? 0 : 3);
+      for (let i = 0; i < (tall ? 6 : 9); i++) { const x = (tall ? 38 : 60) + i * 105, y = 26 + Math.sin(t * 1.5 + i) * (RM() ? 0 : 3);
         c.strokeStyle = LION_INK; c.lineWidth = 2.6; c.fillStyle = '#e8202f'; c.beginPath(); c.ellipse(x, y, 18, 15, 0, 0, 7); c.fill(); c.stroke();
         c.fillStyle = '#ffd34a'; c.fillRect(x - 6, y - 17, 12, 4); c.strokeRect(x - 6, y - 17, 12, 4); c.fillRect(x - 6, y + 13, 12, 4); c.strokeRect(x - 6, y + 13, 12, 4); }
       // the greens, hung from a pole on the right
-      const fin = S.done ? Math.min(1, (t - S.len) / 2.5) : 0, gx = 800, gy = 150;
+      const fin = S.done ? Math.min(1, (t - S.len) / 2.5) : 0, gy = tall ? top * .42 : 150;
       c.strokeStyle = '#d4a017'; c.lineWidth = 4; c.beginPath(); c.moveTo(gx, 40); c.lineTo(gx, gy - 28); c.stroke();
       if (!(S.done && S.win && fin > .6)) {
         c.strokeStyle = LION_INK; c.lineWidth = 2.8;
@@ -1136,31 +1189,33 @@ const MINI = (() => {
       else for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, r = 40 + (fin - .6) * 260; c.fillStyle = '#68be52'; c.strokeStyle = LION_INK; c.lineWidth = 2; c.beginPath(); c.ellipse(gx - 60 + Math.cos(a) * r, gy + 40 + Math.sin(a) * r * .6 + (fin - .6) * 120, 10, 6, a, 0, 7); c.fill(); c.stroke(); }
       // the lion: moves toward the greens as its energy rises
       const e = S.energy, bob = RM() ? 0 : Math.sin(t * 6) * 4 * (.4 + e);
-      let lx = 230 + e * 330, ly = 188 - e * 20 + bob;
+      const ls = tall ? Math.min(.95, top / 340) : .72; let lx = tall ? 150 + e * 190 : 230 + e * 330, ly = (tall ? top * .64 : 188) - e * 20 + bob;
       if (S.done && S.win) { lx += (gx - 64 - lx) * Math.min(1, fin * 2); ly -= Math.sin(Math.min(1, fin * 1.5) * Math.PI) * 50; }
       if (S.done && !S.win) { lx -= fin * 120; ly += fin * 10; }
-      drawLion(c, lx, ly, .72, { mouth: Math.max(S.mouth, S.done && S.win && fin > .4 && fin < .7 ? 1 : 0), blink: (t > 0 && (t % 3.7) < .12) || (t >= 0 && e < .15), tilt: (RM() || t < 0 ? 0 : Math.sin(t * 3) * .05 * (.3 + e)) + S.shake * .08 * Math.sin(Math.max(0, t) * 40), sleepy: t >= 0 && t < 2.4, step: RM() || t < 0 ? 0 : t * 7 });
+      drawPals(t, false);
+      drawLion(c, lx, ly, ls, { mouth: Math.max(S.mouth, S.done && S.win && fin > .4 && fin < .7 ? 1 : 0), blink: (t > 0 && (t % 3.7) < .12) || (t >= 0 && e < .15), tilt: (RM() || t < 0 ? 0 : Math.sin(t * 3) * .05 * (.3 + e)) + S.shake * .08 * Math.sin(Math.max(0, t) * 40), sleepy: t >= 0 && t < 2.4, step: RM() || t < 0 ? 0 : t * 7 });
+      drawPals(t, true); // these dance in front of it
       // lanes
-      const top = 300, lh = 50, hx = 110, SPD = 330;
-      LANES.forEach((l, i) => { const y = top + i * lh; c.fillStyle = i % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.18)'; c.fillRect(0, y, W, lh); c.fillStyle = '#ffe9b0'; c.font = '600 ' + 14 * k + 'px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText(k > 1.2 ? l[2] : l[2] + ' ' + l[1], 8, y + 25 + 5 * k); });
-      LANES.forEach((l, i) => { const y = top + i * lh + lh / 2; c.strokeStyle = '#ffd34a'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, 19, 0, 7); c.stroke(); });
-      for (const n of S.notes) { if (n.hit) continue; const x = hx + (n.t - t) * SPD; if (x < hx - 40 || x > W + 30) continue; const y = top + n.lane * lh + lh / 2;
-        c.globalAlpha = n.missed ? .3 : 1; c.fillStyle = ['#f2c230', '#e8202f', '#c07a2a'][n.lane]; c.beginPath(); c.arc(x, y, n.lane === 2 ? 17 : 14, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; }
-      S.fx = S.fx.filter(f => t - f.t < .5); S.fx.forEach(f => { const y = top + f.l * lh + lh / 2, k1 = (t - f.t) / .5; c.strokeStyle = 'rgba(255,233,176,' + (1 - k1) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, 19 + k1 * 16, 0, 7); c.stroke(); if (f.txt) { c.fillStyle = 'rgba(255,255,255,' + (1 - k1) + ')'; c.font = '600 ' + 15 * k + 'px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(f.txt, hx + 60, y - 10 - k1 * 10); } });
+      V.on.forEach((n, i) => { const l = LANES[n], y = top + i * lh; c.fillStyle = i % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.18)'; c.fillRect(0, y, W, lh); c.fillStyle = '#ffe9b0'; c.font = '600 ' + 14 * k + 'px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText(k > 1.2 ? l[2] : l[2] + ' ' + l[1], 8, y + lh / 2 + 5 * k); });
+      V.on.forEach((n, i) => { const y = top + i * lh + lh / 2; c.strokeStyle = '#ffd34a'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, R0, 0, 7); c.stroke(); });
+      for (const n of S.notes) { if (n.hit) continue; const x = hx + (n.t - t) * SPD; if (x < hx - 40 || x > W + 30) continue; const y = top + V.on.indexOf(n.lane) * lh + lh / 2;
+        c.globalAlpha = n.missed ? .3 : 1; c.fillStyle = ['#f2c230', '#e8202f', '#c07a2a'][n.lane]; c.beginPath(); c.arc(x, y, R0 - (n.lane === 2 ? 2 : 5), 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; }
+      S.fx = S.fx.filter(f => t - f.t < .5); S.fx.forEach(f => { if (!V.on.includes(f.l)) return; const y = top + V.on.indexOf(f.l) * lh + lh / 2, k1 = (t - f.t) / .5; c.strokeStyle = 'rgba(255,233,176,' + (1 - k1) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, R0 + k1 * 16, 0, 7); c.stroke(); if (f.txt) { c.fillStyle = 'rgba(255,255,255,' + (1 - k1) + ')'; c.font = '600 ' + 15 * k + 'px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(f.txt, hx + R0 + 41 * k, y - 10 - k1 * 10); } });
       // hud
       c.fillStyle = '#fff'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText('Score ' + Math.round(S.score), 16, 54 + 22 * k); c.fillText('Streak ' + S.combo, 16, 54 + 46 * k); const ey = 54 + 58 * k;
       c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(16, ey, 200, 12); c.fillStyle = '#ffd34a'; c.fillRect(16, ey, 200 * e, 12); c.fillStyle = '#fff'; c.font = '600 ' + 13 * k + 'px Fredoka, sans-serif'; c.fillText('Lion\u2019s energy', 16, ey + 15 + 15 * k);
-      if (t >= 0 && t < 2.4) { c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 48px Fredoka, sans-serif'; c.fillText(String(4 - Math.max(1, Math.ceil(t / .6))), W / 2, 150); }
-      if (S.part && !S.done) { c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.fillText(S.part, W / 2, 285); }
+      if (t >= 0 && t < 2.4) { c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 48px Fredoka, sans-serif'; c.fillText(String(4 - Math.max(1, Math.ceil(t / .6))), W / 2, tall ? top * .35 : 150); }
+      if (S.joined && t - S.joined.t < 1.5 && t >= 0) { c.fillStyle = '#ffd34a'; c.textAlign = 'center'; c.font = '700 ' + 19 * k + 'px Fredoka, sans-serif'; S.joined.text.forEach((x, i) => c.fillText(x, tall ? 352 : W / 2, (tall ? 82 : 66) + i * 23 * k)); }
+      else if (S.part && !S.done) { c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.fillText(S.part, tall ? 352 : W / 2, tall ? 92 : 78); }
     }
     function drawLion(c, x, y, s, st) {
       renderPlushLion(c, x, y, s, st, false);
     }
     // draw a still lion before the start
-    S = { notes: [], marks: [], len: 0, t0: now(), score: 0, combo: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: true, win: false, part: '' };
-    drawScene(-1); S = null;
-    return { root, state: () => S, practice, begin: () => start(), stop() { cancelAnimationFrame(raf); S = null; document.removeEventListener('keydown', key); },
-      endPractice() { if (S && S.practice) { cancelAnimationFrame(raf); S = { notes: [], marks: [], len: 0, t0: now(), score: 0, combo: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: true, win: false, part: '' }; drawScene(-1); S = null; say($('.lion-msg'), ''); } } };
+    function still() { S = { notes: [], marks: [], len: 0, t0: now(), score: 0, combo: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: true, win: false, part: '' }; drawScene(-1); S = null; }
+    dayLine(); fit(); still();
+    return { root, state: () => S, practice, begin: () => start(), dayChart, stop() { cancelAnimationFrame(raf); S = null; removeEventListener('resize', resize); document.removeEventListener('keydown', key); },
+      endPractice() { if (S && S.practice) { cancelAnimationFrame(raf); S = null; say($('.lion-msg'), ''); } fit(); if (!S) still(); } };
   }
 
 
@@ -1215,13 +1270,10 @@ const MINI = (() => {
     ];
     const ls = c => c.state() || {};
     TUT.lion = [
-      { t: 'Beats slide toward the circles', hl: '.lion-cv', b: '<p>Three rows, one for each instrument: <b>cymbals</b> (top), <b>drum</b> (middle) and <b>gong</b> (bottom). Coloured beats slide in from the right. Play the instrument when its beat is <b>inside the gold circle</b>.</p>' },
-      { t: 'Play the drum', hl: '.lion-pads', enter: c => c.practice([1], 4), tb: '<p>Red beats are the drum. Tap <b>Drum</b> as each one reaches the circle.</p>', b: '<p>Red beats are the drum. Press <kbd>J</kbd> or <kbd>Space</kbd>, or tap <b>Drum</b>, as each one reaches the circle.</p>', todo: 'Hit 4 drum beats.', until: c => ls(c).hits >= 4 },
-      { t: 'Crash the cymbals', hl: '.lion-pads', enter: c => c.practice([0], 4), tb: '<p>Yellow beats are the cymbals. Tap <b>Cymbals</b> as each one reaches the circle.</p>', b: '<p>Yellow beats are the cymbals: press <kbd>F</kbd> or tap <b>Cymbals</b>.</p>', todo: 'Hit 4 cymbal beats.', until: c => ls(c).hits >= 4 },
-      { t: 'Strike the gong', hl: '.lion-pads', enter: c => c.practice([2], 3), tb: '<p>Brown beats are the gong. Tap <b>Gong</b> as each one reaches the circle.</p>', b: '<p>The big brown beats are the gong: press <kbd>G</kbd> or tap <b>Gong</b>.</p>', todo: 'Hit 3 gong beats.', until: c => ls(c).hits >= 3 },
-      { t: 'All together', hl: '.lion-pads', enter: c => c.practice([1, 0, 1, 2], 6, 60), b: '<p>Now mixed: drum, cymbals, drum, gong. Watch which row each beat is in.</p>', todo: 'Hit 6 beats in a row of mixed instruments.', until: c => ls(c).hits >= 6 },
-      { t: 'Help the lion reach the greens', hl: '.lion-cv', enter: c => c.endPractice(),
-        b: '<p>In the real dance, good hits fill the <b>lion\u2019s energy</b> and move it toward the hanging greens; misses tire it. Keep the energy high to the end and the lion plucks the greens.</p><p>Start on <b>Easy</b> (drum and gong only) and work up.</p>' }
+      { t: 'Hit the drum', hl: '.lion-pads', enter: c => c.practice([1], 4), tb: '<p>Red beats slide to the <b>gold circle</b>. Tap <b>Drum</b> when one is inside it.</p>', b: '<p>Red beats slide to the <b>gold circle</b>. Press <kbd>J</kbd> or <kbd>Space</kbd>, or tap <b>Drum</b>, when one is inside it.</p>', todo: 'Hit 4 drum beats.', until: c => ls(c).hits >= 4 },
+      { t: 'Add the gong', hl: '.lion-pads', enter: c => c.practice([1, 1, 2], 6), tb: '<p>Brown beats are the <b>gong</b>. Play drum, drum, gong.</p>', b: '<p>Brown beats are the <b>gong</b>: press <kbd>G</kbd> or tap <b>Gong</b>. Play drum, drum, gong.</p>', todo: 'Hit 6 beats.', until: c => ls(c).hits >= 6 },
+      { t: 'Wake the lion', hl: '.lion-cv', enter: c => c.endPractice(), endLabel: 'Start the dance',
+        b: '<p>Good beats fill the <b>lion\u2019s energy</b>, and it dances closer to the greens. Misses tire it. Keep the energy high to the end!</p>' }
     ];
   }
   Object.assign(FN, { yut: yunnori, shagai, riddles, kitchen, lion });
