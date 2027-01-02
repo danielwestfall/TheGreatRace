@@ -1415,3 +1415,13 @@ main[lang=vi] :is(h1,h2,h3,.btn,b){font-family:Nunito,sans-serif;font-weight:800
 :root[data-menu][data-bar=slim] .tm-g{position:static}:root[data-menu][data-bar=slim] :is(.menu>a,.tm-g>summary){min-height:44px;justify-content:center;padding:0 8px;font-size:calc(15px*min(var(--ts),1.25))}
 :root[data-menu][data-bar=slim] .tm-p{position:absolute;top:46px;left:max(5vw,12px,var(--gut));right:max(5vw,12px,var(--gut));margin:0 0 8px;padding:6px 8px;gap:0 10px}:root[data-menu][data-bar=slim] .tm-g.wide .tm-p{grid-template-columns:repeat(4,minmax(0,1fr))}:root[data-menu][data-bar=slim] .tm-g:not(.wide) .tm-c{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}:root[data-menu][data-bar=slim] .tm-p a{min-height:40px;padding:2px 8px;font-size:calc(15px*var(--ts))}
 }
+/* computers: the name, the menu and the two buttons share one slim row; it only becomes two rows when the letters are made very big */
+:root[data-bar=full] .top{gap:0 10px;justify-content:flex-start;padding-block:max(2px,env(safe-area-inset-top)) 2px}
+:root[data-bar=full] .logo{font-size:calc(20px*var(--ts));min-height:42px}:root[data-bar=full] .top nav{order:1;margin-right:auto;gap:0 2px;overflow:visible}:root[data-bar=full] .tchip{order:2;margin:0;min-height:40px;padding:4px 12px}:root[data-bar=full] .bar-btns{order:3}
+:root[data-bar=full] .barb{min-height:44px;padding:4px 10px}:root[data-bar=full] .tm-g>summary{min-height:42px;padding:0 10px}:root[data-bar=full] .menu>a{display:flex;align-items:center;min-height:42px;padding:0 10px}
+@media(max-width:1399px){:root[data-bar=full] .barb span{display:none}:root[data-bar=full] .barb{min-width:44px;justify-content:center}}
+@media(max-width:1179px){:root[data-bar=full] :is(.tchip,.logo .han){display:none}}
+@media(max-width:899px){:root[data-bar=full] .top{gap:0 6px;padding-inline:max(14px,var(--gut))}:root[data-bar=full] :is(.menu>a,.tm-g>summary){padding:0 7px;gap:5px;font-size:calc(15px*var(--ts))}:root[data-bar=full] .logo{font-size:calc(18px*var(--ts))}}
+:root[data-bar=full] .tabs{padding-block:2px}:root[data-bar=full] .tabs a{min-height:40px}
+/* low windows, such as a zoomed browser: no strips under the bar, the same links are in the menu */
+@media(max-height:640px){:root[data-bar=full][data-menu] .tabs{display:none}:root[data-bar=full] #garland{height:8px!important}}
