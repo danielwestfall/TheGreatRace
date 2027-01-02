@@ -1399,3 +1399,8 @@ canvas[data-scene]{transition:opacity .25s}canvas[data-scene][data-wait]{opacity
 
 /* the pages in Vietnamese: the round heading font has no Vietnamese accents */
 main[lang=vi] :is(h1,h2,h3,.btn,b){font-family:Nunito,sans-serif;font-weight:800}
+/* Send it to a friend (INVITE.send.open) */
+.lp.sd,.lp.sd[open]{display:block;width:min(480px,calc(100vw - 20px));text-align:center;margin:auto}.lp.sd:not([open]){display:none}.sd-text{font-size:16px}.sd-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;margin:12px 0}@media(max-width:480px){.sd-apps{gap:10px 0}.sd-apps>*{font-size:13px}}
+.sd-apps>*{display:grid;justify-items:center;gap:5px;padding:6px 2px;border:0;background:none;color:inherit;font:600 14px/1.2 inherit;font-family:inherit;text-decoration:none;cursor:pointer;border-radius:14px}.sd-apps>:hover{background:rgba(128,128,128,.16)}.sd-apps i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#5b6475;color:#fff}.sd-apps svg{width:28px;height:28px;fill:currentColor}.sd-apps .ln{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sd-whatsapp i{background:#128c4a}.sd-facebook i{background:#0866ff}.sd-telegram i{background:#1b7fb5}.sd-line i{background:#058a3c}.sd-x i{background:#000}.sd-sms i{background:#2c7a3f}.sd-email i{background:#b3402e}
+.sd-copy{display:flex;gap:8px}.sd-copy input{flex:1;min-width:0;padding:10px 12px;border:2px solid #b9a07a;border-radius:12px;background:#fff;color:#2a1a12;font:16px/1.2 inherit;font-family:inherit}.sd .row{justify-content:center}

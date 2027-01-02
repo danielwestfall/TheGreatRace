@@ -584,7 +584,7 @@ const MINI = (() => {
             : '<div class="row">' + order.map(k => '<button class="btn ghost" type="button" data-t="' + k + '"' + (bad.has(k) ? ' disabled' : '') + '>' + esc(q[1][k]) + '</button>').join('') + '</div>' + (bad.size ? '<p class="small">Not that one. Try again!</p>' : '')) +
           '<p class="row"><button class="btn' + (told ? '' : ' ghost') + ' sm-btn" type="button" data-send>Send it to a friend</button></p><p class="small rd-say" role="status"></p>';
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const k = +b.dataset.t; if (k === q[2]) { told = true; hit('chime'); if (!friend && !row().done) { const m = row().n + 1; rec().dd = no * 1000 + Math.min(999, m); keep(); } } else { bad.add(k); hit('low'); } paint(true); });
-        box.querySelector('[data-send]').onclick = async () => { const url = INVITE.SITE_URL + '#g-riddles!r=' + at, text = L10N.T('Can you solve this lantern riddle?') + ' ' + L10N.T(q[0]), out = t => { box.querySelector('.rd-say').textContent = t; }; if (!await INVITE.send.share(null, '', text, url)) INVITE.send.copy(text, url, out); };
+        box.querySelector('[data-send]').onclick = () => { const url = INVITE.SITE_URL + '#g-riddles!r=' + at, text = L10N.T('Can you solve this lantern riddle?') + ' ' + L10N.T(q[0]); INVITE.send.open(text, url, { page: INVITE.SITE_URL + 'games/lantern-riddles/' }); };
         if (focus) { const f = box.querySelector(told ? '[data-send]' : '[data-t]:not([disabled])'); if (f) f.focus({ preventScroll: true }); }
       }; paint();
     }

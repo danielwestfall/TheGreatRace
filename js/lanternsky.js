@@ -269,9 +269,9 @@
     }
     function send() {
       plain(); card('<h3>Send your lantern</h3><canvas class="ls-pic" role="img" aria-label="Your lantern in the night sky"></canvas>' + (words ? '<p data-l10n="off">“' + M.esc(words) + '”</p>' : '<p>You can write your own words on it first.</p>') + '<p class="row"><button class="btn" data-go type="button">Send it to a friend</button><button class="btn ghost" data-save type="button">Save the picture</button><button class="btn ghost" data-write type="button">' + (words ? 'Change your own words' : 'Write your own wish') + '</button><button class="btn ghost" data-menu type="button">Back to the start</button></p><p class="small" role="status"></p>');
-      const cv2 = cardEl.querySelector('.ls-pic'), out = t => { const e = cardEl.querySelector('[role=status]'); if (e) e.textContent = t; }; picture(cv2, wish, words);
+      const cv2 = cardEl.querySelector('.ls-pic'); picture(cv2, wish, words);
       const url = INVITE.SITE_URL + '#g-lanternsky!' + new URLSearchParams(Object.assign({ c: wish }, words ? { w: words } : {})), text = L10N.T('I sent a lantern up into the sky for you.');
-      tap('[data-go]', async () => { const b = await INVITE.send.blob(cv2); if (!await INVITE.send.share(b, 'lantern.png', text, url)) INVITE.send.copy(text, url, out); }); tap('[data-save]', async () => INVITE.send.download(await INVITE.send.blob(cv2), 'lantern.png')); tap('[data-write]', () => write()); tap('[data-menu]', menu); cardEl.querySelector('[data-go]').focus({ preventScroll: true });
+      tap('[data-go]', async () => { INVITE.send.open(text, url, { blob: await INVITE.send.blob(cv2), name: 'lantern.png', page: INVITE.SITE_URL + 'games/lantern-sky/' }); }); tap('[data-save]', async () => INVITE.send.download(await INVITE.send.blob(cv2), 'lantern.png')); tap('[data-write]', () => write()); tap('[data-menu]', menu); cardEl.querySelector('[data-go]').focus({ preventScroll: true });
     }
     function arrive(l) {
       wish = l.c; plain(); const q = WORDS.wishes[l.c]; card('<h3>A lantern has come for you!</h3><img class="ls-big" alt="" src="' + ART.icon(l.c) + '">' + (l.w ? '<p class="ls-words" data-l10n="off">“' + M.esc(l.w) + '”</p>' : '') + '<p>' + q[5] + ' is for ' + q[2] + '.</p><p class="row"><button class="btn" data-go type="button">Send a wish back</button></p>');
