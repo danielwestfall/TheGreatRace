@@ -8,18 +8,20 @@ module.exports = {
     'Throw the four sticks and count the flat sides that face up. That is how many steps one piece may move.',
     'Stop exactly on a corner or on the centre, and your next move takes a shortcut.',
     'Land on the other side’s piece to send it back to the start, and throw again.',
-    'Bring all four pieces home first to win.'] },
+    'Bring all four pieces home first to win.', 'Playing with the whole family? Choose Two teams, type your names, and pass the phone when your turn is over.'] },
   shagai: { title: 'Shagai game online: Mongolian ankle bone games and rules', places: ['mn'], how: [
     'Toss four shagai at a time. Each one lands on a horse, a camel, a sheep or a goat.',
     'In Horse Race, every horse you toss moves your horse one space. Go to the end of the track, turn round and get home first.',
     'In Four Shagai, score sets of animals. The first to 20 points wins.'] },
-  riddles: { title: 'Lantern riddles: a Chinese Lantern Festival game', places: ['cn', 'tp', 'hk'], how: [
-    'Open a lantern to read its riddle.', 'Choose one of three answers. If it is wrong, you can try again.', 'Light up all twelve lanterns to finish.'] },
+  riddles: { title: 'Lantern riddles: real Chinese riddles with answers, a new one every day', places: ['cn', 'tp', 'hk'], how: [
+    'Start with today’s riddle. Everybody gets the same one, and there is a new one tomorrow.', 'Send a riddle to a friend, and see if they can solve it.', 'Open a lantern to read its riddle.', 'Choose one of three answers. If it is wrong, you can try again.', 'Light up all twelve lanterns to finish.'] },
+  lohei: { title: 'Lo hei game: toss the Chinese New Year yusheng online, free', places: ['sg', 'my'], how: [
+    'Read the wish and its clue, and choose the food that belongs to it.', 'Put all eight foods on the plate.', 'Press when the marker is in the gold to toss the salad. You have seven tosses.', 'Every good toss makes the next one higher. Can you reach the moon?'] },
   kitchen: { title: 'New Year kitchen: a cooking game with five New Year dishes', places: ['cn', 'vn', 'ko', 'mn', 'kz'], how: [
     'Choose a dish: jiaozi from China, bánh chưng from Vietnam, tteokguk from Korea, buuz from Mongolia or Nauryz kozhe from Kazakhstan.',
     'Put the steps in order, starting with the first.', 'Check your order, then read what each step means at New Year.'] },
   lion: { title: 'Lion dance drum game: play the drumming online, free', places: ['cn', 'hk', 'my', 'sg'], how: [
-    'Beats slide toward a gold circle in three rows: cymbals, drum and gong.', 'Play each instrument when its beat is inside the circle.', 'When two beats are joined, press Both to play them together.', 'Play well, and the twelve zodiac animals come to dance around the lion.', 'Come back each day for a new drumming pattern.', 'Keep the lion’s energy high to the end, and it plucks the greens.'] },
+    'Beats slide toward a gold circle in three rows: cymbals, drum and gong.', 'Play each instrument when its beat is inside the circle.', 'When two beats are joined, press Both to play them together.', 'Play well, and the twelve zodiac animals come to dance around the lion.', 'Come back each day for a new drumming pattern. Days in a row bring new lions: golden, black, green and blue.', 'Win a dance to get a lion mask to print and wear.', 'From New Year’s Eve to the Lantern Festival, play the New Year show with fireworks and firecrackers.', 'Keep the lion’s energy high to the end, and it plucks the greens.'] },
   raft: { title: 'The raft: a Chinese zodiac story game', how: [
     'Weeds, driftwood and fog come toward the raft.', 'When something reaches the gold zone, press the friend who can help: the Monkey for weeds, the Goat for driftwood and the Rooster for fog.'] },
   river: { title: 'The river crossing: the Rat and Ox zodiac story game', how: [
@@ -50,7 +52,7 @@ module.exports = {
   packraft: { title: 'Pack the raft: a balancing puzzle with the twelve animals', how: [
     'Drag an animal onto the raft, or tap the animal and then the place.', 'The further from the middle an animal stands, the harder it pulls.', 'Keep the raft level until everyone is aboard.'] },
   lanternsky: { title: 'Lantern sky: a sky lantern game from the Lantern Festival', places: ['tp'], how: [
-    'Choose a wish. Then steer with your finger, the mouse or the arrow keys.', 'Your flame gets smaller as you climb. Catch sparks to keep it bright.', 'Float around rooftops and branches, and pick up friends on the way.'] },
+    'Choose a colour for your wish, and write your own words if you like.', 'Steer with your finger, the mouse or the arrow keys.', 'Your flame gets smaller as you climb. Catch sparks to keep it bright.', 'Float around rooftops and branches, and pick up friends on the way.', 'Send your lantern to a friend, with your wish on it.'] },
   niangate: { title: 'Nian at the gate: a tower defense game about the Nian story', places: ['cn'], how: [
     'Tap a place beside the road and choose an animal to stand there.', 'Tap the road to lay firecrackers.', 'Bang the gong to push every Nian back.', 'Keep the dumplings safe for eight nights.'] },
   crackers: { title: 'Firecracker chain: a Chinese fireworks puzzle game', places: ['cn'], how: [

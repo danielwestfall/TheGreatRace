@@ -4,7 +4,9 @@
   const M = MINI, SIM = LANTERNSKY, data = M.store, calm = () => M.RM(), W = SIM.W, DT = 1 / 120, look = id => id === 'goat' ? YANG.form : id;
   const NAMES = { rat: 'Rat', ox: 'Ox', tiger: 'Tiger', rabbit: 'Rabbit', dragon: 'Dragon', snake: 'Snake', horse: 'Horse', get goat() { return YANG.name; }, monkey: 'Monkey', rooster: 'Rooster', dog: 'Dog', pig: 'Pig' }, name = a => NAMES[SIM.ANIMALS[a]];
   const WORDS = {
-    wishes: [['福', 'Good luck', 'good luck', '#e3262e', '#ff8a4a'], ['安', 'Safe and well', 'staying safe and well', '#e07a00', '#ffc04a'], ['康', 'Good health', 'good health', '#2f8f46', '#a8d85a'], ['喜', 'Joy', 'joy', '#d23a86', '#ff9ab8']],
+    // The colours mean what they mean on the lanterns in Pingxi. [on the paper, the wish, the wish in a sentence, paper, light, colour]. Links that friends send use the place in this list.
+    wishes: [['康', 'Health', 'health and peace', '#e3262e', '#ff8a4a', 'Red'], ['情', 'Love', 'love', '#e07a00', '#ffc04a', 'Orange'], ['旺', 'All goes well', 'everything going well', '#2f8f46', '#a8d85a', 'Green'], ['喜', 'Joy', 'joy', '#e0609a', '#ffb0cc', 'Pink'],
+      ['金', 'Good fortune', 'good fortune', '#d8a800', '#ffe46a', 'Yellow'], ['工', 'Good work', 'good work', '#2f8fd0', '#9adcff', 'Blue'], ['光', 'Bright future', 'a bright future', '#d8d4c8', '#fffbe8', 'White'], ['文', 'School', 'doing well at school', '#7a4ac0', '#c8a0ff', 'Purple']],
     places: [['The old street', 'Street'], ['Tea hills', 'Hills'], ['Where the geese fly', 'Geese'], ['Rain clouds', 'Rain'], ['Fireworks', 'Fireworks'], ['Among the stars', 'Stars']],
     news: ['Up between the rooftops!', 'The wind pushes you here.', 'Slip between the geese.', 'Rain puts your flame out.', 'Stay out of the rings!', 'Look for the Dragon.'],
     about: ['rooftops and ropes of lanterns.', 'wind that pushes you.', 'geese flying across.', 'rain that wets your flame.', 'fireworks that go bang.', 'falling stars, and the Dragon.'],
@@ -140,7 +142,20 @@
     return { back, edge, thing, town, gate, flag, lantern, friend, dot, icon, line };
   })();
 
-  let wish = 0, from = 0; // kept while the site is open
+  let wish = 0, from = 0, words = ''; // kept while the site is open. words: a wish the player typed; it is never saved, and only goes into a link or a picture that they send
+  const tidy = s => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, ' ').replace(/\S*(?:https?:|www\.|\w\.\w{2,}\/)\S*/gi, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  // A lantern from a friend: #g-lanternsky!c=3&w=...
+  function letter() { const m = /^#g-lanternsky!(.+)$/.exec(location.hash); if (!m) return null; const q = new URLSearchParams(m[1]), c = q.get('c'); return /^[0-7]$/.test(c || '') ? { c: +c, w: tidy(q.get('w')) } : null; }
+  // The picture to send: the night sky over Pingxi, the lantern and the words
+  function picture(cv, k, w) {
+    cv.width = cv.height = 1080; const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 0, 1080), q = WORDS.wishes[k]; g.addColorStop(0, '#141450'); g.addColorStop(1, '#8a4a86'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1080);
+    for (let i = 0; i < 120; i++) { const x = (i * .618 % 1) * 1080, y = (i * .377 % 1) * 900; c.globalAlpha = .3 + i % 5 * .14; ART.dot(c, x, y, 1.5 + i % 3, '#fff6d6'); } c.globalAlpha = 1; ART.dot(c, 890, 170, 96, '#fff3cf');
+    for (const [x, y, s, i] of [[130, 300, .9, 1], [940, 480, 1, 3], [180, 700, .7, 4], [880, 760, .8, 5], [300, 130, .6, 7]]) ART.lantern(c, x, y, s, i, 1, .06, 0, false); c.fillStyle = '#1c1448'; c.beginPath(); c.moveTo(0, 1000); c.quadraticCurveTo(270, 900, 540, 985); c.quadraticCurveTo(820, 1060, 1080, 930); c.lineTo(1080, 1080); c.lineTo(0, 1080); c.fill();
+    ART.lantern(c, 540, w ? 360 : 450, w ? 6.4 : 8, k, 1, 0, 0); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const put = (t, y, size, col) => { c.font = '700 ' + size + 'px Fredoka, Nunito, sans-serif'; c.lineWidth = 12; c.strokeStyle = '#1c1030'; c.strokeText(t, 540, y, 980); c.fillStyle = col; c.fillText(t, 540, y, 980); };
+    if (w) { c.font = '700 58px Fredoka, Nunito, sans-serif'; const L = ['']; for (const x of /\s/.test(w) ? w.split(' ').map(x => x + ' ') : [...w]) { if (c.measureText(L[L.length - 1] + x).width > 900 && L[L.length - 1]) L.push(''); L[L.length - 1] += x; } L.slice(0, 3).forEach((t, i) => put(t.trim(), 745 + i * 70, 58, '#fff')); }
+    put(L10N.T(q[1]), w ? 975 : 860, 42, '#ffe27a'); c.font = '600 26px Fredoka, sans-serif'; c.fillStyle = '#ffe9c0'; c.fillText(INVITE.SITE_URL.replace(/^https:\/\//, '').replace(/\/$/, ''), 540, 1040);
+  }
   const relearn = new Set(); // help the player has asked to see again
 
   function sky(root) { // the frame, the buttons and the cards share their looks with The long run (.rr in css/style.css)
@@ -241,34 +256,52 @@
       card((nw && b ? M.bits(30) : '') + '<h3>' + (nw && b ? 'New best!' : S.gate ? 'Your wish reached the palace!' : 'Your wish for ' + WORDS.wishes[wish][2] + ' went up!') + '</h3><p class="rr-num">' + m + ' m</p>' + (b ? '<p>' + (nw ? 'Your old best was ' + b + ' m.' : 'Your best is ' + b + ' m.') + '</p>' : '') +
         (S.gate ? '<p>That is ' + (m - 600) + ' m above the palace.</p>' : '<ol class="rr-trail">' + WORDS.places.map((p, k) => '<li' + (k === i ? ' class="here" aria-current="step"' : k >= S.n0 && k < S.n ? ' class="done"' : '') + '>' + (k === i ? '<img alt="" src="' + ART.icon(wish) + '">' : '') + '<span>' + p[1] + '</span></li>').join('') + '</ol>') +
         '<p>' + (n > 11 ? 'All twelve friends came with you!' : n ? n + ' of 12 friends came with you.' : 'Friends wait along the way. Can you find one?') + '</p>' + (n ? '<div class="ls-came" aria-hidden="true">' + S.met.map(a => '<img alt="" src="' + M.pic(look(SIM.ANIMALS[a])) + '">').join('') + '</div>' : '') +
-        '<p class="rr-why">' + WORDS.why[reason()] + '</p><p class="row"><button class="btn" data-go type="button">Fly again</button><button class="btn ghost" data-menu type="button">Back to the start</button></p>', true);
-      tap('[data-go]', begin); tap('[data-menu]', menu);
+        '<p class="rr-why">' + WORDS.why[reason()] + '</p><p class="row"><button class="btn" data-go type="button">Fly again</button><button class="btn ghost" data-send type="button">Send your lantern</button><button class="btn ghost" data-menu type="button">Back to the start</button></p>', true);
+      tap('[data-go]', begin); tap('[data-menu]', menu); tap('[data-send]', send);
     }
     let icons = [];
+    // your own words, and a lantern to send to a friend or from a friend
+    const plain = () => { hush(); mode = 'menu'; box.classList.remove('live'); };
+    function write() {
+      plain(); const q = WORDS.wishes[wish];
+      card('<h3>Write your own wish</h3><img class="ls-big" alt="" src="' + ART.icon(wish) + '"><p>' + q[5] + ' is for ' + q[2] + '.</p><label class="ls-field"><span>Your wish</span><textarea rows="2" maxlength="60"></textarea></label><p class="small">We do not save your words. They only go where you send them.</p><p class="row"><button class="btn" data-go type="button">Put it on the lantern</button><button class="btn ghost" data-menu type="button">Back</button></p>');
+      const t = cardEl.querySelector('textarea'), put = () => { words = tidy(t.value); menu(); }; t.value = words; t.focus({ preventScroll: true }); tap('[data-go]', put); tap('[data-menu]', menu); t.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); put(); } };
+    }
+    function send() {
+      plain(); card('<h3>Send your lantern</h3><canvas class="ls-pic" role="img" aria-label="Your lantern in the night sky"></canvas>' + (words ? '<p data-l10n="off">“' + M.esc(words) + '”</p>' : '<p>You can write your own words on it first.</p>') + '<p class="row"><button class="btn" data-go type="button">Send it to a friend</button><button class="btn ghost" data-save type="button">Save the picture</button><button class="btn ghost" data-write type="button">' + (words ? 'Change your own words' : 'Write your own wish') + '</button><button class="btn ghost" data-menu type="button">Back to the start</button></p><p class="small" role="status"></p>');
+      const cv2 = cardEl.querySelector('.ls-pic'), out = t => { const e = cardEl.querySelector('[role=status]'); if (e) e.textContent = t; }; picture(cv2, wish, words);
+      const url = INVITE.SITE_URL + '#g-lanternsky!' + new URLSearchParams(Object.assign({ c: wish }, words ? { w: words } : {})), text = L10N.T('I sent a lantern up into the sky for you.');
+      tap('[data-go]', async () => { const b = await INVITE.send.blob(cv2); if (!await INVITE.send.share(b, 'lantern.png', text, url)) INVITE.send.copy(text, url, out); }); tap('[data-save]', async () => INVITE.send.download(await INVITE.send.blob(cv2), 'lantern.png')); tap('[data-write]', () => write()); tap('[data-menu]', menu); cardEl.querySelector('[data-go]').focus({ preventScroll: true });
+    }
+    function arrive(l) {
+      wish = l.c; plain(); const q = WORDS.wishes[l.c]; card('<h3>A lantern has come for you!</h3><img class="ls-big" alt="" src="' + ART.icon(l.c) + '">' + (l.w ? '<p class="ls-words" data-l10n="off">“' + M.esc(l.w) + '”</p>' : '') + '<p>' + q[5] + ' is for ' + q[2] + '.</p><p class="row"><button class="btn" data-go type="button">Send a wish back</button></p>');
+      tap('[data-go]', () => { menu(); }); cardEl.querySelector('[data-go]').focus({ preventScroll: true });
+    }
     function menu() {
       hush(); mode = 'menu'; box.classList.remove('live'); S = SIM.start(7, from); S.x = W / 2; if (from) S.y += 200; clear(); $('.rr-hud').hidden = true;
       const pick = (list, cur, at) => list.map((t, i) => '<button type="button" aria-pressed="' + (i === cur) + '" data-' + at + '="' + i + '">' + t + '</button>').join('');
-      A11Y.hold(cardEl, () => card('<h3>How high can your wish go?</h3><p class="rr-from-t" id="ls-wish">What do you wish for?</p><div class="ls-wish" role="group" aria-labelledby="ls-wish">' + pick(WORDS.wishes.map((q, i) => (icons[i] ? '<img alt="" src="' + icons[i] + '">' : '') + '<span>' + q[1] + '</span>'), wish, 'w') + '</div><p class="rr-from-t" id="ls-from">Where do you want to start?</p><div class="rr-from" role="group" aria-labelledby="ls-from">' + pick(WORDS.places.map(p => p[1]), from, 'i') + '</div><p>New here: ' + WORDS.about[from] + '</p><p class="row"><button class="btn" data-go data-start type="button">Let it fly!</button></p>' + (know('steer') ? '<button class="rr-link" data-help type="button">Show the help again</button>' : '')), '[data-start]');
+      A11Y.hold(cardEl, () => card('<h3>How high can your wish go?</h3><p class="rr-from-t" id="ls-wish">What do you wish for?</p><div class="ls-wish" role="group" aria-labelledby="ls-wish">' + pick(WORDS.wishes.map((q, i) => (icons[i] ? '<img alt="" src="' + icons[i] + '">' : '') + '<span>' + q[1] + '</span>'), wish, 'w') + '</div><p class="ls-own"><button class="rr-link" data-write type="button">' + (words ? 'Change your own words' : 'Write your own wish') + '</button>' + (words ? ' <span data-l10n="off">“' + M.esc(words) + '”</span>' : '') + '</p><p class="rr-from-t" id="ls-from">Where do you want to start?</p><div class="rr-from" role="group" aria-labelledby="ls-from">' + pick(WORDS.places.map(p => p[1]), from, 'i') + '</div><p>New here: ' + WORDS.about[from] + '</p><p class="row"><button class="btn" data-go data-start type="button">Let it fly!</button></p>' + (know('steer') ? '<button class="rr-link" data-help type="button">Show the help again</button>' : '')), '[data-start]');
       for (const [at, set] of [['w', v => { wish = v; }], ['i', v => { from = v; }]]) cardEl.querySelectorAll('[data-' + at + ']').forEach(b => { b.onclick = () => { const v = +b.dataset[at]; set(v); menu(); const e = cardEl.querySelector('[data-' + at + '="' + v + '"]'); if (e) e.focus({ preventScroll: true }); }; });
-      tap('[data-go]', begin); tap('[data-help]', () => { for (const k in WORDS.lessons) relearn.add(k); const b = cardEl.querySelector('[data-help]'); b.textContent = 'The help will show next time.'; b.disabled = true; cardEl.querySelector('[data-start]').focus({ preventScroll: true }); }); place();
+      tap('[data-write]', write); tap('[data-go]', begin); tap('[data-help]', () => { for (const k in WORDS.lessons) relearn.add(k); const b = cardEl.querySelector('[data-help]'); b.textContent = 'The help will show next time.'; b.disabled = true; cardEl.querySelector('[data-start]').focus({ preventScroll: true }); }); place();
     }
     $('.rr-pause').addEventListener('click', () => pause());
     let turned = innerWidth > innerHeight; // a phone that is turned mid-game: bring the picture back into view
     const eye = new ResizeObserver(() => { size(); const t = innerWidth > innerHeight; if (t !== turned) { turned = t; if (mode !== 'menu') M.show(box); } }), eye2 = new ResizeObserver(place);
     document.addEventListener('keydown', key); document.addEventListener('keyup', keyup); addEventListener('blur', letGo); document.addEventListener('visibilitychange', away);
-    for (const a of SIM.ANIMALS) ASSETS.sprite(look(a)); ASSETS.sprite('dragon', 'jump'); menu(); size(); eye.observe(box); eye2.observe(cardEl); raf = requestAnimationFrame(loop);
-    const paint = () => { if (!box.isConnected) return; icons = WORDS.wishes.map((_, i) => ART.icon(i)); if (mode === 'menu') menu(); }; document.fonts.load('34px "Ma Shan Zheng"', WORDS.wishes.map(q => q[0]).join('')).then(paint, paint); // the brush characters first, then the small lanterns
+    for (const a of SIM.ANIMALS) ASSETS.sprite(look(a)); ASSETS.sprite('dragon', 'jump'); menu(); size(); let post = letter(); if (post) arrive(post); eye.observe(box); eye2.observe(cardEl); raf = requestAnimationFrame(loop);
+    const paint = () => { if (!box.isConnected) return; icons = WORDS.wishes.map((_, i) => ART.icon(i)); if (post) { arrive(post); post = null; } else if (mode === 'menu' && cardEl.querySelector('[data-start]')) menu(); }; document.fonts.load('34px "Ma Shan Zheng"', WORDS.wishes.map(q => q[0]).join('')).then(paint, paint); // the brush characters first, then the small lanterns
     setTimeout(() => box.isConnected && M.show(box), 120); // straight to the game, so that the button is on the screen on a phone
     return { root, begin, pause, step, draw, get S() { return Object.assign(S, { over: mode === 'over' && !cardEl.hidden }); }, set S(v) { S = v; }, get mode() { return mode; }, get help() { return help; }, get n() { return now; },
       stop() { cancelAnimationFrame(raf); hush(); mode = 'menu'; SIM.on(() => {}); eye.disconnect(); eye2.disconnect(); document.removeEventListener('keydown', key); document.removeEventListener('keyup', keyup); removeEventListener('blur', letGo); document.removeEventListener('visibilitychange', away); } };
   }
 
   M.add({ id: 'lanternsky', group: 'more', name: 'Lantern sky', han: '放天灯', from: 'Sky lanterns at the Lantern Festival', pic: 'rabbit', unit: ' m',
-    blurb: 'Make a wish and guide your lantern up past rooftops, wind, geese and fireworks. How high can your wish go?',
+    blurb: 'Choose a colour, write your own wish and guide your lantern up past rooftops, geese and fireworks. Then send it to a friend.',
     about: ['In Pingxi, in the hills near Taipei, people once hid in the mountains from bandits each winter. The story says sky lanterns told them when it was safe to come home.',
       'Today people write wishes on a sky lantern and let it go at the Lantern Festival, the first full moon of the new year.',
+      'The colour of the paper is part of the wish. In Pingxi red is for health and peace, orange for love, green for everything going well, pink for joy, yellow for good fortune, blue for good work, white for a bright future and purple for school and exams. Lists differ a little from shop to shop.',
       'The flame warms the air inside. Warm air is lighter than cold air, so the lantern goes up, like a hot air balloon.',
       'Please do not try this at home. Real sky lanterns can start fires, and they hurt animals when they come down. Most places do not allow them. Pingxi is a special place that does.'],
     ours: 'The Jade Emperor held the Great Race, so we put his palace gate at the top. The friends, the sparks and the Dragon\u2019s breath are made up too.',
-    src: [['Cathay Pacific: The story of the Pingxi lantern festival', 'https://www.cathaypacific.com/cx/en_GB/inspiration/travel/story-pingxi-lantern-festival.html'], ['Wikipedia: Pingxi Sky Lantern Festival', 'https://en.wikipedia.org/wiki/Pingxi_Sky_Lantern_Festival'], ['US National Park Service: Sky lanterns and fire', 'https://www.nps.gov/articles/fire-prevention-52-sky-lanterns.htm'], ['Taipei Times: Sky lanterns, rules and wildlife (2016)', 'https://www.taipeitimes.com/News/feat/archives/2016/02/04/2003638775'], ['Shanghai government: The Lantern Festival', 'https://english.shanghai.gov.cn/en-KeyDatesAndCustoms/20260122/e6bf3e0801514c808f6b3d1545a88a3c.html']] }, sky);
+    src: [['GoFunIt: Releasing sky lanterns in Pingxi, with the colours (in Chinese)', 'https://gofunit.com/平溪放天燈/'], ['Cathay Pacific: The story of the Pingxi lantern festival', 'https://www.cathaypacific.com/cx/en_GB/inspiration/travel/story-pingxi-lantern-festival.html'], ['Wikipedia: Pingxi Sky Lantern Festival', 'https://en.wikipedia.org/wiki/Pingxi_Sky_Lantern_Festival'], ['US National Park Service: Sky lanterns and fire', 'https://www.nps.gov/articles/fire-prevention-52-sky-lanterns.htm'], ['Taipei Times: Sky lanterns, rules and wildlife (2016)', 'https://www.taipeitimes.com/News/feat/archives/2016/02/04/2003638775'], ['Shanghai government: The Lantern Festival', 'https://english.shanghai.gov.cn/en-KeyDatesAndCustoms/20260122/e6bf3e0801514c808f6b3d1545a88a3c.html']] }, sky);
 })();

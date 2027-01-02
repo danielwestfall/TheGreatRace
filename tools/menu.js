@@ -1,6 +1,6 @@
 // The menu at the top of every page, used by tools/build-pages.js (which also writes it into index.html). css/style.css and js/menu.js do the rest.
 // A new game goes in one of the three lists below; build-pages.js stops with a message when one is missing.
-const NEWYEAR = [['yut', 'Yunnori'], ['shagai', 'Shagai'], ['riddles', 'Lantern riddles'], ['kitchen', 'New Year kitchen'], ['lion', 'Lion dance']];
+const NEWYEAR = [['yut', 'Yunnori'], ['shagai', 'Shagai'], ['riddles', 'Lantern riddles'], ['kitchen', 'New Year kitchen'], ['lion', 'Lion dance'], ['lohei', 'Lo hei']];
 const STORIES = [['raft', 'The raft'], ['river', 'The river crossing'], ['stones', 'Stepping stones'], ['rain', 'Make the rain'], ['swim', 'The Cat’s swim'], ['run', 'The long run'], ['packraft', 'Pack the raft'], ['jadegate', 'The Jade Emperor’s gate'], ['crackers', 'Firecracker chain']];
 const MORE = [['lanterns', 'Lantern drop'], ['badluck', 'Bad luck, be gone!'], ['lanternsky', 'Lantern sky'], ['niangate', 'Nian at the gate'], ['niantowers', 'Nian’s towers'], ['decorate', 'Ready for New Year'], ['raise', 'Raise a zodiac animal'], ['papercut', 'Paper-cut windows'], ['spot', 'Spot the difference'], ['postcard', 'Postcard maker'], ['quiz', 'Quiz cards']];
 const games = list => list.map(([id, name]) => ['#g-' + id, name]);
