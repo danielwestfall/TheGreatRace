@@ -1986,6 +1986,7 @@
     "Dancing animals: off": "伴舞动物：关",
     "The lion is tired, so its friends bring it a feast. Keep the beat steady to help it reach the greens.": "狮子累了，朋友们给它送来一桌好吃的。稳住节拍，帮它够到生菜。",
     "Play the race": "开始赛跑",
+    "Higher than the table!": "比桌子还高！",
     "Leave the full screen": "退出全屏",
     "Skip the guide": "跳过说明",
     "How to play": "怎么玩",

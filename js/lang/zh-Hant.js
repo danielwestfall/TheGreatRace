@@ -1984,6 +1984,7 @@
     "Dancing animals: off": "伴舞動物：關",
     "The lion is tired, so its friends bring it a feast. Keep the beat steady to help it reach the greens.": "獅子累了，朋友們給它送來一桌好吃的。穩住節拍，幫它夠到生菜。",
     "Play the race": "開始賽跑",
+    "Higher than the table!": "比桌子還高！",
     "Leave the full screen": "退出全螢幕",
     "Skip the guide": "跳過說明",
     "How to play": "怎麼玩",
