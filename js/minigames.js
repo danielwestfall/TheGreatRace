@@ -1053,31 +1053,52 @@ const MINI = (() => {
   // Lion dance rhythm
   function lion(root) {
     const LANES = [['cym', 'Cymbals', '钹', 'F'], ['drum', 'Drum', '鼓', 'J'], ['gong', 'Gong', '锣', 'G']];
-    const KEYS = { KeyF: 0, KeyJ: 1, Space: 1, KeyG: 2, KeyD: 0, KeyK: 1, KeyH: 2 };
-    root.innerHTML = '<div class="row ar-top"><span class="seg" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Hard</button></span><button class="btn" id="lgo">Start the dance</button><button class="btn ghost" id="lday">Today\u2019s drumming</button></div><p class="small lion-day"></p><div class="luck-at"></div>' +
-      '<p class="small ar-help">Hit each beat as it reaches the circle. Easy has the drum and the gong, and Normal adds the cymbals. Keys: <kbd>F</kbd> cymbals, <kbd>J</kbd> or <kbd>Space</kbd> drum, <kbd>G</kbd> gong, or tap the buttons.</p>' +
+    const KEYS = { KeyF: 0, KeyJ: 1, Space: 1, KeyG: 2, KeyD: 'both', KeyK: 1, KeyH: 2 };
+    root.innerHTML = '<div class="row ar-top"><span class="seg" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Hard</button></span><button class="btn" id="lgo">Start the dance</button><button class="btn ghost" id="lday">Today\u2019s drumming</button><button class="btn ghost" id="lmove">Move the buttons</button></div><p class="small lion-day"></p><div class="luck-at"></div>' +
+      '<p class="small ar-help">Hit each beat as it reaches the circle. Easy has the drum and the gong, and Normal adds the cymbals. Keys: <kbd>F</kbd> cymbals, <kbd>J</kbd> or <kbd>Space</kbd> drum, <kbd>G</kbd> gong, or tap the buttons.</p><p class="small ar-help">When two beats are joined, press <kbd>D</kbd> or tap <b>Both</b> to play them together.</p>' +
       '<div class="lion-stage"><canvas class="lion-cv" width="960" height="460" role="img" aria-label="A lion dance. The lion wakes, explores and plucks the greens as you play."></canvas>' +
-      '<div class="lion-pads">' + LANES.map((l, i) => '<button class="lion-pad p' + i + '" data-l="' + i + '"><b lang="zh">' + l[2] + '</b>' + l[1] + ' <kbd>' + l[3] + '</kbd></button>').join('') + '</div><button class="lion-out" aria-label="Leave the full screen">\u2715</button></div><p class="lion-msg" aria-live="polite"></p>';
+      '<div class="lion-pads">' + LANES.map((l, i) => '<button class="lion-pad p' + i + '" data-l="' + i + '"><b lang="zh">' + l[2] + '</b>' + l[1] + ' <kbd>' + l[3] + '</kbd></button>').join('') + '<button class="lion-pad both" data-l="both"><b lang="zh"></b><span>Both</span> <kbd>D</kbd></button></div><button class="lion-out" aria-label="Leave the full screen">\u2715</button></div><p class="lion-msg" aria-live="polite"></p>';
     const $ = s => root.querySelector(s), cv = $('canvas'), c = cv.getContext('2d');
     let diff = 0, today = false, V = null, S = null, raf = 0, mask = null; LUCK.put($('.luck-at'), 'lion');
     root.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diff = +b.dataset.d; root.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); fit(); if (!S) still(); });
     $('#lgo').onclick = () => { today = false; start(); }; $('#lday').onclick = () => { today = true; start(); }; root.querySelectorAll('.lion-cv').forEach(x => x.addEventListener('pointerdown', () => { if (!CO && (!S || (S.done && !S.practice && now() - S.t0 > S.len + 2.5))) start(); })); // tap the picture to start
-    root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(+b.dataset.l); }));
-    root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); press(+b.dataset.l); } }));
-    root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) press(+b.dataset.l); })); // screen readers, switches and voice control
-    const key = e => { if (A11Y.quiet(e) || e.repeat || !(e.code in KEYS) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('lion-pad')) return; if (!S || S.done) return; e.preventDefault(); press(KEYS[e.code]); };
+    root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); play(b.dataset.l); }));
+    root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); play(b.dataset.l); } }));
+    root.querySelectorAll('.lion-pad').forEach(b => b.addEventListener('click', e => { if (e.detail === 0) play(b.dataset.l); })); // screen readers, switches and voice control
+    // Where the buttons are: two share one side, with Both between them, and the third has the other side to itself. 'cgdl': cymbals and gong share the left, and the drum is on the right. The player can change it (#lmove).
+    const SEAT = 'cdg'; let seats = 'cgdl'; try { const v = localStorage.getItem('gr-lion-pads'); if (/^(?!.*(.).*\1)[cdg]{3}[lr]$/.test(v || '')) seats = v; } catch (e) {}
+    const lane = i => SEAT.indexOf(seats[i]), pads = root.querySelectorAll('.lion-pad');
+    function seat() {
+      const P = [lane(0), lane(1), lane(2)], el = l => root.querySelector('.lion-pad.p' + l), both = root.querySelector('.lion-pad.both'), pair = [el(P[0]), both, el(P[1])], box = $('.lion-pads');
+      box.append(...(seats[3] === 'l' ? [...pair, el(P[2])] : [el(P[2]), ...pair])); box.dataset.pair = seats[3]; both.firstChild.textContent = LANES[P[0]][2] + LANES[P[1]][2];
+    }
+    function play(l) { if (l !== 'both') return press(+l); if (V.both) { press(lane(0)); press(lane(1)); } else if (V.on.includes(0)) press(0); }
+    // Beats of the two that share a side and come together are joined by a gold bar, so the player knows when to press Both.
+    function link() { for (const n of S.notes) n.mate = null; if (!V.both) return; const at = {}; for (const n of S.notes) if (n.lane === lane(0)) at[n.t.toFixed(3)] = n; for (const n of S.notes) if (n.lane === lane(1)) { const m = at[n.t.toFixed(3)]; if (m) { m.mate = n; n.mate = m; } } }
+    const key = e => { if (A11Y.quiet(e) || e.repeat || !(e.code in KEYS) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON' && !document.activeElement.classList.contains('lion-pad')) return; if (!S || S.done) return; e.preventDefault(); play(KEYS[e.code]); };
     document.addEventListener('keydown', key);
     // The picture is wide on computers, and nearly square on phones, so that the beats and the lion are big enough to follow. Easy has no cymbals, so their row and button are put away.
     // On a phone held sideways the game fills the screen while it is played, with the buttons at the sides, under the thumbs (.on in css/style.css).
     const stage = $('.lion-stage'), SIDE = matchMedia('(max-height:500px) and (orientation:landscape)'), full = on => stage.classList.toggle('on', on);
     function fit() {
-      const on = diff || (S && S.practice && S.notes.some(n => n.lane === 0)) ? [0, 1, 2] : [1, 2], short = document.documentElement.classList.contains('guided'), side = SIDE.matches && (short || stage.classList.contains('on')), tall = side || ((root.clientWidth || 999) < 560 && innerHeight > 500);
-      root.querySelectorAll('.lion-pad').forEach((b, i) => { b.hidden = !on.includes(i); }); $('.lion-pads').style.setProperty('--n', on.length);
+      const order = [lane(0), lane(1), lane(2)], both = !!diff || !!(S && S.practice && S.notes.some(n => n.lane === 0)), on = both ? order : order.filter(Boolean), short = document.documentElement.classList.contains('guided'), side = SIDE.matches && (short || stage.classList.contains('on')), tall = side || ((root.clientWidth || 999) < 560 && innerHeight > 500);
+      pads.forEach(b => { const l = b.dataset.l; b.hidden = l === 'both' ? !both : !on.includes(+l); b.dataset.seat = l === 'both' ? 'm' : both ? 'abs'[order.indexOf(+l)] : 'es'[on.indexOf(+l)]; b.classList.remove('due'); }); $('.lion-pads').style.setProperty('--n', on.length + both); $('.lion-pads').classList.toggle('two', both && tall && !side);
       const H = tall ? (short ? 400 : 600) : 460, W = side ? Math.round(H * Math.max(.8, Math.min(2.2, (cv.clientWidth || 1) / (cv.clientHeight || 1)))) : tall ? 600 : 960, lh = tall ? (short ? 62 : on.length > 2 ? 72 : 88) : on.length > 2 ? 50 : 66;
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      V = { on, tall, W, H, lh, fx: tall ? W / 600 : 1, top: H - on.length * lh - (tall ? 0 : 10), hx: tall ? 84 : 110, r: tall ? 27 : on.length > 2 ? 19 : 23, spd: tall ? 300 : 330, gx: tall ? W - 90 : 800 };
+      V = { on, both, tall, W, H, lh, fx: tall ? W / 600 : 1, top: H - on.length * lh - (tall ? 0 : 10), hx: tall ? 84 : 110, r: tall ? 27 : on.length > 2 ? 19 : 23, spd: tall ? 300 : 330, gx: tall ? W - 90 : 800 };
     }
-    $('.lion-out').onclick = () => { full(false); cancelAnimationFrame(raf); S = null; fit(); still(); $('#lgo').textContent = 'Start the dance'; $('#lday').textContent = 'Today\u2019s drumming'; say($('.lion-msg'), ''); A11Y.land('#lgo'); };
+    const quit = () => { full(false); cancelAnimationFrame(raf); S = null; fit(); still(); $('#lgo').textContent = 'Start the dance'; $('#lday').textContent = 'Today\u2019s drumming'; say($('.lion-msg'), ''); }; $('.lion-out').onclick = () => { quit(); A11Y.land('#lgo'); };
+    // The player's own places for the buttons: tap two to swap them, or swap the sides.
+    $('#lmove').onclick = () => {
+      if (S) quit(); const d = document.createElement('dialog'); d.className = 'lp'; d.setAttribute('aria-labelledby', 'lp-t'); let pick = -1;
+      d.innerHTML = '<h2 id="lp-t">Move the buttons</h2><p id="lp-p">Tap two buttons to swap them. <b>Both</b> plays the two that share a side.</p><div class="lp-at"></div><p class="row"><button class="btn ghost" data-k="side">Swap the sides</button> <button class="btn ghost" data-k="reset">Put them back</button> <button class="btn" data-k="done">Done</button></p>';
+      const at = d.querySelector('.lp-at'), pad = i => { const l = lane(i); return '<button class="lion-pad p' + l + '" data-i="' + i + '" aria-pressed="' + (pick === i) + '"><b lang="zh">' + LANES[l][2] + '</b>' + LANES[l][1] + '</button>'; };
+      const draw = f => { const two = '<div class="lp-side" role="group" aria-label="' + (seats[3] === 'l' ? 'Left side' : 'Right side') + '">' + pad(0) + '<span class="lion-pad both"><b lang="zh">' + LANES[lane(0)][2] + LANES[lane(1)][2] + '</b><span>Both</span></span>' + pad(1) + '</div>', one = '<div class="lp-side" role="group" aria-label="' + (seats[3] === 'l' ? 'Right side' : 'Left side') + '">' + pad(2) + '</div>'; at.innerHTML = seats[3] === 'l' ? two + one : one + two; if (f !== undefined) at.querySelector('[data-i="' + f + '"]').focus(); };
+      const set = v => { seats = v; pick = -1; try { localStorage.setItem('gr-lion-pads', v); } catch (e) {} seat(); fit(); still(); };
+      at.onclick = e => { const x = e.target.closest('[data-i]'); if (!x) return; const i = +x.dataset.i; if (pick < 0) pick = i; else if (pick === i) pick = -1; else { const v = [...seats]; [v[i], v[pick]] = [v[pick], v[i]]; set(v.join('')); } draw(i); };
+      d.querySelector('[data-k=side]').onclick = () => { set(seats.slice(0, 3) + (seats[3] === 'l' ? 'r' : 'l')); draw(); }; d.querySelector('[data-k=reset]').onclick = () => { set('cgdl'); draw(); }; d.querySelector('[data-k=done]').onclick = () => d.close();
+      d.onclose = () => { d.remove(); A11Y.land('#lmove'); }; draw(); root.append(d); d.showModal();
+    };
     const resize = () => { fit(); if (!S) still(); }; addEventListener('resize', resize);
     // Today's drumming: made from the date, so it is new every day and the same for everyone. dd keeps the day and the days in a row, db the day and its best score (one number each, so the newest day wins when two copies are joined).
     const dayNo = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
@@ -1118,14 +1139,14 @@ const MINI = (() => {
     function start() {
       snd(); cancelAnimationFrame(raf); const ch = today ? dayChart() : chart(); const lead = 2.4; mask = LUCK.bring('lion'); LUCK.put($('.luck-at'), 'lion');
       S = { notes: ch.notes.map(n => Object.assign({}, n, { t: n.t + lead })), marks: ch.marks.map(([t, n, bpm]) => [t + lead, n, bpm]), len: ch.len + lead, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 0, part: '', saves: mask ? mask.gold ? 10 : 5 : 0 };
-      S.today = today; S.cheer = 0; S.pals = []; S.gone = []; S.most = 0; PALS.forEach(sheet); full(true); fit(); say($('.lion-msg'), 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; $('#lday').textContent = today ? 'Restart today\u2019s drumming' : 'Today\u2019s drumming'; if (today) $('#lgo').textContent = 'Start the dance'; root.querySelector('.lion-pad.p1').focus({ preventScroll: true }); show(cv, $('.lion-pads'));
+      S.today = today; S.cheer = 0; S.pals = []; S.gone = []; S.most = 0; PALS.forEach(sheet); full(true); fit(); link(); say($('.lion-msg'), V.both ? 'Get ready\u2026 When two beats are joined, press Both.' : 'Get ready\u2026'); $('#lgo').textContent = 'Restart'; $('#lday').textContent = today ? 'Restart today\u2019s drumming' : 'Today\u2019s drumming'; if (today) $('#lgo').textContent = 'Start the dance'; root.querySelector('.lion-pad.p1').focus({ preventScroll: true }); show(cv, $('.lion-pads'));
       raf = requestAnimationFrame(loop);
     }
     function practice(lanes, need, bpm = 66) {
       snd(); cancelAnimationFrame(raf); const lead = 1.6, b = 60 / bpm, notes = [];
       for (let i = 0; i < 400; i++) notes.push({ t: lead + i * b, lane: lanes[i % lanes.length] });
       S = { practice: true, need, notes, marks: [], len: 1e9, t0: now(), score: 0, combo: 0, maxc: 0, hits: 0, perfect: 0, miss: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: false, ticks: 99, part: '' };
-      fit(); say($('.lion-msg'), ''); raf = requestAnimationFrame(loop);
+      fit(); link(); say($('.lion-msg'), ''); raf = requestAnimationFrame(loop);
     }
     function press(l) {
       if (!S || S.done || !V.on.includes(l)) return; const t = now() - S.t0; hit(LANES[l][0]);
@@ -1163,6 +1184,7 @@ const MINI = (() => {
       if (t < 2.4) { const k = Math.floor(t / .6); if (k > S.ticks && k < 4) { S.ticks = k; hit('tick'); } }
       for (const n of S.notes) { if (!n.hit && !n.missed && t - n.t > .16) { if (S.saves > 0) { S.saves--; mask.use(); n.hit = true; S.hits++; S.mouth = 1; S.shake = 1; hit(LANES[n.lane][0]); S.fx.push({ l: n.lane, t, txt: 'Got it!' }); continue; } /* the lion mask charm (js/luck.js) */ n.missed = true; S.miss++; S.combo = 0; cheer(-1, t); S.energy = Math.max(0, S.energy - .045); } }
       for (const [mt, nm] of S.marks) if (t >= mt && S.part !== nm && t < mt + .1) { S.part = nm; say($('.lion-msg'), nm); }
+      if (V.both) pads.forEach(b => { if (b.dataset.seat === 'm') b.classList.toggle('due', !S.done && S.notes.some(n => n.mate && !n.hit && !n.missed && n.t - t < .45 && n.t - t > -.16)); });
       S.mouth *= .88; S.shake *= .9;
       drawScene(t);
       if (t > S.len && !S.done) finish();
@@ -1207,6 +1229,7 @@ const MINI = (() => {
       // lanes
       V.on.forEach((n, i) => { const l = LANES[n], y = top + i * lh; c.fillStyle = i % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.18)'; c.fillRect(0, y, W, lh); c.fillStyle = '#ffe9b0'; c.font = '600 ' + 14 * k + 'px Fredoka, sans-serif'; c.textAlign = 'left'; c.fillText(k > 1.2 ? l[2] : l[2] + ' ' + l[1], 8, y + lh / 2 + 5 * k); });
       V.on.forEach((n, i) => { const y = top + i * lh + lh / 2; c.strokeStyle = '#ffd34a'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, R0, 0, 7); c.stroke(); });
+      for (const n of S.notes) { const m = n.mate; if (!m || n.lane !== lane(0) || n.hit || m.hit) continue; const x = hx + (n.t - t) * SPD; if (x < hx - 40 || x > W + 30) continue; c.globalAlpha = n.missed ? .3 : 1; const y = top + lh / 2; c.fillStyle = '#ffe9b0'; c.strokeStyle = '#3a1020'; c.lineWidth = 2; c.beginPath(); c.roundRect(x - 7, y, 14, lh, 7); c.fill(); c.stroke(); c.globalAlpha = 1; }
       for (const n of S.notes) { if (n.hit) continue; const x = hx + (n.t - t) * SPD; if (x < hx - 40 || x > W + 30) continue; const y = top + V.on.indexOf(n.lane) * lh + lh / 2;
         c.globalAlpha = n.missed ? .3 : 1; c.fillStyle = ['#f2c230', '#e8202f', '#c07a2a'][n.lane]; c.beginPath(); c.arc(x, y, R0 - (n.lane === 2 ? 2 : 5), 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; }
       S.fx = S.fx.filter(f => t - f.t < .5); S.fx.forEach(f => { if (!V.on.includes(f.l)) return; const y = top + V.on.indexOf(f.l) * lh + lh / 2, k1 = (t - f.t) / .5; c.strokeStyle = 'rgba(255,233,176,' + (1 - k1) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(hx, y, R0 + k1 * 16, 0, 7); c.stroke(); if (f.txt) { c.fillStyle = 'rgba(255,255,255,' + (1 - k1) + ')'; c.font = '600 ' + 15 * k + 'px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText(f.txt, hx + R0 + 41 * k, y - 10 - k1 * 10); } });
@@ -1215,6 +1238,7 @@ const MINI = (() => {
       c.fillStyle = '#fff'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.textAlign = 'left'; put('Score ' + Math.round(S.score), 54 + 22 * k); put('Streak ' + S.combo, 54 + 46 * k); const ey = 54 + 58 * k;
       c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(16, ey, 200, 12); c.fillStyle = '#ffd34a'; c.fillRect(16, ey, 200 * e, 12); c.fillStyle = '#fff'; c.font = '600 ' + 13 * k + 'px Fredoka, sans-serif'; put('Lion\u2019s energy', ey + 15 + 15 * k);
       if (t >= 0 && t < 2.4) { c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 48px Fredoka, sans-serif'; c.fillText(String(4 - Math.max(1, Math.ceil(t / .6))), W / 2, tall ? top * .35 : 150); }
+      if (V.both && !S.done && !S.practice && t >= 0 && t < 6) { c.fillStyle = '#ffd34a'; c.textAlign = 'center'; c.font = '600 ' + 17 * k + 'px Fredoka, sans-serif'; c.fillText('Joined beats: tap Both', tall ? 352 * fx : W / 2, tall ? 92 + 24 * k : 78 + 24 * k); }
       if (S.joined && t - S.joined.t < 1.5 && t >= 0) { c.fillStyle = '#ffd34a'; c.textAlign = 'center'; c.font = '700 ' + 19 * k + 'px Fredoka, sans-serif'; S.joined.text.forEach((x, i) => c.fillText(x, tall ? 352 * fx : W / 2, (tall ? 82 : 66) + i * 23 * k)); }
       else if (S.part && !S.done) { c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.font = '600 ' + 18 * k + 'px Fredoka, sans-serif'; c.fillText(S.part, tall ? 352 * fx : W / 2, tall ? 92 : 78); }
     }
@@ -1223,7 +1247,7 @@ const MINI = (() => {
     }
     // draw a still lion before the start
     function still() { S = { notes: [], marks: [], len: 0, t0: now(), score: 0, combo: 0, energy: .35, fx: [], mouth: 0, shake: 0, done: true, win: false, part: '' }; drawScene(-1); S = null; }
-    dayLine(); fit(); still();
+    seat(); dayLine(); fit(); still();
     return { root, state: () => S, practice, begin: () => start(), dayChart, stop() { cancelAnimationFrame(raf); S = null; removeEventListener('resize', resize); document.removeEventListener('keydown', key); },
       endPractice() { if (S && S.practice) { cancelAnimationFrame(raf); S = null; say($('.lion-msg'), ''); } fit(); if (!S) still(); } };
   }
